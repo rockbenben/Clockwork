@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -14,7 +14,7 @@ using Xunit;
 // 图里一切正常，而真机上窗口会一路长出工作区，最底下那一行（确定 / 取消 / 关闭）
 // 落到任务栏底下，点都点不着。人眼 review 是唯一防线，而人眼会忘。
 //
-// 实测抓到过一次：GestureManagerWindow 是 SizeToContent="Height"，列表行数由用户配了几条手势
+// 历史上旧手势管理器曾是 SizeToContent="Height"，列表行数由用户配了几条手势
 // 决定、没有上限，却没有 FitToWorkArea。
 public class SizeToContentTests
 {
@@ -124,20 +124,6 @@ public class SizeToContentTests
         return m.Success ? m.Value : "";
     }
 
-    // 图标选择器的窗口封顶在 392，但真正会把它撑破的是 11 行图标；窗口有 MaxHeight
-    // 不等于内容会滚。176 项 / 16 列 = 11 行，底部按钮必须在滚动区之外。
-    [Fact]
-    public void Icon_picker_icon_grid_scrolls_inside_the_fitted_window()
-    {
-        var xaml = File.ReadAllText(Path.Combine(Root(), "app", "Views", "IconPickerWindow.xaml"));
-        Assert.Contains("x:Name=\"IconScroll\"", xaml);
-        Assert.Matches(@"<ScrollViewer[^>]*x:Name=""IconScroll""[^>]*MaxHeight=""\d+""", xaml);
-
-        var code = File.ReadAllText(Path.Combine(Root(), "app", "Views", "IconPickerWindow.xaml.cs"));
-        Assert.Contains("IconScroll.MaxHeight", code);
-        Assert.Contains("WorkAreaHeight", code);
-    }
-
     // 豁免名单防腐：名单里的窗口若已经不是 SizeToContent（或压根没了），这条会红，
     // 迫使名单跟着代码走，而不是攒成一堆没人敢删的例外。
     [Fact]
@@ -168,7 +154,7 @@ public class SizeToContentTests
     //
     // 与上面那条同一类：漏了不崩、不报错，只是那扇窗开出来是浅色标题栏顶着一身深色内容。
     // 而它只在**打开那扇窗**时才看得见，整套截图矩阵里也未必有它（harness 拍的是客户区）。
-    // 实测漏过一次：GestureManagerWindow 是唯一没调的那扇，而它和面板管理器平级、并排看格外明显。
+    // 历史上旧手势管理器曾漏调，而它和面板管理器平级、并排看格外明显。
     //
     // 判据是「有系统边框」：WindowStyle="None" 的窗口自己画全部外观（快捷面板、气泡、笔迹层），
     // 压根没有标题栏可染，调了也没有意义。

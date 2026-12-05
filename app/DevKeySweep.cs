@@ -21,7 +21,6 @@ namespace Clockwork;
 // 面板那批键在 DevPanelKeys 里；这一批是「别的窗上按什么键」：
 //   ① 录键框（急停键 / 面板键 / 组热键 / 一键直达 / 步骤编辑器的「组合键」都走它）
 //   ② 问句弹框（Esc 取消、回车确定）
-//   ③ 面板管理器的就地改名（回车 = 定、Esc = 不改）
 //
 // **有几处按不了，说明在这里**：按键组合里带修饰键的（问句弹框的 Ctrl+Enter）
 // 读的是**物理修饰键状态**，投一条消息过去它并不认为 Ctrl 按着——
@@ -40,8 +39,6 @@ internal static class KeySweep
         Trace("录键框 完");
         try { DialogKeys(fails); } catch (Exception ex) { fails.Add("问句弹框：" + ex.Message); }
         Trace("问句弹框 完");
-        try { RenameKeys(fails); } catch (Exception ex) { fails.Add("面板管理器改名：" + ex.Message); }
-        Trace("改名 完");
         log = fails.Count == 0 ? "其它按键处理点全对" : string.Join("；", fails);
         return fails.Count == 0;
     }
@@ -149,46 +146,6 @@ internal static class KeySweep
         w.RaiseEvent(args);
     }
 
-    // 面板管理器的就地改名：回车 = 定；Esc = 不改。
-    private static void RenameKeys(List<string> fails)
-    {
-        var cfg = RootConfig.Default();
-        var page = new PanelPage { Name = "旧名字", Tab = "" };
-        cfg.PanelPages.Add(page);
-        var w = new PanelManagerWindow(cfg, () => { });
-        w.WindowStartupLocation = WindowStartupLocation.Manual;
-        w.Left = -32000; w.Top = -32000; w.ShowActivated = false;
-        w.Show();      // **必须显示**：没显示就没有视觉树，改名那个框自然一个都找不到
-        try
-        {
-            // 回车 = 定
-            w.BeginRenameForShots(page);
-            PanelKeyChecks.Pump(w, 80);
-            var box = FindRenameBox(w, page.Name);
-            if (box == null)
-            {
-                var seen = AllTextBoxes(w).Select(t => $"「{t.Text}」").ToList();
-                fails.Add($"面板管理器改名：找不到改名的那个框（这一窗里有 {seen.Count} 个输入框：{string.Join(",", seen)}）");
-                return;
-            }
-            box.Text = "新名字";
-            PanelKeyChecks.Press(w, Key.Enter);
-            PanelKeyChecks.Pump(w, 80);
-            if (page.Name != "新名字") fails.Add($"面板管理器改名·回车：名字是「{page.Name}」（应为「新名字」）");
-
-            // Esc = 不改
-            w.BeginRenameForShots(page);
-            PanelKeyChecks.Pump(w, 80);
-            var box2 = FindRenameBox(w, page.Name);
-            if (box2 == null) { fails.Add("面板管理器改名：找不到改名的那个框"); return; }
-            box2.Text = "不该被采纳";
-            PanelKeyChecks.Press(w, Key.Escape);
-            PanelKeyChecks.Pump(w, 80);
-            if (page.Name != "新名字") fails.Add($"面板管理器改名·Esc：名字变成了「{page.Name}」（应保持「新名字」）");
-        }
-        finally { try { w.Close(); } catch { } }
-    }
-
     // 问一句，按脚本操作那扇框。脚本在 700ms 之后跑（弹框有 600ms 的误触保护，早了不算数）。
     private static string? AskWith(string q, Action<BrandDialog> script)
     {
@@ -220,29 +177,4 @@ internal static class KeySweep
         t.Start();
     }
 
-    // 改名那一个框：它是此刻唯一**带着当前页名**的输入框。
-    private static TextBox? FindRenameBox(Window w, string currentName)
-    {
-        var all = AllTextBoxes(w);
-        return all.FirstOrDefault(t => t.Text == currentName)
-               ?? all.FirstOrDefault(t => t.IsVisible && t.IsEnabled);
-    }
-
-    private static List<TextBox> AllTextBoxes(Window w)
-    {
-        var all = new List<TextBox>();
-        Collect(w, all);
-        return all;
-    }
-
-    private static void Collect(DependencyObject root, List<TextBox> into)
-    {
-        int n = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
-        for (int i = 0; i < n; i++)
-        {
-            var c = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
-            if (c is TextBox t) into.Add(t);
-            else Collect(c, into);
-        }
-    }
 }

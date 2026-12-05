@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Clockwork.Core;
 using Clockwork.I18n;
 using Clockwork.Native;
 // UseWindowsForms 的全局 using 会让这些控件类型与 WinForms 同名冲突，显式钉到 WPF。
@@ -20,9 +21,9 @@ namespace Clockwork.Views;
 // 小对话框全部代码构建；控件外观走 App 资源里的主题隐式样式。
 public static class Pickers
 {
-    public static string? BrowseFile(Window owner)
+    public static string? BrowseFile(Window owner, bool allFiles = false, bool preserveShortcut = false)
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Strings.Get("Filter_Browse") };
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Strings.Get("Filter_Browse"), FilterIndex = allFiles ? 2 : 1, DereferenceLinks = !preserveShortcut };
         return dlg.ShowDialog(owner) == true ? dlg.FileName : null;
     }
 
@@ -32,6 +33,177 @@ public static class Pickers
         return dlg.ShowDialog(owner) == true ? dlg.FolderName : null;
     }
 
+    internal static void ShowCommonPrograms(Button button, Action<string> select)
+    {
+        var menu = new ContextMenu { FlowDirection = button.FlowDirection };
+        void Add(string name, string target) =>
+            menu.Items.Add(ActionMenuView.Command($"{name} ({target})", () => select(target)));
+        Add(Strings.Get("App_Notepad"), "notepad.exe");
+        Add(Strings.Get("App_Calculator"), "calc.exe");
+        Add(Strings.Get("App_FileExplorer"), "explorer.exe");
+        Add(Strings.Get("App_TaskManager"), "taskmgr.exe");
+        Add(Strings.Get("App_ControlPanel"), "control.exe");
+        Add(Strings.Get("App_CommandPrompt"), "cmd.exe");
+        Add("Windows Terminal", "wt.exe");
+        Add("Windows PowerShell", LaunchTarget.PowerShellExe);
+        Add("PowerShell 7", LaunchTarget.PwshExe);
+        button.ContextMenu = menu;
+        EditorUi.OpenMenuAt(button, menu, System.Windows.Controls.Primitives.PlacementMode.Bottom);
+    }
+
+    // ── 已安装的程序 ────────────────────────────────────────────────────
+    //
+    // 「选一个程序」这件事此前在**动作组编辑器里没有入口**：启动清单页有「从开始菜单批量加」，
+    // 而步骤编辑器的「启动程序」目标框只有「浏览…」（一个要翻目录树的文件对话框）。
+    // 于是用户要给一个程序定时，得先知道它的 exe 名、手打进去。
+    //
+    // 定时场景尤其吃亏：**到点时那个程序常常还没开**，所以「正在跑的进程」那一档也列不出它。
+
+    /// <summary>一个程序条目：给人看的名字、能启动的目标、它跑起来时的进程名。</summary>
+    // 进程名那一项是**为了让「已经在跑就把它叫到前面来」生效**：目标是 .lnk 时
+    // LaunchTarget.TargetProcessName 推不出进程名（它对 .lnk 一律返回空串），
+    // 而快捷方式常常带参数（工作目录、命令行参数），直接换成 exe 路径会把那些丢掉。
+    // 所以目标仍留 .lnk，进程名单独记一份——供 StartProgramOperation 的启动后激活使用。
+    public sealed record ProgramEntry(string Name, string Target)
+    {
+        /// <summary>这个程序跑起来时的进程名（不带 .exe）。解析不出来就是空串。</summary>
+        // **现算现用**：开始菜单里几百个 .lnk，逐个走 COM 解析要几百毫秒，
+        // 而这一步在 UI 线程上。只在用户真的挑了哪一条时才解析那一条。
+        public string ProcessName() => Pickers.ShortcutProcessName(Target);
+    }
+
+    /// <summary>.lnk 指向的那个 exe 的名字（不带路径与扩展名）。解析不出来就返回空串。</summary>
+    //
+    // 用 WScript.Shell 的晚绑定读 TargetPath：Windows Script Host 每台 Windows 都有，
+    // 而自己啃 .lnk 的二进制格式要几十行且脆（头、CLSID 列表、LinkInfo…，
+    // 快捷方式里的字段一改就解析不出来）。解析不出来不是错：
+    // 目标仍可以是那个 .lnk，只是「已在运行则激活」这一条用不上。
+    //
+    // **只对确实存在的文件调用**：CreateShortcut 对不存在的路径会**造一个新的快捷方式对象**，
+    // 弄不好会在用户目录里留下一个空壳文件。
+    public static string ShortcutProcessName(string lnkPath)
+    {
+        try
+        {
+            if (!File.Exists(lnkPath)) return "";
+            var progId = Type.GetTypeFromProgID("WScript.Shell");
+            if (progId == null) return "";
+            dynamic shell = Activator.CreateInstance(progId)!;
+            dynamic sc = shell.CreateShortcut(lnkPath);
+            string target = (string)sc.TargetPath;
+            return LaunchTarget.TargetProcessName(target);
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>本机已安装的程序（开始菜单里的快捷方式 + AppsFolder 里的打包应用）。</summary>
+    // 与 StartMenuEntries 同一份来源，只是多带一个「进程名」的取法（见 ProgramEntry）。
+    //
+    // **慢（约一秒多，见 ScanInstalledPrograms 的实测），只能在后台线程上调用。**
+    public static List<ProgramEntry> ScanInstalledPrograms()
+        => StartMenuEntries().Select(x => new ProgramEntry(x.Name, x.Path)).ToList();
+
+    private static readonly object InstalledLock = new();
+    private static List<ProgramEntry>? _installed;
+    private static Task<List<ProgramEntry>>? _installedTask;
+
+    /// <summary>缓存里的那份清单；还没扫完就是 null。</summary>
+    public static IReadOnlyList<ProgramEntry>? InstalledProgramsCache
+    {
+        get { lock (InstalledLock) return _installed; }
+    }
+
+    /// <summary>确保后台有一份清单在扫。幂等：已经在扫/扫过了就不再扫。</summary>
+    // 界面上的那次问**不等它**：等就是一秒的 UI 冻结，而一秒足以让 Windows 把本程序那个
+    // 低级鼠标钩子静默卸掉（见 ScanInstalledPrograms 上面的实测）。
+    public static void EnsureInstalledProgramsScanned()
+    {
+        lock (InstalledLock)
+        {
+            if (_installed != null || _installedTask != null) return;
+            _installedTask = Task.Run(ScanInstalledPrograms);
+            _installedTask.ContinueWith(t =>
+            {
+                lock (InstalledLock)
+                {
+                    if (t.Status == TaskStatus.RanToCompletion) _installed = t.Result;
+                }
+            }, TaskScheduler.Default);
+        }
+    }
+
+    /// <summary>从已安装的程序里挑一个（单选）。取消 → null。</summary>
+    //
+    // **不等扫描**：开一扇窗摆上「正在扫描…」，扫完了自己填上。用户看到的是一句话，
+    // 而不是一秒的卡住（那一卡会把鼠标钩子弄掉）。
+    public static ProgramEntry? PickInstalledProgram(Window owner)
+    {
+        EnsureInstalledProgramsScanned();
+
+        var dlg = NewDialog(owner, Strings.Get("Picker_ProgramTitle"), 520, 520);
+        var root = new DockPanel { Margin = new Thickness(14) };
+        var search = new TextBox { Height = 30, ToolTip = Strings.Get("Picker_Search") };
+        DockPanel.SetDock(search, Dock.Top);
+        var buttons = OkCancelRow(dlg, out var ok);
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        var list = new ListBox();
+        var listHost = WrapWithNoMatch(list, out var noMatch);
+        System.Windows.Automation.AutomationProperties.SetName(search, Strings.Get("Picker_Search"));
+        System.Windows.Automation.AutomationProperties.SetName(list, Strings.Get("Picker_ProgramTitle"));
+
+        List<ProgramEntry> entries = new();
+        bool loaded = false;
+        ok.IsEnabled = false;
+
+        void Fill()
+        {
+            var q = search.Text.Trim();
+            var matches = entries
+                .Where(x => q == "" || x.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+            list.ItemsSource = matches.Select(x => TextRow(x.Name, x)).ToList();
+            noMatch.Visibility = matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // 扫描在后台跑；这扇窗每 120ms 看一眼缓存，扫完了自己填上。
+        var poll = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+        poll.Tick += (_, _) =>
+        {
+            var cache = InstalledProgramsCache;
+            if (cache == null)
+            {
+                // 扫完了但一份都没扫到：那是真的没有（比如开始菜单是空的），别再等了。
+                if (!InstalledScanRunning()) { poll.Stop(); loaded = true; Fill(); }
+                return;
+            }
+            poll.Stop();
+            entries = cache.ToList();
+            loaded = true;
+            ok.IsEnabled = true;
+            Fill();
+        };
+        poll.Start();
+
+        search.TextChanged += (_, _) => { if (loaded) Fill(); };
+        list.MouseDoubleClick += (_, _) => { if (list.SelectedItem != null) dlg.DialogResult = true; };
+        ok.Click += (_, _) => { if (list.SelectedItem != null) dlg.DialogResult = true; };
+
+        root.Children.Add(search); root.Children.Add(buttons); root.Children.Add(listHost);
+        dlg.Content = root;
+        // 扫描中：先摆一行「正在扫描…」，别让用户对着一个空列表以为没找到。
+        list.ItemsSource = new[] { TextRow(Strings.Get("Picker_Scanning"), null) };
+        search.Focus();
+        if (dlg.ShowDialog() != true) { poll.Stop(); return null; }
+        poll.Stop();
+        return (list.SelectedItem as ListBoxItem)?.Tag as ProgramEntry;
+    }
+
+    /// <summary>后台那次扫描还在跑吗？</summary>
+    private static bool InstalledScanRunning()
+    {
+        lock (InstalledLock) return _installedTask is { IsCompleted: false };
+    }
+
     // 进程选择：列出所有带主窗口的进程（进程名 — 窗口标题），顶部搜索框实时过滤，双击或「确定」选中。
     // 返回裸进程名（窗口动作/发送文本按它找窗口）；取消 → null。
     /// <param name="withCurrentWindow">列表顶上多一条「当前窗口」。</param>
@@ -39,7 +211,7 @@ public static class Pickers
     // 「当前窗口」在配置里是一个记号（*），而记号是**打不出来的东西**：不看说明就不知道要敲那一下。
     // 而这个字段旁边本来就有一个「选择…」按钮——把它放进那份清单，它就从「要背下来的写法」
     // 变成了「点得到的选项」，与旁边那几十个进程名同一种交互。说明仍然留着，给手填的人。
-    public static string? PickProcess(Window owner, bool withCurrentWindow = false)
+    public static string? PickProcess(Window owner, bool withCurrentWindow = false, bool includeHiddenApps = false)
     {
         var procs = new List<(string Name, string Title)>();
         foreach (var p in Process.GetProcesses())
@@ -47,6 +219,16 @@ public static class Pickers
             try { if (p.MainWindowHandle != IntPtr.Zero) procs.Add((p.ProcessName, p.MainWindowTitle)); }
             catch { }
             finally { p.Dispose(); }
+        }
+        if (includeHiddenApps && !Win32.InTestHost)
+        {
+            var request = new ActionWindowRequest("appeared", "query", 0, "", "", "", true, 0)
+                { ForKeyboardInput = true };
+            using var probe = ActionWindowProbe.Create(request);
+            var listed = procs.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var window in probe.Check(() => false).Windows)
+                if (window.ProcessName.Length > 0 && listed.Add(window.ProcessName))
+                    procs.Add((window.ProcessName, window.Title));
         }
         procs = procs.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
@@ -68,7 +250,6 @@ public static class Pickers
             var q = search.Text.Trim();
             var matches = procs
                 .Where(x => q == "" || x.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || x.Title.Contains(q, StringComparison.OrdinalIgnoreCase))
-                .Select(x => TextRow(x.Title == "" ? x.Name : $"{x.Name} — {x.Title}", x.Name))
                 .ToList();
             var rows = new List<ListBoxItem>();
             // 「当前窗口」不参与搜索过滤：它不是一个进程，搜进程名的人不该把它筛掉，
@@ -78,7 +259,7 @@ public static class Pickers
             // 它只有一行、钉在最前，留着的代价比那一趟清空小。
             if (withCurrentWindow)
                 rows.Add(TextRow(Strings.Get("Win_current"), Native.WindowManager.CurrentWindow));
-            rows.AddRange(matches);
+            rows.AddRange(matches.Select(x => TextRow(x.Title == "" ? x.Name : $"{x.Name} — {x.Title}", x.Name)));
             list.ItemsSource = rows;
             // 提示只统计真正匹配的进程：固定的「当前窗口」行不算搜索结果。
             noMatch.Visibility = matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -243,19 +424,71 @@ public static class Pickers
     // 日期选择（公历 yyyy-MM-dd）。current 可解析则定位到该日期；取消 → null。
     // 读写都过 DurationText（InvariantCulture）：Calendar 控件按系统区域显示（泰历/回历也照常用），
     // 但落进配置的字符串必须是公历——不然泰历区域下选出来的是 2569 年，那条提醒永远不到期。
+    //
+    // **高度由内容决定，不写死。** 日历本体要 253 DIP（实测），而原先写死的 340 窗高
+    // 扣掉标题栏、边距和「确定/取消」那一行之后只剩 240 给它——差的那 13 DIP
+    // 全部从最后一周的日期格上切掉了（末行下沿 241.3 > 日历下沿 240.7，肉眼就是
+    // 底下那行日子缺了半个）。故这扇窗改成 SizeToContent="Height"：高度永远跟着日历走，
+    // 任何 DPI、任何语言都不再切。
+    //
+    // **日历装在滚动区里、按钮留在外面。** 工作区不够高时（1366×768 @150% 只剩 464）
+    // 窗口会被 WindowSizing 封顶；那时滚的是日历，而不是把日期格切掉——
+    // 切掉的话用户看到的是「这个月没有 31 号」，而不是「往下滚还有」。
     public static string? PickDate(Window owner, string current)
     {
-        var dlg = NewDialog(owner, Strings.Get("Date_Pick"), 300, 340);
-        var root = new DockPanel { Margin = new Thickness(14) };
+        var dlg = BuildDateDialog(owner, current);
+        var cal = (Calendar)((Grid)dlg.Content).Children.OfType<ScrollViewer>().First().Content;
+        return dlg.ShowDialog() == true && cal.SelectedDate is DateTime d ? Core.DurationText.FormatDate(d) : null;
+    }
+
+    // 日期选择窗的本体。**与 PickDate 分开是为了能测**：窗是要 ShowDialog 的模态，
+    // 测不了；但「日历有没有被切掉」「标题字有没有被切」这两件事恰恰只在真窗里量得到。
+    // 单测拿这扇窗（不显示）量高度，量的就是生产用的同一扇窗。
+    public static Window BuildDateDialog(Window? owner, string current)
+    {
+        var dlg = NewDialogOf<DatePickerWindow>(owner, Strings.Get("Date_Pick"), 300, double.NaN, contentHeight: true);
+        // 两行：上面那行是日历（可滚），下面那行是按钮（固定）。
+        // **行序不能反**：窗口被工作区封顶时（1366×768 @150% 只剩 464），要缩的是日历那一行，
+        // 按钮那一行必须留在原处——否则「确定」会被挤出可视区，用户连取消都点不着。
+        var root = new Grid { Margin = new Thickness(14) };
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var buttons = OkCancelRow(dlg, out var ok);
-        DockPanel.SetDock(buttons, Dock.Bottom);
         var cal = new Calendar { HorizontalAlignment = HorizontalAlignment.Center };
+        // **日历的月份名与星期名跟着「区域」走，不跟着「界面语言」走。**
+        //
+        // 实测（中文系统 + 界面切德语/俄语/阿拉伯语）：月份名仍是「2026年11月」，
+        // 星期名仍是「一 二 三 四 五 六 日」，而同一扇窗里的「确定/取消」已是德语/阿拉伯语。
+        // 原因：Calendar 控件取的是 FrameworkElement.Language，而它的默认值恒为 en-US；
+        // 那句月份名又是走 CurrentCulture 生成的——本程序只改 CurrentUICulture
+        // （见 Strings.ApplyCulture：界面语言与数值格式分家，数值/日期按系统区域）。
+        // 于是月份名落在了「系统区域」上，与界面语言无关。
+        //
+        // 这里的月份名与星期名是**界面文案**（用户在读它们），该跟界面语言走，
+        // 不该跟系统区域走。故显式把 Language 设成当前界面语言。
+        // 用 Language 而不是改 CurrentCulture：后者会连带改掉全应用的数字格式，那是另一件事。
+        try
+        {
+            cal.Language = System.Windows.Markup.XmlLanguage.GetLanguage(
+                System.Globalization.CultureInfo.CurrentUICulture.Name);
+        }
+        catch { /* 语言名不成形就留在默认：月份名退回系统区域，其余照旧 */ }
         if (Core.DurationText.TryParseDate(current, out var cur)) { cal.SelectedDate = cur; cal.DisplayDate = cur; }
         else cal.SelectedDate = DateTime.Today;
         ok.Click += (_, _) => { if (cal.SelectedDate != null) dlg.DialogResult = true; };
-        root.Children.Add(buttons); root.Children.Add(cal);
+        // 日历本体放进滚动区：窗口被封顶时它滚，而不是被切。
+        // 水平方向不滚：日历是定宽的，横着滚只会露出半列日子。
+        var scroll = new ScrollViewer
+        {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        };
+        scroll.Content = cal;
+        Grid.SetRow(scroll, 0);
+        Grid.SetRow(buttons, 1);
+        root.Children.Add(scroll); root.Children.Add(buttons);
         dlg.Content = root;
-        return dlg.ShowDialog() == true && cal.SelectedDate is DateTime d ? Core.DurationText.FormatDate(d) : null;
+        return dlg;
     }
 
     // 按键捕获：弹小窗提示「按下快捷键…」，按下即返回组合串（修饰键可选，裸 F5/Enter 也接受——发送按键不要求修饰键）。
@@ -327,19 +560,46 @@ public static class Pickers
         return host;
     }
 
-    private static Window NewDialog(Window owner, string title, double w, double h)
+    // 一扇小对话框。height 传 double.NaN 表示「高度由内容决定」（SizeToContent=Height）。
+    //
+    // **为什么有些窗不给死高度**：日历那类控件要的高度是**算出来的**，不是人定的——
+    // 日历要 253 DIP（实测），而「六周排满的月份」和「五周的月份」差一整行。
+    // 写死一个数（原先是 340），差的那点就从日期格上切掉了：末行下沿 241.3、
+    // 日历下沿 240.7，肉眼就是底下那行日子缺了半个。改成由内容决定之后，
+    // 窗口高度永远等于内容高度，任何 DPI、任何语言的月份名都不会再切。
+    private static Window NewDialog(Window? owner, string title, double w, double h, bool contentHeight = false)
+        => NewDialogOf<Window>(owner, title, w, h, contentHeight);
+
+    private static T NewDialogOf<T>(Window? owner, string title, double w, double h, bool contentHeight = false)
+        where T : Window, new()
     {
-        var dlg = new Window
+        var dlg = new T
         {
-            Title = title, Owner = owner, Width = w, Height = h,
+            Title = title, Owner = owner, Width = w,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["BrushInk"],
             ShowInTaskbar = false, ResizeMode = ResizeMode.NoResize,
         };
+        if (contentHeight)
+        {
+            dlg.Height = double.NaN;
+            dlg.SizeToContent = SizeToContent.Height;
+            // **兜底上限**：SizeToContent 的窗在探测不到显示器时会一路长出工作区。
+            // WindowSizing.FitToWorkArea 成功时会用真实工作区覆盖它（见下），
+            // 失败时这个值就是唯一的防线——按 1366×768 @150% 那一档取（工作区 464）。
+            dlg.MaxHeight = 464;
+        }
+        else dlg.Height = h;
         DarkWindow.Apply(dlg);
         WindowSizing.FitToWorkArea(dlg);   // 小屏上这些定高小窗（最高 520）也别越界
         return dlg;
     }
+
+    // 选日期那扇窗。**按自己的自然宽度拍**（INaturalWidthShot）：
+    // 截图矩阵对每一扇窗都设 w.Width = 820/1040/1600，而这扇窗的 300 宽就是它要展示的东西——
+    // 被拉宽之后拍到的是「一扇宽窗里居中一个小日历」，不是用户会看到的任何一个状态。
+    // 只在明确的开发期排练中启用。
+    private sealed class DatePickerWindow : Window, App.INaturalWidthShot { }
 
     private static StackPanel OkCancelRow(Window dlg, out Button ok)
     {

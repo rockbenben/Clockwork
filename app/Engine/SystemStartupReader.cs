@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -377,17 +377,4 @@ public static class SystemStartupReader
         catch { }
     }
 
-    // 据系统启动项构造「接管」用的 app 步骤（延迟 2000ms 体现接管价值）。
-    public static LaunchStep ToImportedStep(SystemStartupItem item)
-    {
-        if (item.Type == "StartupFolder")
-            return new LaunchStep { Kind = "app", Label = item.Name, Target = item.Command, Args = "", DelayMs = 2000, Enabled = true };
-        // 探盘版：Run 键的值常不带引号，纯切分会把带空格的路径截断（详见 ParseCommandLineProbing）。
-        var p = LaunchTarget.ParseCommandLineProbing(item.Command);
-        return new LaunchStep { Kind = "app", Label = item.Name, Target = p.Target, Args = p.Arguments, DelayMs = 2000, Enabled = true };
-    }
-
-    // 这里原有一个 RunSchtasks：起 schtasks.exe 并抓 stdout/stderr。最后三个调用方（Autostart 的
-    // 查询/注册/删除）已改走上面的 COM 通道，故一并删除——留着一条「失败只能靠本地化文本猜」的
-    // 旁路，等于给后来者留一条会在 16 种语言上悄悄失灵的老路。
 }

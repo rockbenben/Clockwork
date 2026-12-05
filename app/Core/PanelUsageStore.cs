@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Clockwork.Core;
 
-// 面板格子的使用统计（点击数 + 上次点击时刻），键是 LaunchStep.Id。
+// 面板位置的点击数与上次点击时刻。既有入口保留其步骤键，动作库位置使用独立命名空间。
 //
 // **为什么与 clockwork.settings.json 分开存。** 一次点击要计数一次，而
 // App.SaveConfig() 没有脏检查：它每次都重新序列化整份配置，然后重绑动作组热键、

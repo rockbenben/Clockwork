@@ -1,0 +1,329 @@
+{
+  "key": "sys:userInput",
+  "slug": "userinput",
+  "legacySlug": "userinput",
+  "ownsLegacyContent": true,
+  "name": "用户输入",
+  "description": "请用户输入内容。",
+  "category": "Basic",
+  "categoryName": "基础",
+  "stepType": "Action",
+  "helpLink": "https://docs.getquicker.net/v2/xaction/modules/userinput",
+  "inputs": [
+    {
+      "key": "type",
+      "name": "类型",
+      "type": "Enum",
+      "description": "输入内容的类型",
+      "defaultValue": "text",
+      "required": true,
+      "variableMode": "Input",
+      "isControlField": true
+    },
+    {
+      "key": "prompt",
+      "name": "提示文字",
+      "type": "Text",
+      "description": "提示用户输入什么内容。显示在输入框上方。",
+      "defaultValue": "请输入内容",
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "defaultValue",
+      "name": "默认值",
+      "type": "Text",
+      "description": "默认填写到输入框中的内容",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "texttools",
+      "name": "文本选择工具",
+      "type": "Text",
+      "description": "鼠标悬浮在文本框上时显示的小工具",
+      "isAdvanced": true,
+      "validForList": [
+        "text",
+        "multiline"
+      ],
+      "condition": "仅：text, multiline",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "extraSettings",
+      "name": "扩展设置",
+      "type": "Text",
+      "description": "可用于自定义文本选择工具，详情请参考文档。",
+      "isAdvanced": true,
+      "validForList": [
+        "text",
+        "multiline"
+      ],
+      "condition": "仅：text, multiline",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "pattern",
+      "name": "验证表达式",
+      "type": "Text",
+      "description": "正则验证表达式",
+      "validForList": [
+        "text",
+        "multiline",
+        "number"
+      ],
+      "condition": "仅：text, multiline, number",
+      "defaultValue": "",
+      "variableMode": "Input"
+    },
+    {
+      "key": "isRequired",
+      "name": "必填",
+      "type": "Boolean",
+      "description": "是否必须填写内容",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "winLocation",
+      "name": "窗口位置",
+      "type": "Enum",
+      "description": "在哪里显示选择窗口",
+      "isAdvanced": true,
+      "defaultValue": "CenterScreen",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "restoreFocus",
+      "name": "恢复活动窗口",
+      "type": "Boolean",
+      "description": "用户输入后，是否将焦点还原到之前的活动窗口",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    },
+    {
+      "key": "closeOnDeactivated",
+      "name": "失去焦点后关闭窗口",
+      "type": "Boolean",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "submitWithReturn",
+      "name": "回车提交结果（Shift+回车换行）",
+      "type": "Boolean",
+      "validForList": [
+        "multiline"
+      ],
+      "condition": "仅：multiline",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "fontfamily",
+      "name": "字体名称",
+      "type": "Text",
+      "description": "可选。设置字体名称。如有2个字体，使用逗号分隔。",
+      "isAdvanced": true,
+      "validForList": [
+        "text",
+        "multiline",
+        "number"
+      ],
+      "condition": "仅：text, multiline, number",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "fontsize",
+      "name": "字体大小",
+      "type": "Number",
+      "isAdvanced": true,
+      "validForList": [
+        "text",
+        "multiline",
+        "number"
+      ],
+      "condition": "仅：text, multiline, number",
+      "defaultValue": "14.0",
+      "defaultValueRaw": 14,
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "imeState",
+      "name": "输入法状态",
+      "type": "Enum",
+      "isAdvanced": true,
+      "validForList": [
+        "text",
+        "multiline"
+      ],
+      "condition": "仅：text, multiline",
+      "defaultValue": "NO_CONTROL",
+      "variableMode": "Input"
+    },
+    {
+      "key": "help",
+      "name": "帮助按钮内容",
+      "type": "Text",
+      "description": "点击弹出显示帮助内容，MarkDown格式",
+      "isAdvanced": true,
+      "defaultValue": "",
+      "variableMode": "Input"
+    },
+    {
+      "key": "topMost",
+      "name": "置顶显示",
+      "type": "Boolean",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "stopIfFail",
+      "name": "失败后停止",
+      "type": "Boolean",
+      "description": "用户取消后是否停止动作",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "是否成功",
+      "type": "Boolean",
+      "description": "操作是否成功"
+    },
+    {
+      "key": "textValue",
+      "name": "文本值",
+      "type": "Text",
+      "description": "文本类型的输入值"
+    },
+    {
+      "key": "numberValue",
+      "name": "数字值",
+      "type": "Number",
+      "description": "数字类型的输入值",
+      "validForList": [
+        "number"
+      ],
+      "condition": "仅：number"
+    },
+    {
+      "key": "datetimeValue",
+      "name": "日期时间值",
+      "type": "DateTime",
+      "validForList": [
+        "date_time"
+      ],
+      "condition": "仅：date_time"
+    },
+    {
+      "key": "isEmpty",
+      "name": "是否为空",
+      "type": "Boolean",
+      "description": "用户是否没有输入内容"
+    }
+  ],
+  "selections": {
+    "type": {
+      "name": "类型",
+      "items": [
+        {
+          "value": "text",
+          "name": "单行文本"
+        },
+        {
+          "value": "multiline",
+          "name": "多行文本"
+        },
+        {
+          "value": "number",
+          "name": "数字"
+        },
+        {
+          "value": "date_time",
+          "name": "日期时间"
+        }
+      ]
+    },
+    "winLocation": {
+      "name": "窗口位置",
+      "items": [
+        {
+          "value": "WithMouse1",
+          "name": "跟随鼠标（指针周围）"
+        },
+        {
+          "value": "WithMouse2",
+          "name": "跟随鼠标（指针右下）"
+        },
+        {
+          "value": "CenterScreen",
+          "name": "屏幕中间"
+        },
+        {
+          "value": "TopLeft",
+          "name": "屏幕左上"
+        },
+        {
+          "value": "TopCenter",
+          "name": "屏幕中上"
+        },
+        {
+          "value": "TopRight",
+          "name": "屏幕右上"
+        },
+        {
+          "value": "LeftCenter",
+          "name": "屏幕左中"
+        },
+        {
+          "value": "RightCenter",
+          "name": "屏幕右中"
+        },
+        {
+          "value": "BottomLeft",
+          "name": "屏幕左下"
+        },
+        {
+          "value": "BottomCenter",
+          "name": "屏幕中下"
+        },
+        {
+          "value": "BottomRight",
+          "name": "屏幕右下"
+        }
+      ]
+    },
+    "imeState": {
+      "name": "输入法状态",
+      "items": [
+        {
+          "value": "NO_CONTROL",
+          "name": "不控制"
+        },
+        {
+          "value": "ON",
+          "name": "开启"
+        },
+        {
+          "value": "OFF",
+          "name": "关闭"
+        }
+      ]
+    }
+  },
+  "sourceFileName": "catalog.json"
+}

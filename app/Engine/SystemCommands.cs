@@ -199,8 +199,6 @@ public static class SystemCommands
     // 【曾经它只有一行 `return ClipboardText();`】——抽这个方法出来的那一轮忘了写函数体，
     // 于是每一个用到 {clipboard} 的步骤都会栈溢出。栈溢出是**抓不住的**：进程当场没，
     // 错误日志里一个字都不会留，用户看到的只是「点了没反应，程序不见了」。
-    // 单元测试也罩不到它：StepPlaceholder.Apply 是把剪贴板内容**当参数收**的（那正是为了可测），
-    // 于是让它可测的那道缝，恰好也把这个函数挡在了测试之外。现在由 --selftest 的端到端那条盯着。
     public static string ClipboardText()
     {
         // 取不到就是空串（调用方一律按「剪贴板里没有文字」处理）；打不开则由 ClipboardRetry 重试。
@@ -227,11 +225,7 @@ public static class SystemCommands
     //
     // 20ms 一跳而不是睡死一个数：快的程序 30ms 就放好了，等满上限只会让每一次都变慢。
     //
-    // **每一跳都要问一次「还让我等吗」。** ActionGroupRunner 只在**步骤之间**采样 deps.Cancel，
-    // 所以这个循环自己不查的话，急停键、托盘「停止」、组编辑器那颗停止按钮，都得等它睡满
-    // 才轮得到——最长 60 秒里整组卡着不动，而用户已经按过停止了。
-    // 隔壁送文字那一支一直是把 cancel 传到底的（`WindowManager.SendText(..., cancel)`），
-    // 这一支借了同一个字段位、却漏了同一件事。
+    // Poll cancellation while waiting so a stopped invocation does not wait out the clipboard timeout.
     public static bool WaitClipboardChange(uint since, int timeoutMs, RunCancel? cancel = null)
     {
         for (int i = 0; i * 20 < timeoutMs && Win32.GetClipboardSequenceNumber() == since; i++)
@@ -277,18 +271,9 @@ public static class SystemCommands
     // 单独留一个吃文本的入口：识别+打开这一段不依赖剪贴板，将来测试或别处复用都能直接喂。
     public static void QuickOpenText(string text)
     {
-        var target = SmartOpen.Classify(text);
-        if (target == null)
-        {
-            // 压成单行再截断：选区可能是好几行，原样塞进 toast 会断行；与搜索那条同一口径。
-            var oneLine = string.Join(" ", (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-            throw new InvalidOperationException(
-                Strings.Lf("Err_QuickOpenUnrecognized", StepHelpers.Ellipsis(oneLine)));
-        }
-        // 注册表要走 LastKey 写入那套特殊流程（见 RegJump 上的实测说明），其余三类一律 ShellExecute：
-        // http/magnet 走协议关联，路径走「文件关联程序 / 资源管理器」，系统自己分得对。
-        if (target.Kind == QuickOpenKind.Registry) RegJump.Jump(target.Target);
-        else Start(target.Target, useShell: true);
+        // Keep the existing shortcut on the same classifier and launch boundary as library actions.
+        var result = ActionSmartOpen.Execute(text, true, (request, cancelled) => ActionSmartOpenHost.Create()(request, cancelled), () => false);
+        if (!result.Success) throw new InvalidOperationException(result.Error ?? Strings.Get("Flow_OpUnavailable"));
     }
 
     private static void Start(string file, string? args = null, bool useShell = false)
@@ -298,30 +283,7 @@ public static class SystemCommands
         Process.Start(psi);
     }
 
-    // text/level：只有少数命令带参数（setClipboard 用 text、brightness 用 level），
-    // 从 LaunchStep 的既有字段直接借过来，不为两条命令给模型再加两个字段。
-    /// <summary>这条命令要不要先问一句。**与下面 switch 里带 confirmDestructive 的那几支必须同步。**</summary>
-    //
-    // 摆在紧邻 Invoke 的地方而不是另起一个文件：它存在的唯一意义是让调用方能在**派发之前**
-    // 知道「这一步会弹确认」，而那个判断和 switch 里的实际门控必须是同一份名单。
-    // 加新的破坏性命令时两处一起改（StepRunner 那条守卫会因此对新命令自动生效）。
-    public static bool IsDestructive(string? command)
-        => command is "signOut" or "restart" or "shutdown" or "emptyRecycleBin";
-
-    /// <summary>没有人可问时就**不能跑**的那几条（比 IsDestructive 窄）。</summary>
-    ///
-    /// 两个判据答的是两个不同的问题，当时合成一个是错的：
-    ///   IsDestructive   = 「有人在时该不该先问一句」——四条都该。
-    ///   RequiresHuman   = 「没人在时能不能照跑」——只有把会话掲掉的那三条不行。
-    ///
-    /// 关机 / 重启 / 注销在开机清单里跑到一半把会话掲掉，不可能是那一刻想要的。
-    /// 而清空回收站不属于这一类：它是用户主动配进清单的一件日常自动化，
-    /// **没人看着恰恰是它该照跑的时候**。把它也归进「没人就不跑」曾经造成一次回归：
-    /// 2.7.1 上它在登录时照跑（那个 case 压根不查回调），改完之后变成永不跑，
-    /// 没有迁移、没有告知，只在 run.log 里留一个 ⚠——用户看到的是「升级后它不干活了」。
-    /// 那道确认防的是面板上误点一下，不是防用户自己安排的自动化。
-    public static bool RequiresHuman(string? command)
-        => command is "signOut" or "restart" or "shutdown";
+    private const string DefaultSearchUrl = "https://www.bing.com/search?q={0}";
 
     public static void Invoke(string command, Func<string, bool> confirmDestructive, string text = "", int level = 0)
     {
@@ -367,7 +329,7 @@ public static class SystemCommands
                 // 剪贴板确实变了，只是取出来不是文字（选中的是图 / 文件）。开一个空搜索页
                 // 会让人以为「手势没生效」，而真正的原因在这儿。
                 if (q.Length == 0) throw new InvalidOperationException(NoSelection(Win32.ForegroundProcessName(), "—"));
-                var tpl = string.IsNullOrWhiteSpace(text) ? StepDisplay.DefaultSearchUrl : text.Trim();
+                var tpl = string.IsNullOrWhiteSpace(text) ? DefaultSearchUrl : text.Trim();
                 Start(tpl.Replace("{0}", Uri.EscapeDataString(q)), useShell: true);
                 break;
             }
@@ -567,15 +529,36 @@ public static class SystemCommands
     // 而不是无声地停在那里。超时的那条线程是 IsBackground，随进程退出，不必也不该去 Abort 它。
     private const int StaJoinMs = 1500;
 
-    private static void RunSta(Action action)
+    internal static void RunSta(Action action, Func<bool>? cancelled = null)
+        => RunApartment(action, ApartmentState.STA, cancelled, "clipboard is held by another process");
+
+    internal static void RunUia(Action action, Func<bool> cancelled)
+        => RunApartment(action, ApartmentState.MTA, cancelled, Strings.Get("Flow_SelectionUiaFailed"));
+
+    private static void RunApartment(Action action, ApartmentState apartment, Func<bool>? cancelled, string timeoutError)
     {
+        // Cancellation abandons only the wait; new cancellable callers must be read-only.
+        if (cancelled?.Invoke() == true) throw new OperationCanceledException();
         Exception? err = null;
         var t = new Thread(() => { try { action(); } catch (Exception ex) { err = ex; } }) { IsBackground = true };
-        t.SetApartmentState(ApartmentState.STA);
+        t.SetApartmentState(apartment);
         t.Start();
         // 内部诊断串，与本文件里「clipboard write did not stick」同一档：会经 Mark_Exception 露给用户，
         // 但它描述的是一个机制层面的故障，翻成 18 种语言没有意义。
-        if (!t.Join(StaJoinMs)) throw new TimeoutException("clipboard is held by another process");
+        if (cancelled == null)
+        {
+            if (!t.Join(StaJoinMs)) throw new TimeoutException(timeoutError);
+        }
+        else
+        {
+            var timer = Stopwatch.StartNew();
+            while (!t.Join(10))
+            {
+                if (cancelled()) throw new OperationCanceledException();
+                if (timer.ElapsedMilliseconds >= StaJoinMs) throw new TimeoutException(timeoutError);
+            }
+            if (cancelled()) throw new OperationCanceledException();
+        }
         if (err != null) ExceptionDispatchInfo.Capture(err).Throw();
     }
 }

@@ -1,0 +1,22 @@
+<Window x:Class="Clockwork.Views.ActionMonitorOsdWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:loc="clr-namespace:Clockwork.I18n"
+ Title="{loc:Loc Flow_MonitorOsd}" Width="420" MinWidth="180" MaxHeight="392" SizeToContent="Height"
+ WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+ WindowStartupLocation="Manual" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Border BorderBrush="{StaticResource BrushAccent}" BorderThickness="1" Padding="16">
+  <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid Margin="0,0,0,10">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBlock Text="{loc:Loc Flow_MonitorBrightness}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+    <Button x:Name="CloseButton" Grid.Column="1" Content="×" ToolTip="{loc:Loc Btn_Close}" AutomationProperties.Name="{loc:Loc Btn_Close}"
+            Click="Dismiss" Width="28" Height="28" Margin="8,0,0,0" Style="{StaticResource IconButton}"/>
+   </Grid>
+   <ScrollViewer x:Name="RowsScroll" Grid.Row="1" MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel x:Name="RowsPanel"/>
+   </ScrollViewer>
+  </Grid>
+ </Border>
+</Window>

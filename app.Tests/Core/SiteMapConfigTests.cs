@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Json;
 using Clockwork.Core;
 using Xunit;
@@ -129,8 +129,8 @@ public class SiteMapConfigTests
     // 两种「表不存在」：键**缺失**（属性初始化器已经给了空表）与显式写 null
     // （"sites": null 会覆盖掉初始化器，那个 null 一路传到 Normalize 才被补回）。
     [Theory]
-    [InlineData("""{ "launchSteps": [] }""")]                  // 键缺失
-    [InlineData("""{ "launchSteps": [], "sites": null }""")]   // 显式 null
+    [InlineData("""{}""")]                  // 键缺失
+    [InlineData("""{ "sites": null }""")]   // 显式 null
     public void A_config_without_a_usable_sites_table_ends_up_empty(string json)
     {
         var cfg = JsonSerializer.Deserialize<RootConfig>(json, Opts())!;

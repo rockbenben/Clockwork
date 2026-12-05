@@ -10,13 +10,13 @@ namespace Clockwork.ViewModels;
 public sealed class ReminderRowVm : ObservableObject, IRowVm
 {
     private readonly Action _onChanged;
-    private readonly IReadOnlyList<ActionGroup> _groups;   // 静默任务解析组名用（见 Text）
+    private readonly Func<ActionLibraryDocument>? _catalog;
 
-    public ReminderRowVm(Reminder reminder, Action onChanged, IReadOnlyList<ActionGroup> groups, Func<Reminder, bool>? isSkippedToday = null)
+    public ReminderRowVm(Reminder reminder, Action onChanged, Func<Reminder, bool>? isSkippedToday = null, Func<ActionLibraryDocument>? catalog = null)
     {
         Reminder = reminder;
         _onChanged = onChanged;
-        _groups = groups;
+        _catalog = catalog;
         _isSkippedToday = isSkippedToday;
     }
 
@@ -38,9 +38,9 @@ public sealed class ReminderRowVm : ObservableObject, IRowVm
         ? Strings.Lf("Sum_SkippedToday", ReminderDisplay.TimeLabel(Reminder))
         : ReminderDisplay.TimeLabel(Reminder);
     public string PeriodLabel => ReminderDisplay.PeriodLabel(Reminder);
-    public string Text => ReminderDisplay.TextSummary(Reminder, _groups);
+    public string Text => ReminderDisplay.TextSummary(Reminder, _catalog?.Invoke());
 
-    // 读屏软件念的就是这一串（见 StepRowVm.ToString 的说明）。时间＋正文＝一行里最能定位它的两个字段。
+    // 读屏软件念的就是这一串。时间＋正文＝一行里最能定位它的两个字段。
     public override string ToString() => TimeLabel + " " + Text;
 
     public void Refresh()
@@ -60,8 +60,8 @@ public sealed class ReminderListVm : ListVm<Reminder, ReminderRowVm>
     private readonly Action<string, Reminder>? _migrateState;
 
     public ReminderListVm(RootConfig config, Action save, Action<string, Reminder>? migrateState = null,
-                          Func<Reminder, bool>? isSkippedToday = null)
-        : base(config, config.Reminders, r => new ReminderRowVm(r, save, config.ActionGroups, isSkippedToday), save)
+                          Func<Reminder, bool>? isSkippedToday = null, Func<ActionLibraryDocument>? catalog = null)
+        : base(config, config.Reminders, r => new ReminderRowVm(r, save, isSkippedToday, catalog), save)
         => _migrateState = migrateState;
 
     // 编辑后必须换新 id：运行态(是否今天已触发/稍后延迟)按 id 做键，沿用旧 id 会让改了时间的提醒
@@ -77,7 +77,11 @@ public sealed class ReminderListVm : ListVm<Reminder, ReminderRowVm>
     // 复制出的提醒换新 id（运行态按 id 做键，共用会串状态）。
     // 有意不给 Message 加「副本」后缀：Message 就是弹窗/通知里念给用户的正文（不像组名是纯元数据），
     // 后缀会原样出现在提醒弹窗里。列表区分靠「插到原条目之后并选中」+ 用户随后改时间/文案。
-    protected override void OnDuplicating(Reminder clone) => clone.Id = Guid.NewGuid().ToString();
+    protected override void OnDuplicating(Reminder clone)
+    {
+        clone.Id = Guid.NewGuid().ToString();
+        if (clone.LibraryAction?.Snapshot is { } snapshot) snapshot.Id = Guid.NewGuid().ToString();
+    }
 
     public Reminder? SelectedReminder => Selected;
 }

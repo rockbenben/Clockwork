@@ -43,6 +43,15 @@ public class ThemesTests
         => Assert.Equal(expectDark, Themes.IsDark("system", systemPrefersLight));
 
     [Fact]
-    public void The_default_setting_is_dark()
-        => Assert.Equal("dark", Themes.Normalize(new AppSettings().Theme));
+    public void A_new_configuration_follows_windows_and_keeps_the_choice_when_saved()
+        => Assert.Equal("system", ConfigStore.DeepClone(RootConfig.Default()).Settings.Theme);
+
+    [Theory]
+    [InlineData("{}", "dark")]
+    [InlineData("""{"settings":{}}""", "dark")]
+    [InlineData("""{"settings":{"theme":"dark"}}""", "dark")]
+    [InlineData("""{"settings":{"theme":"light"}}""", "light")]
+    [InlineData("""{"settings":{"theme":"system"}}""", "system")]
+    public void Existing_configurations_keep_their_theme(string json, string expected)
+        => Assert.Equal(expected, System.Text.Json.JsonSerializer.Deserialize<RootConfig>(json, ConfigStore.JsonOptions)!.Settings.Theme);
 }

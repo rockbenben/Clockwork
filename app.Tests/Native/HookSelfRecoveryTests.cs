@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -63,30 +63,34 @@ public class HookSelfRecoveryTests
         using var hook = new MouseHook(0, () => { }, a => a(), modifierHeld: () => false);
         typeof(MouseHook).GetField("_callbackWindowMax", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(hook, 412u);
+        typeof(MouseHook).GetField("_oursWindowMax", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(hook, 37u);
         typeof(MouseHook).GetField("_replayWindowMax", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(hook, 87);
         typeof(MouseHook).GetField("_callbackMax", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(hook, 999u);
 
-        var (callback, replay) = hook.TakeCongestionPeaks();
+        var (callback, ours, replay) = hook.TakeCongestionPeaks();
         Assert.Equal(412, callback);
+        Assert.Equal(37, ours);
         Assert.Equal(87, replay);
-        Assert.Equal((0, 0), hook.TakeCongestionPeaks());
+        Assert.Equal((0, 0, 0), hook.TakeCongestionPeaks());
         Assert.Equal(999u, hook.CallbackMaxMs);
     }
 
-    // 自救重置 lifetime 账时，窗口峰值必须留给让路采样：超时的证据正是在这两个格里。
+    // 自救重置 lifetime 账时，窗口峰值必须留给让路采样：超时的证据正是在这几个格里。
     [Fact]
     public void Generation_reset_keeps_the_window_peaks_for_the_yield_sampler()
     {
         using var hook = new MouseHook(0, () => { }, a => a(), modifierHeld: () => false);
         var t = typeof(MouseHook);
         t.GetField("_callbackWindowMax", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hook, 412u);
+        t.GetField("_oursWindowMax", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hook, 37u);
         t.GetField("_replayWindowMax", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hook, 87);
         t.GetField("_callbackMax", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hook, 999u);
         t.GetMethod("ResetGenerationMetrics", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(hook, null);
 
-        Assert.Equal((412, 87), hook.TakeCongestionPeaks());
+        Assert.Equal((412, 37, 87), hook.TakeCongestionPeaks());
         Assert.Equal(0u, hook.CallbackMaxMs);
     }
 
@@ -208,8 +212,59 @@ public class HookSelfRecoveryTests
         var tray = Source("TrayIcon.cs");
         Assert.Contains("Gesture_YieldResume", tray);
         Assert.Contains("GestureYieldActive", tray);
-        var mgr = Source("Views", "GestureManagerWindow.xaml.cs");
+        var mgr = Source("Views", "ActionGesturesWindow.Drawing.cs");
         Assert.Contains("GestureWatchState.Yielding", mgr);
         Assert.Contains("Gesture_WatchYielding", mgr);
+    }
+
+    // **心跳不随代际归零。**
+    //
+    // 代际归零的动机是「lifetime 峰值要跟着新钩子归零，否则下一条日志会把上一代的账算到这一代头上」。
+    // 而心跳**不是峰值**：它是「上一次听到鼠标说话是什么时候」，跨代际照样成立——
+    // 旧钩子被摘掉、新钩子装上，中间那截空窗里我们确实没收到过事件，
+    // 但「上一次收到」这个事实不会因为换了句柄而消失。
+    //
+    // 清掉它的代价很具体：
+    //   · EverBeat 变假 → **看门狗自己瞎了**（HealMouseHookIfDead 第一行就挡掉这一代），
+    //     而这一代恰恰是刚从超时里救回来的、最需要有人接着看的那一个；
+    //   · SinceBeatMs 变成 never → 状态行报 **Deaf**（「装上了，却一次输入都没收到过」），
+    //     而那一档的文案是「重装治不了，去查权限/组策略」——真实成因却只是一次瞬时链堵。
+    [Fact]
+    public void The_heartbeat_survives_a_generation_reset()
+    {
+        using var hook = new MouseHook(0, () => { }, a => a(), modifierHeld: () => false);
+        var t = typeof(MouseHook);
+        t.GetField("_beat", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(hook, Environment.TickCount64);
+
+        Assert.True(hook.EverBeat);
+        Assert.NotEqual(long.MaxValue, hook.SinceBeatMs);
+
+        t.GetMethod("ResetGenerationMetrics", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(hook, null);
+
+        Assert.True(hook.EverBeat);                     // 「工作过」不因换句柄而消失
+        Assert.NotEqual(long.MaxValue, hook.SinceBeatMs);
+    }
+
+    // **让路中不摘钩。**
+    //
+    // 让路是「链堵了、我们退一步别抢右键」的降级状态；摘钩重装是**更重**的动作：
+    // 它在链正堵的时候换掉钩子，留下一截输入空窗，新钩子又排在链首、面对的是同一条堵着的链
+    // ——于是它多半再死一次。2026-11-01 16:14:56 让路刚进，16:14:58 就被一次自愈顶掉
+    // （日志里那一行正是 `gesture yield: exited reason=heal`）。
+    //
+    // 这不是把修复丢掉：让路最多 30 秒自己解除，那时心跳仍旧老着，下一拍看门狗照样会摘。
+    [Fact]
+    public void The_heal_does_not_tear_the_hook_down_while_yielding()
+    {
+        var coord = Source("Services", "GestureCoordinator.cs");
+        var body = BodyOf(coord, "private void HealMouseHookIfDead(bool movedInSample, long intervalMs)");
+
+        int guard = body.IndexOf("if (_yield.Active) return;", StringComparison.Ordinal);
+        Assert.True(guard >= 0, "让路中不该摘钩：守卫没了");
+
+        int dispose = body.IndexOf("DisposeMouseHook(\"heal\"", StringComparison.Ordinal);
+        Assert.True(dispose >= 0, "找不到摘钩点");
+        Assert.True(guard < dispose, "让路守卫必须落在摘钩之前");
     }
 }

@@ -125,9 +125,9 @@ public sealed class PortsVm
         ApplyFilter();
     }
 
-    // 端口 + 占用者 + 绑定地址。来源不用入签：它由命令行推出，而命令行对一个 PID 是不变的。
+    // 进程身份和扫描得出的来源一并入签，避免 PID 复用后保留旧行。
     public static string Signature(IEnumerable<PortEntry> items)
-        => string.Join(";", items.Select(e => $"{e.Port}:{string.Join(",", e.Owners.Select(o => o.Pid))}:{e.Address}"));
+        => string.Join(";", items.Select(e => $"{e.Port}:{string.Join(",", e.Owners.Select(o => $"{o.Pid}/{o.StartTimeUtcTicks}/{o.ProcessName}/{o.CommandLine}/{o.WorkingDir}/{o.IsProject}"))}:{e.Address}"));
 
     // 前端过滤的三档（从窄到宽）：只看项目服务 → 隐藏系统服务 → 显示全部端口。
     // 搜索是在当前那一档之上再筛而不是绕过它 —— 想看被挡掉的请改档位，那是个明确动作。

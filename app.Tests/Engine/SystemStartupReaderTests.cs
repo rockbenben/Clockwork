@@ -19,20 +19,7 @@ public class SystemStartupReaderTests
         Assert.Equal("ReadOnly", SystemStartupReader.SetItemEnabled(item, false));
     }
 
-    [Fact]
-    public void ToImportedStep_folder()
-    {
-        var s = SystemStartupReader.ToImportedStep(new SystemStartupItem { Type = "StartupFolder", Name = "X", Command = @"C:\x.lnk" });
-        Assert.Equal("app", s.Kind);
-        Assert.Equal(@"C:\x.lnk", s.Target);
-        Assert.Equal(2000, s.DelayMs);
-    }
 
-    [Fact]
-    public void ToImportedStep_registry_parses_cmdline()
-    {
-        var s = SystemStartupReader.ToImportedStep(new SystemStartupItem { Type = "Registry", Name = "Y", Command = "\"C:\\a b\\y.exe\" --f" });
-        Assert.Equal(@"C:\a b\y.exe", s.Target);
-        Assert.Equal("--f", s.Args);
-    }
+
+
 }

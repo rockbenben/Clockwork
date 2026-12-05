@@ -1,10 +1,10 @@
-using System.IO;
+﻿using System.IO;
 using Clockwork.Core;
 using Xunit;
 
 // 「看见线上文章、打开它的本地源文件」那条链路的纯函数部分。
 //
-// 映射逻辑刻意不碰 UIA / 剪贴板 / 进程——那部分在 Native.BrowserUrlReader 与 StepRunner 里，
+// 映射逻辑刻意不碰 UIA / 剪贴板 / 进程——那部分在原生读取器与动作宿主里，
 // 副作用全在那边。这张判定表能整张钉在这里，是因为它本来就是纯的：喂网址，出路径。
 //
 // 临时目录是真的建出来的：Exists 与 BadSourceRoot 两支判的就是文件系统的事实，
@@ -152,16 +152,16 @@ public class SiteMapTests : IDisposable
         Assert.Contains("posts", r.Path);
     }
 
-    // 规则里的正则写错了，只跳过那一条，不让整步炸掉。
+    // 坏规则必须指出配置中的位置，不能静默跳过后给出看似成功的映射。
     // 用户要的是「打开这一页」，不是「因为第 3 条规则少个括号所以什么也不发生」。
     [Fact]
-    public void A_broken_rule_is_skipped_rather_than_thrown()
+    public void A_broken_rule_reports_its_original_position()
     {
         var site = Blog;
         site.PathRules.Insert(0, new SitePathRule { Match = "([unclosed", Replace = "x" });
 
         var r = R(site, "https://newzone.top/posts/2024-03-01-blog_example.html");
-        Assert.True(r.Ok, r.Error.ToString());    // 后一条好规则仍然生效
+        Assert.False(r.Ok); Assert.Equal(SiteMapError.InvalidRule, r.Error); Assert.Equal(1, r.RuleIndex);
     }
 
     // hosts 大小写不敏感；手改 json 时把域名写成大写不该让站点整个失联。

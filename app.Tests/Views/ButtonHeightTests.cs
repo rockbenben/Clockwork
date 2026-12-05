@@ -41,10 +41,6 @@ public class ButtonHeightTests
         var settings = App("Views", "GestureSettingsWindow.xaml");
         Assert.Matches(@"<Button[^>]*Content=""\{loc:Loc Btn_Close\}""[^>]*MinHeight=""32""", settings);
 
-        var panel = App("Views", "PanelManagerWindow.xaml");
-        Assert.Matches(@"<Button[^>]*x:Name=""ResetUsageBtn""[^>]*MinHeight=""32""", panel);
-        Assert.Matches(@"<Button[^>]*x:Name=""CloseBtn""[^>]*MinHeight=""32""", panel);
-
         var quick = App("Views", "QuickPanelWindow.xaml");
         Assert.Matches(@"<Button[^>]*x:Name=""EmptyAction""[^>]*MinHeight=""30""", quick);
     }

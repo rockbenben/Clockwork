@@ -2,6 +2,7 @@ using System.Windows;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using Clockwork.Core;
 using Clockwork.I18n;
 using CheckBox = System.Windows.Controls.CheckBox;
@@ -14,6 +15,14 @@ internal static class EditorUi
 {
     public static void Vis(UIElement el, bool visible) => el.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 
+    internal static void ShowSavedFeedback(UIElement badge)
+    {
+        badge.Visibility = Visibility.Visible;
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timer.Tick += (_, _) => { timer.Stop(); badge.Visibility = Visibility.Collapsed; };
+        timer.Start();
+    }
+
     public static string ComboVal(ComboBox cb) => (cb.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
 
     /// <summary>填一个下拉，并挑中其中一项。</summary>
@@ -21,10 +30,7 @@ internal static class EditorUi
     /// <param name="fallback">挑不中时改挑哪一项。**不给就落回第一项**（枚举类下拉的合理兜底）。
     /// 给了就按它挑——「挑不中时该落回哪一项」是**设计**，不是项的顺序该管的事。
     ///
-    /// 为什么要这一格：Action 那一格是共用的，量纲随类型变（见 StepHelpers.DefaultActionFor）。
-    /// 一条「关掉窗口」的步骤改成「音量」时，音量那个下拉里没有「关掉窗口」这一项，
-    /// 落回第一项就成了「静音」——而「静音」是**第一项恰好排在前面**，不是谁定的。
-    /// 同一类型在「新建」与「换类型」两条路上起手不一样，就是这么来的。</param>
+    /// 调用方可指定合法默认值，避免调整选项顺序时悄悄改变起始行为。</param>
     public static void FillCombo(ComboBox cb, (string Label, string Val)[] items, string selected, string? fallback = null)
     {
         cb.Items.Clear();
@@ -43,6 +49,36 @@ internal static class EditorUi
         cb.SelectedIndex = items.Length > 0 ? sel : -1;
     }
 
+    /// <summary>长列表按既有分类显示，分类标题不占可选项，也不改变保存的 id。</summary>
+    public static void GroupChoices(ComboBox combo, Func<string, string> section)
+    {
+        var selected = combo.SelectedItem;
+        var items = combo.Items.OfType<ComboBoxItem>().ToList();
+        foreach (var item in items) item.Uid = section(item.Tag as string ?? "");
+        combo.Items.Clear();
+        var view = new System.Windows.Data.ListCollectionView(items);
+        view.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription("Uid"));
+        combo.ItemsSource = view;
+        combo.SelectedItem = selected;
+        combo.MaxDropDownHeight = 340;
+        combo.IsTextSearchEnabled = true;
+        System.Windows.Controls.TextSearch.SetTextPath(combo, "Content");
+        var heading = new FrameworkElementFactory(typeof(TextBlock));
+        heading.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Name"));
+        heading.SetValue(TextBlock.FontWeightProperty, FontWeights.SemiBold);
+        heading.SetValue(TextBlock.MarginProperty, new Thickness(8, 10, 8, 4));
+        combo.GroupStyle.Add(new GroupStyle { HeaderTemplate = new DataTemplate { VisualTree = heading } });
+        foreach (var item in items)
+        {
+            item.ToolTip = item.Content;
+            var text = new FrameworkElementFactory(typeof(TextBlock));
+            text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding());
+            text.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+            text.SetValue(TextBlock.MaxWidthProperty, Math.Max(200, combo.Width - 48));
+            item.ContentTemplate = new DataTemplate { VisualTree = text };
+        }
+    }
+
     /// <summary>动作组下拉。与普通 FillCombo 的区别只有一条，但很要命：
     /// **目标组已被删除时不静默改指**。FillCombo 找不到 selected 会落回第一项，
     /// 于是一条指向已删除组的步骤/提醒，只要被打开看一眼再保存，就会悄悄改成指向别的组
@@ -52,29 +88,6 @@ internal static class EditorUi
     /// 枚举类下拉不需要这一层——那种落回第一项是合理的规范化；这里落回的是**另一个对象**。</summary>
     /// <param name="withNone">是否提供「（无）」。提醒可以不绑组（有意义），
     /// 而 group 步骤不指向任何组只会在运行期报坏配置，故步骤编辑器不给这一项。</param>
-    public static void FillGroupCombo(ComboBox cb, IReadOnlyList<ActionGroup> groups, string selected, bool withNone)
-    {
-        var items = new List<(string Label, string Val)>();
-        if (withNone) items.Add((Strings.Get("Ed_Group_None"), ""));
-        items.AddRange(groups.Select(g => (g.Name, g.Id)));
-        if (!string.IsNullOrEmpty(selected) && !items.Any(i => i.Val == selected))
-            items.Insert(withNone ? 1 : 0, (Strings.Get("Ed_GroupMissing"), selected));
-        FillCombo(cb, items.ToArray(), selected);
-    }
-
-    /// <summary>启动清单条目下拉（面板语境的「引用启动项」）。与 FillGroupCombo 同一条命门：
-    /// **目标条目已被删除时不静默改指**——单列一项露出原 id，保存下来仍指向原来那个。
-    /// 不提供「（无）」：一条不指向任何条目的 step 步骤只会到运行期报坏配置（同 group 步骤的理由）。</summary>
-    public static void FillRefCombo(ComboBox cb, IReadOnlyList<LaunchStep> items, string selected)
-    {
-        var list = new List<(string Label, string Val)>();
-        list.AddRange(items.Select(s => (StepDisplay.StepListSummary(s), s.Id)));
-        if (!string.IsNullOrEmpty(selected) && !list.Any(i => i.Val == selected))
-            list.Insert(0, (Strings.Get("Ed_RefMissing"), selected));
-        FillCombo(cb, list.ToArray(), selected);
-    }
-
-    // 整数解析：解析失败或越界回退 fallback。
     public static int ParseOr(string? s, int fallback, int min = int.MinValue, int max = int.MaxValue)
         => int.TryParse((s ?? "").Trim(), out var n) && n >= min && n <= max ? n : fallback;
 
@@ -119,5 +132,32 @@ internal static class EditorUi
         var days = new List<int>();
         for (int i = 0; i < boxes.Length; i++) if (boxes[i].IsChecked == true) days.Add(i + 1);
         return days;
+    }
+
+    public static void OpenMenuAt(FrameworkElement? anchor, ContextMenu menu,
+                              PlacementMode placement = PlacementMode.MousePoint)
+    {
+        if (anchor != null)
+        {
+            menu.PlacementTarget = anchor;
+            menu.Placement = placement;
+        }
+        // 失焦即关：程序整体失去前台时把菜单收掉。
+        //
+        // **没有归属窗口的菜单收不到这件事**：PlacementTarget 为空时，那扇浮窗不属于任何窗口，
+        // 切到别的程序之后它就留在屏幕上不走（用户报的就是这个——快捷面板那颗「+」开的就是它）。
+        // 判据问 OS「现在谁在前台」（跟面板看门狗同一套），不用 WPF 的 Application.Deactivated
+        // 直接下判断：菜单弹出的那一瞬锚点窗口会失焦，而那一记失焦**不是**「程序没了前台」。
+        var app = System.Windows.Application.Current;
+        if (app != null)
+        {
+            EventHandler onDeactivated = (_, _) =>
+            {
+                if (menu.IsOpen && !Native.Win32.ForegroundIsOurs()) menu.IsOpen = false;
+            };
+            app.Deactivated += onDeactivated;
+            menu.Closed += (_, _) => app.Deactivated -= onDeactivated;
+        }
+        menu.IsOpen = true;
     }
 }

@@ -60,7 +60,15 @@ public class StringsTests
     // 表是手工挑的高频简化偏旁字（每个都有独立繁体写法），当前全文零命中；
     // 一次简转繁的复制粘贴就会撞上它。
     private const string SimplifiedOnly =
-        "启单页录动设选时显网关们这为于乐风区医几则华厂厅历参双变叶号吗员问图园圆墙声处备头夹夺奖实宠审写军农冲突净准凉爽凤击递";
+        "启单页录动设选时显网关们这为于乐风区医几则华厂厅历参双变叶号吗员问图园圆墙声处备头夹夺奖实宠审写军农冲净准凉凤击递";
+
+    // 词组不能整串放进字表：“冲突”的“突”和“凉爽”的“爽”在简繁中共用。
+    [Theory] [InlineData("衝突", "冲突")] [InlineData("涼爽", "凉爽")]
+    public void Shared_characters_allow_traditional_words_and_still_detect_the_simplified_counterparts(string traditional, string simplified)
+    {
+        Assert.DoesNotContain(traditional, ch => SimplifiedOnly.Contains(ch));
+        Assert.Contains(simplified, ch => SimplifiedOnly.Contains(ch));
+    }
 
     [Fact]
     public void ZhTw_carries_no_simplified_only_characters()
@@ -144,10 +152,7 @@ public class StringsTests
     [Fact]
     public void Display_helpers_localize_to_english() => WithCulture("en", () =>
     {
-        Assert.Equal("Launch App", StepDisplay.StepKindLabel("app"));
-        Assert.Equal("Volume 30%", StepDisplay.StepSummary(new LaunchStep { Kind = "volume", VolumeAction = "set", VolumeLevel = 30 }));
-        Assert.Equal("Close Window Weixin", StepDisplay.StepSummary(new LaunchStep { Kind = "window", WindowAction = "close", Process = "Weixin" }));
-        Assert.Equal("Mon–Fri", StepDisplay.DaysLabel(new List<int> { 1, 2, 3, 4, 5 }));
+        Assert.Equal("Mon–Fri", Weekdays.Label(new List<int> { 1, 2, 3, 4, 5 }));
         Assert.Equal("Every 3 days", ReminderDisplay.PeriodLabel(new Reminder { RecurType = "everyNDays", IntervalDays = 3 }));
         Assert.Equal("At login · before 8:00", ReminderDisplay.TimeLabel(new Reminder { Trigger = "startup", StartupHourMode = "before", StartupHour = 8 }));
         Assert.Equal("Scheduled Task", StartupLabels.TypeLabel("ScheduledTask"));

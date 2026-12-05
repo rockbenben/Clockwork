@@ -10,7 +10,7 @@ namespace Clockwork.Services;
 // 而是**禁止同一线程重入**（理由原文见 ScheduleUsageFlush/SaveUsage 处）。
 internal sealed class PanelUsageTracker
 {
-    // 键是 LaunchStep.Id，见 Core.PanelUsageStore。App 侧以属性别名交给面板管理器。
+    // 位置 ID 带有命名空间，同一动作的不同入口分别计数。
     internal readonly Dictionary<string, PanelUsageStore.TileUsage> _panelUsage = new();
     private readonly object _usageLock = new();
     private string _usagePath = "";
@@ -18,13 +18,17 @@ internal sealed class PanelUsageTracker
     private bool _panelUsageDirty;
 
     // 启动时载入 + 剪掉已删格子的墓碑键。都是「配置之外的运行态」，与提醒状态同一时机读盘。
-    public void LoadFrom(string usagePath, IEnumerable<string> liveStepIds)
+    public void LoadFrom(string usagePath, IEnumerable<string>? liveStepIds)
     {
         _usagePath = usagePath;
         foreach (var kv in PanelUsageStore.Load(_usagePath)) _panelUsage[kv.Key] = kv.Value;
         // 顺带清掉已经删掉的格子：不清的话那份文件只增不减，行数会比面板上实际的格子多。
-        // 只认 PanelPages——统计的是面板格子，主清单与动作组里的步骤不进这份统计。
-        var liveIds = liveStepIds;
+        // 调用方给出面板入口的全部活键；目录不可读时不猜测哪些位置已被删除。
+        PruneTo(liveStepIds ?? _panelUsage.Keys.ToList());
+    }
+
+    public void PruneTo(IEnumerable<string> liveIds)
+    {
         var pruned = Core.PanelUsageStore.PruneUnreferenced(_panelUsage, liveIds);
         if (pruned > 0)
         {
@@ -37,8 +41,8 @@ internal sealed class PanelUsageTracker
 
     // 面板格子被点一下：计数 + 排队落盘。点的是「格子」而不是「步骤跑没跑通」——
     // 被条件挡掉的点击同样是一次点击，问的始终是「我在用哪些格子」。
-    // 只从面板这一条路进来（BuildPanelPages 的唯一漏斗），手势与主清单不计。
-    // 返回 false = 这一格已禁用/被拒（不计数也不落盘），调用方连步骤都不跑。
+    // 面板在调用前检查位置有效且启用；其他触发入口不计。
+    // 返回 false 表示统计键无效，调用方不执行动作。
     public bool RecordClick(string stepId)
     {
         if (!PanelUsageStore.RecordClick(_panelUsage, stepId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())) return false;

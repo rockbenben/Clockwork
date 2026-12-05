@@ -6,7 +6,7 @@ namespace Clockwork.Native;
 
 // Win32 P/Invoke 封装。
 // 预编译后不再有运行时 csc / 受限令牌降级问题——原 Confirm-Win32Available 那套整体废弃。
-public static class Win32
+public static partial class Win32
 {
     public const uint WM_CLOSE = 0x0010;
     public const uint WM_KEYDOWN = 0x0100, WM_KEYUP = 0x0101;
@@ -18,6 +18,7 @@ public static class Win32
 
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc cb, IntPtr p);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);   // 复核「关闭」是否生效也要用
+    [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
@@ -101,7 +102,7 @@ public static class Win32
     // 而 TokenIntegrityLevel 给的是 TOKEN_MANDATORY_LABEL（里面是一个 SID 指针），必须拿缓冲区读。
     [DllImport("advapi32.dll", SetLastError = true)]
     private static extern bool GetTokenInformation(IntPtr tok, int cls, IntPtr info, uint len, out uint ret);
-    [DllImport("advapi32.dll")] private static extern byte GetSidSubAuthorityCount(IntPtr sid);
+    [DllImport("advapi32.dll")] private static extern IntPtr GetSidSubAuthorityCount(IntPtr sid);
     [DllImport("advapi32.dll")] private static extern IntPtr GetSidSubAuthority(IntPtr sid, uint idx);
 
     /// <summary>UIPI 会不会把一次注入丢掉：目标进程的完整性级别高于我们自己时，`SendInput` 被静默丢弃。</summary>
@@ -114,6 +115,11 @@ public static class Win32
     // 而它们恰恰几乎都是提权的，所以这一档猜「拦」也猜得对。
     internal static bool IntegrityBlocksInjection(uint selfRid, uint targetRid)
         => targetRid == 0 || targetRid > selfRid;
+    internal static bool SameOrLowerIntegrity(uint process)
+    {
+        try { return !IntegrityBlocksInjection(SelfIntegrityRid(), IntegrityRidOfProcess(process)); }
+        catch { return false; }
+    }
 
     /// <summary>此刻能不能把一次注入送进目标程序的输入队列——补发之前问的那一句。</summary>
     //
@@ -133,7 +139,7 @@ public static class Win32
             if (IsElevated()) return true;
             var fg = GetForegroundWindow();
             if (fg == IntPtr.Zero) return true;         // 没有前台窗：没有「更强的目标」，照平常走
-            uint pid = GetWindowThreadProcessId(fg, out _);
+            uint pid = WindowPid(fg);
             if (pid == 0 || pid == GetCurrentProcessId()) return true;
             return !IntegrityBlocksInjection(SelfIntegrityRid(), IntegrityRidOfProcess(pid));
         }
@@ -215,6 +221,13 @@ public static class Win32
         catch { return 0; }
     }
 
+    public static uint WindowPid(IntPtr window)
+    {
+        if (window == IntPtr.Zero) return 0;
+        GetWindowThreadProcessId(window, out uint pid);
+        return pid;
+    }
+
     // TOKEN_MANDATORY_LABEL 的最后一个子授权就是完整性 RID（0x1000 Low / 0x2000 Medium /
     // 0x3000 High / 0x4000 System）。失败一律答 0=读不到，绝不外抛：调用它的地方在钩子回调路径上。
     private static uint TokenIntegrityRid(IntPtr hProcess)
@@ -236,7 +249,7 @@ public static class Win32
             }
             IntPtr sid = Marshal.ReadIntPtr(buf);            // LABEL 结构体只有一个 SID 指针
             if (sid == IntPtr.Zero) return 0;
-            byte count = GetSidSubAuthorityCount(sid);
+            byte count = Marshal.ReadByte(GetSidSubAuthorityCount(sid));
             if (count == 0) return 0;
             return (uint)Marshal.ReadInt32(GetSidSubAuthority(sid, (uint)(count - 1)));
         }
@@ -255,6 +268,10 @@ public static class Win32
     public static (int X, int Y) CursorPos()
     {
         try { return GetCursorPos(out var p) ? (p.X, p.Y) : (0, 0); } catch { return (0, 0); }
+    }
+    internal static bool TryCursorPosition(out int x, out int y)
+    {
+        bool success = GetCursorPos(out var point); x = point.X; y = point.Y; return success;
     }
 
     /// <summary>主屏宽度（物理像素）。取不到时返回 0，调用方自己兜底。</summary>
@@ -613,6 +630,16 @@ public static class Win32
     /// <summary>剪贴板内容的版本号；每次有人写入就 +1。用来判断「刚才那次复制到底成没成」，
     /// 不必先清空再看有没有东西——清空是破坏性的，而复制失败时那一下就白破坏了。</summary>
     [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
+    [DllImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool OpenClipboard(IntPtr owner);
+    [DllImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool CloseClipboard();
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool IsClipboardFormatAvailable(uint format);
+    [DllImport("user32.dll", SetLastError = true)] public static extern IntPtr GetClipboardData(uint format);
+    [DllImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool AddClipboardFormatListener(IntPtr window);
+    [DllImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool RemoveClipboardFormatListener(IntPtr window);
+    [DllImport("kernel32.dll", SetLastError = true)] public static extern nuint GlobalSize(IntPtr memory);
+    [DllImport("kernel32.dll", SetLastError = true)] public static extern IntPtr GlobalLock(IntPtr memory);
+    [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool GlobalUnlock(IntPtr memory);
+    [DllImport("kernel32.dll")] public static extern uint GetACP();
 
     // 置顶用。HWND_TOPMOST/-1 与 HWND_NOTOPMOST/-2 是 SetWindowPos 的伪句柄，不是真窗口。
     public const int WS_EX_TOPMOST = 0x8;
@@ -731,6 +758,18 @@ public static class Win32
         var arr = list.ToArray();
         return SendInput((uint)arr.Length, arr, Marshal.SizeOf(typeof(INPUT)));
     }
+    internal static uint SendKeyBatch(ushort[] down, ushort[] up)
+    {
+        if (RefuseInjectionInTestHost()) return 0;
+        var inputs = down.Select(k => MakeKey(k, false)).Concat(up.Select(k => MakeKey(k, true))).ToArray();
+        return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
+    }
+    internal static uint ReleaseUnicodeText(string text)
+    {
+        if (RefuseInjectionInTestHost()) return 0;
+        var inputs = text.Select(ch => MakeUnicode(ch, true)).ToArray();
+        return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
+    }
 
     // 滚轮：修饰键按下 → 一格滚轮 → 修饰键逆序抬起，与 SendCombo 同样一次原子注入
     //（Ctrl+滚轮缩放靠的就是"滚的那一刻 Ctrl 确实按着"，拆成两次 SendInput 中间可能被别的输入插进来）。
@@ -748,6 +787,13 @@ public static class Win32
         for (int i = mods.Length - 1; i >= 0; i--) list.Add(MakeKey(mods[i], true));
         var arr = list.ToArray();
         return SendInput((uint)arr.Length, arr, Marshal.SizeOf(typeof(INPUT)));
+    }
+
+    internal static uint SendWheelDelta(int delta, bool horizontal)
+    {
+        if (RefuseInjectionInTestHost()) return 0;
+        var inputs = new[] { MakeMouse(horizontal ? MOUSEEVENTF_HWHEEL : MOUSEEVENTF_WHEEL, unchecked((uint)delta)) };
+        return SendInput(1, inputs, Marshal.SizeOf(typeof(INPUT)));
     }
 
     private static INPUT MakeMouse(uint flags, uint data = 0)
@@ -843,6 +889,20 @@ public static class Win32
         return SendInput((uint)arr.Length, arr, Marshal.SizeOf(typeof(INPUT)));
     }
 
+    internal static uint ReleaseMouseButton(int button) => SendMouseButtonState(button, false);
+
+    internal static uint SendMouseButtonState(int button, bool down)
+    {
+        if (RefuseInjectionInTestHost()) return 0;
+        (uint pressed, uint released, uint data) = button switch {
+            1 => (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, 0u), 2 => (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, 0u),
+            3 => (MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP, 0u), 4 => (MOUSEEVENTF_XDOWN, MOUSEEVENTF_XUP, XBUTTON1),
+            5 => (MOUSEEVENTF_XDOWN, MOUSEEVENTF_XUP, XBUTTON2), _ => throw new ArgumentOutOfRangeException(nameof(button)),
+        };
+        var inputs = new[] { MakeMouse(down ? pressed : released, data) };
+        return SendInput(1, inputs, Marshal.SizeOf(typeof(INPUT)));
+    }
+
     /// <summary>本程序自己注入的鼠标事件的签名，写在 dwExtraInfo 里。
     /// 低级鼠标钩子（<see cref="MouseHook"/>）靠它认出自己补发的那些事件并原样放行——
     /// 不认的话，「短按补发一次真中键」会被自己的钩子再吞一次，中键从此彻底点不出来。
@@ -882,11 +942,14 @@ public static class Win32
 
     // 部分注入的善后：给每个键补发抬起事件，防止修饰键被卡在按下态。
     public static void ReleaseKeys(ushort[] vks)
+        => ReleaseKeyEvents(vks);
+
+    internal static uint ReleaseKeyEvents(ushort[] vks)
     {
         var list = new List<INPUT>();
         foreach (var k in vks) list.Add(MakeKey(k, true));
         var arr = list.ToArray();
-        SendInput((uint)arr.Length, arr, Marshal.SizeOf(typeof(INPUT)));
+        return SendInput((uint)arr.Length, arr, Marshal.SizeOf(typeof(INPUT)));
     }
 
     /// <summary>只按下、不抬起一个键。**自查专用**：模拟「用户还按着 Ctrl」的那一刻。</summary>

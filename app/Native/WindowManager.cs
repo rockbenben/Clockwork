@@ -1,7 +1,6 @@
 ﻿using System.Threading;
 using Clockwork.Core;
 using Clockwork.I18n;
-using WinSendKeys = System.Windows.Forms.SendKeys;
 
 namespace Clockwork.Native;
 
@@ -105,7 +104,7 @@ public static class WindowManager
         //
         // **必须由一条有消息泵的线程来调。** ForceForeground 内部 AttachThreadInput 把调用线程的输入队列
         // 与前台线程共享，挂上之后 SetForegroundWindow 内部投递的同步消息（WM_ACTIVATE / WM_KILLFOCUS
-        // 等）需要调用线程 pump 消息才能消化。本方法被 StepRunner 从 Task.Run 后台线程调用，
+        // 等）需要调用线程 pump 消息才能消化。本方法可能在后台线程调用，
         // 那条线程没有消息泵——挂上后那些同步消息无人接收，整条 attach 链死结，前台线程跟着一起卡死，
         // DWM 重启才能解开（Raymond Chen 2008、Alois Kraus 2018 实证）。
         //
@@ -179,7 +178,7 @@ public static class WindowManager
                         // 热键与「发送按键」步骤走的是 KeyInput.SendKeyCombo → Win32.SendCombo，那条是修好的。
                         ModifierGuard.Release(stray);   // 还按着的修饰键：从这次注入里摘出去
                         if (literal) Win32.SendUnicodeText(sendKey);
-                        else WinSendKeys.SendWait(sequence);
+                        else ActionSendKeysNative.SendWait(sequence);
                         return true;
                     }
                 }
@@ -230,14 +229,16 @@ public static class WindowManager
     // 不是中途被抢来抢去的任何一个。
     //
     // ponytail: 一个静态字段，同时跑两个动作组会互相覆盖。做成 per-run 上下文要把它一路穿过
-    // StepRunner / ActionGroupRunner 的签名；等真有人同时跑两组、两组还都用了这一步再说。
-    private static IntPtr _foregroundBaseline;
+    // 已退役的旧执行器签名；等真有人同时跑两组、两组还都用了这一步再说。
+    private static readonly System.Threading.AsyncLocal<IntPtr> ForegroundBaseline = new();
+    private static IntPtr _foregroundBaseline { get => ForegroundBaseline.Value; set => ForegroundBaseline.Value = value; }
     // 这一次运行若是**手势**触发，起笔点所在的顶层窗口；非手势触发为 Zero。
     // 窗口管理类「当前窗口」优先打它（手势划在谁身上就动谁，而不是动前台那个窗——按下被钩子吞掉，
     // 在后台窗口上起笔时前台仍是另一个窗）。与 _foregroundBaseline 一样是 per-run 的静态记账，
     // 每次运行开始由 MarkRunBaseline 覆写，所以不会跨运行串味；同时跑两个手势仍会互相覆盖，
     // 同 _foregroundBaseline 那条 ponytail 取舍，不另做 per-run 上下文。
-    private static IntPtr _gestureOrigin;
+    private static readonly System.Threading.AsyncLocal<IntPtr> GestureOrigin = new();
+    private static IntPtr _gestureOrigin { get => GestureOrigin.Value; set => GestureOrigin.Value = value; }
 
     /// <summary>记下此刻的前台窗口，供之后的「恢复活动窗口」用。每次运行开始时在 UI 线程调一次。</summary>
     //
@@ -261,7 +262,7 @@ public static class WindowManager
     {
         var h = _foregroundBaseline;
         // 没有基准 = 触发那一刻前台就是 Clockwork 自己，或者压根没有前台窗口。
-        // 「没有可回去的地方」和「回去失败了」是两回事，措辞在 StepRunner 那边分开。
+        // 「没有可回去的地方」和「回去失败了」是两回事，调用方应分别处理。
         if (h == IntPtr.Zero || !Win32.IsWindowVisible(h)) return WindowOutcome.NoWindow;
         bool got = InjectionLock.Enter();
         try

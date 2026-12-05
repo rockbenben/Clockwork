@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using Clockwork.Core;
 using Clockwork.I18n;
@@ -57,11 +57,9 @@ public class FirstRunLanguageTests
                 ConfigStore.WriteFirstRun(path, code);
 
                 // WriteFirstRun 刚把文化设成了 code，所以这里的期望值就是那一门的译文。
-                string wantLabel = Strings.Get("Smp_Mute");
                 string wantMessage = Strings.Get("Smp_RemWater");
 
                 var cfg = ConfigStore.Read(path);
-                Assert.Equal(wantLabel, cfg.LaunchSteps[0].Label);
                 Assert.Equal(wantMessage, cfg.Reminders[0].Message);
             });
         }
@@ -127,8 +125,6 @@ public class FirstRunLanguageTests
             ConfigStore.WriteFirstRun(path, uiLanguage);
 
             var cfg = ConfigStore.Read(path);
-            Assert.Equal(Strings.InEnglish(() => Strings.Get("Smp_Mute")), cfg.LaunchSteps[0].Label);
-            Assert.DoesNotContain('开', cfg.LaunchSteps[0].Label);
             Assert.DoesNotContain('开', cfg.Reminders[0].Message);
         }
         finally
@@ -165,22 +161,16 @@ public class FirstRunLanguageTests
             // 示例文件是中文的，而中性 resx 正是中文源 —— 要比的就是那一门。
             Strings.ApplyCulture("zh-CN");
             using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
-            var launch = doc.RootElement.GetProperty("launchSteps");
-            string[] labelKeys = { "Smp_Mute", "Smp_OpenApp", "Smp_OpenSite", "Smp_OpenChat", "Smp_ShowDesktop" };
-            for (int i = 0; i < labelKeys.Length; i++)
-                Assert.Equal(Strings.Get(labelKeys[i]), launch[i].GetProperty("label").GetString());
-
+            _ = ConfigStore.Read(path, out var normalized, out var unreadable);
+            Assert.False(unreadable); Assert.False(normalized);
+            Assert.False(doc.RootElement.TryGetProperty("launchSteps", out _));
+            Assert.False(doc.RootElement.TryGetProperty("actionGroups", out _));
             var reminders = doc.RootElement.GetProperty("reminders");
             string[] messageKeys = { "Smp_RemWater", "Smp_RemWrapUp", "Smp_RemSleep", "Smp_RemBills" };
             for (int i = 0; i < messageKeys.Length; i++)
                 Assert.Equal(Strings.Get(messageKeys[i]), reminders[i].GetProperty("message").GetString());
 
-            // 预置的那两个动作组：名字也要是出厂那一份（模板的身份是 key，名字是 Tpl_* 的译文）。
-            var groups = doc.RootElement.GetProperty("actionGroups");
-            Assert.Equal(Strings.Get("Tpl_Away"), groups[0].GetProperty("name").GetString());
-            Assert.Equal(Strings.Get("Tpl_EndOfDay"), groups[1].GetProperty("name").GetString());
-            Assert.Equal(Strings.Get("Tpl_EndOfDayMsg"),
-                groups[1].GetProperty("steps")[0].GetProperty("message").GetString());
+
         }
         finally
         {

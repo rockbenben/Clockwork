@@ -107,38 +107,37 @@ public class HookSuspectsTests
 
     // ── 接线 ──
 
-    // 自愈那条路必须采这一格，且必须在**摘钩之前**采。摘钩之后才采的话，读到的仍然是同一份
-    // 进程列表（进程不会因为我们摘钩就退出），但这条断言要拦的不是读不到，而是**顺序被挪了**：
-    // 本文件既有的规矩是「摘钩前抄账」（见 HealMouseHookIfDead 里那几格 _prev*），
-    // 新加的一格跟着挪到摘钩之后，就会在将来某次「采到的其实是重装之后的状态」上咬人。
     [Fact]
-    public void The_heal_path_captures_the_census_before_disposing_the_hook()
+    public void The_heal_worker_captures_the_census_before_disposing_the_hook()
     {
         var app = Code(AppSource());
-        int heal = app.IndexOf("private void HealMouseHookIfDead");
-        Assert.True(heal >= 0, "找不到 HealMouseHookIfDead：这段守卫要跟着它走");
-        int capture = app.IndexOf("_prevSuspects = HookSuspects.Describe(", heal, StringComparison.Ordinal);
-        int dispose = app.IndexOf("DisposeMouseHook(\"heal\")", heal, StringComparison.Ordinal);
-        Assert.True(capture > heal, "自愈那条路没有采在场名单");
-        Assert.True(dispose > capture, "在场名单必须在摘钩之前采——「出事那一刻谁在跑」与「重装之后谁在跑」不是一回事");
+        int worker = app.IndexOf("_healTeardown = Task.Run", StringComparison.Ordinal);
+        int capture = app.IndexOf("suspects = HookSuspects.Describe(", worker, StringComparison.Ordinal);
+        int dispose = app.IndexOf("hook.Dispose()", worker, StringComparison.Ordinal);
+        Assert.True(worker >= 0 && capture > worker && dispose > capture);
+        Assert.Contains("suspects = teardown.GetAwaiter().GetResult();", app);
+        Assert.Contains("if (_prevSource == \"heal\") _prevSuspects = suspects;", app);
     }
 
-    // 两处记账点都要填，少一处那一路的日志就永远是 `suspects=-`：
-    // 手动「重新挂钩」那几下恰恰是用户排障时按的，最需要知道当时链上都有谁。
     [Fact]
-    public void Both_accounting_sites_capture_the_census()
+    public void Manual_rehook_still_captures_the_census()
     {
         var app = Code(AppSource());
-        Assert.Equal(2, app.Split("_prevSuspects = HookSuspects.Describe(").Length - 1);
+        Assert.Contains("_prevSuspects = HookSuspects.Describe(", app);
     }
 
     // 日志行真的把它写出来了，而且用的是 `suspects=` 这个名字——它是「候选」不是「元凶」，
     // 名字写错会让人把在场当成作案（理由见 Core.HookSuspects 的类注释）。
+    //
+    // **写出去的值经过 StickyCell**：这一格是**机器的属性**（在场的是哪几家工具），
+    // 只在用户启停了某个工具时才变，而每次事件都抄一遍是白抄（2026-11-01 那份日志里
+    // 50 行 × 69 字符，19 小时内一次没变过）。没变时那一格写 "same"，
+    // 变了才写全——省下的体积是日志被 128KB 上限砍前一半时能多留住的那段历史。
     [Fact]
     public void The_reinstall_line_carries_the_census()
     {
         var app = Code(AppSource());
-        Assert.Contains("$\"suspects={_prevSuspects ?? \"-\"}\"", app);
+        Assert.Contains("$\"suspects={_diag.StickyCell(_prevSuspects)}\"", app);
         Assert.Contains("_prevSuspects = null;", app);   // 只用一次，别污染下一条非自愈的记录
     }
 

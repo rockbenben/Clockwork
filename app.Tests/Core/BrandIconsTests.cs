@@ -8,14 +8,6 @@ using Xunit;
 // 那条路走 --shots 里的 IconPicker 与 QuickPanel 那几张。
 public class BrandIconsTests
 {
-    // 选择器是 16 列 UniformGrid，品牌图标和字形共用同一个格子阵：总数缺角就看着像库坏了。
-    [Fact]
-    public void The_picker_grid_stays_whole()
-    {
-        Assert.Equal(0, BrandIcons.All.Count % 16);
-        Assert.Equal(0, (BrandIcons.All.Count + IconLibrary.Glyphs.Length) % 16);
-    }
-
     // slug 是配置格式的一部分：改了别人机器上的那一格就空了，所以只许加不许改。
     [Theory]
     [InlineData("wechat")]

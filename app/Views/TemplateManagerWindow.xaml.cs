@@ -9,123 +9,287 @@ using Clockwork.I18n;
 
 namespace Clockwork.Views;
 
-// 动作组模板的管理界面（见 XAML 顶上的说明：模板此前只能「添加为新动作」，改不了模板本身）。
-//
-// 这一扇窗**只做决定，不做保存**：它把「用户想对哪个模板做什么」交回去，由 App 那头去
-// 真的开动作编辑器 / 真的写配置。理由与 MainWindow 那些列表一样——配置读写只有一处。
 public partial class TemplateManagerWindow : Window
 {
-    /// <summary>用户在模板管理器里点了什么。</summary>
-    public enum TemplateAction
-    {
-        None,        // 关掉了
-        Instantiate,  // 「添加为新动作」：把这份模板复制成一个普通动作
-        Edit,        // 「修改模板」：要改的是模板本身，存进 RootConfig.Templates
-        Reset,       // 「恢复默认」：删掉这份覆盖，回到内置的那份
-    }
-
-    /// <summary>一次选择的结果。</summary>
-    public sealed class Pick
-    {
-        public TemplateAction Action { get; init; } = TemplateAction.None;
-        public string Key { get; init; } = "";
-
-        /// <summary>该模板的一份全新副本（Instantiate / Edit 用）。</summary>
-        public ActionGroup? Group { get; init; }
-    }
-
     private readonly ObservableCollection<Row> _rows = new();
-    private readonly RootConfig _cfg;
+    private ActionLibraryDocument _draft;
+    private readonly Func<IReadOnlyList<Reminder>> _reminders;
+    private readonly Dictionary<string, ActionDefinition> _editedSources = new();
+    private readonly Action<ActionLibraryDocument>? _save;
+    private readonly Func<string, string?> _hotkeyError;
+    private readonly Func<ActionDefinition, ActionLibraryDocument, ActionDebugSession, ActionTraceSession, Task<ActionFlowResult>>? _debugRunner;
+    private readonly Func<ActionLibraryDocument, ActionDefinition, Action<ActionLibraryDocument, ActionLibraryDocument>, ActionLibraryWindow> _createActionEditor;
+    private readonly Func<ActionDefinition, ActionLibraryDocument, ActionTraceSession, Task<ActionFlowResult>>? _traceRunner;
+    internal string? LastCreatedActionId { get; private set; }
 
-    /// <summary>开一次管理器。返回 null 表示用户只是关掉了。</summary>
-    public static Pick? Show(Window? owner, RootConfig cfg)
+    public TemplateManagerWindow(ActionLibraryDocument document, string? selectedKey = null,
+        Action<ActionLibraryDocument>? save = null,
+        Func<ActionDefinition, ActionLibraryDocument, ActionDebugSession, ActionTraceSession, Task<ActionFlowResult>>? debugRunner = null,
+        Func<ActionLibraryDocument, ActionDefinition, Action<ActionLibraryDocument, ActionLibraryDocument>, ActionLibraryWindow>? createActionEditor = null, Func<string, string?>? hotkeyError = null,
+        Func<IReadOnlyList<Reminder>>? reminders = null,
+        Func<ActionDefinition, ActionLibraryDocument, ActionTraceSession, Task<ActionFlowResult>>? traceRunner = null)
     {
-        var dlg = new TemplateManagerWindow(cfg) { Owner = owner };
-        return dlg.ShowDialog() == true ? dlg._pick : null;
-    }
-
-    private Pick? _pick;
-
-    // 公开给 DevChecks 建变体用（--shots 要拍这一扇窗）。
-    public TemplateManagerWindow(RootConfig cfg)
-    {
+        _draft = ConfigStore.DeepClone(document);
+        _save = save;
+        _reminders = reminders ?? (() => []);
+        _hotkeyError = hotkeyError ?? (_ => null);
+        _debugRunner = debugRunner;
+        _traceRunner = traceRunner;
+        _createActionEditor = createActionEditor ?? ((draft, seed, stage) => new(draft, stage, _ => { }, _ => null,
+            runWithDebug: debugRunner, runWithTrace: traceRunner, seed: seed, staged: true));
         InitializeComponent();
         Native.DarkWindow.Apply(this);
-        WindowSizing.FitToWorkArea(this);
-        _cfg = cfg;
+        WindowSizing.FitToWorkArea(this, fitWidth: true);
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) =>
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+        }));
+        InputBindings.Add(new KeyBinding(ApplicationCommands.Find, Key.F, ModifierKeys.Control));
 
-        // 用户覆盖先算一遍：哪些模板被改过、按钮怎么亮，都取决于它。
-        // 这一份每次调用都现算而不缓存——「修改模板」写完配置后主流程会再开一次管理器。
-        foreach (var v in ActionGroupTemplates.Resolve(cfg)) _rows.Add(new Row(v));
-        List.ItemsSource = _rows;
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Save, (_, _) => Save_Click(this, new RoutedEventArgs())));
+        InputBindings.Add(new KeyBinding(ApplicationCommands.Save, Key.S, ModifierKeys.Control));
+
         List.SelectionChanged += (_, _) => SyncButtons();
-        if (_rows.Count > 0) List.SelectedIndex = 0;
-        SyncButtons();
+        RefreshRows(selectedKey);
+        Loaded += (_, _) => { if (List.SelectedItem is { } selected) List.ScrollIntoView(selected); };
     }
 
-    private Row? Selected => List.SelectedIndex >= 0 && List.SelectedIndex < _rows.Count ? _rows[List.SelectedIndex] : null;
+    private void RefreshRows(string? selectedKey)
+    {
+        _rows.Clear();
+        foreach (var template in ActionTemplates.Presets(_draft)) _rows.Add(new Row(template));
+        FilterRows(selectedKey);
+        if (selectedKey != null && Selected?.View.Key != selectedKey && SearchBox.Text.Length > 0)
+        {
+            SearchBox.Clear();
+            FilterRows(selectedKey);
+        }
+    }
+
+    private Row? Selected => List.SelectedItem as Row;
+
+    private void Search_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && SearchBox.Text.Length > 0)
+        {
+            SearchBox.Clear();
+            e.Handled = true;
+        }
+    }
+
+    private void Search_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (List == null || AddBtn == null) return;
+        FilterRows(Selected?.View.Key);
+    }
+
+    private void PersonalFilter_Changed(object sender, RoutedEventArgs e) => FilterRows(Selected?.View.Key);
+
+    private void List_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != Key.F2 || Selected == null) return;
+        e.Handled = true;
+        Edit_Click(sender, e);
+    }
+
+    private void FilterRows(string? selectedKey)
+    {
+        var candidates = _rows.Where(row => PersonalOnly.IsChecked != true || row.IsPersonal);
+        var rows = ActionSearch.Rank(candidates, SearchBox.Text, row => row.Name, row => row.SearchText);
+        List.ItemsSource = rows;
+        List.SelectedItem = rows.FirstOrDefault(row => row.View.Key == selectedKey) ?? rows.FirstOrDefault();
+        EmptyHint.Text = Strings.Get(string.IsNullOrWhiteSpace(SearchBox.Text) ? "TplMgr_Empty" : "Picker_NoMatch");
+        EmptyHint.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SyncButtons();
+    }
 
     private void SyncButtons()
     {
         var sel = Selected;
-        AddBtn.IsEnabled = EditBtn.IsEnabled = sel != null;
+        ReferencesBtn.IsEnabled = HotkeyBtn.IsEnabled = AddBtn.IsEnabled = EditBtn.IsEnabled = sel != null;
         // 「恢复默认」只在**确实被改过**时可点：没改过时它什么也不做，
         // 而一颗亮着的「恢复默认」会让用户以为还有什么东西没恢复干净。
-        ResetBtn.IsEnabled = sel is { Customized: true };
+        ResetBtn.Visibility = sel is { IsPersonal: false } ? Visibility.Visible : Visibility.Collapsed;
+        ResetBtn.IsEnabled = sel is { Customized: true, IsPersonal: false };
     }
 
-    // 每次取一份新副本：动作编辑器改的是工作副本，用户点「取消」时原模板不该被动过。
-    private ActionGroup? FreshCopy() => Selected is null ? null : ConfigStore.DeepClone(Selected.View.Group);
+    private void CreatePreset(object sender, RoutedEventArgs e)
+    {
+        void Add(ActionDefinition seed)
+        {
+            if (TemplateSettingsEditor.EditPreset(this, _draft, seed, _traceRunner) is not { } preset) return;
+            _draft.Templates.Add(preset);
+            RefreshRows(preset.Key);
+            MarkDirty();
+        }
+        var menu = new ContextMenu { FlowDirection = FlowDirection };
+        ActionCreationMenu.FillBuiltins(menu, Add);
+        menu.Items.Add(new Separator());
+        var workflow = new MenuItem { Header = Strings.Get("Flow_Title") };
+        workflow.Click += (_, _) => Add(new() { Name = Strings.Get("Builder_New"), Content = new ActionProgram() });
+        menu.Items.Add(workflow);
+        EditorUi.OpenMenuAt((FrameworkElement)sender, menu, System.Windows.Controls.Primitives.PlacementMode.Bottom);
+    }
+
+    private void Hotkey_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } row) return;
+        var editor = new ActionHotkeysWindow(_draft, _hotkeyError) { Owner = this, ShowActivated = ShowActivated };
+        editor.BindPrivate(ActionTemplateCall.Create(row.View));
+        if (editor.ShowDialog() != true) return;
+        _draft = editor.Document;
+        RefreshRows(row.View.Key);
+        MarkDirty();
+    }
 
     private void Add_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is null) return;
-        _pick = new Pick { Action = TemplateAction.Instantiate, Key = Selected.View.Key, Group = FreshCopy() };
-        DialogResult = true;
+        if (Selected is not { } row) return;
+        var seed = ActionTemplateCall.IndependentCopy(ActionTemplateCall.Create(row.View), _draft);
+        var editor = _createActionEditor(_draft, seed, (draft, _) =>
+        {
+            draft.Validate();
+            _draft = draft;
+        });
+        editor.Owner = this;
+        editor.ShowActivated = ShowActivated;
+        if (editor.ShowDialog() != true) return;
+        LastCreatedActionId = editor.ActionId;
+        RefreshRows(row.View.Key);
+        MarkDirty();
+    }
+
+    private void FindReferences(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } row) return;
+        var editors = new ActionReferenceEditors(() => _draft, draft => { _draft = draft; MarkDirty(); }, _reminders, _hotkeyError, staged: true);
+        new ActionReferencesWindow(row.Name, () => ActionTemplates.DescribeSettings(
+            new ActionReferenceIndex(_draft, _reminders()).ForTemplate(row.View.Key), new ActionTemplateCall { Key = row.View.Key }.Source(_draft)), editors)
+            { Owner = this, ShowActivated = ShowActivated }.ShowDialog();
+        RefreshRows(row.View.Key);
+    }
+
+    private bool CheckSettings(Window owner, string key, ActionDefinition before, ActionDefinition after,
+        Func<ActionLibraryDocument> draft, Action<ActionLibraryDocument> stage)
+    {
+        IReadOnlyList<ActionReference> Affected() => ActionTemplates.RemovedSettingReferences(key, before, after, draft(), _reminders());
+        if (Affected().Count == 0) return true;
+        var editors = new ActionReferenceEditors(draft, stage, _reminders, _hotkeyError, staged: true);
+        new ActionReferencesWindow(before.Name, Affected, editors, settings: true)
+            { Owner = owner, ShowActivated = owner.ShowActivated }.ShowDialog();
+        return Affected().Count == 0;
     }
 
     private void Edit_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is null) return;
-        _pick = new Pick { Action = TemplateAction.Edit, Key = Selected.View.Key, Group = FreshCopy() };
-        DialogResult = true;
+        if (Selected is not { } row) return;
+        // Editing the shared workflow must retain step identities used by existing bindings.
+        var source = _draft.Templates.FirstOrDefault(template => template.Key == row.View.Key)?.Definition
+            ?? new ActionTemplateCall { Key = row.View.Key }.Source(_draft);
+        var editing = _draft;
+        var editor = new ActionTemplateEditorWindow(source, editing, _debugRunner, _traceRunner)
+        {
+            Owner = this,
+            ShowActivated = ShowActivated,
+            Title = Strings.Get("TplMgr_Edit"),
+            CheckSettings = (owner, edited) => CheckSettings(owner, row.View.Key, source, edited, () => editing, draft => editing = draft)
+        };
+        if (editor.ShowDialog() != true) return;
+        _draft = editing;
+        _editedSources.TryAdd(row.View.Key, source);
+        _draft.Templates.RemoveAll(template => template.Key == row.View.Key);
+        _draft.Templates.Add(new() { Key = row.View.Key, Definition = editor.Definition });
+        RefreshRows(row.View.Key);
+        MarkDirty();
     }
 
-    private void List_DoubleClick(object sender, MouseButtonEventArgs e) => Add_Click(sender, e);
+    private void List_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == System.Windows.Input.MouseButton.Left && e.OriginalSource is DependencyObject source
+            && ItemsControl.ContainerFromElement(List, source) is ListBoxItem)
+            Add_Click(sender, e);
+    }
 
     private void Reset_Click(object sender, RoutedEventArgs e)
     {
         var sel = Selected;
-        if (sel is not { Customized: true }) return;
-        if (!BrandDialog.ConfirmDelete(this, sel.View.Group.Name)) return;
-        _pick = new Pick { Action = TemplateAction.Reset, Key = sel.View.Key };
-        DialogResult = true;
+        if (sel is not { Customized: true } || ActionTemplates.IsPersonal(sel.View.Key)) return;
+        var previous = _draft.Templates.Single(t => t.Key == sel.View.Key).Definition;
+        var editing = _draft;
+        try { if (!CheckSettings(this, sel.View.Key, previous, ActionTemplates.BuiltIn(sel.View.Key), () => editing, draft => editing = draft)) return; }
+        catch (Exception error) { BrandDialog.Warn(this, Title, error.Message); return; }
+        if (!BrandDialog.Confirm(this, Strings.Get("TplMgr_Reset"), Strings.Lf("Tpl_ResetConfirm", sel.Name),
+                ToastLevel.Warn, Strings.Get("TplMgr_Reset"), Strings.Get("Ed_Cancel"))) return;
+        _draft = editing;
+        _editedSources.TryAdd(sel.View.Key, previous);
+        _draft.Templates.RemoveAll(template => template.Key == sel.View.Key);
+        RefreshRows(sel.View.Key);
+        MarkDirty();
+    }
+
+    private void MarkDirty()
+    {
+        SaveButton.IsEnabled = _save != null;
+        AddBtn.IsDefault = !SaveButton.IsEnabled;
+        SaveButton.IsDefault = SaveButton.IsEnabled;
+        if (SaveButton.IsEnabled) SaveButton.Focus();
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        if (_save == null || !SaveButton.IsEnabled) return;
+        try
+        {
+            foreach (var (key, original) in _editedSources)
+            {
+                var current = _draft.Templates.FirstOrDefault(t => t.Key == key)?.Definition ?? ActionTemplates.BuiltIn(key);
+                if (!CheckSettings(this, key, original, current, () => _draft, draft => _draft = draft)) return;
+            }
+            _save(_draft);
+            DialogResult = true;
+        }
+        catch (Exception ex) { BrandDialog.Warn(this, Title, ex.Message); }
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 
     private sealed class Row
     {
-        public Row(ActionGroupTemplates.TemplateView view)
+        public Row(ActionTemplates.Template view)
         {
             View = view;
+            var definition = view.Definition;
+            var steps = definition.Content is ActionProgram program ? ActionReferenceIndex.Steps(program.Steps).ToArray() : [];
+            Desc = !string.IsNullOrWhiteSpace(definition.Description) ? definition.Description
+                : definition.Content is WindowOperation window ? Strings.Get(window.Operation == "sendkey" ? "Tpl_WindowKeys" : window.LabelKey)
+                : string.Join(" · ", steps.Select(step => Strings.Get(ActionModules.Get(step.Module).Label)).Distinct().Take(4));
+            if (definition.Content is BuiltinActionCall call)
+            {
+                Detail = Strings.Get("Builtin_Title") + " · " + BuiltinActions.Definition(call.Key).Name;
+                SearchText = Desc + " " + Detail;
+            }
+            else
+            {
+                Detail = Strings.Lf(Customized && !IsPersonal ? "TplMgr_DetailCustomized" : "TplMgr_Detail",
+                    definition.Content is WindowOperation ? 1 : steps.Length);
+                SearchText = Desc;
+            }
+
             // 与面板上那一格是同一个画法（IconVisual → PanelIcon），不是各画一遍再指望它们一致。
             var brush = (Brush)System.Windows.Application.Current.TryFindResource("BrushAccentText");
-            Icon = IconVisual.Make(PanelIcon.Resolve(view.Group.Icon, null), 17, brush);
+            Icon = IconVisual.Make(PanelIcon.Resolve(view.Definition), 17, brush);
         }
 
-        public ActionGroupTemplates.TemplateView View { get; }
+        public ActionTemplates.Template View { get; }
         public bool Customized => View.Customized;
-        public string Name => View.Group.Name;
-
-        /// <summary>图标元素（不是码位文本）。存的是码位，画出来才是它长得什么样。</summary>
+        public bool IsPersonal => ActionTemplates.IsPersonal(View.Key);
+        public string Name => View.Definition.Name;
+        public string Desc { get; }
+        public string Detail { get; }
+        public string SearchText { get; }
         public FrameworkElement Icon { get; }
-
-        /// <summary>副标题：几条步骤；被改过的那份多一句「已修改」。</summary>
-        public string Detail => View.Customized
-            ? Strings.Lf("TplMgr_DetailCustomized", View.Group.Steps.Count)
-            : Strings.Lf("TplMgr_Detail", View.Group.Steps.Count);
-
-        public string Badge => View.Customized ? Strings.Get("TplMgr_Badge") : "";
+        public string Badge => IsPersonal ? Strings.Get("Tpl_Personal")
+            : Customized && View.Definition.Content is BuiltinActionCall ? Strings.Get("TplMgr_Badge") : "";
     }
 }

@@ -1,309 +1,186 @@
 <Window x:Class="Clockwork.Views.QuickPanelWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:loc="clr-namespace:Clockwork.I18n"
+        xmlns:views="clr-namespace:Clockwork.Views"
         WindowStartupLocation="Manual" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize" SizeToContent="WidthAndHeight">
-    <!-- ════════ 快捷面板 ════════
-         设计定位：**机芯夹板**。整块面板是一片蓝钢夹板，动作格嵌在一个下沉的凹槽里，
-         底部一排自带操作留在夹板面上——凹槽里的东西会翻页，夹板上的东西永远不动。
-         这条分工本身就是信息：会动的是「你配的动作」，不动的是「随时够得着的开关」。
-
-         沿用 Theme.xaml 立下的规矩「安静的仪器，只在关键处发亮」：
-         全屏只允许强调色出现两处——当前页的那段刻度，和被指到 / 被聚焦的那一格。其余一律是钢。
-
-         翻页索引是本面板的签名件：一段擒纵刻度 = 一页，当前那段是强调色。
-         它同时**取代了数字页码**——一把显示位置的刻度尺已经把「第几页、共几页」说完了，
-         旁边再写一行 02/04 是同一件事说两遍（Theme.xaml 里那条「横着答在第几页」正是这个意思）。 -->
+        ShowInTaskbar="False" Topmost="True" AllowDrop="True" ResizeMode="NoResize" SizeToContent="WidthAndHeight" MaxWidth="920" MaxHeight="392">
     <Window.Resources>
-        <!-- 翻页时两个坑一起横移 10px。写成资源而不是给某个容器起名字：
-             切换条夹在两坑之间，若把位移挂在包住它们三个的那层容器上，切换条会跟着一起滑——
-             它是机壳上的刻度，不是页面的内容，滑动会让人以为它也换了一批。
-             同一个 TranslateTransform 实例挂在两个坑上（x:Shared 默认为真），一次动画两个坑同步。 -->
         <TranslateTransform x:Key="PageSlide"/>
-        <!-- 动作格样式（Tile）已提到 Theme.xaml：面板管理器要用同一份。
-             它原本在这里，于是管理器只能拿默认按钮凑合 —— 而默认样式带 Padding 7,7，
-             格子里两行文字的第二行被挤掉半截（实测「休眠（存盘…」被切在括号中间）。
-             这个窗口和管理器必须长得一样，那就不能有两份样式。 -->
-
-        <!-- 自带操作：**只有图标，没有文字**。这不是省地方，是要把两排东西分作两排：
-             凹槽里是堆叠的方格（你的动作，图标在上文字在下），夹板上是横排的窄条
-             （程序自己的开关，名字退到悬停提示），一眼就能分出两类东西，
-             不必靠一条分隔线去解释。 -->
-        <Style x:Key="RailButton" TargetType="Button">
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Margin" Value="1,0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{StaticResource BrushMuted}"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Style x:Key="PanelMenuStyle" TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
+            <Style.Resources>
+                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                    <Setter Property="Foreground" Value="{DynamicResource BrushPanelText}"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource BrushPanelHover}"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Style.Resources>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <Border x:Name="bd" Background="Transparent" CornerRadius="5" SnapsToDevicePixels="True"/>
-                            <Border x:Name="ring" CornerRadius="5" BorderBrush="{StaticResource BrushAccent}" BorderThickness="1.5"
-                                    Visibility="Collapsed" IsHitTestVisible="False" SnapsToDevicePixels="True"/>
-                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <!-- 悬停时文字提亮到纸白：窄条常态是钢灰（比方格更退后一层），
-                                 指到才升到与方格同一亮度，说明「现在这个才是你要按的」。 -->
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource BrushSteel}"/>
-                                <Setter Property="Foreground" Value="{StaticResource BrushPaper}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource BrushAccentTint}"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="ring" Property="Visibility" Value="Visible"/>
-                                <Setter Property="Foreground" Value="{StaticResource BrushPaper}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{DynamicResource BrushPanelSurface}" BorderBrush="{DynamicResource BrushPanelLine}"
+                                BorderThickness="1" CornerRadius="8" Padding="4">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                          CanContentScroll="True" Focusable="False">
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </ScrollViewer>
+                        </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
     </Window.Resources>
 
-    <!-- 夹板。外层 Margin 是留给投影的空间——AllowsTransparency 下投影画在窗口内部，
-         没有这圈余量就会被裁掉。 -->
-    <Border Background="{StaticResource BrushSlate}" BorderBrush="{StaticResource BrushLine}" BorderThickness="1"
-            CornerRadius="12" Margin="14" Padding="7,6,7,7">
+    <!-- Outer margin keeps the shadow inside the transparent window. -->
+    <Border Background="{DynamicResource BrushPanelSurface}" BorderBrush="{DynamicResource BrushPanelLine}" BorderThickness="1"
+            CornerRadius="10" Margin="14" UseLayoutRounding="True">
         <Border.Effect>
-            <DropShadowEffect Color="#0A0D12" BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.62"/>
+            <DropShadowEffect Color="#121517" BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.28"/>
         </Border.Effect>
-        <StackPanel>
-            <!-- ── 表圈：夹板刻字 · 页名 · 翻页刻度 · 退出方式 ──
-                 「怎么让它消失」必须一直写在脸上：这个窗口没有标题栏也没有关闭按钮，
-                 提示藏进 hover 的话，第一次见到它的人只能乱按。 -->
-            <Grid Margin="3,0,3,6">
-                <!-- 两侧 *、中间 Auto：中间那一栏的中心**就是面板的中心**。
-                     反过来（两侧 Auto）时，中栏的中心取决于左右各多宽——左边刻字是固定的，
-                     右边「Esc 关闭」却逐语言长短不一（德语长一倍），页名会被推得离中心忽远忽近。 -->
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <!-- 刻字而非标题：全大写、极小、最暗的一档。它的职责只是「认领这个面板是谁弹的」，
-                     不该和页名争注意力（热键误按时，知道是谁弹的比知道在第几页重要）。 -->
-                <TextBlock Grid.Column="0" HorizontalAlignment="Left" Text="CLOCKWORK"
-                           FontFamily="{StaticResource FontDisplay}" FontSize="{StaticResource FsNano}"
-                           Foreground="{StaticResource BrushFaint}" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis"/>
-                <!-- 页名：这一页叫什么，是表圈上唯一会变的东西，所以给它正中间。
-                     多页时才出现——单页时它只是把组名重复一遍，占着位置不说新东西。
-                     MaxWidth 封住：页名是用户起的，可以任意长，不封顶时它会把面板顶宽，
-                     而面板的宽度该由格子阵说了算。 -->
-                <!-- 页名 + 那把刻度挨在一起：它们答的是同一件事（「哪一页」）。
-                     刻度从前摆在腰上（两坑之间），那是它还答「第几屏」时的位置——
-                     现在它只答「哪一页」，摆在内容中间就成了一个插在动作里的指示器。
-                     腰于是回到它本来的身份：两坑之间露出的一道夹板。 -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
-                            HorizontalAlignment="Center">
-                    <TextBlock x:Name="PageTitle" VerticalAlignment="Center" MaxWidth="190"
-                               FontFamily="{StaticResource FontDisplay}" FontWeight="SemiBold" FontSize="{StaticResource FsMicro}"
-                               Foreground="{StaticResource BrushPaper}" TextAlignment="Center"
-                               TextTrimming="CharacterEllipsis" Margin="10,0" Visibility="Collapsed"/>
-                    <StackPanel x:Name="PageIndex" Orientation="Horizontal" VerticalAlignment="Center"
-                                Margin="2,0,0,0" Visibility="Collapsed"/>
-                </StackPanel>
-                <!-- 表圈右端：先是「加一格」「找东西」「管手势」「管面板」，最后才是「Esc 关闭」。
-                     顺序是有讲究的：**最角上那一格留给不可点的提示**。每一个窗口的右上角
-                     都住着关闭按钮，把一颗能点的按钮摆到那儿，冲着「关掉它」去点的手会打开管理器。
-                     那几颗退一格，角上仍是一句静止的话，误点就不存在了。
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="8,5,8,5">
+                <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource QuickPanelRailButton}"
+                        Margin="6,0,0,0" VerticalAlignment="Center" Click="ClosePanel"
+                        AutomationProperties.Name="{loc:Loc Btn_Close}" ToolTip="{loc:Loc Panel_Hint}">
+                    <ui:SymbolIcon Symbol="Dismiss24" FontSize="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"/>
+                </Button>
+                <Grid>
+                    <TextBlock x:Name="EmptyTitle" Text="{loc:Loc Settings_Panel}" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource BrushPanelText}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <Border x:Name="SearchField" Background="{DynamicResource BrushPanelChrome}"
+                            BorderThickness="1" CornerRadius="7" Padding="8,2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{DynamicResource BrushPanelLine}"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BrushPanelFocus}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <DockPanel>
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Search24" FontSize="16"
+                                           Foreground="{DynamicResource BrushPanelMuted}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SearchCount" DockPanel.Dock="Right" Visibility="Collapsed"
+                                       FontFamily="{StaticResource FontMono}" FontSize="{StaticResource FsNano}"
+                                       Foreground="{DynamicResource BrushPanelMuted}" Margin="6,0,2,0" VerticalAlignment="Center"/>
+                            <ui:TextBox x:Name="SearchBox" PlaceholderText="{loc:Loc Panel_Search}" ClearButtonEnabled="True"
+                                        AutomationProperties.Name="{loc:Loc Panel_Search}" BorderThickness="0"
+                                        Background="Transparent" Foreground="{DynamicResource BrushPanelText}"
+                                        SelectionBrush="{DynamicResource BrushPanelFocus}" FontSize="{StaticResource FsBody}" TextChanged="Search_Changed">
+                                <ui:TextBox.Resources>
+                                    <SolidColorBrush x:Key="TextControlBackground" Color="Transparent"/>
+                                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent"/>
+                                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent"/>
+                                    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="Transparent"/>
+                                    <SolidColorBrush x:Key="TextControlFocusedBorderBrush" Color="Transparent"/>
+                                    <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+                                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                                </ui:TextBox.Resources>
+                            </ui:TextBox>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </DockPanel>
 
-                     这几颗原来都在腰栏里（先是齿轮，搬走后放大镜又原样接管了那个位置）。
-                     毛病不是「谁站在那儿」，而是**那条缝本来就不该站人**：单页又没到搜索阈值时，
-                     腰栏里只剩孤零零一个字形卡在两块凹坑之间那道 24px 的缝里，读作一个掉在那儿的东西。
-                     一排居中的点读得出「刻度」，一个停在一端的字形读不出任何东西。
-                     控件全部收到这儿之后，腰上就只剩那道缝了。
-
-                     最前面那颗「+」是「往这一页加一格」。它**不进格子阵**：
-                     它曾经是格子阵末尾那个虚位格，而那占着一格的位置——一页装满时
-                     它就成了多出来的第 29 格，孤零零挂在下带第五行，3 + 4 的节奏当场散掉。
-                     挪到表圈右端之后它不占格子，位置也恒定：这一页放了多少东西，它都在同一个地方。 -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <!-- 加一格 / 找东西 / 管手势 / 管面板：这一排都是「面板自己」的入口，不是你配的动作。 -->
-                    <StackPanel x:Name="HeaderOps" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock x:Name="HintText" VerticalAlignment="Center"
-                               FontSize="{StaticResource FsNano}" Foreground="{StaticResource BrushFaint}" TextTrimming="CharacterEllipsis"/>
-                </StackPanel>
-            </Grid>
-
-            <!-- ── 分类栏：把页分成几叠，点着切 ──
-                 只在**存在两个以上分类**时出现（PanelLayout.Categories 一条都没有就返回空表）。
-                 没人填分类的面板就完全看不到它——多一条空栏比少一个功能糟。
-                 标签由代码建：分类是从页上涌现出来的，没有固定条目可以写死在 XAML 里。 -->
-            <!-- 通栏基线：选中项底下那条强调色短线，说的是「这一页与下面的内容是连着的」。
-                 没有基线可坐，它读起来只是一个被划了线的词。带页签的界面几乎都画这条线。 -->
-            <Border x:Name="TopTabRow" Margin="1,0,1,6" Visibility="Collapsed"
-                    BorderBrush="{StaticResource BrushLine}" BorderThickness="0,0,0,1">
-                <StackPanel x:Name="TopTabBar" Orientation="Horizontal"
-                            KeyboardNavigation.TabNavigation="Local"/>
-            </Border>
-
-            <!-- 内容区分两列：左边页签栏，右边凹槽。页签栏空着时那一列宽度为 0，
-                 版面与没有它时逐像素相同——这条是「默认不打扰」的底线。 -->
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- ── 页签栏：一页一条，只有页名 ──
-                     不画页图标：那儿绝大多数时候是同一个默认字形，一列重复的记号不带任何信息，
-                     还占着宽度、还让这条栏和顶栏（本来就只有名字）长得不一样。
-                     它回答的是「哪一页」；**表圈里那把刻度答的也是「哪一页」**——
-                     所以左栏在的时候刻度整个收起来（同一件事不摆两处），
-                     左栏不在时它顶上，挨着页名站在表圈中间。
-                     从前刻度在腰上（两坑之间），那时它答的是「第几屏」；位置与语义对得上，
-                     而它现在只答「哪一页」——摆在内容中间就成了一个插在动作之间的指示器。
-
-                     **左栏整体缩进 12px**：顶栏那一格正好落在左栏第一条的正上方，
-                     两条栏又长得几乎一样（都是一排名字），不缩进的话扫一眼就成了
-                     「同一个列表拆成两截」（用户实报：「横栏与竖栏看起来都是分类」）。
-                     缩进是**形状**上的层级线索，不靠字——面板上不摆「分类」「页」那样的说明词
-                     （那是管理器那种编辑窗口才摆得下的东西，面板每一像素都得留给格子）。
-                     那 12px 由代码给（ApplyRailIndent）：外边距不跟着书写方向自己翻，
-                     RTL 时它要换到另一边去。 -->
-                <ScrollViewer Grid.Column="0" x:Name="RailScroll" Visibility="Collapsed" MaxHeight="430"
-                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                              Focusable="False" Margin="0,0,6,0">
-                    <StackPanel x:Name="PageRail" KeyboardNavigation.TabNavigation="Local"/>
+            <Grid x:Name="GlobalBand" Grid.Row="1" Visibility="Collapsed" Margin="8,0,8,4">
+                <ScrollViewer x:Name="GlobalScroll" MaxHeight="140"
+                              HorizontalAlignment="Left" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False"
+                              AutomationProperties.Name="{loc:Loc Panel_Global}">
+                    <views:PanelSlotGrid x:Name="GlobalTiles" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                         Background="Transparent" AllowDrop="True"/>
                 </ScrollViewer>
-
-            <!-- ── 凹槽：动作格嵌在夹板里，比夹板更暗一档，读作铣出来的一块沉台 ──
-                 一页装不下时在页内纵向滚动（那是容量问题，不该变成第二页）。
-                 可见高度 = 设置里的「每屏行数」行（内部记作上带 + 下带两段），超出的往下滚；
-                 代码里还会按当前屏幕工作区再收一道（面板不能高过屏幕）。
-                 XAML 这个值只是拿不到屏幕信息时的兜底。 -->
-            <ScrollViewer Grid.Column="1" x:Name="Scroll" MaxHeight="430" VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                <!-- Contained：方向键在网格内部循环，不会跳到窗口外的什么地方去。
-                     翻页交给滚轮 / PageUp、PageDown / 点刻度——方向键留给格子间移动，
-                     两者抢同一组键的话，走到行尾到底是换行还是翻页就说不清了。 -->
-                <!-- ── 上下两截：**两个凹坑，中间露出夹板** ──
-                     不是一整块凹槽里画一条线。试过发丝线，也试过铣一道槽（槽底压暗 + 远壁受光），
-                     都不够：Ink 与更深一档只差八级灰，那道缝在眼里几乎不存在，一页七行仍读作一堵墙。
-                     真正把两截分开的是**两块面之间露出的那条底**——夹板本来就比凹坑亮一档，
-                     让它从两坑之间透出来，界就出来了，而且用的还是这套材料自己的语汇：
-                     一块夹板上铣两个坑，是这个界面从一开始就在讲的那件事。
-
-                     两条带没有语义差别，它们是**版面节奏**：一整块 7 行的方格阵读起来是一堵墙，
-                     切成 3 + 4 之后眼睛有了落点，找格子快得多（同键盘分区的道理）。
-                     行数在面板管理器的外观列里改，「上带行数」等于「每屏行数」即退回单条带（那时下面这个坑整个收起来）。
-                     两条带是**上限**不是预留：上带没填满时下带也收起来，
-                     只有三个动作的面板不会底下空出四行、看着像没加载完。
-
-                     而「一屏装得下几行」是外观列里那个「每屏行数」的意思：
-                     上带 topRows 行 + 下带 bottomRows 行 = 一屏；这一页还有别的格子，
-                     它们排在下面、在坑里往下滚——**不再被切成第二页**。
-                     以前按容量切页的时候，页名会被拆成「第 1 屏 / 第 2 屏」，
-                     而用户在配置里明明只写了一页。 -->
-                <StackPanel KeyboardNavigation.DirectionalNavigation="Contained">
-                    <!-- ── 搜索域 ──
-                         搜索一开始，它就是这个窗口的主角，所以它有自己的一条凹槽、占满整幅宽度，
-                         而不是挤在两坑之间那道 24px 的缝里（上一版就挤在那儿）。
-                         凹进去的是「可以往里放东西的」——这套材料里输入域本来就该长这样。
-
-                         左边放大镜说明这是什么，右边一个等宽读数说「命中 / 总数」。
-                         用等宽面是因为主题把 Cascadia Mono 专留给机器读数，而这正是一个读数；
-                         顺带数字变化时宽度不跳，输入框不会跟着抖。 -->
-                    <Border x:Name="SearchField" Visibility="Collapsed" Margin="0,0,0,6"
-                            Background="{StaticResource BrushInk}" BorderBrush="{StaticResource BrushLine}"
-                            BorderThickness="1" CornerRadius="8" Padding="9,0">
-                        <Grid Height="32">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="{StaticResource FsLead}"
-                                       Foreground="{StaticResource BrushFaint}" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                            <!-- 水印：WPF 的 TextBox 没有 placeholder，压一层字在后面；打了字就收起来。 -->
-                            <TextBlock Grid.Column="1" x:Name="SearchHint" VerticalAlignment="Center" FontSize="{StaticResource FsBody}"
-                                       Foreground="{StaticResource BrushFaint}" IsHitTestVisible="False"/>
-                            <TextBox Grid.Column="1" x:Name="SearchBox" BorderThickness="0" FontSize="{StaticResource FsBody}"
-                                     Background="Transparent" Foreground="{StaticResource BrushPaper}"
-                                     VerticalContentAlignment="Center" TextChanged="Search_Changed"/>
-                            <TextBlock Grid.Column="2" x:Name="SearchCount" FontFamily="{StaticResource FontMono}"
-                                       FontSize="{StaticResource FsNano}" Foreground="{StaticResource BrushFaint}"
-                                       VerticalAlignment="Center" Margin="9,0,0,0"/>
-                        </Grid>
-                    </Border>
-
-                    <Border Background="{StaticResource BrushInk}" BorderBrush="{StaticResource BrushLine}"
-                            BorderThickness="1" CornerRadius="8" Padding="3"
-                            RenderTransform="{StaticResource PageSlide}">
-                        <StackPanel>
-                            <UniformGrid x:Name="Tiles"/>
-                            <!-- 空状态的那句话**不能**放进 Tiles：UniformGrid 会把每一列都撑到
-                                 最宽子元素的宽度，一句不换行的话乘以四列，面板会拉成一条 1600px 的横带
-                                （实测就是这么宽的）。它本来也不是一个格子——格子阵里只该有格子。 -->
-                            <!-- 空态：一句话 + 一颗**真按钮**。
-                                 原来只有那句话，而它写着「在下面的『管理面板』里加一页」——
-                                 「下面」指的是一颗没有标注的齿轮，而「管理面板」这四个字
-                                 在屏幕上一处都不出现。空屏幕该是一次邀请，不是一条指路；
-                                 按钮上的字与句子里那个名字一字不差，点它就到。 -->
-                            <StackPanel x:Name="EmptyBlock" Visibility="Collapsed" Margin="10,14,10,14">
-                                <TextBlock x:Name="EmptyNote" TextWrapping="Wrap"
-                                           Foreground="{StaticResource BrushMuted}"/>
-                                <Button x:Name="EmptyAction" Visibility="Collapsed" HorizontalAlignment="Left"
-                                        Margin="0,12,0,0" MinWidth="96" MinHeight="30"
-                                        Style="{StaticResource PrimaryButton}"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- ── 腰：两坑之间露出的一道夹板 ──
-                         上面是这一页的上半截，下面是下半截，中间这条**没有控件**：
-                         它是版面的一部分（两坑之间的界），不是一条工具栏。
-
-                         **这儿从前放过那把刻度**（它现在在表圈里、紧挨页名）：
-                         刻度当年答的是「第几屏」，位置与语义对得上；
-                         现在它只答「哪一页」，摆在内容中间就成了一个插在动作之间的指示器——
-                         而「哪一页」这件事，表圈里本来就有人答（页名与刻度挨在一起）。
-
-                         面板自己的控件（加一格、找东西、管东西）因此全部收到表圈右端去了。
-
-                         Quicker 把这条叫腰栏，翻页指示与搜索都在那儿——分工借它，位置按本程序的实际情况定。
-                         它那把锁是用来冻结上下文自动切换的，而本面板是呼出的那一刻按前台程序算一次页、
-                         之后不再变，没有可冻结的东西，所以不抄那把锁——照搬一个理由不存在的控件，
-                         只会留下一颗按了没反应的按钮。 -->
-
-                    <!-- 单页时切换条整个收起来，这 6px 就是那道缝本身。 -->
-                    <Border x:Name="BandRule" Background="{StaticResource BrushInk}" BorderBrush="{StaticResource BrushLine}"
-                            BorderThickness="1" CornerRadius="8" Padding="3" Margin="0,6,0,0"
-                            RenderTransform="{StaticResource PageSlide}"
-                            Visibility="Collapsed">
-                        <UniformGrid x:Name="TilesBottom"/>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
             </Grid>
 
-            <!-- ── 夹板下沿：仪器自己的那排开关 ──
-                 只有图标，没有文字。这不是为了省地方，是为了**分清这两排东西是谁的**：
-                 凹坑里是你配的动作，每一格都写着你起的名字；夹板上是程序自己的开关，
-                 像机器面板上那几颗没有标注的按钮——认一次就记住，天天看见的东西不需要天天读一遍。
-                 名字退到悬停提示，与托盘菜单里对应的那几条一字不差，两处对得上。
-
-                 顺带解决了原来的毛病：几条带文字的窄条在中文下折成两行、德语三行，
-                 一排说明文字比它上面整页动作还占眼睛。
-
-                 UniformGrid(Rows=1) 而非 WrapPanel：只剩图标就不存在放不下的问题了，
-                 等分反倒把它们排成一条均匀的开关带，而不是挤在左边的一小撮。
-
-                 **那条线**：上面这段话（凹坑里是你的动作、夹板上是机器的开关）此前一个字都没画出来——
-                 底下就是四个字形直接坐在窗口底色上，与上面那堵格子阵之间只隔着 8px 空白，
-                 读起来像是同一批东西的最后一行。补一条发丝线，界就出来了，
-                 而且宽度与凹坑对齐（同一个 GridWidth），不铺满整幅——它是夹板的下沿，不是窗口的下沿。 -->
-            <Border x:Name="OpsPlate" BorderBrush="{StaticResource BrushLine}" BorderThickness="0,1,0,0"
-                    Margin="1,8,1,0" Padding="0,8,0,0">
-                <UniformGrid x:Name="Ops" Rows="1"/>
+            <Border x:Name="TopTabRow" Grid.Row="2" Margin="8,0,8,2" Visibility="Collapsed"
+                    BorderBrush="{DynamicResource BrushPanelLine}" BorderThickness="0,0,0,1">
+                <!-- Use the standard layout so overflow scrollbars sit below the navigation buttons. -->
+                <ScrollViewer x:Name="CategoryScroll" Style="{x:Null}" VerticalScrollBarVisibility="Disabled"
+                              HorizontalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel x:Name="TopTabBar" Orientation="Horizontal" KeyboardNavigation.TabNavigation="Local"/>
+                </ScrollViewer>
             </Border>
-        </StackPanel>
+
+            <Grid x:Name="GroupBar" Grid.Row="3" MinHeight="32" Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.ColumnSpan="3" Background="{DynamicResource BrushPanelChrome}"
+                        BorderBrush="{DynamicResource BrushPanelLine}" BorderThickness="0,1,0,1" Opacity="0.78" IsHitTestVisible="False"/>
+                <StackPanel x:Name="GroupNavigation" Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal" Margin="0,0,6,0"/>
+                <TextBlock x:Name="PageTitle" FontSize="13" VerticalAlignment="Center"
+                           Foreground="{DynamicResource BrushPanelMuted}" TextTrimming="CharacterEllipsis" Margin="10,5,6,5"/>
+                <Button x:Name="GroupSelector" Style="{StaticResource PanelGroupSelector}" Visibility="Collapsed"
+                        Foreground="{DynamicResource BrushPanelMuted}" HorizontalAlignment="Left" Margin="3,2,0,2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="GroupSelectorLabel" TextTrimming="CharacterEllipsis"
+                                   FlowDirection="LeftToRight" VerticalAlignment="Center"/>
+                        <ui:SymbolIcon x:Name="GroupSelectorChevron" Grid.Column="1" Symbol="ChevronDown24" FontSize="9" Margin="5,0,0,0"
+                                       Foreground="{DynamicResource BrushPanelMuted}" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <ui:SymbolIcon.Style>
+                                <Style TargetType="ui:SymbolIcon">
+                                    <Setter Property="Opacity" Value="0"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Value="True">
+                                            <Setter Property="Opacity" Value="0.7"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Value="True">
+                                            <Setter Property="Opacity" Value="1"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                    </Grid>
+                </Button>
+                <StackPanel x:Name="GroupDots" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                            IsHitTestVisible="False" Visibility="Collapsed"/>
+                <TextBlock x:Name="GroupPosition" Grid.Column="1" VerticalAlignment="Center" Visibility="Collapsed"
+                           FlowDirection="LeftToRight" Foreground="{DynamicResource BrushPanelMuted}" FontSize="{StaticResource FsMicro}"/>
+            </Grid>
+
+            <Grid x:Name="PanelBody" Grid.Row="4" Margin="8,0" ClipToBounds="True">
+                <ScrollViewer x:Name="Scroll" Height="240" MaxHeight="240" VerticalScrollBarVisibility="Auto"
+                              HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel HorizontalAlignment="Left" KeyboardNavigation.DirectionalNavigation="Contained" ClipToBounds="True">
+                        <views:PanelSlotGrid x:Name="Tiles" VerticalAlignment="Top" RenderTransform="{StaticResource PageSlide}"
+                                             Background="Transparent" AllowDrop="True"/>
+                        <StackPanel x:Name="EmptyBlock" Visibility="Collapsed" Margin="6,12,6,8">
+                            <TextBlock x:Name="EmptyNote" TextWrapping="Wrap" Foreground="{DynamicResource BrushPanelMuted}"/>
+                            <Button x:Name="EmptyAction" Visibility="Collapsed" HorizontalAlignment="Left"
+                                    Margin="0,10,0,0" MinHeight="30" Style="{StaticResource PanelGroupSelector}"
+                                    Background="{DynamicResource BrushPanelChrome}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Border x:Name="OpsPlate" Grid.Row="5" BorderBrush="{DynamicResource BrushPanelLine}" BorderThickness="0,1,0,0"
+                    Background="{DynamicResource BrushPanelChrome}" CornerRadius="0,0,9,9" Margin="0,5,0,0" Padding="8,2">
+                <DockPanel LastChildFill="False">
+                    <StackPanel x:Name="Ops" DockPanel.Dock="Left" Orientation="Horizontal"/>
+                    <StackPanel x:Name="PanelTools" DockPanel.Dock="Right" Orientation="Horizontal"/>
+                </DockPanel>
+            </Border>
+        </Grid>
     </Border>
 </Window>

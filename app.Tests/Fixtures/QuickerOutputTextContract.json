@@ -1,0 +1,127 @@
+{
+  "key": "sys:outputText",
+  "slug": "outputtext",
+  "legacySlug": "outputtext",
+  "ownsLegacyContent": true,
+  "name": "发送文本到窗口",
+  "description": "将文本输出到活动窗口中",
+  "category": "Basic",
+  "categoryName": "基础",
+  "stepType": "Action",
+  "helpLink": "https://docs.getquicker.net/v2/xaction/modules/outputtext",
+  "inputs": [
+    {
+      "key": "content",
+      "name": "内容",
+      "type": "Text",
+      "description": "要输出的内容",
+      "defaultValue": "",
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "method",
+      "name": "方法",
+      "type": "Enum",
+      "description": "发送内容使用的方法",
+      "defaultValue": "paste",
+      "required": true,
+      "variableMode": "Input",
+      "isControlField": true
+    },
+    {
+      "key": "delayBeforePaste",
+      "name": "粘贴前延时",
+      "type": "Integer",
+      "description": "毫秒数。写入剪贴板以后，等待指定的时间后再发送粘贴按键(Ctrl+V)",
+      "validForList": [
+        "paste"
+      ],
+      "condition": "仅：paste",
+      "defaultValue": "50",
+      "defaultValueRaw": 50,
+      "variableMode": "Input"
+    },
+    {
+      "key": "delayAfterPaste",
+      "name": "粘贴后延时",
+      "type": "Integer",
+      "description": "毫秒数。发送粘贴按键(Ctrl+V)之后等待的毫秒数",
+      "validForList": [
+        "paste"
+      ],
+      "condition": "仅：paste",
+      "defaultValue": "10",
+      "defaultValueRaw": 10,
+      "variableMode": "Input"
+    },
+    {
+      "key": "delayBetweenChar",
+      "name": "字符间延迟",
+      "type": "Integer",
+      "description": "模拟输入下一个字符之前等待的毫秒数。",
+      "validForList": [
+        "input"
+      ],
+      "condition": "仅：input",
+      "defaultValue": "0",
+      "defaultValueRaw": 0,
+      "variableMode": "Input"
+    },
+    {
+      "key": "appendReturn",
+      "name": "在末尾添加回车",
+      "type": "Boolean",
+      "description": "发送内容后，在末尾输入回车",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "hideInHistory",
+      "name": "从剪贴板历史中隐藏",
+      "type": "Boolean",
+      "description": "Win+v 是否允许看到本条历史",
+      "validForList": [
+        "paste"
+      ],
+      "condition": "仅：paste",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "stopIfFail",
+      "name": "失败后停止",
+      "type": "Boolean",
+      "description": "失败后是否停止动作",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "步骤是否成功",
+      "type": "Boolean",
+      "description": "步骤是否成功完成"
+    }
+  ],
+  "selections": {
+    "method": {
+      "name": "方法",
+      "items": [
+        {
+          "value": "input",
+          "name": "模拟输入"
+        },
+        {
+          "value": "paste",
+          "name": "复制到剪贴板后粘贴(Ctrl+V)"
+        }
+      ]
+    }
+  },
+  "sourceFileName": "catalog.json"
+}

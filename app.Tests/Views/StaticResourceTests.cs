@@ -8,8 +8,9 @@ using Xunit;
 // 写错一个键名，单元测试与窗口构造全程绿灯，直到用户在真机上打开那扇菜单/弹出层才炸。
 // 实测漏过一次：Theme.xaml 的全局 MenuItem 模板写成 FontCode（真名 FontMono），
 // 全量测试全绿，--smoke 真正弹出菜单时才 XamlParseException。
-// 这里做全仓库 XAML 的「引用键 ⊆ 定义键」静态对账；--smoke 继续负责实例化那另一半。
-public class StaticResourceTests
+// 这里做全仓库 XAML 的「引用键 ⊆ 定义键」静态对账，并解析实际导入的控件库资源；--smoke 继续负责实例化那另一半。
+[Collection("WPF")]
+public class StaticResourceTests(Clockwork.Views.WpfHost host)
 {
     private static string Root()
     {
@@ -42,6 +43,11 @@ public class StaticResourceTests
         }
 
         Assert.NotEmpty(defined);
+        var imported = refs.Where(r => !defined.Contains(r.Key)).Select(r => r.Key).Distinct().ToArray();
+        host.Invoke(() => {
+            foreach (var key in imported)
+                if (System.Windows.Application.Current.TryFindResource(key) != null) defined.Add(key);
+        });
         var missing = refs.Where(r => !defined.Contains(r.Key))
                           .Select(r => $"{r.Key} ({r.File})")
                           .Distinct()

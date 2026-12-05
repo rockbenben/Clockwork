@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Clockwork.Core;
 using Xunit;
@@ -90,7 +90,7 @@ public class PanelMetricsTests
     [Fact]
     public void A_row_is_a_tile_plus_the_gaps()
     {
-        Assert.Equal(78, PanelMetrics.RowHeight("normal", false));    // 76 + 2
+        Assert.Equal(72, PanelMetrics.RowHeight("normal", false));    // 70 + 2
         Assert.Equal(68, PanelMetrics.RowHeight("compact", false));   // 66 + 2
         Assert.Equal(60, PanelMetrics.RowHeight("normal", true));     // 58 + 2
     }
@@ -119,16 +119,16 @@ public class PanelMetricsTests
     // 这块屏放得下几行：工作区高度减去窗口自己的高度与两坑的边，再除以一行。
     //
     // 行数是**上限**，不是承诺——屏幕不够时面板会少显示几行（往下滚看得到）。
-    // 管理器把这句话如实说给用户（见 PanelManagerWindow.UpdateScreenRowsNote），
+    // 管理器把这句话如实说给用户（见 旧面板管理器.UpdateScreenRowsNote），
     // 所以这个算式与面板那侧必须是同一份（PanelMetrics.WindowChrome / BandChrome）。
     [Fact]
     public void Screen_rows_follow_the_work_area()
     {
-        // 最紧那一档（1366×768 @150%，可用高度 464）：(464-110-23)/78 = 4 行
+        // 最紧那一档（1366×768 @150%，可用高度 464）能完整放下 4 行。
         Assert.Equal(4, PanelMetrics.ScreenRows(464, "normal", false));
-        // 1080p @150%（可用高度约 693）：(693-110-23)/78 = 7 行
+        // 1080p @150%（可用高度约 693）能完整放下 7 行。
         Assert.Equal(7, PanelMetrics.ScreenRows(693, "normal", false));
-        // 紧凑档的行更矮（68 而非 78），同一块屏能多放一行
+        // 紧凑档在同一块屏能多放一行。
         Assert.Equal(8, PanelMetrics.ScreenRows(693, "compact", false));
     }
 

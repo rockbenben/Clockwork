@@ -67,7 +67,9 @@ public abstract class ListVm<TModel, TRow> : ListVmBase where TModel : class whe
     {
         // 选中项要从**行**上取，不能从 Models[SelectedIndex] 取：走到这儿时那份清单
         // 已经被外面改过了，同一个下标早就是别的东西——那正是这个方法要收拾的局面。
-        object? keep = SelectedIndex >= 0 && SelectedIndex < Rows.Count ? Rows[SelectedIndex].Model : null;
+        int oldIndex = SelectedIndex;
+        object? keep = oldIndex >= 0 && oldIndex < Rows.Count ? Rows[oldIndex].Model : null;
+        // 清空行会同步触发 DataGrid.SelectionChanged，先保留回退位置。
         Rows.Clear();
         int at = -1;
         for (int i = 0; i < Models.Count; i++)
@@ -75,7 +77,7 @@ public abstract class ListVm<TModel, TRow> : ListVmBase where TModel : class whe
             Rows.Add(_makeRow(Models[i]));
             if (keep != null && ReferenceEquals(Models[i], keep)) at = i;
         }
-        SelectedIndex = at >= 0 ? at : Math.Min(SelectedIndex, Rows.Count - 1);
+        SelectedIndex = at >= 0 ? at : Math.Min(oldIndex, Rows.Count - 1);
     }
 
     // 编辑后刷新选中行显示并存盘。
@@ -92,11 +94,19 @@ public abstract class ListVm<TModel, TRow> : ListVmBase where TModel : class whe
     // 避免一次操作写两次盘；默认 true 与本类其他改动方法同契约。
     public void RemoveWhere(Func<TModel, bool> pred, bool save = true)
     {
-        bool removed = false;
-        for (int i = Models.Count - 1; i >= 0; i--)
-            if (pred(Models[i])) { Models.RemoveAt(i); Rows.RemoveAt(i); removed = true; }
-        SelectedIndex = Math.Min(SelectedIndex, Rows.Count - 1);
-        if (removed && save) Save();
+        // CollectionChanged can synchronously move or clear the grid's selection.
+        int index = SelectedIndex;
+        int count = Models.Count;
+        for (int i = count - 1; i >= 0; i--)
+        {
+            if (!pred(Models[i])) continue;
+            if (i < index) index--;
+            Models.RemoveAt(i);
+            Rows.RemoveAt(i);
+        }
+        if (Models.Count == count) return;
+        SelectedIndex = Math.Min(index, Rows.Count - 1);
+        if (save) Save();
     }
 
     // 用编辑器返回的新模型替换选中项。id 处理交子类。
@@ -107,6 +117,8 @@ public abstract class ListVm<TModel, TRow> : ListVmBase where TModel : class whe
         OnReplacing(m, Models[i]);
         Models[i] = m;
         Rows[i] = _makeRow(m);
+        // Replacing the selected row synchronously clears the DataGrid selection.
+        SelectedIndex = i;
         Save();
     }
 

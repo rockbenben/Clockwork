@@ -72,6 +72,37 @@ public class UiStallWatchTests
             var one = Assert.Single(lines);
             Assert.Contains("stalled", one);
             Assert.Contains("4000ms", one);
+            Assert.Contains("window=500..4750", one);
+        }
+        finally { UiStallWatch.Stop(); }
+    }
+
+    // **每一拍都要取样，而且取样赶在报卡顿之前。**
+    //
+    // 卡顿行尾巴上的 gc2 / alloc 报的是「**这一次卡顿窗口内**的增量」，而那个窗口
+    // 只有靠每拍一张快照才量得出来：卡住期间计时器不走，于是解卡后第一拍与上一拍之间
+    // **就是**那一次卡顿。少了每拍取样，差值就跨到了下一次卡顿——于是
+    // 2026-11-01 16:15:28 那行会把「距上一次写行」的累计（605MB）报成「这 2.6 秒烧了 605MB」，
+    // 读日志的人会照着它去查一个根本没参与的人。
+    //
+    // 顺序也是承重的：取样必须在 context 之前，否则报出去的那一行用的是**旧**快照。
+    [Fact]
+    public void The_tick_hook_runs_on_every_tick_and_before_the_stall_is_reported()
+    {
+        var lines = new List<string>();
+        var order = new List<string>();
+        UiStallWatch.Start(lines.Add, nowMs: 0, uiThreadId: Environment.CurrentManagedThreadId,
+                           context: () => { order.Add("context"); return "x"; },
+                           tick: () => order.Add("tick"));
+        try
+        {
+            UiStallWatch.Tick(250, 250);      // 准时的一拍：也要取样
+            Assert.Equal(new[] { "tick" }, order);
+            order.Clear();
+
+            UiStallWatch.Tick(3000, 250);     // 下一拍迟到 2.75 秒 → 卡顿
+            Assert.Equal(new[] { "tick", "context" }, order);
+            Assert.Single(lines);
         }
         finally { UiStallWatch.Stop(); }
     }
@@ -205,7 +236,7 @@ public class UiStallWatchTests
     {
         var app = AppSource();
         int start = app.IndexOf("ApplyStallWatch(true)");
-        int trail = app.IndexOf("_trail ??= new Views.GestureTrailWindow()");
+        int trail = app.IndexOf("_trail ??= new Views.GestureTrailHost(");
         Assert.True(start >= 0, "GestureCoordinator.cs 里找不到 ApplyStallWatch(true)：卡顿仪表没接上");
         Assert.True(trail >= 0, "找不到笔迹窗的创建：这段守卫要跟着它走");
         Assert.True(start < trail, "卡顿仪表必须在笔迹窗建出来之前打开");
@@ -320,8 +351,9 @@ public class UiStallWatchTests
     }
 
     // **自愈那条路**是这次复现的核心：HealMouseHookIfDead 在 UI 线程上摘钩，而
-    // MouseHook.Dispose() 内部有两次 Join(1000)——钩子线程正卡在回调里时会双双等满，
-    // UI 线程卡满 2 秒。它此前完全没有计时，所以日志里只有一句没有名字的 stalled。
+    // MouseHook.Dispose() 要在 UI 线程上等钩子线程退出——钩子线程正卡在回调里时会等满，
+    // UI 线程跟着冻住。**预算是 200ms**（不是旧写法那两次 Join(1000) 的一秒两秒），
+    // 但此前完全没有计时，所以日志里只有一句没有名字的 stalled。
     [Fact]
     public void The_heal_path_times_its_hook_dispose()
     {
@@ -329,7 +361,7 @@ public class UiStallWatchTests
         int heal = app.IndexOf("private void HealMouseHookIfDead");
         Assert.True(heal >= 0, "找不到 HealMouseHookIfDead：这段守卫要跟着它走");
         var body = app.Substring(heal, 2600);
-        Assert.Contains("DisposeMouseHook(\"heal\")", body);
+        Assert.Contains("DisposeMouseHook(\"heal\"", body);
         Assert.DoesNotContain("_mouseHook.Dispose()", body);   // 裸摘钩 = 又变回没有名字的阻塞
     }
 
@@ -345,45 +377,35 @@ public class UiStallWatchTests
     public void Disposing_the_hook_is_always_timed_and_named()
     {
         var app = AppCode();
-        int helper = app.IndexOf("private void DisposeMouseHook(string why)");
-        Assert.True(helper >= 0, "找不到 DisposeMouseHook：摘钩又变回不计时了");
-        var body = app.Substring(helper, 700);
+        var body = MethodAt(app, "private void DisposeMouseHook(string why");
         Assert.Contains("UiStallWatch.Begin()", body);
-        Assert.Contains("UiStallWatch.End(\"hook-dispose:\" + why, t0)", body);
-        Assert.Contains("_mouseHook.Dispose()", body);          // 真正摘钩那一句得在包装里
+        Assert.Contains("UiStallWatch.End(\"hook-dispose:heal\", t0)", body);
+        Assert.Contains("UiStallWatch.End(\"hook-dispose:\" + why, start)", body);
+        Assert.Contains("hook.Dispose()", body);
         // 自愈 / 关掉 / 设置变了：三条各有各的字面量来路。
+        // 盯的是「来路字面量」而不是整句调用：heal 那条后面多了个参数
+        // （后面会跟一条带账的重装行，摘钩那行就不重复写了——见 HookDetachSourceTests）。
         foreach (var why in new[] { "heal", "off", "reapply" })
-            Assert.Contains($"DisposeMouseHook(\"{why}\")", app);
+            Assert.Contains($"DisposeMouseHook(\"{why}\"", app);
         // 手动与开机：同一条路，来路由调用方给（默认 manual，开机那条传 boot）。
-        Assert.Contains("DisposeMouseHook(source)", app);
+        Assert.Contains("DisposeMouseHook(source", app);
         Assert.Contains("RehookMouse(string source = \"manual\")", app);
         Assert.Contains("RehookMouse(\"boot\")", app);
     }
 
-    // 看门狗那一跳也要有名字：CursorWatchTick 里跑着摘钩 + 重装，
-    // 是 UI 线程上唯一一条能卡满 2 秒的路。
     [Fact]
-    public void The_cursor_watch_tick_is_timed()
+    public void Cursor_sampling_does_not_hold_up_congestion_checks()
     {
         var app = AppCode();
-        int tick = app.IndexOf("private void CursorWatchTick()");
-        Assert.True(tick >= 0, "找不到 CursorWatchTick：这段守卫要跟着它走");
-        var body = app.Substring(tick, 800);
-        Assert.Contains("CursorWatchTickCore()", body);
-        Assert.Contains("UiStallWatch.End(\"cursor-watch\", t0)", body);
-    }
-
-    // 笔迹那两跳也必须走带计时的包装，不能在构造 MouseHook 时内联 lambda：
-    // 那是 AllowsTransparency 的整屏分层窗，WPF 走软件渲染，每帧重合成 ≈14MB，
-    // 而钩子每个采样点都会让它重画一次（高刷鼠标一笔几百个点）。
-    [Fact]
-    public void The_trail_callbacks_are_timed()
-    {
-        var app = AppCode();
-        Assert.Contains("trailPoint: TrailPoint, trailEnd: TrailEnd", app);
-        Assert.DoesNotContain("trailPoint: (x, y, armed)", app);   // 内联 lambda = 绕过计时
-        foreach (var name in new[] { "\"trail-point\"", "\"trail-finish\"" })
-            Assert.Contains(name, app);
+        var tick = MethodAt(app, "private void CursorWatchTick()");
+        var sample = MethodAt(app, "private async Task SampleCursorAsync(");
+        Assert.True(tick.IndexOf("UpdateGestureYield(") < tick.IndexOf("if (_cursorSamplePending"));
+        Assert.Contains("await Task.Run", sample);
+        Assert.Contains("UiStallWatch.End(\"cursor-position\", t0)", sample);
+        Assert.Contains("UiStallWatch.End(\"cursor-probe-refresh\", t0)", sample);
+        Assert.Contains("ReferenceEquals(hook, _mouseHook)", sample);
+        Assert.Contains("ReferenceEquals(watch, _cursorWatch)", sample);
+        Assert.Contains("finally { _cursorSamplePending = false; }", sample);
     }
 
     // 面板构建那一段（问前台进程 → 建页 → 建动作格 → 建整扇窗）也要有名字。
@@ -400,7 +422,7 @@ public class UiStallWatchTests
         Assert.True(m >= 0, "找不到 TogglePanel：这段守卫要跟着它走");
         var body = app.Substring(m, 2600);
         int begin = body.IndexOf("Core.UiStallWatch.Begin()");
-        int foreground = body.IndexOf("Win32.ForegroundProcessName()");
+        int foreground = body.IndexOf("Win32.ProcessNameForWindow(InvocationTarget)");
         int build = body.IndexOf("new Views.QuickPanelWindow(");
         int end = body.IndexOf("Core.UiStallWatch.End(\"panel-build\", t0)");
         Assert.True(begin >= 0 && end >= 0, "TogglePanel 的建面板段没有计时");
@@ -412,6 +434,12 @@ public class UiStallWatchTests
 
     // 卡顿行要真的带上整机事实：前三格正是把「我们的代码」和「一次阻塞式 GC」分开的东西。
     // 少了它们，下一次复现还是只剩一句「卡了多久」。
+    //
+    // **而且那两格必须量「这一次卡顿窗口内」，不是「距上一次写行」。**
+    // 后者曾让 2026-11-01 16:15:28 那行报出 `alloc=+605MB gc2=+2`——看着像「这 2.6 秒烧了 605MB」，
+    // 实际量的是「距上一次卡顿行」的累计，可能长到一小时。于是那一行最关键的取证数字
+    // 指向的是一段毫不相干的历史：读日志的人会照着它去查一个根本没参与的人。
+    // 修法是每拍采一次快照（卡住期间计时器不走 → 两张快照之间**就是**卡顿窗口）。
     [Fact]
     public void The_stall_context_reports_gc_and_hook_liveness()
     {
@@ -419,10 +447,16 @@ public class UiStallWatchTests
         int ctx = app.IndexOf("private string StallContext()");
         Assert.True(ctx >= 0, "找不到 StallContext：卡顿行又只剩时长了");
         var body = MethodAt(app, "private string StallContext()");
-        Assert.Contains("GC.CollectionCount(2)", body);
-        Assert.Contains("GC.GetTotalAllocatedBytes", body);
+        // 差值只跨**这一拍窗口**：now 减 prev，而不是「now 减上一次写行时的基线」。
+        Assert.Contains("_stallGc2Now - _stallGc2Prev", body);
+        Assert.Contains("_stallAllocBytesNow - _stallAllocBytesPrev", body);
+        // 取样本身每拍都做（常数级读取），所以那两格量得到窗口内的增量。
+        var snap = MethodAt(app, "private void SnapshotStall()");
+        Assert.Contains("GC.CollectionCount(2)", snap);
+        Assert.Contains("GC.GetTotalAllocatedBytes", snap);
         Assert.Contains("SinceBeatMs", body);
         Assert.Contains("context: StallContext", app);   // 写了但没挂上去等于没写
+        Assert.Contains("tick: SnapshotStall", app);       // 快照不挂上去也等于没写
     }
 
     // 钩子回调本身也要有名字。它是唯一能把「钩子为什么沉默」分成两种病的东西：
@@ -484,36 +518,19 @@ public class UiStallWatchTests
         int ctx = app.IndexOf("private string StallContext()");
         Assert.True(ctx >= 0, "找不到 StallContext");
         var body = MethodAt(app, "private string StallContext()");
-        Assert.Contains("_trailUpSinceStall", body);            // 读的是锁存值
+        // 读的是**上一拍的锁存值**：它与 gc2/alloc 处在同一个窗口里。
+        Assert.Contains("_trailUpPrev", body);
         Assert.DoesNotContain("_trail.IsVisible", body);        // 而不是此刻的可见性
         // 语义变了就得换名字：旧名字 trail= 的含义是「此刻」，沿用会让读过旧日志的人以为可比。
         Assert.Contains("trailUp={trail}", body);
         Assert.DoesNotContain("trail={trail}", body);
-        // 锁存必须每写一行卡顿就清一次，否则一次手势会让之后每一行都报 up。
-        Assert.Contains("_trailUpSinceStall = false;", body);
-    }
-
-    // 锁存点必须落在**那句调用之前**：卡顿完全可能就发生在这句调用里面，
-    // 而卡顿行是解卡之后才写的——放到调用之后，这一笔开头的卡顿就漏掉了。
-    // 收笔那一路（TrailEnd）是「一笔确实把覆盖窗摆上过屏」最便宜的取证点，也得锁。
-    [Fact]
-    public void The_trail_latch_is_set_before_the_call_and_also_on_finish()
-    {
-        var app = AppCode();
-        int p = app.IndexOf("private void TrailPoint(int x, int y, bool armed, LaunchStep? hit)");
-        Assert.True(p >= 0, "找不到 TrailPoint");
-        var pointBody = app.Substring(p, 900);
-        int latch = pointBody.IndexOf("_trailUpSinceStall |= ");
-        int call = pointBody.IndexOf("_trail?.Point(");
-        Assert.True(latch >= 0, "TrailPoint 没有锁存覆盖窗可见性");
-        Assert.True(call > latch, "锁存必须在 _trail?.Point(...) **之前**，否则这一笔开头的卡顿会漏掉");
-
-        int e = app.IndexOf("private void TrailEnd()");
-        Assert.True(e >= 0, "找不到 TrailEnd");
-        var endBody = app.Substring(e, 600);
-        int endLatch = endBody.IndexOf("_trailUpSinceStall |= ");
-        int finish = endBody.IndexOf("_trail?.Finish(");
-        Assert.True(endLatch >= 0 && finish > endLatch, "TrailEnd 也要在收笔前锁一次");
+        // 锁存必须**每拍**翻一次页（而不是每写一行卡顿清一次）：
+        // 否则一次手势会让之后每一行都报 up，而它问的其实是「**这一拍**里窗亮过吗」。
+        var snap = MethodAt(app, "private void SnapshotStall()");
+        Assert.Contains("_trail?.TakeWasVisible()", snap);
+        var host = File.ReadAllText(Path.Combine(RepoRoot(), "app", "Views", "GestureTrailHost.cs"));
+        Assert.Contains("window.IsVisibleChanged", host);
+        Assert.Contains("Interlocked.Exchange(ref _wasVisible, 0)", host);
     }
 
     // 自愈/手动重钩那一行也要带上上一任钩子的上游延迟峰值。这一行是**事后**唯一能拿到
@@ -643,8 +660,8 @@ public class UiStallWatchTests
     public void The_config_write_retry_loop_is_timed()
     {
         var store = Code(ConfigStoreSource());
-        int m = store.IndexOf("private static bool WriteTextAtomic(");
-        Assert.True(m >= 0, "找不到 WriteTextAtomic");
+        int m = store.IndexOf("private static bool WriteAtomic(");
+        Assert.True(m >= 0, "找不到 WriteAtomic");
         var body = store.Substring(m, 2000);
         Assert.Contains("UiStallWatch.Begin()", body);
         // 名字要带上**第几次才成功**：attempt1 是常态，attempt3 就说明有人持着句柄。
@@ -663,7 +680,7 @@ public class UiStallWatchTests
         var app = AppCode();
         int save = app.IndexOf("public void SaveConfig()");
         Assert.True(save >= 0, "找不到 SaveConfig");
-        int core = app.IndexOf("private void SaveConfigCore()");
+        int core = app.IndexOf("private bool SaveConfigCore()");
         Assert.True(core > save, "找不到 SaveConfigCore");
         // 只取「壳」那一段：定长窗口会伸进 Core 的正文，于是 DoesNotContain 那条会被
         // Core 里本来就有的 _configSuperseded 判红 —— 看起来像守卫坏了，其实是我切错了。

@@ -19,7 +19,7 @@ namespace Clockwork.Views;
 // 这张表本身早该有界面；此前只是因为「看起来只有两列、控件化收益不大」就一直手改。
 //
 // 三条约定：
-//   · **工作副本**：进来先深拷贝，点「确定」才写回（与 GroupEditorWindow 同一套，取消不动原配置）。
+//   · **工作副本**：进来先深拷贝，点「确定」才写回，取消不动原配置。
 //   · **列表只读**：字段全在右边那一栏改，列表永远显示已存下来的值——
 //     否则改到一半还没失焦就切走，改动会跟着选中项一起丢。
 //   · **只补 null，不改写**用户写下的内容（域名不 Trim、不小写化），与 ConfigStore.Normalize 同一条底线。
@@ -43,7 +43,7 @@ public partial class SiteMapEditorWindow : Window
     {
         InitializeComponent();
         Native.DarkWindow.Apply(this);
-        WindowSizing.FitToWorkArea(this);
+        WindowSizing.FitToWorkArea(this, fitWidth: true);
 
         // 深拷贝一份改：取消不留下半截改动，RuleDel 之类也不会碰到真配置里的集合。
         _sites = ConfigStore.DeepClone(current ?? new List<SiteEntry>());

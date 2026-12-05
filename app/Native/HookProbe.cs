@@ -106,7 +106,7 @@ public sealed class HookProbe : IDisposable
     {
         IntPtr fg = Win32.ForegroundWindow();
         long now = Environment.TickCount64;
-        // 这两个字段只由 Refresh() 写，而它只从 UI 线程那一个计时器来 —— 普通字段即可。
+        // The cursor watchdog serializes refreshes before publishing each sample.
         if (fg == _lastForeground && now - _lastProbeAt < SnapshotMaxAgeMs) return;
         _lastForeground = fg;
         _lastProbeAt = now;
@@ -131,6 +131,7 @@ public sealed class HookProbe : IDisposable
         if (_thread != null) return;
         var t = new Thread(Run) { Name = "Clockwork.HookProbe", IsBackground = true };
         _thread = t;
+        Request(0);
         t.Start();
     }
 

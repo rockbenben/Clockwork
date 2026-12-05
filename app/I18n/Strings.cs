@@ -38,7 +38,7 @@ public static class Strings
     // 所以「不变文化」拿到的是中文，不是英文。英文在 Strings.en.resx 里，必须显式指名 en。
     //
     // 为什么是「临时换文化」而不是给 Get/Lf 加一个 culture 参数：需要英文的地方是
-    // StepDisplay.StepSummary 这类**层层调用 Strings.Get 的组合函数**，加参数得一路穿到底，
+    // ReminderDisplay.TimeLabel 这类**层层调用 Strings.Get 的组合函数**，加参数得一路穿到底，
     // 每个新写的分支都得记着传。CurrentUICulture 是线程局部的，作用域内只做纯字符串格式化，
     // 出了 finally 一定还原——换文化在这里是最小的那个改动，不是偷懒。
     public static T InEnglish<T>(Func<T> render)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -33,8 +33,27 @@ using Xunit;
 // ④ SiteMapEditor 把「上移 / 下移」拆到了两行
 //    四个按钮平铺在 WrapPanel 里，中文宽度下正好在两者之间折行。一对联动按钮被拆开，
 //    ↓下移孤零零落到第二行。
-public class RenderDefectRegressionTests
+[Collection("WPF")]
+public class RenderDefectRegressionTests(Clockwork.Views.WpfHost host)
 {
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void White_primary_button_labels_pass_contrast_in_every_active_state(string theme) => host.Invoke(() =>
+    {
+        var palette = new System.Windows.ResourceDictionary
+        {
+            Source = new Uri($"pack://application:,,,/Clockwork;component/Palette.{theme}.xaml")
+        };
+        foreach (string role in new[] { "Accent", "AccentHover", "AccentDeep" })
+        {
+            var color = (System.Windows.Media.Color)palette[role];
+            double luminance = 0.2126 * color.ScR + 0.7152 * color.ScG + 0.0722 * color.ScB;
+            double contrast = 1.05 / (luminance + 0.05);
+            Assert.True(contrast >= 4.5, $"{theme} {role}: white text contrast {contrast:F2}:1");
+        }
+    });
+
     private static string Root()
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);
@@ -56,29 +75,26 @@ public class RenderDefectRegressionTests
     // ① 空态提示必须显式落进内容那一行。
     // 写成「Hint 元素带 Grid.Row="1"」而不是「不要漏写」：漏写时的默认值是 0，
     // 而 0 恰恰是表头行——只有显式写出 1 才是对的。
-    [Fact]
-    public void The_variables_empty_hint_sits_in_the_content_row_not_the_header_row()
-    {
-        var xaml = Src("Views", "GroupEditorWindow.xaml");
-        var at = xaml.IndexOf("x:Name=\"VarsEmptyHint\"", StringComparison.Ordinal);
-        Assert.True(at >= 0, "找不到 VarsEmptyHint");
-        // 取这个元素自身的标签（到下一个 '>' 为止），别把后面兄弟节点一起吞进来。
-        var tag = xaml.Substring(at, xaml.IndexOf('>', at) - at);
-        Assert.Contains("Grid.Row=\"1\"", tag);
-    }
+
 
     // ② 折叠条标题必须显式左对齐。MaxWidth 与 Stretch 同时存在时 WPF 会居中，
     // 而这个标题的全部意义就是和左边的表单标签落在同一条左轨上。
     [Fact]
-    public void The_expander_header_stays_flush_left_under_a_max_width()
+    public void The_expander_header_stays_flush_left_under_a_max_width() => host.Invoke(() =>
     {
-        var theme = StripComments(Src("Theme.xaml"));
-        var at = theme.IndexOf("x:Name=\"hdr\"", StringComparison.Ordinal);
-        Assert.True(at >= 0, "Theme.xaml 里找不到折叠条标题那个 TextBlock");
-        var tag = theme.Substring(at, theme.IndexOf('>', at) - at);
-        Assert.Contains("MaxWidth=", tag);
-        Assert.Contains("HorizontalAlignment=\"Left\"", tag);
-    }
+        var editor = new Clockwork.Views.ReminderEditorWindow(new Clockwork.Core.Reminder()) { Width = 820, ShowActivated = false,
+            WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -10000, Top = -10000 };
+        try {
+            editor.Show(); editor.UpdateLayout();
+            var expander = (System.Windows.Controls.Expander)editor.FindName("AdvExp");
+            expander.BringIntoView(); editor.UpdateLayout();
+            var toggle = (System.Windows.Controls.Primitives.ToggleButton)expander.Template.FindName("ExpanderToggleButton", expander);
+            var header = (System.Windows.Controls.ContentPresenter)toggle.Template.FindName("ContentPresenter", toggle);
+            var position = header.TranslatePoint(new System.Windows.Point(), expander);
+            Assert.InRange(position.X, 0, 24);
+            Assert.True(header.ActualWidth <= expander.ActualWidth);
+        } finally { editor.Close(); }
+    });
 
     // ③ 品牌格子必须清掉默认 ContentTemplate。
     // 断言的形式是「凡是给 Button 赋了非字符串 Content 的方法，都必须同时清模板」，
@@ -131,6 +147,6 @@ public class RenderDefectRegressionTests
         var code = StripComments(Src("DevChecks.cs"));
         Assert.DoesNotContain(".First(g =>", code);
         Assert.DoesNotContain("ActionGroupTemplates.All().First", code);
-        Assert.Contains("ActionGroupTemplates.BuiltIn(", code);
+        Assert.Contains("ActionTemplates.BuiltIn(", code);
     }
 }

@@ -192,7 +192,7 @@ def lev(a, b, cap):
 
 
 BOLD = re.compile(r"\*\*([^*`\n]{4,40})\*\*")
-QUOTES = "「」『』“”\"'"
+QUOTES = "「」『』“”\"'«»"
 n5 = 0
 for f, lang in LANG_OF.items():
     f = f.replace("\\", "/")

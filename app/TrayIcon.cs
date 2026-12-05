@@ -6,7 +6,7 @@ using WinForms = System.Windows.Forms;
 namespace Clockwork;
 
 // 托盘图标与右键菜单。WPF 无原生托盘，用 WinForms NotifyIcon。
-// 菜单每次打开前重建：动作组增删 / 勿扰剩余时间 / 恢复项的出现与消失即时反映。
+// 菜单每次打开前重建：动作与托盘引用 / 勿扰剩余时间 / 恢复项的出现与消失即时反映。
 // 外观（暗色仪表盘：字形列 + 悬停强调色刻度 + 区段小标题）见 TrayMenuRenderer。
 public sealed class TrayIcon : IDisposable
 {
@@ -42,11 +42,24 @@ public sealed class TrayIcon : IDisposable
         _icon.DoubleClick += (s, e) => app.ShowMain();
     }
 
+    internal static void AddActionItems(WinForms.ContextMenuStrip menu, ActionLibraryDocument document, Action<string> run)
+    {
+        var actions = ActionTray.Actions(document);
+        if (actions.Count == 0) return;
+        menu.Items.Add(TrayMenu.Header(Strings.Get("Tab_Group")));
+        foreach (var action in actions) {
+            string id = action.Id;
+            menu.Items.Add(TrayMenu.Item(Strings.Lf("Tray_RunGroup", action.Name), PanelGlyph.ForKind(ActionLaunch.Kind(action.Content)), (_, _) => run(id)));
+        }
+    }
+
     /// <param name="forShots">截图用：把「修复」段的三项**强制摆出来**。
     /// 它们平时只在出问题时才出现（钩子被抢 / 让路中 / 鼠标键卡住），
     /// 而截图里看不到的那一段，就是最需要看的那一段。</param>
-    internal static void Rebuild(WinForms.ContextMenuStrip menu, App app, Action? syncTip = null, bool forShots = false)
+    internal static void Rebuild(WinForms.ContextMenuStrip menu, App app, Action? syncTip = null, bool forShots = false, ActionLibraryDocument? actionDocument = null)
     {
+        void AfterDismiss(Action command)
+            => app.Dispatcher.BeginInvoke(command, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         // 清空前先释放上一轮的项：TrayMenu.SubMenu 会实体化 DropDown（一个 ToolStripDropDownMenu，是 Control），
         // 展开过一次就持有窗口句柄——只 Items.Clear() 不 Dispose 的话每次开菜单都漏一批 USER 对象，
         // GC/终结器都收不回（每进程默认上限 10000，而本程序设计成常驻托盘数周）。
@@ -56,6 +69,17 @@ public sealed class TrayIcon : IDisposable
         DisposeItems(menu.Items);
         menu.Items.Clear();
         menu.Items.Add(TrayMenu.Item(Strings.Get("Tray_Show"), TrayGlyph.Window, (s, e) => app.ShowMain()));
+        // **托盘里唯一一条「造东西」的入口**，紧挨着「显示主窗」——它做的事比亮出主窗多一步：
+        // 直接把「新建定时任务」那个对话框拉起来（见 App.NewScheduledTask）。
+        //
+        // 为什么要有它：托盘此前**一件东西也造不出来**——菜单里全是「跑」「停」「暂停」「看日志」，
+        // 动作是对**已有的东西**的。而定时任务是本程序最大的一类活，
+        // 用户在别处忙着手上的事、忽然想起「每天九点该跑那条命令」时，手边最近的入口就是托盘；
+        // 那时让他先找到主窗、再翻到「定时任务」那一页、再点那颗「+ 新建」，是三步。
+        // 这一条把那三步收成一步。
+        //
+        // 字形用**秒表**（与「快速提醒」同一个）：定时任务就是「到点做一件事」。
+        menu.Items.Add(TrayMenu.Item(Strings.Get("Tray_NewReminder"), TrayGlyph.Timer, (s, e) => AfterDismiss(app.NewScheduledTask)));
         // 快捷面板也留一个菜单入口：热键可以被用户清空、也可能被别的程序占掉注册不上，
         // 那时功能不该跟着一起消失——菜单是它永远够得着的那条路。
         // 面板在光标处弹出，而此刻光标正好在托盘菜单上，于是它就出现在手边，位置反而正合适。
@@ -64,8 +88,6 @@ public sealed class TrayIcon : IDisposable
         // 留着一个点了什么都不发生的菜单项，比没有这一项更糟。
         //
         // 字形用**方格网**（与面板里「管理面板」同一个）：这一项开的就是那盘格子。
-        // 原来它挂的是「播放」——而「播放」在托盘里是「运行某个动作组」的意思，
-        // 同一个字形说两件事，扫菜单时那一列就没法读了。
         if (app.PanelEnabled)
             menu.Items.Add(TrayMenu.Item(Strings.Get("Tray_Panel"), TrayGlyph.Tiles, (s, e) => app.TogglePanel()));
         // ── 修复段 ──
@@ -91,27 +113,15 @@ public sealed class TrayIcon : IDisposable
         if (app.HasStuckMouseButton || forShots)
             menu.Items.Add(TrayMenu.Item(Strings.Get("Gesture_ReleaseStuck"), TrayGlyph.Mouse, (s, e) => app.ReleaseStuckMouseButtons()));
 
-        // 启动清单区（小标题复用「我的启动清单」标签页名，已多语言）
+        // 启动清单区（小标题复用「启动清单」标签页名，已多语言）
         menu.Items.Add(TrayMenu.Header(Strings.Get("Tab_Launch")));
         menu.Items.Add(TrayMenu.Item(Strings.Get("Tray_Rerun"), TrayGlyph.Rerun, (s, e) => app.RunLaunchAsync(false)));
         menu.Items.Add(TrayMenu.Item(Strings.Get("Tray_Stop"), TrayGlyph.Stop, (s, e) => app.RequestStop()));
         // Tray_LaunchWarn 的气泡文案让用户「右键托盘→查看上次启动日志」——菜单里必须真有这一项。
         menu.Items.Add(TrayMenu.Item(Strings.Get("Tray_ViewLog"), TrayGlyph.Log, (s, e) => app.OpenRunLog()));
 
-        // 动作组区——托盘触发入口（禁用的组置灰可见）。只列勾了「在托盘菜单显示」的组：
-        // 组一多菜单就被撑成长条，而多数组靠热键/提醒/被引用触发，不必占一行；没勾的仍可从主窗口「运行」跑。
-        // 有可显示的组才加小标题（否则留一个常年空着的标题）。
-        var groups = app.Groups.Where(g => g.ShowInTray != false).ToList();
-        if (groups.Count > 0)
-        {
-            menu.Items.Add(TrayMenu.Header(Strings.Get("Tab_Group")));
-            foreach (var g in groups)
-            {
-                var gg = g;
-                menu.Items.Add(TrayMenu.Item(Strings.Lf("Tray_RunGroup", g.Name), TrayGlyph.Run,
-                    (s, e) => app.RunGroupAsync(gg), enabled: g.Enabled));
-            }
-        }
+        // Let the notification-area menu finish restoring foreground before an action opens a dialog.
+        AddActionItems(menu, actionDocument ?? app.SavedActionCatalog, id => AfterDismiss(() => app.RunTrayAction(id)));
 
         // 提醒区——勿扰折成子菜单：1/2/4/8 小时加「到今天结束」共五行，而它们都是低频操作，摊平不值当（动作组段则保持扁平，
         // 「运行：某组」是托盘最高频的动作，不能埋进 hover）。生效期间追加「恢复提醒（剩 N 分钟）」。

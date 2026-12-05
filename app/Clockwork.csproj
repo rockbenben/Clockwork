@@ -7,8 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Clockwork</RootNamespace>
     <AssemblyName>Clockwork</AssemblyName>
+    <StartupObject>Clockwork.Program</StartupObject>
     <!-- 发布形态（RID / 自包含 / 单文件 / 压缩）放在 Properties\PublishProfiles\*.pubxml，
          不挂在这里：挂在 csproj 上，日常 dotnet build / dotnet run 也会走 RID 专属 + 单文件 +
          压缩的路径白白变慢；而且自包含的可执行工程不能被 app.Tests 引用（NETSDK1151），
@@ -21,7 +23,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- WFO0003 是 WinForms 分析器的意见：它要求改用 ApplicationHighDpiMode 属性而不是清单。
          那条建议只对「WinForms 应用」成立——它作用于 WinForms 自己生成的 Main 里的
-         Application.SetHighDpiMode。本程序是 WPF 应用（Main 由 WPF 生成），WinForms 只是被托盘图标
+         Application.SetHighDpiMode。本程序是 WPF 应用，WinForms 只是被托盘图标
          和剪贴板顺带引进来的；对 WPF 来说清单就是声明 DPI 感知的正规且唯一的途径。 -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <!-- 版本号不用手动维护：本地构建从最近的 git tag 取（见文件末尾的 VersionFromGitTag），
@@ -44,6 +46,29 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="NCalc.Core" Version="7.6.0" />
+    <PackageReference Include="TinyPinyin" Version="1.1.0" />
+    <PackageReference Include="MdXaml" Version="1.27.0" />
+    <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />
+    <!-- Use portable IL for runtime compilation across Windows architectures. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="TaskScheduler" Version="2.12.2" />
+    <EmbeddedResource Include="Resources\TaskScheduler.LICENSE.txt" LogicalName="Clockwork.TaskScheduler.LICENSE.txt" />
+    <EmbeddedResource Include="Resources\WpfDesktopStartup.LICENSE.txt" LogicalName="Clockwork.WpfDesktopStartup.LICENSE.txt" />
+    <EmbeddedResource Include="Resources\Wpf.Ui.LICENSE.txt" LogicalName="Clockwork.Wpf.Ui.LICENSE.txt" />
+    <EmbeddedResource Include="Resources\MdXaml.LICENSE.txt" LogicalName="Clockwork.MdXaml.LICENSE.txt" />
+    <EmbeddedResource Include="Resources\AvalonEdit.LICENSE.txt" LogicalName="Clockwork.AvalonEdit.LICENSE.txt" />
+    <EmbeddedResource Include="Resources\FontAwesome.Sharp.LICENSE.txt" LogicalName="Clockwork.FontAwesome.Sharp.LICENSE.txt" />
+    <EmbeddedResource Include="Resources\FontAwesome.Font.LICENSE.txt" LogicalName="Clockwork.FontAwesome.Font.LICENSE.txt" />
+    <EmbeddedResource Include="Resources\TinyPinyin.LICENSE.txt" LogicalName="Clockwork.TinyPinyin.License.txt" />
+    <EmbeddedResource Include="Resources\Newtonsoft.Json.LICENSE.txt" LogicalName="Clockwork.Newtonsoft.Json.License.txt" />
+    <EmbeddedResource Include="Resources\NAudio.LICENSE.txt" LogicalName="Clockwork.NAudio.License.txt" />
+    <EmbeddedResource Include="Resources\EarTrumpet.LICENSE.txt" LogicalName="Clockwork.EarTrumpet.License.txt" />
+    <EmbeddedResource Include="Resources\NCalc.LICENSE.txt" LogicalName="Clockwork.NCalc.License.txt" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
     <Resource Include="..\assets\logo.ico" Link="logo.ico" />
     <Resource Include="..\assets\logo-256.png" Link="logo-256.png" />   <!-- 高清 PNG：设置页大图标用，.ico 缩放会糊 -->
   </ItemGroup>
@@ -67,12 +92,10 @@
     tag，ci.yml 又不传 -p:Version，于是每次跑测试都稳定刷两条警告（wpftmp 工程各算一次）。
     退出码照样经 _GitTagExit 判断，逻辑不变，只是不再把常态当异常报。
   -->
-  <Target Name="VersionFromGitTag" BeforeTargets="GetAssemblyVersion"
-          Condition="'$(Version)' == '$(VersionFallback)'">
-    <Exec Command="git describe --tags --abbrev=0" ConsoleToMSBuild="true"
-          IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
-      <Output TaskParameter="ConsoleOutput" PropertyName="_GitTag"/>
-      <Output TaskParameter="ExitCode" PropertyName="_GitTagExit"/>
+  <Target Name="VersionFromGitTag" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '$(VersionFallback)'">
+    <Exec Command="git describe --tags --abbrev=0" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitTag" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitTagExit" />
     </Exec>
     <PropertyGroup Condition="'$(_GitTagExit)' == '0' AND $([System.Text.RegularExpressions.Regex]::IsMatch($(_GitTag), '^v?[0-9]+\.[0-9]+\.[0-9]+$'))">
       <Version>$(_GitTag.TrimStart('v'))</Version>

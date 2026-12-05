@@ -1,12 +1,10 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading;
-using Clockwork.Core;
-using Clockwork.I18n;
 
 namespace Clockwork.Engine;
 
-// 提醒/消息步骤的副作用：语音播报 + 「点是后」动作。
+// Shared reminder sound and speech delivery.
 public static class ReminderActions
 {
     // 语音播报走一个专属 STA 后台线程：SpVoice 在该线程创建并只在该线程使用，避免"一处线程建、
@@ -76,50 +74,6 @@ public static class ReminderActions
             if (leadInMs > 0) Thread.Sleep(leadInMs);   // 给前面那声提示音让出时间，见 Speak 的注释
             try { voice.Speak(text, 0); }   // 0 = SVSFDefault：同步，本线程逐条读完再取下一条
             catch { }
-        }
-    }
-
-    // 「点是后」：运行程序/打开文件（run，兼容旧 sound）、开网页（url）、运行动作组（group）。
-    // 失败经 warn 报一条托盘警示，不弹崩溃框——点了「是」却什么都没发生是最糟的反馈。
-    // warn：组引用悬空（被删/被禁用）时回调一条已本地化的提示——用户点了「是」却什么都没发生，不该零反馈。
-    public static void RunOnYes(OnYes? onYes, IReadOnlyList<ActionGroup> groups, Action<ActionGroup> runGroup, Action<string>? warn = null)
-    {
-        if (onYes == null) return;
-        try
-        {
-            var type = onYes.Type == "sound" ? "run" : onYes.Type;
-            switch (type)
-            {
-                case "run":
-                    // 规范化与解释器选择都走 LaunchTarget 那一份：同一个路径在「启动程序」步骤和
-                    // 提醒的「点是后」必须表现一致，两处各写一版迟早只修好一处。
-                    // pwsh 缺席时退回 powershell.exe 照常尝试；真起不来由方法末尾的 catch 报进 warn。
-                    var run = LaunchTarget.NormalizeTarget(onYes.Target);
-                    if (LaunchTarget.IsPowerShellScript(run))
-                        Process.Start(new ProcessStartInfo { FileName = LaunchTarget.PowerShellExeFor(run) ?? LaunchTarget.PowerShellExe, Arguments = LaunchTarget.PowerShellFileArgs(run), UseShellExecute = true });
-                    else
-                        Process.Start(new ProcessStartInfo { FileName = run, UseShellExecute = true });
-                    break;
-                case "url":
-                    // 和上面的 run 分支读的是同一个 Target 字段、同一个输入框，规范化口径也得一样，
-                    // 否则「粘进来末尾带个空格」在两个分支里表现不同。
-                    Process.Start(new ProcessStartInfo { FileName = LaunchTarget.NormalizeTarget(onYes.Target), UseShellExecute = true });
-                    break;
-                case "group":
-                    if (string.IsNullOrWhiteSpace(onYes.Target)) break;   // 从未选过组（下拉留在「（无）」）：不算悬空引用，不误报「组被删」
-                    var g = ActionGroupResolver.Resolve(groups, onYes.Target);
-                    if (g != null && g.Enabled) runGroup(g);
-                    else warn?.Invoke(Strings.Get(g == null ? "Warn_OnYesGroupMissing" : "Warn_OnYesGroupDisabled"));
-                    break;
-            }
-        }
-        catch (Exception ex)
-        {
-            // 报出去，不吞。这是提醒里最「用户刚刚亲手点过」的一步——点了「是」却什么都没发生
-            // （目标被移走、路径改了、脚本删了），无声就是最糟的反馈：用户会以为自己没点上。
-            // 组缺失/禁用两条路本来就在用这个 warn 通道，异常没理由是唯一的例外。
-            // 仍然不弹崩溃框（那正是原本吞异常想避免的），只出一条托盘警示。
-            warn?.Invoke(Strings.Lf("Warn_OnYesFailed", ex.Message));
         }
     }
 }

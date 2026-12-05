@@ -211,7 +211,7 @@ public class StallProbeWiringTests
         var raw = Src("app", "Native", "MouseHook.cs");
         var body = Body(raw, "private IntPtr CallbackCore");
         // 纯 user32 的命中测试还留着：WindowFromPoint 不碰别的进程的对象，留在回调里是安全的。
-        AssertWraps(body, "hook-window-at", "Win32.WindowAtPoint(data.X, data.Y)");
+        AssertWraps(body, "hook-window-at", "_windowAtPoint(data.X, data.Y)");
         // 要 OpenProcess 的那两句，一句都不许回到回调里。
         Assert.DoesNotContain("Win32.ProcessNameForWindow(", body);
         Assert.DoesNotContain("Win32.ProcessNameForPid(", body);
@@ -296,12 +296,12 @@ public class StallProbeWiringTests
     {
         AssertWraps(Body(Src("app", "Services", "GestureCoordinator.cs"), "public void ApplyMouseHook()"),
                     "ui-post", "Disp.BeginInvoke(a)");
-        AssertWraps(Body(Src("app", "Services", "GestureCoordinator.cs"), "private void DisposeMouseHook"),
-                    "hook-dispose:", "_mouseHook.Dispose()");
-        AssertWraps(Body(Src("app", "Services", "GestureCoordinator.cs"), "private void TrailPoint"),
-                    "trail-point", "_trail?.Point(x, y, armed, hit)");
-        AssertWraps(Body(Src("app", "Services", "GestureCoordinator.cs"), "private void TrailEnd"),
-                    "trail-finish", "_trail?.Finish()");
+        var dispose = Body(Src("app", "Services", "GestureCoordinator.cs"), "private void DisposeMouseHook");
+        Assert.Contains("_healTeardown = Task.Run", dispose);
+        AssertWraps(dispose, "hook-dispose:heal", "hook.Dispose()");
+        var trail = Src("app", "Views", "GestureTrailHost.cs");
+        AssertWraps(Body(trail, "public void Point("), "trail-point", "window.Point(");
+        AssertWraps(Body(trail, "public void Finish()"), "trail-finish", "window.Finish()");
     }
 
     // 回调里剩下的两处跨进程窗口查询也必须有名字。

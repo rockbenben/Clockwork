@@ -126,7 +126,7 @@ public class PanelIconTests
     [Fact]
     public void An_image_spec_always_carries_a_usable_fallback_glyph()
     {
-        Assert.All(StepDisplay.StepKinds, k =>
+        Assert.All(PanelGlyphTests.Kinds, k =>
         {
             var spec = PanelIcon.Resolve(@"D:\gone\missing.png", k);
             Assert.False(string.IsNullOrWhiteSpace(spec.Fallback), $"{k} 的回退字形是空的");

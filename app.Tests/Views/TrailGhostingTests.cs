@@ -29,7 +29,7 @@ public class TrailGhostingTests
     /// <summary>
     /// 文件里第一次造出全屏笔迹覆盖窗的位置；没有则 -1。
     /// <para>
-    /// 两种写法都要认：Services/GestureCoordinator.cs 写的是限定名
+    /// 限定名和短名都要认，分别匹配
     /// <c>new Views.GestureTrailWindow()</c>，而 app/DevChecks.cs 因为 using 了 Clockwork.Views
     /// 写的是短名 <c>new GestureTrailWindow()</c>。只认一种的话，另一处就会「找不到」——
     /// 而「找不到」在这类守卫里是最危险的结论：它看起来像通过。
@@ -46,12 +46,12 @@ public class TrailGhostingTests
     [Fact]
     public void The_switch_is_flipped_before_the_trail_window_exists()
     {
-        var app = AppSource("Services", "GestureCoordinator.cs");
-        int flip = app.IndexOf("Win32.DisableWindowGhosting()");
-        int trail = app.IndexOf("_trail ??= new Views.GestureTrailWindow()");
-        Assert.True(flip >= 0, "GestureCoordinator.cs 里找不到 Win32.DisableWindowGhosting()：全屏笔迹窗的幽灵化没关");
-        Assert.True(trail >= 0, "GestureCoordinator.cs 里找不到笔迹窗的创建：这段守卫要跟着它走");
-        Assert.True(flip < trail, "幽灵化必须在笔迹窗建出来之前就关掉");
+        var coordinator = AppSource("Services", "GestureCoordinator.cs");
+        Assert.Contains("new Views.GestureTrailHost(", coordinator);
+        var overlay = AppSource("Views", "GestureTrailHost.cs");
+        int flip = overlay.IndexOf("Win32.DisableWindowGhosting()");
+        int trail = TrailWindowSite(overlay);
+        Assert.True(flip >= 0 && trail > flip, "幽灵化必须在笔迹窗建出来之前就关掉");
     }
 
     // **开发期那条路也得关。**

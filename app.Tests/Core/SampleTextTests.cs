@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using Clockwork.Core;
 using Clockwork.I18n;
@@ -50,23 +50,17 @@ public class SampleTextTests
     {
         try
         {
-            // 先在中文下造一份出厂配置（示例、示例提醒、预置动作组都在里面）。
+            // 先在中文下造一份出厂配置（仅提醒仍保留出厂文本）。
             UseCulture("zh-CN");
             var cfg = RootConfig.Default();
-            string zhLabel = cfg.LaunchSteps[1].Label;
             string zhMessage = cfg.Reminders[0].Message;
-            string zhGroup = cfg.ActionGroups[0].Name;
 
             // 换语言：界面变英文，配置还留在中文。
             UseCulture("en");
             Assert.True(SampleText.Relocalize(cfg));
 
-            Assert.Equal(Strings.Get("Smp_OpenApp"), cfg.LaunchSteps[1].Label);
             Assert.Equal(Strings.Get("Smp_RemWater"), cfg.Reminders[0].Message);
-            Assert.Equal(Strings.Get("Tpl_Away"), cfg.ActionGroups[0].Name);
-            Assert.NotEqual(zhLabel, cfg.LaunchSteps[1].Label);
             Assert.NotEqual(zhMessage, cfg.Reminders[0].Message);
-            Assert.NotEqual(zhGroup, cfg.ActionGroups[0].Name);
         }
         finally { Restore(); }
     }
@@ -79,16 +73,12 @@ public class SampleTextTests
         {
             UseCulture("zh-CN");
             var cfg = RootConfig.Default();
-            cfg.LaunchSteps[1].Label = "我自己的浏览器";
             cfg.Reminders[0].Message = "我自己的一条提醒";
-            cfg.ActionGroups[0].Name = "我的动作";
 
             UseCulture("en");
             SampleText.Relocalize(cfg);
 
-            Assert.Equal("我自己的浏览器", cfg.LaunchSteps[1].Label);
             Assert.Equal("我自己的一条提醒", cfg.Reminders[0].Message);
-            Assert.Equal("我的动作", cfg.ActionGroups[0].Name);
         }
         finally { Restore(); }
     }
@@ -106,24 +96,18 @@ public class SampleTextTests
         finally { Restore(); }
     }
 
-    // 手势与面板格子里存的是组名的缓存副本：组名换了，这些也得跟着换。
     [Fact]
-    public void Cached_group_names_follow_the_renamed_group()
+    public void Relocalizing_a_reminder_message_does_not_rewrite_its_private_action_name_or_source()
     {
         try
         {
-            UseCulture("zh-CN");
-            var cfg = RootConfig.Default();
-            var group = cfg.ActionGroups[0];
-            // 首启面板不再自动放示例动作的引用格；这条测试只需要一个指向该组的格子。
-            var tile = new LaunchStep { Kind = "group", GroupId = group.Id, Label = group.Name };
-            cfg.PanelPages[0].Steps.Add(tile);
-
-            UseCulture("en");
-            SampleText.Relocalize(cfg);
-
-            Assert.Equal(Strings.Get("Tpl_Away"), group.Name);
-            Assert.Equal(Strings.Get("Tpl_Away"), tile.Label);
+            UseCulture("zh-CN"); var cfg = RootConfig.Default(); var reminder = cfg.Reminders[0];
+            string original = reminder.Message;
+            reminder.LibraryAction = new() { Snapshot = new() { Name = original, Content = new ScriptOperation { Source = original } } };
+            UseCulture("en"); Assert.True(SampleText.Relocalize(cfg));
+            Assert.Equal(Strings.Get("Smp_RemWater"), reminder.Message);
+            Assert.Equal(original, reminder.LibraryAction.Snapshot!.Name);
+            Assert.Equal(original, ((ScriptOperation)reminder.LibraryAction.Snapshot.Content).Source);
         }
         finally { Restore(); }
     }
@@ -138,9 +122,9 @@ public class SampleTextTests
             var cfg = RootConfig.Default();
             // 造一条「不是任何一门语言的出厂字」的文本：它必须原样留下。
             const string mine = "my own label";
-            cfg.LaunchSteps[0].Label = mine;
+            cfg.Reminders[0].Message = mine;
             SampleText.Relocalize(cfg);
-            Assert.Equal(mine, cfg.LaunchSteps[0].Label);
+            Assert.Equal(mine, cfg.Reminders[0].Message);
         }
         finally { Restore(); }
     }

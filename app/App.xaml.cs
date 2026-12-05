@@ -22,7 +22,8 @@ public partial class App : System.Windows.Application
 
     private Mutex? _mutex;
     private EventWaitHandle? _showEvent;
-    private EventWaitHandle? _runEvent;        // --run-group 的跨实例投递信号（配套请求文件见 RunRequest）
+    private EventWaitHandle? _runEvent;        // --run-action 的跨实例投递信号
+    private ActionRunRequest? _initialActionRequest;
     private RegisteredWaitHandle? _showWait;   // 持引用防注册等待被回收；随进程退出
     private RegisteredWaitHandle? _runWait;    // 同上，监听 _runEvent
     private TrayIcon? _tray;
@@ -35,16 +36,20 @@ public partial class App : System.Windows.Application
     {
         _diag = new(() => CfgDir);
         // _config 此刻还是占位对象——编排器拿的是 () => _config 回调，现取不抓旧引用。
-        _runner = new(() => _config, () => CfgDir, () => _exePath, _diag);
+        _runner = new(() => _config, () => CfgDir, _diag);
         _hotkeys = new(() => _config, () => new WindowInteropHelper(_main!).EnsureHandle(), _diag, _runner);
+        _keyboardAssistant = new(Dispatcher, _hotkeys.IsReserved, (message, warning) =>
+            ShowToast(Strings.Get("Assist_Title"), message, warning ? Views.ToastLevel.Warn : Views.ToastLevel.Info, key: "keyboard-assistant"), runAction: RunPrefixHotkey, functionKey: _hotkeys.IsFunctionHotkey);
         _reminders = new(() => _config, () => CfgDir, SaveConfig, _diag, _runner);
         _gesture = new(() => _config, SaveConfig, _diag);
-        _panelHub = new(() => _config, SaveConfig, _diag, _runner, _reminders, _usage);
+        _panelHub = new(() => _config, _diag, _runner, _reminders);
     }
+    private readonly Services.KeyboardAssistantService _keyboardAssistant;
+    private bool _assistantStarted, _assistantSuspended;
     private string _cfgPath = "";
-    private bool _configSuperseded;   // 导入已把新配置写盘：本实例内存里的 _config 从此作废，禁止回写（见 MarkConfigSuperseded）
+    private bool _configSuperseded;   // 导入成功或恢复失败：旧内存不再代表磁盘，禁止回写（见 MarkConfigSuperseded）
 
-    // 面板格子的点击统计（Services/PanelUsageTracker.cs；键是 LaunchStep.Id，见 Core.PanelUsageStore）。
+    // 面板位置统计独立于定义与配置保存；键的边界见 Services/PanelUsageTracker.cs。
     private readonly Services.PanelUsageTracker _usage = new();
     // （面板统计的传参接线随面板域迁到 PanelCoordinator，文本守卫也跟着走。）
     private string _exeDir = "";
@@ -75,16 +80,13 @@ public partial class App : System.Windows.Application
 
     // 启动只做编排，每一步的细节和理由都在各自的方法里。
     //
-    // 顺序是承重的，不是书写习惯，有四处硬约束：
-    //   · 提权子任务必须最先判——它不建窗口/托盘/计时器，也不该参与单实例；
+    // 提权子任务在 Program 中分流。这里的顺序有三处硬约束：
     //   · 单实例判定要早于任何进程级副作用，否则一个马上要退出的多余进程会先去改共享状态；
     //   · AUMID 声明必须早于第一个 UI 对象（微软的要求），否则任务栏分组认不出是同一个应用；
     //   · UI 文化与 RTL 元数据必须早于建第一个窗口，XAML 的本地化在加载时就解析完了。
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-
-        if (RunAutostartSubcommand(e.Args)) return;   // 一次性提权子任务：办完即退
 
         ShutdownMode = ShutdownMode.OnExplicitShutdown;   // 关窗=隐到托盘；退出仅经托盘
         DispatcherUnhandledException += (s, ex) => { ShowCrash(ex.Exception); ex.Handled = true; };
@@ -101,28 +103,38 @@ public partial class App : System.Windows.Application
             || e.Args.Contains("--keysend"))
         { RunDevCheck(e.Args); return; }
 
+        try
+        {
+            _initialActionRequest = RunRequest.ParseActionArgs(e.Args);
+            if (_initialActionRequest != null)
+                _initialActionRequest = _initialActionRequest with { TargetWindow = Win32.ForegroundWindowOfOthers().ToInt64(), MouseOrigin = ActionOriginCapture.CurrentPosition() };
+        }
+        catch (InvalidDataException) { Shutdown(2); return; }
+
         if (!ClaimSingleInstance(e.Args)) return;     // 已有实例在跑：叫醒它，自己退出
 
         ResolveSelfPaths();
         DeclareAppUserModelId();
         LoadConfig();
-        LoadReminderState();
+        _diag.AppendErrorLog($"session started version={Clockwork.MainWindow.AppVersion()} boot={e.Args.Contains("--boot")}");
         ApplyUiCulture();
+        LoadActionLibrary();
+        LoadReminderState();
+        StartExplorerPaths();
         // 出厂示例跟着界面语言走。换过语言、导入过别处的配置、或者首启时系统语言
         // 不在支持列表里，配置里都可能留着一屏别的语言的示例——而那些示例正是
         // 用户用来搞懂这个程序的东西。没被用户改过的换成当前语言的；改过的一个字不动。
         // 必须在 ApplyUiCulture 之后：当前文化就是界面语言，换出来的才是这一门。
         if (Core.SampleText.Relocalize(_config)) SaveConfig();
         ApplyTheme(_config.Settings.Theme);
+        WatchSystemTheme();
 
         BuildShell();          // 主窗口 + 托盘
-        // 面板页迁移的账同理——它是一次**结构性**改写（动作列表少几个、托盘少几行），
-        // 静默完成的话用户只会以为程序把配置弄坏了。逐条列出来，让他知道东西搬到哪儿去了。
-        if (Core.ConfigStore.LastMigrationLog.Count > 0)
-            ShowToast(Strings.Get("Mig_Title"),
-                      string.Join(Environment.NewLine, Core.ConfigStore.LastMigrationLog), Views.ToastLevel.Info);
         // 配置读不出来的告警要等到这里才发得出去：LoadConfig 跑在托盘之前，那时没有任何可用的提示通道。
-        if (_configUnreadable) WarnToast(Lf("Warn_ConfigUnreadable", _cfgPath + ".bad"));
+        if (_configUnreadable)
+            WarnToast(_configBackupError == null
+                ? Lf("Warn_ConfigUnreadable", _cfgPath + ".bad")
+                : Lf("Warn_ConfigBackupFailed", _cfgPath, _configBackupError));
         StartEngines();        // 提醒计时器 / 系统事件 / 全局热键 / 跨实例显示信号
         ShowInitialWindow(e.Args);
 
@@ -137,39 +149,16 @@ public partial class App : System.Windows.Application
         if (_config.Settings.CheckUpdates) _ = CheckForUpdatesOnStartup();
     }
 
-    /// <summary>开机自检更新。**只在真的有新版可下载时才出声**：已是最新、或者没查成，都安静。
-    /// <para>说的是新程序在哪儿。正在跑的这个**不换**：Windows 锁着运行中的 exe，原地覆写会撞
-    /// 共享冲突，还会留下半个装坏的安装——换不换是用户的事，得先把旧的关掉。</para></summary>
     private async Task CheckForUpdatesOnStartup()
     {
-        var info = await Engine.UpdateChecker.RunAsync(Clockwork.MainWindow.AppVersion());
-        if (info.Status != Engine.UpdateStatus.Ready) return;
-        // 品牌名是字面量，不是文案键——本程序的名字不翻译（与 MainWindow 里那些对话框同一口径）。
-        ShowToast("Clockwork", Lf("Update_Ready", info.Latest, info.ExePath ?? ""));
+        var info = await UpdateChecker.RunAsync(Clockwork.MainWindow.AppVersion());
+        if (info.Status == UpdateStatus.Ready)
+            ShowToast("Clockwork", Lf("Update_Ready", info.Latest, info.ExePath ?? ""));
+        else if (info.Status == UpdateStatus.SetupAvailable)
+            ShowToast("Clockwork", Lf("Update_SetupAvailable", info.Latest));
     }
 
-    // 一次性提权子任务：由非提权主实例在 schtasks 拒绝时以管理员身份重开自己触发。
-    // 仅执行自启注册/注销后立即退出——不建窗口/托盘/计时器，也不参与单实例，避免与运行中的主实例冲突。
-    // 返回 true = 本次启动到此为止。
-    private bool RunAutostartSubcommand(string[] args)
-    {
-        bool regTask = args.Contains("--register-autostart");
-        if (!regTask && !args.Contains("--unregister-autostart")) return false;
-        string res;
-        try { res = regTask ? Autostart.Register(Environment.ProcessPath ?? "") : Autostart.Unregister(); }
-        catch { res = "Error"; }
-        Environment.ExitCode = res == "Ok" ? 0 : 2;   // 主实例据退出码刷新/报错
-        Shutdown();
-        return true;
-    }
-
-    // 命令行解析在 Core.RunRequest.ParseGroupArg（纯逻辑、可测），这里只留调用。
-
-    // 置信号的兜底包装：命名事件在受限令牌 / ACL 受限下可能为 null 或抛。
-    private static bool Set(EventWaitHandle? h)
-    {
-        try { return h != null && h.Set(); } catch { return false; }
-    }
+    // 命令行解析在 Core.RunRequest；接收方使用新动作库解析目标。
 
     // 单实例（best-effort）：已运行则置信号让旧实例显示窗口，自己退出。同步对象创建/打开失败
     // （另有提权实例持有同名命名对象、ACL 受限等）绝不因此崩溃——按「本实例照常运行」放行。
@@ -187,15 +176,13 @@ public partial class App : System.Windows.Application
             _runEvent = new EventWaitHandle(false, EventResetMode.AutoReset, RunRequest.EventName);
             if (createdNew) return true;
 
-            // --run-group：老实例还在，把请求转交给它，自己不显示窗口也不接管。
-            // 必须在下面那句 _showEvent.Set() 之前分流——外部触发一个动作组不该顺带把设置窗口弹出来，
-            // 那是「计划任务半夜跑一个静默组」这条用法上最刺眼的副作用。
-            if (RunRequest.ParseGroupArg(args) is string want)
+            // 外部调用不显示设置；接收与最终运行结果分开。
+            if (_initialActionRequest is { } request)
             {
                 // 写不进去就明说：静默退出会让调用方（计划任务 / 快捷方式）以为跑过了。
                 // 退出码给非 0，脚本里 if errorlevel 判得到。
-                Environment.ExitCode = RunRequest.Write(want) && Set(_runEvent) ? 0 : 2;
-                Shutdown();
+                Environment.ExitCode = RunRequest.Write(request) ? 0 : 2;
+                Shutdown(Environment.ExitCode);
                 return false;
             }
 
@@ -270,11 +257,10 @@ public partial class App : System.Windows.Application
         EnsureConfigFile();
         _config = ConfigStore.Read(_cfgPath, out var normalized, out _configUnreadable);
         // 读不出来（漏个逗号 / 上次断电留下半截文件）：先把原文件留一份 .bad 再往下走。
-        // 光靠下面「不写回」还不够——用户看到界面空空，多半会当成配置丢了、照着重建一遍，
-        // 那一次保存才是真正把原文件盖掉的时刻。备份是给那一刻留的后路。
+        // 原文件由公共保存入口保护；另留一份备份，方便用户修复和恢复。
         if (_configUnreadable)
         {
-            try { File.Copy(_cfgPath, _cfgPath + ".bad", overwrite: true); } catch { }
+            _configBackupError = ConfigStore.TryBackupUnreadable(_cfgPath);
         }
         // 规范化界面语言到「必是受支持的一门」：空→跟随系统；不在 18 项列表里的有效文化→映射最接近（pt-BR→pt）；
         // 无效→跟随系统。既尊重示例配置指定的语言，又保证送进 MainWindow 下拉的语言必能匹配——
@@ -294,6 +280,7 @@ public partial class App : System.Windows.Application
     // 配置读不出来：本次以默认配置启动。true 时既不写回配置，也在托盘就绪后弹一条告警——
     // 不说的话用户只会看到一个空界面，无从知道原因，更不会想到原文件还在、修好就能恢复。
     private bool _configUnreadable;
+    private string? _configBackupError;
 
     // 提醒耐久态 + 面板点击统计：都是「配置之外的运行态」，同一段代码读盘（实现各归
     // ReminderScheduler.LoadState / PanelUsageTracker.LoadFrom）。快速提醒清理必须赶在建
@@ -302,33 +289,56 @@ public partial class App : System.Windows.Application
     {
         _reminders.LoadState();
         _usage.LoadFrom(Path.Combine(CfgDir, "clockwork.usage.json"),
-                        _config.PanelPages.SelectMany(p => p.Steps).Select(s => s.Id));
+                        LivePanelUsageIds());
     }
+
+    private IEnumerable<string>? LivePanelUsageIds()
+        => _actions == null ? null : _actions.Document.PanelLocations.Select(p => ActionPanelLayout.UsageKey(p.Id));
 
     // OnExit 用的同步收尾。
     private void FlushUsageNow() => _usage.FlushUsageNow();
 
-    // 换主题＝把整个资源栈重搭一遍（调色板 + Theme.xaml），而不是只替换调色板那一份。
-    //
-    // **只替换调色板试过，不成立**，实测记在这儿免得再走一遍：
-    // 画笔的 Color 是 DynamicResource 指过去的，理论上换掉字典就该全体更新。
-    // 第一次切（深→浅）确实全对；再切回来（浅→深）就散了——表面还是浅色、文字已经变回深色主题的纸白，
-    // 混成一屏读不出字的东西。也就是说一部分画笔更新了、一部分没有，WPF 在这条路上不保证一致。
-    // 与其去猜是模板缓存还是 Freezable 冻结，不如换一条有确定性的：整份重新解析，
-    // 拿到的是一批全新的画笔，颜色必然齐整。
-    //
-    // 代价：**已经开着的窗口不会跟着变**——它们用 StaticResource 抓住的是旧的画笔实例。
-    // 所以用户在设置里换主题时走重启（与换语言同一条路，见 Theme_Changed）；
-    // 而截图 harness 是切完再建窗口，正好落在「新窗口」这一侧，不受影响。
-    internal static void ApplyTheme(string? theme)
+    private bool _watchingSystemTheme;
+
+    private void WatchSystemTheme()
     {
-        bool dark = Themes.IsDark(theme, Native.SystemTheme.PrefersLight());
-        var dicts = Current.Resources.MergedDictionaries;
-        dicts.Clear();
-        dicts.Add(new ResourceDictionary { Source = new Uri(dark ? "Palette.Dark.xaml" : "Palette.Light.xaml", UriKind.Relative) });
-        dicts.Add(new ResourceDictionary { Source = new Uri("Theme.xaml", UriKind.Relative) });
-        Native.DarkWindow.Dark = dark;
-        Native.DarkWindow.RefreshTitleBars();
+        try
+        {
+            SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
+            _watchingSystemTheme = true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.ExternalException)
+        {
+            _diag.LogError(ex);
+        }
+    }
+
+    private void SystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        _ = Dispatcher.BeginInvoke(() =>
+        {
+            if (_config.Settings.Theme == "system") ApplyTheme("system");
+        });
+    }
+
+    internal static void ApplyTheme(string? theme, bool? systemPrefersLight = null)
+    {
+        bool dark = Themes.IsDark(theme, systemPrefersLight ?? Native.SystemTheme.PrefersLight());
+        var dictionaries = Current.Resources.MergedDictionaries;
+        string name = dark ? "Palette.Dark.xaml" : "Palette.Light.xaml";
+        var palette = dictionaries.FirstOrDefault(dictionary => dictionary.Source?.OriginalString.Contains("Palette.") == true);
+        if (palette?.Source?.OriginalString.EndsWith(name, StringComparison.Ordinal) != true)
+        {
+            var updated = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Clockwork;component/{name}") };
+            if (palette == null) dictionaries.Insert(0, updated);
+            else dictionaries[dictionaries.IndexOf(palette)] = updated;
+            ThemeColors.Current.Refresh();
+        }
+        if (Native.DarkWindow.Dark != dark)
+        {
+            Native.DarkWindow.Dark = dark;
+            Native.DarkWindow.RefreshTitleBars();
+        }
     }
 
     private void ApplyUiCulture()
@@ -345,26 +355,31 @@ public partial class App : System.Windows.Application
         _runner.Attach();
         _runner.OnBootSequenceDone = RehookMouseAfterBoot;
         _main = new MainWindow(_config, SaveConfig, MigrateReminderState,
-                               r => _reminders.PeekState(r)?.SkippedDate == ReminderEngine.DateKey(DateTime.Now));
+                               r => _reminders.PeekState(r)?.SkippedDate == ReminderEngine.DateKey(DateTime.Now),
+                               () => SavedActionCatalog, document => (_actions ?? throw new InvalidOperationException(
+                                   Strings.Get("ActionLibrary_SaveFailed"))).Save(document), trySaveSettings: TrySaveConfig);
+        _main.EnableAutostartSettings();
+        _actionClipboard.Observe(_main);
         // 提醒行必须经主窗列表 VM 增删（Rows 与 Models 是两份平行集合，绕开 VM 会错位一位）；
         // 显示器变更后按新主屏宽度重挂钩子。出站接线在这里，构造期还没有 _main。
         _reminders.AddReminderRow = r => _main!.AddReminderRow(r);
         _reminders.RemoveReminderRow = r => _main!.RemoveReminderRow(r);
         _reminders.RefreshReminderRows = () => _main?.RefreshReminderRows();
+        _reminders.RebuildReminderRows = () => _main!.RebuildReminderRows();
+        _reminders.WriteAppointmentConfig = snapshot =>
+        {
+            if (_configSuperseded || _configUnreadable) throw new IOException(Strings.Get("Schedule_Invalid"));
+            ConfigStore.Write(snapshot, _cfgPath);
+        };
         _reminders.OnDisplayChangedRehook = ApplyMouseHook;
-        // 钩子→面板/单步的出站接线：中键到点唤出面板、手势起笔先收面板、命中走单步的手势档。
-        // 这行 RunStep 是 GestureReceiptTests 按文本钉的「手势必须走 Gesture 档」的所在地，别改名。
+        // 手势执行和编辑均由动作库装配，钩子只负责会话与原生监听。
         _gesture.OnTogglePanel = TogglePanel;
         _gesture.DismissPanel = _panelHub.Dismiss;
-        _gesture.RunGestureStep = (LaunchStep step, IntPtr origin) => RunStep(step, by: StepTrigger.Gesture, gestureOrigin: origin);
-        _gesture.DialogOwner = () => _main is { IsVisible: true } ? _main : null;
-        // 面板→壳的出站接线：显示主窗、开手势管理器、组步骤的开关语义、主窗列表的行级刷新。
+        _gesture.ShowGestureManager = () => OpenActionGestures(_main is { IsVisible: true } ? _main : null);
+        // 面板→壳的出站接线：显示主窗与打开动作库手势管理器。
         _panelHub.ShowMainEdge = ShowMain;
         _panelHub.OpenGestureManager = _gesture.OpenGestureManager;
-        _panelHub.ToggleGroup = (g, o) => _hotkeys.ToggleGroupByHotkey(g, o);
         _panelHub.DialogOwner = () => _main is { IsVisible: true } ? _main : null;
-        _panelHub.ResyncMainGroups = () => _main?.ResyncGroups();
-        _panelHub.RefreshMainGroupRows = () => _main?.RefreshGroupRows();
         _tray = new TrayIcon(this);
         // 托盘状态灯的两个刷新源：运行闸（即时）与提醒 tick（30s 心跳，兜住勿扰到点自解）。
         _runner.RunStateChanged += _tray.SyncTip;
@@ -382,6 +397,8 @@ public partial class App : System.Windows.Application
         _hotkeys.OnPanelHotkey = TogglePanel;
         _hotkeys.OnDeviceEvent = _reminders.FireReminderEvent;
         RegisterStopHotkey();
+        _assistantStarted = true;
+        ApplyKeyboardAssistant();
         ApplyMouseHook();   // 默认关，所以常态下这里什么都不做
 
         // 跨实例「显示窗口」信号：事件驱动等待（原每秒轮询）。AutoReset 事件被 Set 才回调，常态零唤醒；
@@ -389,16 +406,23 @@ public partial class App : System.Windows.Application
         if (_showEvent != null)
             _showWait = ThreadPool.RegisterWaitForSingleObject(_showEvent,
                 (_, _) => Dispatcher.BeginInvoke(ShowMain), null, Timeout.Infinite, executeOnlyOnce: false);
-        // --run-group 的投递信号：形状与上面那条完全一样，只是醒来后去取请求文件而不是显示窗口。
+        // 动作投递信号只取请求，不显示设置。
         if (_runEvent != null)
             _runWait = ThreadPool.RegisterWaitForSingleObject(_runEvent,
                 (_, _) => Dispatcher.BeginInvoke(DrainRunRequest), null, Timeout.Infinite, executeOnlyOnce: false);
+        // A sender may have published just before this instance took over its predecessor's mutex.
+        Dispatcher.BeginInvoke(DrainRunRequest, DispatcherPriority.ApplicationIdle);
     }
 
     private void ShowInitialWindow(string[] args)
     {
         bool forceShow = args.Contains("--show");   // 语言切换重启后：强制显示窗口，忽略「启动时最小化」
-        if (args.Contains("--boot"))
+        if (_initialActionRequest != null)
+        {
+            if (forceShow) _main!.Show();
+            else _main!.ShowInTaskbar = false;
+        }
+        else if (args.Contains("--boot"))
         {
             _main!.ShowInTaskbar = false;   // 自启：不显窗、只入托盘
             // 逃生口先判：跳过时连计时器都不排，别给自己留一条 800 毫秒后照样开跑的暗路。
@@ -424,10 +448,9 @@ public partial class App : System.Windows.Application
             _main!.Show();
         }
 
-        // --run-group 且托盘里还没有实例：本进程就是那个实例，请求由自己执行。
-        // 不跑完就退——这是个托盘程序，用户（或计划任务）刚把它拉起来，退掉等于「第一次触发不算数、
-        // 第二次才生效」，那是最难自查的一种偶发。要一次性执行请让常驻实例先跑着。
-        if (RunRequest.ParseGroupArg(args) is string want) Dispatcher.BeginInvoke(() => RunGroupByName(want), DispatcherPriority.ApplicationIdle);
+        // First invocation becomes the resident tray instance and submits its request once.
+        if (_initialActionRequest is { } request)
+            Dispatcher.BeginInvoke(() => RunExternalAction(request), DispatcherPriority.ApplicationIdle);
 
         // 这次不显示 ≠ 不会被显示。开机自启之后，当天第一次双击托盘要现场把整棵可视树建出来
         // （现为 6 个 Tab、5 个 DataGrid、1119 行 Theme.xaml 的模板）。
@@ -450,7 +473,7 @@ public partial class App : System.Windows.Application
             // 显式限定到 WPF：UseWindowsForms 的全局 using 让 Size/Point 与 System.Drawing 的同名类型撞车。
             var size = new System.Windows.Size(_main.Width, _main.Height);
             _main.Measure(size);
-            _main.Arrange(new Rect(new System.Windows.Point(), size));
+            _main.Arrange(new System.Windows.Rect(new System.Windows.Point(), size));
             _main.UpdateLayout();
             // 试过再往前付一步——用 RenderTargetBitmap 离屏渲一遍，想把光栅化也提前。实测无效
             //（83ms vs 79ms，噪声之内），只换来一次几 MB 的分配，故删掉。
@@ -480,9 +503,38 @@ public partial class App : System.Windows.Application
         }
     }
 
-    public void ExitApp()
+    /// <summary>托盘里那条「新建定时任务…」的落点。</summary>
+    //
+    // 顺序是有讲究的：**先切页、再显示、最后拉对话框**。
+    // 切页在前，是因为窗口显示之前切与显示之后切效果一样（标签页在 XAML 里就建好了），
+    // 而显示在前会让用户看见主窗先亮在「启动清单」那一页、再跳到「定时任务」——一次多余的跳动。
+    // 对话框放最后：主窗拿到前台之后，对话框才有得可依（它是主窗的子窗）。
+    public void NewScheduledTask()
     {
-        ArmExitWatchdog();   // 第一句：它要盯的就是接下来这几步里的任何一卡
+        if (_main == null) return;
+        _main.ShowReminderPage();
+        ShowMain();
+        _main.NewReminder();
+    }
+
+    private bool _exitRequested, _relaunching;
+    private async Task ObserveInputDrain(Task<Exception?> drain)
+    {
+        if (!drain.IsCompleted && await Task.WhenAny(drain, Task.Delay(200)) != drain) _diag.ShowToast("Clockwork", Strings.Get("Flow_InputScriptPending"));
+        if (await drain is { } failure) AppendErrorLog(failure.ToString());
+    }
+    public async void ExitApp()
+    {
+        if (_exitRequested) return; _exitRequested = true;
+        _assistantStarted = false;
+        _keyboardAssistant.Stop();
+        _runner.Retire();
+        await ObserveInputDrain(_inputScripts.StopAsync());
+        ArmExitWatchdog();
+        DisposeExplorerPaths();
+        DisposeWindowEdges();
+        _actionNotifications?.Dispose();
+        _monitorOsds?.Dispose();
         _reminders.Stop();
         _gesture.DisposeOnExit();   // 摘钩 + 收笔（理由见 GestureCoordinator.DisposeOnExit）
         if (_main != null) _main.AllowClose = true;
@@ -547,6 +599,18 @@ public partial class App : System.Windows.Application
     // 它带 300ms 超时（见 AppDiagnostics 的 LogFlushTimeoutMs），最坏情况是少写最后几行，绝不会让「点退出」变成「程序赖着不走」。
     protected override void OnExit(ExitEventArgs e)
     {
+        _assistantStarted = false;
+        _keyboardAssistant.Stop();
+        if (_watchingSystemTheme) SystemEvents.UserPreferenceChanged -= SystemPreferenceChanged;
+        _runner.Retire();
+        var inputDrain = _inputScripts.StopAsync();
+        if (!inputDrain.Wait(TimeSpan.FromMilliseconds(500))) AppendErrorLog("Input sequence is still inside a native call during system shutdown.");
+        else if (inputDrain.Result is { } inputFailure) AppendErrorLog(inputFailure.ToString());
+        DisposeExplorerPaths();
+        DisposeWindowEdges();
+        _actionNotifications?.Dispose();
+        _monitorOsds?.Dispose();
+        _actionClipboard.Dispose();
         ReminderStateStore.FlushPending();
         FlushUsageNow();
         FlushErrorLog();
@@ -555,28 +619,38 @@ public partial class App : System.Windows.Application
 
     // 语言切换：重开自身（--show 强制显示窗口）后退出当前实例。新实例读到已保存的新语言，
     // 建窗前 ApplyCulture 即全量生效。单实例：本实例先释放互斥体/退出，新实例的等待(HandoffTakeoverWait 250ms)随即接管。
-    public void RelaunchForLanguage()
+    public async void RelaunchForLanguage()
     {
+        if (_relaunching || _exitRequested) return; _relaunching = true;
+        using var pause = await _inputScripts.PauseAsync();
+        if (pause.Failure != null) AppendErrorLog(pause.Failure.ToString());
+        if (_exitRequested) { _relaunching = false; return; }
         // 重开失败也必须退出：导入只改了磁盘文件、切换语言只改了 _config，都靠新实例重读生效。
         // 若留着旧实例不退，它内存里的旧 _config 会被之后任一次 SaveConfig 覆盖回磁盘——把刚导入的配置无声还原（数据丢失）。
         // 故失败时先弹「模态」提示手动重开（toast 会随进程退出看不到），再照常退出。
         try { Process.Start(new ProcessStartInfo { FileName = _exePath, Arguments = "--show", UseShellExecute = true }); }
         catch (Exception ex) { if (_main != null) Views.BrandDialog.Warn(_main, "Clockwork", Lf("Relaunch_Fail", ex.Message)); }
         ExitApp();
+        _relaunching = false;
     }
 
     // 以管理员身份重开自身（系统启动项开关/接管遇 NeedsAdmin 时用；旧版 Show-NeedsAdminPrompt 的移植）。
     // 仅用户取消 UAC（Win32 1223）静默留在当前实例；其他启动失败（exe 被删/被策略拦）如实报警——
     // 用户刚点了「是，以管理员重开」，静默不动会让人以为提权坏了。新实例对单实例互斥有 3s（RelaunchTakeoverWait）接管等待。
-    public void RelaunchElevated()
+    public async void RelaunchElevated()
     {
+        if (_relaunching || _exitRequested) return; _relaunching = true;
+        using var pause = await _inputScripts.PauseAsync();
+        if (pause.Failure != null) AppendErrorLog(pause.Failure.ToString());
+        if (_exitRequested) { _relaunching = false; return; }
         try
         {
             Process.Start(new ProcessStartInfo { FileName = _exePath, Arguments = "--show", Verb = "runas", UseShellExecute = true });
         }
-        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) { return; }   // 取消 UAC：保持现状
-        catch (Exception ex) { WarnToast(Lf("Autostart_Fail", ex.Message)); return; }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) { _relaunching = false; return; }   // 取消 UAC：保持现状
+        catch (Exception ex) { WarnToast(Lf("Autostart_Fail", ex.Message)); _relaunching = false; return; }
         ExitApp();
+        _relaunching = false;
     }
 
     /// <summary>开机清单的逃生口标记文件名（放在配置旁）。存在即跳过自动运行，直到用户删掉它。</summary>
@@ -586,7 +660,7 @@ public partial class App : System.Windows.Application
     // 返回整句而不是「原因片段」：两条口子要说的下一步完全不同（一条要你去删文件、一条是本次有效），
     // 塞进同一个 {0} 占位的话，句子只能写成两边都不得罪的废话。
     //
-    // 为什么需要这个口子：本程序会把自己注册成登录计划任务，然后 --boot 自动跑整份清单。
+    // 两种登录自启都通过 --boot 自动跑整份清单。
     // 清单里只要有一步会抢焦点、锁屏、注销或关机，登录就成了一个闭环——每次进桌面都被同一步顶出去，
     // 而修正它需要先进得去。急停键不算退路：它要求你在那一步动手之前抢先按到，且程序已经起来了。
     //
@@ -615,10 +689,16 @@ public partial class App : System.Windows.Application
     private void RegisterStopHotkey() => _hotkeys.RegisterStopHotkey();
 
     // 捕捉结束/配置变更后按当前配置重注册全部热键（急停先、组后）。
-    public void ResumeHotkeys() => _hotkeys.ResumeHotkeys();
+    private void ApplyKeyboardAssistant()
+    {
+        if (_assistantStarted && !_assistantSuspended && !_configSuperseded)
+            _ = _keyboardAssistant.ConfigureAsync(_config.Settings.KeyboardAssistant, SavedActionCatalog);
+    }
+
+    public void ResumeHotkeys() { _hotkeys.ResumeHotkeys(); _assistantSuspended = false; ApplyKeyboardAssistant(); }
 
     // 录键期间暂时注销全部热键（e.Handled 拦不住 OS 级 WM_HOTKEY）。
-    public void SuspendHotkeys() => _hotkeys.SuspendHotkeys();
+    public void SuspendHotkeys() { _assistantSuspended = true; _keyboardAssistant.Stop(); _hotkeys.SuspendHotkeys(); }
 
 
     // —— 鼠标钩子 / 手势：实现整体在 Services/GestureCoordinator.cs，这里只留门面转发 ——
@@ -650,11 +730,6 @@ public partial class App : System.Windows.Application
         _config.Sites = edited;
         SaveConfig();   // 表是 siteMap 步骤运行时要查的，改完立刻落盘
     }
-    // 跑一个步骤：group 类型转交整组运行（ToggleGroup），其余走单步。
-    // 这行门面同时是 _gesture.RunGestureStep 接线的落点（GestureReceiptTests 钉 by: Gesture 档）。
-    public void RunStep(LaunchStep step, Window? owner = null, StepTrigger by = StepTrigger.Button,
-                        IntPtr gestureOrigin = default)
-        => _panelHub.RunStep(step, owner, by, gestureOrigin);
     public void OpenPanelManager() => _panelHub.OpenPanelManager();
 
     // —— 提醒：实现整体在 Services/ReminderScheduler.cs，这里只留门面转发。 ——
@@ -673,60 +748,24 @@ public partial class App : System.Windows.Application
     // 配置所在目录（state/run.log/error.log 都落在配置旁）：一处定义，5 个落点共用。
     private string CfgDir => Path.GetDirectoryName(_cfgPath) ?? _exeDir;
 
-    // —— 运行编排：实现整体在 Services/RunOrchestrator.cs，这里只留门面转发。
-    // 三条运行路径共用急停闸/回执/逐步记账；按源码文本钉住它们的守卫（GestureReceiptTests 等）
-    // 随实现改指新文件。 ——
+    // 运行编排归服务；生产视图仍通过这些门面读取状态与诊断。
     public bool IsRunning => _runner.IsRunning;
     public event Action? RunStateChanged { add => _runner.RunStateChanged += value; remove => _runner.RunStateChanged -= value; }
     // 急停唯一出口：全局热键、托盘菜单、主窗口按钮三个入口都走这里（实现在 RunOrchestrator）。
     public void RequestStop() => _runner.RequestStop();
     // 后台跑启动清单（手动重跑或 --boot）。
     public void RunLaunchAsync(bool boot) => _runner.RunLaunchAsync(boot);
-    private void DrainRunRequest() => _runner.DrainRunRequest();
-    public void RunGroupByName(string nameOrId) => _runner.RunGroupByName(nameOrId);
-    // 单步「运行这一步」/「运行整组」：by/owner/gestureOrigin 的语义见 RunOrchestrator。
-    public void RunStepAsync(LaunchStep step, Window? owner = null, StepTrigger by = StepTrigger.Button,
-                             IntPtr gestureOrigin = default)
-        => _runner.RunStepAsync(step, owner, by, gestureOrigin);
-    public RunCancel RunGroupAsync(ActionGroup group, Window? owner = null, Action? onDone = null,
-                                   bool unattended = false, IntPtr gestureOrigin = default)
-        => _runner.RunGroupAsync(group, owner, onDone, unattended, gestureOrigin);
-    // --selftest 直认真实的问句弹框链（DevSelfTest），经门面而不是绕开编排器。
-    internal string? AskUser(LaunchStep step, RunVars vars, Window? owner = null, bool unattended = false)
-        => _runner.AskUser(step, vars, owner, unattended);
-
-    /// <summary>快捷面板的总开关。托盘菜单据此决定要不要摆那一项。</summary>
-    //
-    // 托盘那一层只拿得到一个 App（见 TrayIcon.Rebuild 的签名），所以状态得从这儿露出去。
-    // 菜单是在 Opening 时重建的，于是它每次弹出都读到最新的值。
     public bool PanelEnabled => _config.Settings.PanelEnabled;
-
-    // 托盘菜单重建用：当前动作组列表（「运行：某组」项）。
-    public IReadOnlyList<ActionGroup> Groups => _config.ActionGroups;
-
-    // 配置文件路径（导入/导出用）。
     public string ConfigFilePath => _cfgPath;
 
-    // —— toast / 错误日志 / 最近通知：实现整体在 Services/AppDiagnostics.cs，这里只留门面转发。 ——
-    // 分级默认时长、跨线程编组、入队+后台写盘线程等纪律都随实现迁走；
-    // OffUiThreadTests 按源码文本钉住它们，断言指向新文件。
     private void ShowToast(string title, string message, Views.ToastLevel level = Views.ToastLevel.Info,
                            int durationMs = -1, string? key = null, bool log = true)
         => _diag.ShowToast(title, message, level, durationMs, key, log);
-
-    // 警告气泡的便捷入口（RunOnYes 等回调用）。ShowToast 自身已全 try/catch 守护、可跨线程调。
     private void WarnToast(string msg) => _diag.WarnToast(msg);
-
     internal void AppendErrorLog(string line) => _diag.AppendErrorLog(line);
-
-    // OnExit 用的同步收尾。
     private void FlushErrorLog() => _diag.FlushErrorLog();
-
     public IReadOnlyList<NotificationEntry> RecentNotifications => _diag.RecentNotifications;
-
     public void ReplayNotification(NotificationEntry n) => _diag.ReplayNotification(n);
-
-    // 托盘「查看上次启动日志」。
     public void OpenRunLog() => _diag.OpenRunLog();
 
     private void ShowCrash(Exception? ex) => _diag.ShowCrash(ex);
@@ -735,36 +774,48 @@ public partial class App : System.Windows.Application
 
     // 配置存盘（原子写）。ViewModel 增删改移时回调。持续写失败（OneDrive/杀软锁死超过重试）不再静默吞——
     // 界面看着已保存、重启全回退是静默数据丢失，至少弹个警告让用户知道改动只在内存里。
-    public void SaveConfig()
+    public void SaveConfig() => TrySaveConfig();
+
+    public bool TrySaveConfig()
     {
         // 整条保存路径计时（含末尾那次 ApplyMouseHook）。这条路上有三件在 UI 线程上跑、
         // 又都可能以「秒」为单位的事：序列化 180KB 配置、走 ConfigStore 的带睡眠重试写盘
         // （见那边的注释：本机有坚果云的过滤驱动与 GoodSync 在持句柄）、以及重建热键 + 重装钩子。
         // 此前一句计时都没有，所以「保存配置时点不动」在日志里不留任何痕迹。
         long t0 = Core.UiStallWatch.Begin();
-        try { SaveConfigCore(); }
+        try { return SaveConfigCore(); }
         finally { Core.UiStallWatch.End("config-save", t0); }
     }
 
-    private void SaveConfigCore()
+    private bool SaveConfigCore()
     {
-        if (_configSuperseded) return;   // 内存里的 _config 已作废，任何回写都是「无声还原」——见 MarkConfigSuperseded
+        if (_configSuperseded) return false;   // 内存里的 _config 已作废，任何回写都是「无声还原」——见 MarkConfigSuperseded
+        // 默认模型不能覆盖尚待修复的原文件，包括启动时的示例本地化和之后的设置操作。
+        if (_configUnreadable) return false;
+        bool saved = true;
         try { ConfigStore.Write(_config, _cfgPath); }
         // 写盘失败=界面看着已保存、重启全回退的静默数据丢失。这条不给它自动消失：常驻到用户点掉。
         // 同键合并：连续几次保存失败只留一张（标 ×N），不至于把屏幕糊满。
-        catch (Exception ex) { ShowToast("Clockwork", Lf("Warn_SaveConfigFail", ex.Message), Views.ToastLevel.Warn, 0, key: "saveconfig"); }
+        catch (Exception ex) { saved = false; ShowToast("Clockwork", Lf("Warn_SaveConfigFail", ex.Message), Views.ToastLevel.Warn, 0, key: "saveconfig"); }
         // 热键的即时重建（组 + 功能键；捕捉挂起期一律不动键）见 HotkeyManager.RebindAfterConfigSave；
-        // 中键长按的开关与阈值也在设置页，跟着同一次保存生效（ApplyMouseHook 幂等）。
+        // 面板的中键长按开关与阈值，跟着同一次保存生效（ApplyMouseHook 幂等）。
         _hotkeys.RebindAfterConfigSave();
+        if (saved) ApplyKeyboardAssistant();
         ApplyMouseHook();
+        return saved;
     }
 
-    // 导入配置：新配置已原子写入磁盘，本实例内存里的 _config 就此作废——它靠重开新实例重读生效。
-    // 从此禁止任何回写。否则「写盘 → 弹『已导入』确认框 → 重开自身」中间那段模态期间，提醒计时器照常在走
-    //（DispatcherTimer 在嵌套消息循环里不会停，这正是 _reminderTickBusy 存在的原因），一条「仅一次」提醒
-    // 触发完毕会自动取消勾选并调 SaveConfig，把旧 _config 覆盖回刚导入的文件——用户点完确定重启，
-    // 导入无声还原。RelaunchForLanguage 失败时的模态提示同理，一并被这道闸挡住。
-    public void MarkConfigSuperseded() => _configSuperseded = true;
+    // 导入成功或恢复失败时，旧内存都不能再代表两份文件，必须同时阻止配置和动作库回写。
+    // 成功／错误提示会进入嵌套消息循环：提醒计时器和仍打开的编辑器可能继续保存旧快照。
+    // 冻结发生在弹窗之前；成功时重启读取新文件，恢复失败时关闭并保留恢复 ZIP。
+    public void MarkConfigSuperseded()
+    {
+        _configSuperseded = true;
+        _keyboardAssistant.Stop();
+        _actions?.MarkSuperseded();
+        _runner.Retire();
+        _reminders.Stop();
+    }
 
     // 编辑提醒换新 id 时在途耐久投递的迁移（判据见 ReminderScheduler.MigrateReminderState）。
     public void MigrateReminderState(string oldId, Reminder updated) => _reminders.MigrateReminderState(oldId, updated);

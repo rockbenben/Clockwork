@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -36,32 +36,11 @@ public class ComboFitTests
     // 它们靠选中区的省略号兜，不归这条测试管。
     private static readonly Box[] Boxes =
     {
-        new("StepEditorWindow.xaml", "KindCombo", KeySet("Kind_")),
-        new("StepEditorWindow.xaml", "MouseActCombo", KeySet("Mouse_", "Wheel_")),
-        new("StepEditorWindow.xaml", "WinActionCombo", KeySet("Win_")),
-        new("StepEditorWindow.xaml", "SysCmdCombo", KeySet("Sys_")),
-        new("StepEditorWindow.xaml", "SysEngineCombo", new[] { "Ed_SearchCustom" }),
-        new("StepEditorWindow.xaml", "PresentCombo", new[] { "Present_Dialog", "Present_Card" }),
-        new("StepEditorWindow.xaml", "WinStyleCombo", new[] { "WinStyle_Default", "WinStyle_Minimized", "WinStyle_Maximized", "WinStyle_Hidden" }),
-        new("StepEditorWindow.xaml", "VolActionCombo", new[] { "Vol_mute", "Vol_unmute", "Ed_Vol_Set", "Vol_micMute", "Vol_micUnmute" }),
-        new("StepEditorWindow.xaml", "IfProcModeCombo", new[] { "Ed_Cond_Any", "Ed_IfProc_Running", "Ed_IfProc_Not" }),
-        new("StepEditorWindow.xaml", "IfPowerCombo", new[] { "Ed_Cond_Any", "Ed_IfPower_Ac", "Ed_IfPower_Battery" }),
-        new("StepEditorWindow.xaml", "OnYesTypeCombo", new[] { "Ed_OnYes_None", "Ed_OnYes_Run", "Ed_OnYes_Url" }),
         new("ReminderEditorWindow.xaml", "TrigCombo", KeySet("Ed_Trig_")),
         new("ReminderEditorWindow.xaml", "SModeCombo", new[] { "Ed_SMode_Any", "Ed_SMode_Before", "Ed_SMode_After" }),
         new("ReminderEditorWindow.xaml", "RecurCombo", new[] { "Ed_Rec_Daily", "Ed_Rec_EveryN", "Ed_Rec_Monthly", "Ed_Rec_Once" }),
         new("ReminderEditorWindow.xaml", "SoundCombo", new[] { "Snd_None", "Snd_Sound", "Snd_Speak", "Snd_Both" }),
-        new("ReminderEditorWindow.xaml", "OnYesTypeCombo", new[] { "Ed_OnYes_None", "Ed_OnYes_Run", "Ed_OnYes_Url", "Ed_OnYes_Group" }),
-    };
-
-    // 装不下、按省略号处理的框：值 = 撑爆它的那条键。
-    private static readonly Dictionary<string, string> Trims = new()
-    {
-        // 系统命令每条都带着括号解释（「锁屏（回来需输密码）」），那半句在下拉里是必要的
-        // ——四个"关/睡/眠/息"光看名字分不出差别。法语那条整句要 740px，缩不进任何框。
-        ["StepEditorWindow.xaml:SysCmdCombo"] = "Sys_quickOpen",
-        // 系统命令每条都带着括号解释（「锁屏（回来需输密码）」），那半句在下拉里是必要的
-        // ——四个"关/睡/眠/息"光看名字分不出差别。泰语那条整句要 800px，缩不进任何框。
+        new("ReminderEditorWindow.xaml", "OnYesTypeCombo", new[] { "Ed_OnYes_None", "Flow_ReminderAction" }),
     };
 
     private static string Root()
@@ -140,37 +119,18 @@ public class ComboFitTests
     {
         var box = Boxes[index];
         var id = box.File + ":" + box.Name;
-        if (Trims.ContainsKey(id)) return;
         var usable = WidthOf(box.File, box.Name) - Chrome;
         var (worst, who) = WorstOf(box);
         Assert.True(worst <= usable,
             $"{id} 宽 {usable + Chrome:0}，可用 {usable:0}px，而 {who} 需要 {worst:0}px——选中它就会被裁。" +
-            "加宽、缩短那条候选，或者（真的装不下时）进 Trims 名单并写清为什么。");
-    }
-
-    // 名单防腐：列进来的必须**确实**还装不下，而且撑爆它的那条键还在。
-    [Fact]
-    public void Every_trimmed_box_really_cannot_fit()
-    {
-        Assert.True(Trims.Count > 0, "名单空了就把这套豁免逻辑一起删掉");
-        foreach (var entry in Trims)
-        {
-            var parts = entry.Key.Split(':');
-            var box = Boxes.FirstOrDefault(b => b.File == parts[0] && b.Name == parts[1]);
-            Assert.True(box != null, $"{entry.Key} 已经不是一个下拉了，Trims 里该删掉");
-            var usable = WidthOf(box!.File, box.Name) - Chrome;
-            var (worst, who) = WorstOf(box);
-            Assert.True(worst > usable,
-                $"{entry.Key} 现在最坏只要 {worst:0}px（可用 {usable:0}），装得下了——从 Trims 拿出去");
-            Assert.Contains(entry.Value, who, System.StringComparison.Ordinal);
-        }
+            "加宽、缩短那条候选，使用能显示完整内容的布局。");
     }
 
     // 扫描本身得真的读到东西：路径写错、控件改名都会让上面几条静默变绿。
     [Fact]
     public void The_scan_actually_reads_widths_and_values()
     {
-        Assert.True(Boxes.Length >= 12, "名单只剩 " + Boxes.Length + " 个框，大概是读法坏了");
+        Assert.Contains(Boxes, box => box.File == "ReminderEditorWindow.xaml" && box.Name == "TrigCombo");
         foreach (var b in Boxes) Assert.True(WidthOf(b.File, b.Name) > 50);
         Assert.True(WorstOf(Boxes[0]).Width > 20, "一个宽度都没量到，字体或 resx 路径坏了");
     }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using Xunit;
@@ -18,16 +18,7 @@ public class SiteMapPlacementTests
     private static string App(params string[] parts)
         => File.ReadAllText(Path.Combine(new[] { Root(), "app" }.Concat(parts).ToArray()));
 
-    [Fact]
-    public void Site_map_is_opened_from_the_step_that_uses_it()
-    {
-        var xaml = App("Views", "StepEditorWindow.xaml");
-        Assert.Contains("x:Name=\"SiteMapEditBtn\"", xaml);
-        Assert.Contains("Click=\"EditSiteMap_Click\"", xaml);
-        var code = App("Views", "StepEditorWindow.xaml.cs");
-        Assert.Contains("App.Instance?.EditSiteMap(this)", code);
-        Assert.Contains("internal void EditSiteMap(Window owner)", App("App.xaml.cs"));
-    }
+
 
     [Fact]
     public void Settings_no_longer_offers_the_site_map_section()
@@ -38,20 +29,7 @@ public class SiteMapPlacementTests
         Assert.DoesNotContain("SiteMap_Click", App("MainWindow.xaml.cs"));
     }
 
-    [Fact]
-    public void The_step_hint_does_not_point_back_at_settings()
-    {
-        foreach (var name in new[] { "Strings.resx", "Strings.en.resx" })
-        {
-            var text = App("Resources", name);
-            int at = text.IndexOf("name=\"Ed_SiteMapUrlHint\"", StringComparison.Ordinal);
-            Assert.True(at >= 0, $"{name} 找不到 Ed_SiteMapUrlHint");
-            int end = text.IndexOf("</data>", at, StringComparison.Ordinal);
-            var block = text.Substring(at, end - at);
-            Assert.DoesNotContain("设置", block);
-            Assert.DoesNotContain("settings", block.ToLowerInvariant());
-        }
-    }
+
 
     // 运行时报「域名不在站点表里」时，用户手上是那条步骤；让他去改 JSON 等于把他送回旧路。
     [Fact]

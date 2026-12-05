@@ -52,7 +52,35 @@ public class HookDetachSourceTests
     {
         var body = Code(BodyOf(Source("Services", "GestureCoordinator.cs"),
                                "public void RehookMouse(string source = \"manual\")"));
-        Assert.Contains("DisposeMouseHook(source)", body);
+        Assert.Contains("DisposeMouseHook(source", body);
+    }
+
+    // **摘钩那一行只在「后面没有带账的重装行」时才写。**
+    //
+    // 2026-11-01 那份日志里 29 次自愈各带一行，而那 29 行**逐字节完全一样**
+    // （`source=heal gestures=True panel=True minLeg=57 middleTolerance=9 stranded=0`）——
+    // 零信息量，却占掉 15.5% 的日志体积。而后面那条带账的重装行是它的超集。
+    //
+    // 那一行当初被加进来是为了留痕「用户把手势关了」（后面**没有**重装行的路），
+    // 所以判据就是「后面会不会跟一条带账的重装行」——off / reapply 不跟，heal / manual / boot 跟。
+    [Fact]
+    public void The_detach_line_is_skipped_when_an_account_line_follows()
+    {
+        var src = Source("Services", "GestureCoordinator.cs");
+        var code = Code(src);
+        var body = Code(BodyOf(src, "private void DisposeMouseHook(string why"));
+
+        // 判据本身必须在摘钩那一行的前面。
+        Assert.Contains("if (!accountLineFollows)", body);
+        Assert.Contains("AppendErrorLog(HookDetachLine(", body);
+
+        // 后面跟着带账的重装行 → 那两格都要声明。
+        Assert.Contains("DisposeMouseHook(\"heal\", accountLineFollows: true)", code);
+        Assert.Contains("DisposeMouseHook(source, accountLineFollows: true)", code);
+
+        // 后面没有带账的重装行 → 保持默认的「要写」，那正是这一行当初被加进来的理由。
+        Assert.Contains("DisposeMouseHook(\"off\")", code);
+        Assert.Contains("DisposeMouseHook(\"reapply\")", code);
     }
 
     // 全仓再不许有人往 DisposeMouseHook 里塞字面量 "manual"：

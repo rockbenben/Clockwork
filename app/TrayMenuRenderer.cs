@@ -17,13 +17,13 @@ internal static class TrayPalette
     // 兜底值必须与 Palette.Dark.xaml 一致。它平时用不上（正常路径读实时资源），
     // 但一旦生效——资源没加载完、或主题切换的空档——托盘菜单就会是另一套配色，
     // 而托盘菜单恰恰常常和主窗口同时出现在屏幕上，两套灰并排摆着一眼就看得出。
-    public static Color Ink   => Get("Ink",   0x10, 0x10, 0x10);
-    public static Color Steel => Get("Steel", 0x24, 0x24, 0x24);
-    public static Color Line  => Get("Line",  0x35, 0x35, 0x35);
-    public static Color Paper => Get("Paper", 0xEA, 0xEA, 0xEA);
-    public static Color Muted => Get("Muted", 0x9E, 0x9E, 0x9E);
-    public static Color Faint => Get("Faint", 0x84, 0x84, 0x84);
-    public static Color Accent => Get("Accent", 0x34, 0x66, 0xB2);
+    public static Color Ink   => Get("Ink",   0x11, 0x17, 0x22);
+    public static Color Steel => Get("Steel", 0x27, 0x34, 0x48);
+    public static Color Line  => Get("Line",  0x35, 0x43, 0x58);
+    public static Color Paper => Get("Paper", 0xED, 0xF3, 0xFC);
+    public static Color Muted => Get("Muted", 0xB2, 0xC0, 0xD3);
+    public static Color Faint => Get("Faint", 0x94, 0xA6, 0xBF);
+    public static Color Accent => Get("Accent", 0x41, 0x69, 0xD8);
 
     private static Color Get(string key, int r, int g, int b)
     {

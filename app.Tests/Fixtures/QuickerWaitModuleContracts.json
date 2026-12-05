@@ -1,0 +1,391 @@
+{
+  "modules": [
+    {
+      "key": "sys:showWaitWin",
+      "inputs": [
+        {
+          "key": "mode",
+          "name": "操作",
+          "type": "Enum",
+          "description": "请选择操作类型",
+          "defaultValue": "show",
+          "required": true,
+          "variableMode": "Input",
+          "isControlField": true
+        },
+        {
+          "key": "title",
+          "name": "窗口标题",
+          "type": "Text",
+          "validForList": [
+            "show",
+            "showAndWaitClose",
+            "update"
+          ],
+          "condition": "仅：show, showAndWaitClose, update",
+          "defaultValue": "完成后继续",
+          "required": true,
+          "variableMode": "Input"
+        },
+        {
+          "key": "prompt",
+          "name": "提示文字",
+          "type": "Text",
+          "description": "提示文字内容",
+          "validForList": [
+            "show",
+            "showAndWaitClose",
+            "update"
+          ],
+          "condition": "仅：show, showAndWaitClose, update",
+          "defaultValue": "请在完成操作后点下面的按钮",
+          "required": true,
+          "variableMode": "Input"
+        },
+        {
+          "key": "btnText",
+          "name": "默认按钮上的文字",
+          "type": "Text",
+          "description": "默认按键仅用于关闭窗口。文字内容为空时隐藏默认按钮。",
+          "validForList": [
+            "show",
+            "showAndWaitClose",
+            "update"
+          ],
+          "condition": "仅：show, showAndWaitClose, update",
+          "defaultValue": "完成",
+          "required": true,
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "winLocation",
+          "name": "窗口位置",
+          "type": "Enum",
+          "description": "在哪里显示选择窗口",
+          "validForList": [
+            "show",
+            "showAndWaitClose"
+          ],
+          "condition": "仅：show, showAndWaitClose",
+          "defaultValue": "BottomRight",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "progress",
+          "name": "进度条参数",
+          "type": "Text",
+          "description": "请以 当前值/总数 的格式传入（可使用插值方式）。 比如：40/80",
+          "validForList": [
+            "show",
+            "showAndWaitClose",
+            "update"
+          ],
+          "condition": "仅：show, showAndWaitClose, update",
+          "defaultValue": "",
+          "variableMode": "Input"
+        },
+        {
+          "key": "operations",
+          "name": "附加操作按钮",
+          "type": "Text",
+          "description": "每行定义一个按钮，格式为 \"文本\" 或 \"显示文本|值\"。显示在默认按钮的左侧。",
+          "validForList": [
+            "show",
+            "showAndWaitClose",
+            "update"
+          ],
+          "condition": "仅：show, showAndWaitClose, update",
+          "defaultValue": "",
+          "required": true,
+          "variableMode": "Input"
+        },
+        {
+          "key": "iconSize",
+          "name": "图标大小",
+          "type": "Number",
+          "description": "按钮上图标的大小，单位为逻辑像素。",
+          "validForList": [
+            "show",
+            "showAndWaitClose"
+          ],
+          "condition": "仅：show, showAndWaitClose",
+          "defaultValue": "16.0",
+          "defaultValueRaw": 16,
+          "required": true,
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "fontsize",
+          "name": "文字大小",
+          "type": "Number",
+          "description": "按钮上文字的大小，单位为逻辑像素。",
+          "validForList": [
+            "show",
+            "showAndWaitClose"
+          ],
+          "condition": "仅：show, showAndWaitClose",
+          "defaultValue": "12.0",
+          "defaultValueRaw": 12,
+          "required": true,
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "stopActionIfClose",
+          "name": "关闭窗口时（点右上角x按钮）后停止动作",
+          "type": "Boolean",
+          "validForList": [
+            "show",
+            "showAndWaitClose"
+          ],
+          "condition": "仅：show, showAndWaitClose",
+          "defaultValue": "true",
+          "defaultValueRaw": true,
+          "variableMode": "Input"
+        },
+        {
+          "key": "autoCloseSeconds",
+          "name": "自动关闭",
+          "type": "Number",
+          "description": "几秒后自动关闭。0表示不自动关闭。",
+          "isAdvanced": true,
+          "validForList": [
+            "show",
+            "showAndWaitClose"
+          ],
+          "condition": "仅：show, showAndWaitClose",
+          "defaultValue": "0.0",
+          "defaultValueRaw": 0,
+          "variableMode": "Input"
+        },
+        {
+          "key": "activateMode",
+          "name": "激活模式",
+          "type": "Enum",
+          "isAdvanced": true,
+          "validForList": [
+            "show",
+            "showAndWaitClose"
+          ],
+          "condition": "仅：show, showAndWaitClose",
+          "defaultValue": "NotActivatable",
+          "variableMode": "Input"
+        },
+        {
+          "key": "help",
+          "name": "帮助按钮内容",
+          "type": "Text",
+          "description": "点击弹出显示帮助内容，MarkDown格式",
+          "isAdvanced": true,
+          "validForList": [
+            "show",
+            "showAndWaitClose"
+          ],
+          "condition": "仅：show, showAndWaitClose",
+          "defaultValue": "",
+          "variableMode": "Input"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isClosed",
+          "name": "是否已关闭",
+          "type": "Boolean",
+          "description": "等待窗口是否已经关闭了",
+          "validForList": [
+            "check"
+          ],
+          "condition": "仅：check"
+        },
+        {
+          "key": "selectedOperation",
+          "name": "选择的按钮",
+          "type": "Text",
+          "description": "选择的后续操作项",
+          "validForList": [
+            "showAndWaitClose",
+            "check",
+            "waitClose"
+          ],
+          "condition": "仅：showAndWaitClose, check, waitClose"
+        }
+      ],
+      "selections": {
+        "mode": {
+          "name": "操作",
+          "items": [
+            {
+              "value": "show",
+              "name": "显示窗口"
+            },
+            {
+              "value": "update",
+              "name": "更新窗口"
+            },
+            {
+              "value": "check",
+              "name": "检查是否关闭"
+            },
+            {
+              "value": "close",
+              "name": "关闭窗口(如果还开着的话)"
+            },
+            {
+              "value": "waitClose",
+              "name": "等待用户关闭"
+            },
+            {
+              "value": "showAndWaitClose",
+              "name": "显示窗口并等待用户关闭"
+            }
+          ]
+        },
+        "winLocation": {
+          "name": "窗口位置",
+          "items": [
+            {
+              "value": "WithMouse1",
+              "name": "跟随鼠标（指针周围）"
+            },
+            {
+              "value": "WithMouse2",
+              "name": "跟随鼠标（指针右下）"
+            },
+            {
+              "value": "CenterScreen",
+              "name": "屏幕中间"
+            },
+            {
+              "value": "TopLeft",
+              "name": "屏幕左上"
+            },
+            {
+              "value": "TopCenter",
+              "name": "屏幕中上"
+            },
+            {
+              "value": "TopRight",
+              "name": "屏幕右上"
+            },
+            {
+              "value": "LeftCenter",
+              "name": "屏幕左中"
+            },
+            {
+              "value": "RightCenter",
+              "name": "屏幕右中"
+            },
+            {
+              "value": "BottomLeft",
+              "name": "屏幕左下"
+            },
+            {
+              "value": "BottomCenter",
+              "name": "屏幕中下"
+            },
+            {
+              "value": "BottomRight",
+              "name": "屏幕右下"
+            },
+            {
+              "value": "LastPosition",
+              "name": "上次的位置"
+            }
+          ]
+        },
+        "activateMode": {
+          "name": "激活模式",
+          "items": [
+            {
+              "value": "NotActivatable",
+              "name": "不支持激活（不占用焦点，仅能使用鼠标操作）"
+            },
+            {
+              "value": "NotActivated",
+              "name": "支持激活，打开时不抢占焦点"
+            },
+            {
+              "value": "AutoActivate",
+              "name": "支持激活，打开时抢占焦点"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "sys:waitClipboardChange",
+      "inputs": [
+        {
+          "key": "maxWaitSeconds",
+          "name": "最长等待秒数",
+          "type": "Number",
+          "description": "超过等待时间剪贴板未改变，则结束等待。",
+          "defaultValue": "10",
+          "defaultValueRaw": 10,
+          "required": true,
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "recentChangeMs",
+          "name": "包含临近的改变",
+          "type": "Integer",
+          "description": "包含在此之前一定时间内(毫秒)发生的改变。",
+          "defaultValue": "10",
+          "defaultValueRaw": 10,
+          "required": true,
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "monitorWaitWin",
+          "name": "等待窗口关闭时取消",
+          "type": "Boolean",
+          "description": "结合\"等待窗口\"模块，如果等待窗口关闭，则停止等待剪贴板变化。",
+          "defaultValue": "false",
+          "defaultValueRaw": false,
+          "variableMode": "Input"
+        },
+        {
+          "key": "stopIfFail",
+          "name": "失败后中止动作",
+          "type": "Boolean",
+          "description": "超时后剪贴板仍未改变，是否中止动作。",
+          "defaultValue": "true",
+          "defaultValueRaw": true,
+          "variableMode": "Input"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isSuccess",
+          "name": "是否改变",
+          "type": "Boolean",
+          "description": "剪贴板内容是否改变了"
+        }
+      ]
+    },
+    {
+      "key": "sys:delay",
+      "inputs": [
+        {
+          "key": "delayMs",
+          "name": "等待时间",
+          "type": "Integer",
+          "description": "等待时间毫秒数",
+          "defaultValue": "100",
+          "defaultValueRaw": 100,
+          "required": true,
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "monitorWaitWin",
+          "name": "等待窗口关闭时取消",
+          "type": "Boolean",
+          "description": "结合\"等待窗口\"模块，如果等待窗口关闭，则停止等待。仅当等待时间超过1000ms时生效",
+          "defaultValue": "false",
+          "defaultValueRaw": false,
+          "variableMode": "Input"
+        }
+      ],
+      "outputs": []
+    }
+  ]
+}

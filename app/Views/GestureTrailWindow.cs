@@ -1,9 +1,10 @@
+using FontFamily = System.Windows.Media.FontFamily;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
-// UseWindowsForms 的全局 using 让这几个类型撞名，显式钉到 WPF（同 Pickers.cs / StepMenu.cs 的惯例）。
+// UseWindowsForms 的全局 using 让这几个类型撞名，显式钉到 WPF（同 Pickers.cs / EditorUi.cs 的惯例）。
 using Brush = System.Windows.Media.Brush;
 using Color = System.Windows.Media.Color;
 using Point = System.Windows.Point;
@@ -59,6 +60,7 @@ public sealed class GestureTrailWindow : Window
     // 描边不解决「配色好看」，解决的是「任何底色上都还看得见」：
     // 覆盖窗压在**任意**背景上——白文档、深色 IDE、花花的壁纸——单一颜色总有一种底色让它读不出来。
     private readonly GestureTrailRenderer _trail;
+    private readonly Brush _idleBrush;
     private bool _disabled;
 
     // 画完没匹配上时，就地显示「你画的是什么」的那颗小药丸。
@@ -70,6 +72,7 @@ public sealed class GestureTrailWindow : Window
     // 就地显示还顺带答了「我画到哪了」——你在哪收的笔，答案就出在哪。
     private readonly TextBlock _noteText = new()
     {
+        Style = null,
         FontSize = 16,
         FontWeight = FontWeights.SemiBold,
         Foreground = new SolidColorBrush(Color.FromRgb(0xE8, 0xEA, 0xED)),
@@ -89,6 +92,7 @@ public sealed class GestureTrailWindow : Window
     // 收笔即消失（它描述的是「正在画的那一笔」，那一笔结束了它就没有对象了）。
     private readonly TextBlock _hintText = new()
     {
+        Style = null,
         FontSize = 14,
         FontWeight = FontWeights.SemiBold,
         Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF5, 0xFA)),
@@ -120,7 +124,14 @@ public sealed class GestureTrailWindow : Window
     private bool _hasLast;                            // 这一笔到底有没有点——(0,0) 是合法坐标，不能拿它当哨兵
     private System.Windows.Threading.DispatcherOperation? _reveal;   // ShowGated 排的「淡回不透明」
 
-    public GestureTrailWindow()
+    public GestureTrailWindow() : this(
+        System.Windows.Application.Current?.TryFindResource("BrushAccentText") as Brush,
+        System.Windows.Application.Current?.TryFindResource("FontMono") as FontFamily,
+        System.Windows.Application.Current?.TryFindResource("FontBody") as FontFamily)
+    {
+    }
+
+    internal GestureTrailWindow(Brush? idleBrush, FontFamily? monoFont, FontFamily? bodyFont = null)
     {
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;          // 必须在 Show 之前设，且要求 WindowStyle=None
@@ -133,23 +144,27 @@ public sealed class GestureTrailWindow : Window
         WindowStartupLocation = WindowStartupLocation.Manual;
         // 屏幕线与设置/管理器预览共用同一个渲染器；列表缩略图只取样式的 accent 做形状索引。
         // 样式自带颜色时由渲染器覆盖，这里的主题色只是样式没写色值时的兜底。
-        var idleBrush = (Brush)(System.Windows.Application.Current?.TryFindResource("BrushAccentText")
-                                ?? new SolidColorBrush(Color.FromRgb(0x75, 0x9C, 0xD7)));
+        _idleBrush = idleBrush ?? new SolidColorBrush(Color.FromRgb(0x75, 0x9C, 0xD7));
         // 命中色不从主题里取：主题色是给界面用的，而这条线压在**任意**程序的窗口上，
         // 要的是「和未命中那一档一眼分得开」。同一个蓝往亮里推到近白，比换一个色相稳——
         // 换色相（比如绿）在花壁纸和深色 IDE 上各是一种观感，而提亮在任何底色上都是同一个信号。
         var armedBrush = new SolidColorBrush(Color.FromRgb(0xE6, 0xEF, 0xFF));
         _trail = new GestureTrailRenderer(Core.GestureTrailStyles.Resolve(null),
                                           Core.GestureTrailWidths.Resolve("normal"),
-                                          idleBrush, armedBrush);
+                                          _idleBrush, armedBrush);
         // HUD：两句都用同一块半透明黑底、1px 冷边和 2px 样式色左条。
         // 药丸（没绑上时画出的方向串）比「这将是哪件事」重要一级：字号大一号、底更实。
         var hudEdge = new SolidColorBrush(Color.FromArgb(0x38, 0xC8, 0xDA, 0xF2));
-        _noteText.FontFamily = (System.Windows.Media.FontFamily)FindResource("FontMono");
+        // HUD labels own their styles so the overlay never applies the
+        // application's implicit TextBlock style from another dispatcher.
+        _noteText.FontFamily = monoFont ?? new FontFamily("Consolas");
+        _hintText.FontFamily = bodyFont ?? System.Windows.SystemFonts.MessageFontFamily;
+        TextOptions.SetTextFormattingMode(_noteText, TextFormattingMode.Display);
+        TextOptions.SetTextFormattingMode(_hintText, TextFormattingMode.Display);
         _noteText.FlowDirection = System.Windows.FlowDirection.LeftToRight;
         _noteBar = new Border
         {
-            Width = 2, Background = idleBrush, CornerRadius = new CornerRadius(1),
+            Width = 2, Background = _idleBrush, CornerRadius = new CornerRadius(1),
             Margin = new Thickness(0, 1, 8, 1), VerticalAlignment = VerticalAlignment.Stretch,
         };
         _note = new Border
@@ -163,7 +178,7 @@ public sealed class GestureTrailWindow : Window
         };
         _hintBar = new Border
         {
-            Width = 2, Background = idleBrush, CornerRadius = new CornerRadius(1),
+            Width = 2, Background = _idleBrush, CornerRadius = new CornerRadius(1),
             Margin = new Thickness(0, 1, 8, 1), VerticalAlignment = VerticalAlignment.Stretch,
         };
         _hint = new Border
@@ -240,9 +255,7 @@ public sealed class GestureTrailWindow : Window
     {
         _disabled = (widthMode ?? "").Trim().ToLowerInvariant() == "off";
         var style = Core.GestureTrailStyles.Resolve(styleId);
-        var accent = GestureTrailRenderer.BrushFromHex(style.Accent)
-                     ?? (Brush)(System.Windows.Application.Current?.TryFindResource("BrushAccentText")
-                                ?? new SolidColorBrush(Color.FromRgb(0x75, 0x9C, 0xD7)));
+        var accent = GestureTrailRenderer.BrushFromHex(style.Accent) ?? _idleBrush;
         _noteBar.Background = accent;
         _hintBar.Background = accent;
         _trail.SetStyle(style, Core.GestureTrailWidths.Resolve(widthMode), fadeTail);
@@ -362,7 +375,7 @@ public sealed class GestureTrailWindow : Window
     // 那时闪出一条线，等于把「右键菜单」变成「屏幕上闪一下再出菜单」。
     /// <param name="armed">画到此刻已经命中某条手势了吗——命中就把笔迹点亮，松手之前就看得见。</param>
     /// <param name="hit">命中的是**哪一条**（没命中为 null）。笔迹旁那句「这将是哪件事」靠它。</param>
-    public void Point(int px, int py, bool armed = false, Core.LaunchStep? hit = null)
+    public void Point(int px, int py, bool armed = false, Core.GestureMatch? hit = null)
     {
         // **命中就变色。** 从前这条线从头到尾一个样，画对没画对只有松手才知道；
         // 而手势最缺的正是「按下去之前的确认」。Quicker 的手册把这一条写在触发说明里：
@@ -391,9 +404,9 @@ public sealed class GestureTrailWindow : Window
         _last = new Point(x, y);
         _hasLast = true;
         // 「这将是哪件事」：**先算这句文案，再决定画不画线**。
-        // 算文案在 UI 线程上做（StepDisplay.StepTitle 要查 i18n 资源），
+        // 文案在发布路由快照时准备，钩子回调不查本地化资源。
         // 而文案算出来是空的时候这一格就该是空的——那正是「没认出来」。
-        string? label = armed && hit != null ? Core.StepDisplay.StepTitle(hit) : null;
+        string? label = armed && hit != null ? hit.Label : null;
         UpdateHint(label, x, y);
         if (_disabled) return;
         long tAdd = Core.UiStallWatch.Begin();
@@ -499,11 +512,19 @@ public sealed class GestureTrailWindow : Window
     {
         try
         {
-            var mon = MonitorFromPoint(new POINT { X = px, Y = py }, MONITOR_DEFAULTTONEAREST);
+            long t0 = Core.UiStallWatch.Begin();
+            IntPtr mon;
+            try { mon = MonitorFromPoint(new POINT { X = px, Y = py }, MONITOR_DEFAULTTONEAREST); }
+            finally { Core.UiStallWatch.End("trail-monitor", t0); }
             if (mon == IntPtr.Zero) return false;
             var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-            if (!GetMonitorInfo(mon, ref mi)) return false;
-            double scale = GetDpiForMonitor(mon, MDT_EFFECTIVE_DPI, out uint dpiX, out _) == 0 && dpiX > 0 ? dpiX / 96.0 : 1.0;
+            t0 = Core.UiStallWatch.Begin();
+            try { if (!GetMonitorInfo(mon, ref mi)) return false; }
+            finally { Core.UiStallWatch.End("trail-monitor-info", t0); }
+            double scale;
+            t0 = Core.UiStallWatch.Begin();
+            try { scale = GetDpiForMonitor(mon, MDT_EFFECTIVE_DPI, out uint dpiX, out _) == 0 && dpiX > 0 ? dpiX / 96.0 : 1.0; }
+            finally { Core.UiStallWatch.End("trail-monitor-dpi", t0); }
             int originX = mi.rcMonitor.Left;
             int originY = mi.rcMonitor.Top;
             // 铺满整块屏（不是工作区）：手势可以画到任务栏上面去。
@@ -518,7 +539,6 @@ public sealed class GestureTrailWindow : Window
                                                originX, originY, spanX, spanY, scale))
                 return true;
 
-            _coverageValid = true;
             _positionApplied = false;
             _scale = scale;
             _originX = originX;
@@ -529,10 +549,17 @@ public sealed class GestureTrailWindow : Window
             // 窗口要到第二个点 ShowGated（Opacity=0 的 Show + 物理像素 Reposition）才真正建出来。
             // 先把句柄建出来再改一次全屏大小，等于在用户还没看见任何笔迹时先做一次最贵的分层窗合成。
             // WPF 的 Left/Top/Width/Height 必须先设好，Show() 才会直接建在对的屏上，不会闪一帧默认位置。
-            Left = _originX / _scale;
-            Top = _originY / _scale;
-            Width = _spanX / _scale;
-            Height = _spanY / _scale;
+            _coverageValid = false;
+            t0 = Core.UiStallWatch.Begin();
+            try
+            {
+                Left = _originX / _scale;
+                Top = _originY / _scale;
+                Width = _spanX / _scale;
+                Height = _spanY / _scale;
+            }
+            finally { Core.UiStallWatch.End("trail-window-bounds", t0); }
+            _coverageValid = true;
             return true;
         }
         catch { return false; }
@@ -540,6 +567,7 @@ public sealed class GestureTrailWindow : Window
 
     private void Reposition()
     {
+        long t0 = Core.UiStallWatch.Begin();
         try
         {
             var h = new WindowInteropHelper(this).Handle;
@@ -547,5 +575,6 @@ public sealed class GestureTrailWindow : Window
                 SetWindowPos(h, IntPtr.Zero, _originX, _originY, _spanX, _spanY, SWP_NOACTIVATE | SWP_NOZORDER);
         }
         catch { }
+        finally { Core.UiStallWatch.End("trail-window-reposition", t0); }
     }
 }

@@ -1,0 +1,46 @@
+<UserControl x:Class="Clockwork.Views.TaskLaunchStepsEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:loc="clr-namespace:Clockwork.I18n">
+    <StackPanel>
+        <ItemsControl x:Name="Steps">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="0,3,0,6">
+                        <WrapPanel>
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Button x:Name="Up" Content="{loc:Loc Btn_Up}" IsEnabled="{Binding CanMoveUp}" Style="{StaticResource ToolbarGhostButton}" Click="MoveUp"/>
+                            <Button x:Name="Down" Content="{loc:Loc Btn_Down}" IsEnabled="{Binding CanMoveDown}" Style="{StaticResource ToolbarGhostButton}" Click="MoveDown"/>
+                            <Button x:Name="RemoveStep" Content="{loc:Loc Btn_Delete}" Style="{StaticResource ToolbarGhostButton}" Click="Remove"/>
+                        </WrapPanel>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{loc:Loc Ed_Sec}" Visibility="{Binding WaitUnit}" VerticalAlignment="Center" Margin="6,0"/>
+                            <ui:TextBox x:Name="TargetBox" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}"
+                                        FlowDirection="LeftToRight" PlaceholderText="{Binding TargetLabel}" AutomationProperties.Name="{Binding Label}"
+                                        AutomationProperties.HelpText="{Binding TargetLabel}" AcceptsReturn="{Binding IsUrl}" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxHeight="74"/>
+                        </DockPanel>
+                        <WrapPanel Margin="0,4,0,0" Visibility="{Binding BrowseFields}">
+                            <Button x:Name="CommonPrograms" Content="{loc:Loc Launch_CommonTargets}" Visibility="{Binding ProgramFields}" Click="ChooseCommonProgram" Margin="0,0,6,2"/>
+                            <Button Content="{loc:Loc Panel_PickProgram}" Visibility="{Binding ProgramFields}" Click="PickProgram" Margin="0,0,6,2"/>
+                            <Button Content="{loc:Loc Btn_Browse}" Click="BrowseTarget" Margin="0,0,0,2"/>
+                        </WrapPanel>
+                        <Expander Header="{loc:Loc Ed_Args}" Visibility="{Binding ProgramFields}" Margin="0,2,0,0"
+                                  IsExpanded="{Binding ShowArguments, Mode=TwoWay}">
+                            <ui:TextBox x:Name="ArgumentsBox" AutomationProperties.Name="{loc:Loc Ed_Args}"
+                                        FlowDirection="LeftToRight" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}"/>
+                        </Expander>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel Margin="0,4,0,4">
+            <TextBlock Text="{loc:Loc Builder_AddStep}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+            <Button x:Name="AddUrl" Tag="url" Content="{loc:Loc Kind_url}" Click="Add" Margin="0,0,6,4"/>
+            <Button x:Name="AddProgram" Tag="app" Content="{loc:Loc Kind_app}" Click="Add" Margin="0,0,6,4"/>
+            <Button x:Name="AddFile" Tag="file" Content="{loc:Loc Action_OpenFile}" Click="Add" Margin="0,0,6,4"/>
+            <Button x:Name="AddFolder" Tag="folder" Content="{loc:Loc Action_OpenFolder}" Click="Add" Margin="0,0,6,4"/>
+            <Button x:Name="AddWait" Tag="delay" Content="{loc:Loc Flow_Delay}" Click="Add" Margin="0,0,0,4"/>
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

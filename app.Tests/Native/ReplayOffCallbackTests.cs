@@ -158,7 +158,7 @@ public class ReplayOffCallbackTests
     {
         var src = Source("Native", "MouseHook.cs");
         // 按下的两个出口都在补发那一侧：`ReplayLoop` 发按下，抬起走**单一发送出口**。
-        var loop = BodyOf(src, "private void ReplayLoop()");
+        var loop = BodyOf(src, "private void ReplayLoop(");
         var up = BodyOf(src, "private bool SendUpUnit(");
         Assert.Contains("Win32.SendRightDownTagged()", loop);
         Assert.Contains("Win32.SendMiddleDownTagged()", loop);
@@ -301,10 +301,14 @@ public class ReplayOffCallbackTests
     public void Detaching_the_hook_reports_which_switches_were_live()
     {
         var body = Code(BodyOf(Source("Services", "GestureCoordinator.cs"),
-                               "private void DisposeMouseHook(string why)"));
+                               "private void DisposeMouseHook(string why"));
         // 盯的是**调用形态**，不是那串文字。为什么：这一发的第一次尝试用 `if (false) AppendErrorLog(...)`
         // 去打「只 grep 文字」的守卫，打不红——注释里、死代码里的字符串都算「出现过」。
         // 所以日志内容做成纯函数 HookDetachLine（内容由下面那条断言管），这里只管「有没有无条件调它」。
+        //
+        // 「无条件」是就**这一格的写法**说的：它现在被 `if (!accountLineFollows)` 挡着，
+        // 而那正是本条不变式的另一半——后面跟着带账的重装行时不该重复写（见 HookDetachSourceTests）。
+        // off / reapply 那两条路后面没有重装行，所以这一格照样写。
         Assert.Contains("AppendErrorLog(HookDetachLine(", body);
     }
 

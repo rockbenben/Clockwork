@@ -1,5 +1,14 @@
 # 本机运行时生成的个人配置（含个人路径，不入库）。示例见 clockwork.settings.example.json
 clockwork.settings.json
+clockwork.settings.json.*
+clockwork.actions.json
+clockwork.actions.json.*
+clockwork.action-state.json
+clockwork.action-state.json.*
+clockwork.before-import.zip
+clockwork.before-import.zip.tmp
+clockwork.backup.json
+clockwork.backup.json.tmp
 
 # 发布输出现在由 pubxml 的 PublishDir 决定，落在 app/bin/ 下（已被 app/.gitignore 忽略）。
 # 下面两条是历史遗留：早先 CI 用 `dotnet publish -o publish`，照着跑过的机器仓库根还留着这些目录。

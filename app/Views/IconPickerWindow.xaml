@@ -2,44 +2,31 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:Clockwork.I18n"
-        Title="{loc:Loc Icon_Pick}" SizeToContent="WidthAndHeight" MaxHeight="392"
+        Title="{loc:Loc Icon_Pick}" Width="624" MaxHeight="392"
         WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}"
         ShowInTaskbar="False" ResizeMode="NoResize">
-    <!-- 挑图标是看着挑的，所以这个窗口只有一件事：把库铺开，点一下就选中。
-         没有搜索框——搜索要给每个图标配名字，那是 18 种语言乘一百多条，
-         而按主题排好的一屏，眼睛比搜索框快。
-
-         「用图片…」留在窗口里而不是另一颗并排的按钮：自定义图片和内置图标是同一个字段的
-         两种填法，让它们出现在同一个地方，而不是让人先猜该点哪颗按钮。 -->
-    <StackPanel Margin="18,16,18,14">
+    <Grid Margin="18,16,18,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <TextBlock Text="{loc:Loc Icon_PickHint}" Style="{StaticResource FieldHint}"
-                   TextWrapping="Wrap" MaxWidth="520" Margin="0,0,0,10"/>
+                   TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-        <!-- 凹槽：与面板的图标井同一种处理（内陷一格、比底色更深），
-             让这一片读起来是「收纳格」，而不是一堆浮在背景上的按钮。 -->
-        <!-- 图标表不是固定 6 行：BrandIcons 64 + IconLibrary 112 = 176 项，16 列 = 11 行。
-             在 1366×768@150% 的 464 DIP 工作区里，整扇窗会长过屏幕，底部三颗按钮点不到。
-             XAML 的 160 是量不到屏幕时的兜底；运行时按窗口所在屏的工作区再算。 -->
-        <ScrollViewer x:Name="IconScroll" MaxHeight="160"
-                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Border Background="{StaticResource BrushInk}" BorderBrush="{StaticResource BrushLine}"
-                    BorderThickness="1" CornerRadius="3" Padding="6">
-                <UniformGrid x:Name="Grid" Columns="16"/>
-            </Border>
-        </ScrollViewer>
+        <!-- 按实际译文测量底栏，剩余空间留给图标滚动区。 -->
+        <Border Grid.Row="1" Background="{StaticResource BrushInk}" BorderBrush="{StaticResource BrushLine}"
+                BorderThickness="1" CornerRadius="3" Padding="6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <WrapPanel x:Name="IconGrid" KeyboardNavigation.TabNavigation="Once"
+                           KeyboardNavigation.DirectionalNavigation="Contained"/>
+            </ScrollViewer>
+        </Border>
 
-        <Grid Margin="0,14,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Content="{loc:Loc Icon_UseImage}" Click="UseImage_Click" Margin="0,0,10,0"/>
-            <!-- 「不设」＝把字段清空，回到按类型自动取图标（运行程序会取那个程序自己的图标）。
-                 它不是「删除」，所以不用红色；但它是一条出路——没有它，填过图标的人没法反悔。 -->
-            <Button Grid.Column="1" Content="{loc:Loc Icon_None}" Click="Clear_Click"/>
-            <Button Grid.Column="3" Content="{loc:Loc Ed_Cancel}" Style="{StaticResource DialogButton}" IsCancel="True"/>
-        </Grid>
-    </StackPanel>
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="{loc:Loc Icon_UseImage}" Click="UseImage_Click" Margin="0,4,8,0"/>
+            <Button Content="{loc:Loc Icon_None}" Click="Clear_Click" Margin="0,4,8,0"/>
+            <Button Content="{loc:Loc Ed_Cancel}" Style="{StaticResource DialogButton}" IsCancel="True" Margin="0,4,0,0"/>
+        </WrapPanel>
+    </Grid>
 </Window>

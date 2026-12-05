@@ -34,7 +34,7 @@ public static class UiStallWatch
     public const long DefaultStallMs = 1500;
 
     /// <summary>单次调用超过这么久就记一行。默认 500ms——低于它的慢调用在正常负载下很常见
-    ///（前台抢占本来就要等目标窗口响应），记下来只会把 128KB 的日志刷满。</summary>
+    ///（前台抢占本来就要等目标窗口响应），记下来只会挤掉更有价值的日志。</summary>
     public const long DefaultSlowMs = 500;
 
     // ── 判据（纯函数） ──
@@ -56,6 +56,15 @@ public static class UiStallWatch
     // 而是「整个桌面点不动」。
     private static volatile Action<string>? _sink;
     private static volatile Func<string>? _context;
+    // 每拍调一次的取样钩子（可选）。
+    //
+    // 为什么需要它：卡顿行尾巴上那几格（gc2 / alloc）要回答的是「**这一次卡顿里**发生了什么」。
+    // 而基线若只在写行时重置，量到的就是「距上一次卡顿行」——那段时间可能长到几小时，
+    // 于是那一格报出来的是一段毫不相干的历史（见 GestureCoordinator.StallContext 的长注释）。
+    //
+    // 每拍取一次快照就绕开了这件事：**卡住期间计时器不走**，所以「上一拍 → 这一拍」之间
+    // **就是**卡顿窗口本身（外加至多一拍的名义间隔，250ms）。于是差值天然只覆盖那一次卡顿。
+    private static volatile Action? _tick;
     private static long _stallMs = DefaultStallMs;
     private static long _slowMs = DefaultSlowMs;
     private static long _lastTickMs;
@@ -71,11 +80,13 @@ public static class UiStallWatch
     //
     // <paramref name="context"/>（可选）给卡顿那一行补上「卡的时候整机在干什么」。
     // **只加在卡顿行上，不加在慢调用行上**：慢调用行自己已经带着名字，再挂一串 GC 计数
-    // 只会把 128KB 的日志刷满，而卡顿行恰恰是唯一没有名字的那种——它现在只有时长，
+    // 会挤掉更有价值的日志。卡顿行本身没有调用名，
     // 而「我们自己的代码等了 4 秒」和「一次阻塞式 GC 停了整个世界」在只有时长时长得一模一样。
+    // <paramref name="tick"/>（可选）每拍调一次：调用方在这里更新自己的快照，
+    // 好让 <paramref name="context"/> 能报出**这一拍窗口内**的增量（见 _tick 的注释）。
     public static void Start(Action<string> log, long nowMs, int uiThreadId,
                              long stallMs = DefaultStallMs, long slowMs = DefaultSlowMs,
-                             Func<string>? context = null)
+                             Func<string>? context = null, Action? tick = null)
     {
         _stallMs = stallMs;
         _slowMs = slowMs;
@@ -83,6 +94,7 @@ public static class UiStallWatch
         _lastTickMs = nowMs;
         _lastReportMs = 0;      // 新开的一轮不带上一轮的节流账
         _context = context;
+        _tick = tick;
         _sink = log;
     }
 
@@ -90,6 +102,7 @@ public static class UiStallWatch
     {
         _sink = null;
         _context = null;
+        _tick = null;
     }
 
     /// <summary>卡顿行的拼装（纯函数，有测试盯着后缀到底加没加、加了会不会丢字段）。</summary>
@@ -108,8 +121,12 @@ public static class UiStallWatch
     public static void Tick(long nowMs, long intervalMs)
     {
         var log = _sink;
-        long late = LatenessMs(nowMs, _lastTickMs, intervalMs);
+        long previousTickMs = _lastTickMs;
+        long late = LatenessMs(nowMs, previousTickMs, intervalMs);
         _lastTickMs = nowMs;
+        // **取样要赶在判据之前**：这一拍的快照是「现在」，上一拍的快照是「卡顿开始前」。
+        // 卡住期间计时器不走，所以这两张快照之间**就是**那一次卡顿的窗口。
+        try { _tick?.Invoke(); } catch { }
         if (log == null || !IsStall(late, _stallMs)) return;
         // 节流：持续性的慢（每拍都迟到）会每 250ms 报一行，把日志刷满。
         // 一个卡顿区间只该留下一条——时长本身就写在里面。
@@ -119,7 +136,7 @@ public static class UiStallWatch
         // 卡顿行本身比那串补充信息重要得多。Report 只包得住 sink，包不住这里，所以就地兜住。
         string? ctx = null;
         try { ctx = _context?.Invoke(); } catch { }
-        Report(log, FormatStall(late, _stallMs, ctx));
+        Report(log, FormatStall(late, _stallMs, ctx) + $" window={previousTickMs}..{nowMs}");
     }
 
     /// <summary>取计时起点，配 <see cref="End"/> 包住一段可疑调用。</summary>
@@ -127,7 +144,7 @@ public static class UiStallWatch
 
     /// <summary>可疑调用结束：超过阈值就报一行，带上自己的名字与所在线程。
     /// detail 是可选的归因尾巴（如 chain=…ms ours=…ms），只有真要报这一行时才拼进去。</summary>
-    public static void End(string what, long t0, string? detail = null) => Note(what, Environment.TickCount64 - t0, detail);
+    public static void End(string what, long t0, string? detail = null) => Note(what, t0, Environment.TickCount64, detail);
 
     /// <summary>同 <see cref="End"/>，但时长由调用方给（测试用，也便于跨时钟复用）。</summary>
     //
@@ -135,10 +152,17 @@ public static class UiStallWatch
     // 出现在 UI 线程上才是幽灵化的点火源。不区分的话，日志里两者长得一样。
     public static void Note(string what, long elapsedMs, string? detail = null)
     {
+        long end = Environment.TickCount64;
+        Note(what, end - elapsedMs, end, detail);
+    }
+
+    private static void Note(string what, long start, long end, string? detail)
+    {
         var log = _sink;
+        long elapsedMs = end - start;
         if (log == null || !IsSlow(elapsedMs, _slowMs)) return;
         bool isUi = Environment.CurrentManagedThreadId == _uiThreadId;
-        Report(log, $"ui thread slow: {what} took {elapsedMs}ms (thread={(isUi ? "ui" : "bg")})"
+        Report(log, $"slow call: {what} took {elapsedMs}ms (thread={(isUi ? "ui" : "bg")}) window={start}..{end}"
                     + (detail is null ? "" : $" {detail}"));
     }
 

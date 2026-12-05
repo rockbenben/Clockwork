@@ -43,6 +43,7 @@ public static class ForegroundNudge
     private sealed class Request
     {
         public IntPtr Hwnd;
+        public Func<bool>? IsCurrent;
         public bool Result;
         // 不 Dispose：调用方超时走人之后，泵线程仍会 Set 它。多留一个句柄到 GC 为止，
         // 换掉一整类「谁先走」的竞态——而抢前台是低频动作，这点句柄压力可以忽略。
@@ -61,15 +62,15 @@ public static class ForegroundNudge
     //
     // 返回值是「抢到了吗」。注意它可能因为**超时**而为 false——那时泵线程还在干活，
     // 结果只是没人要了。这与「被前台锁拒绝」在调用方眼里是同一件事，处理方式也一样。
-    public static bool Activate(IntPtr hwnd, int timeoutMs = DefaultTimeoutMs)
+    public static bool Activate(IntPtr hwnd, int timeoutMs = DefaultTimeoutMs, Func<bool>? isCurrent = null)
     {
-        if (hwnd == IntPtr.Zero) return false;
+        if (hwnd == IntPtr.Zero || isCurrent?.Invoke() == false) return false;
         // 已经在泵线程上：就地做。派给自己会等成死锁（那个 Wait 永远等不到 Set）。
         // 生产里到不了这儿，但留一条正确的退路比留一个隐含假设便宜。
         if (GetCurrentThreadId() == _pumpThreadId) return Win32.ForceForeground(hwnd);
         if (!EnsurePump()) return false;
 
-        var req = new Request { Hwnd = hwnd };
+        var req = new Request { Hwnd = hwnd, IsCurrent = isCurrent };
         _queue.Enqueue(req);
         // 投递失败（线程刚好没了）时不清理队列：那一条会被下一次投递顺手做掉（Done 照 Set，
         // 只是没人等），最坏是留一个小对象到进程结束。为此加一层「按对象出队」的机制不值当。
@@ -121,7 +122,7 @@ public static class ForegroundNudge
                 // 这里不必为每条消息只做一件。
                 while (_queue.TryDequeue(out var req))
                 {
-                    try { req.Result = Win32.ForceForeground(req.Hwnd); }
+                    try { req.Result = req.IsCurrent?.Invoke() != false && Win32.ForceForeground(req.Hwnd); }
                     catch { req.Result = false; }
                     // 调用方可能已经超时走了，而这个事件不会被 Dispose（见 Request 的注释）。
                     try { req.Done.Set(); } catch { }

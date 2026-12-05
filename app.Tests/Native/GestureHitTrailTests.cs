@@ -10,10 +10,8 @@ using Xunit;
 // 这一段路有三处都可能悄悄断掉，而每一处断掉的后果都是同一句「笔迹亮了但不知道是哪件事」：
 //   · 认出了形状，却没认出是哪一条（那就只有 bool，没有身份）；
 //   · 认出了身份，却在合帧时丢了（合帧只留最新一点，身份也得跟着换）；
-//   · 身份捎到了，却捎的是文案（那要在钩子线程上查 i18n 资源——首次加载卫星程序集要几毫秒，
-//     而那几毫秒落在 LowLevelHooksTimeout 的预算上，是最不该花的那笔）。
-//
-// 最后一条钉的是「捎的是**步骤**而不是那句话」：文案由 UI 线程自己算。
+//   · 已发布的标签或执行快照在合帧时与匹配结果分离。
+// 标签在路由发布时准备，钩子回调只传递匹配对象。
 public class GestureHitTrailTests
 {
     private const int WM_RBUTTONDOWN = 0x0204, WM_MOUSEMOVE = 0x0200;
@@ -37,10 +35,10 @@ public class GestureHitTrailTests
     [Fact]
     public void The_matched_step_travels_with_the_trail_point()
     {
-        var hit = new LaunchStep { Gesture = "R", Label = "Copy" };
+        var hit = new GestureMatch("Copy");
         var gate = new GestureGate((p, _) => p == "R" ? hit : null, 40);
         var posted = new List<Action>();
-        var seen = new List<(bool Armed, LaunchStep? Hit)>();
+        var seen = new List<(bool Armed, GestureMatch? Hit)>();
         using var hook = new MouseHook(0, () => { }, posted.Add, gesture: gate,
             mayEngage: _ => true,
             procNameForPid: _ => "",
@@ -66,9 +64,9 @@ public class GestureHitTrailTests
     [Fact]
     public void Nothing_is_carried_when_the_stroke_does_not_match()
     {
-        var gate = new GestureGate((p, _) => (LaunchStep?)null, 40);
+        var gate = new GestureGate((p, _) => (GestureMatch?)null, 40);
         var posted = new List<Action>();
-        var seen = new List<(bool Armed, LaunchStep? Hit)>();
+        var seen = new List<(bool Armed, GestureMatch? Hit)>();
         using var hook = new MouseHook(0, () => { }, posted.Add, gesture: gate,
             mayEngage: _ => true,
             procNameForPid: _ => "",

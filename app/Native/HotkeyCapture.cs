@@ -46,6 +46,15 @@ public static class HotkeyCapture
         return TokenAlias.TryGetValue(name, out var alias) ? alias : name;
     }
 
+    internal static string? SingleKeyToken(int vk)
+    {
+        var key = KeyInterop.KeyFromVirtualKey(vk);
+        if (!Clockwork.Core.ActionKeyInput.KeyboardKey(vk) || IsModifierKey(key)) return null;
+        string? token = KeyToken(key);
+        if (token == null || KeyInput.KeysVk(token) != vk) token = Enum.GetName((System.Windows.Forms.Keys)vk);
+        return token != null && KeyInput.KeysVk(token) == vk ? token : null;
+    }
+
     // 组合键串的**显示**形态：把 Oem3 这类 token 换成当前键盘布局下的真字符
     // （美式布局下 Ctrl+Oem3 显示成 Ctrl+`，德语 QWERTZ 同一物理键显示成 Ctrl+^——字符随布局走，绝不写死）。
     // 只供 UI 显示用：落盘/注册仍走原 token（KeyInput.ToHotkeyParams 解析它），所以「无法识别/注册失败」
@@ -58,7 +67,7 @@ public static class HotkeyCapture
         for (int i = 0; i < parts.Length; i++)
         {
             var p = parts[i].Trim();
-            if (p is "Ctrl" or "Alt" or "Shift" or "Win") continue;   // 修饰键段不动
+            if (p is "Ctrl" or "Alt" or "Shift" or "Win" || p.Length == 1 && char.IsAsciiDigit(p[0])) continue;   // 修饰键段不动
             if (Enum.TryParse<Key>(p, out var key))
             {
                 var name = Win32.KeyNameChar((uint)KeyInterop.VirtualKeyFromKey(key));
@@ -88,8 +97,10 @@ public static class HotkeyCapture
     {
         if (string.IsNullOrWhiteSpace(combo)) return false;
         var p = KeyInput.ToHotkeyParams(combo);
-        return p != null && ReservedKeys.Contains((p.Modifiers, p.Vk));
+        return p != null && IsReserved(p.Modifiers, p.Vk);
     }
+
+    internal static bool IsReserved(uint modifiers, uint key) => ReservedKeys.Contains((modifiers, key));
 
     // 由修饰键 + 主键组出组合键串。默认要求至少一个修饰键（注册裸键会把该键从全系统劫走——
     // 任何程序里都打不出这个字符）；allowBare 仅供一键直达那一个框：它刻意要 RunAny 式的裸 `
@@ -151,12 +162,13 @@ public static class HotkeyCapture
         return accept == null || accept(combo) ? combo : null;
     }
 
-    // 捕捉框有三种模式：
+    // 捕捉框按目标区分：
     //   Hotkey     = 全局热键（急停键/面板键/组热键，要修饰键、拒保留组合）；
     //   HotkeyBare = 全局热键但允许零修饰键的主键——只给一键直达用：RunAny 式裸 `（Oem3），
     //                注册后该字符在全系统都打不出来，急停/面板/组键不许走这一档；
     //   SendKeys   = 发送键（步骤里「发送按键」/「置前发送键」，允许裸键、按 accept 校验）。
-    public enum KeyCaptureMode { Hotkey, HotkeyBare, SendKeys }
+    //   SingleKey  = 动作快捷键选择器的主键，修饰键来自旁边的复选框。
+    public enum KeyCaptureMode { Hotkey, HotkeyBare, SendKeys, SingleKey }
 
     // 捕捉框按键的统一决策：四个键框（急停键/组热键/组合键/发送键）共用同一状态机，不再各抄一份、也不再要「捕捉」按钮。
     public enum CaptureAction
@@ -182,10 +194,12 @@ public static class HotkeyCapture
     {
         combo = null;
         bool bare = (mods & ~ModifierKeys.Shift) == ModifierKeys.None;   // 无修饰（Shift 单独不算）
-        if (key == Key.Tab && bare) return CaptureAction.PassThrough;    // Tab/Shift+Tab：移动焦点（两模式都放行——裸 Tab 罕见作发送键）
+        if (key == Key.Tab && (bare || mode == KeyCaptureMode.SingleKey)) return CaptureAction.PassThrough;
         if (IsModifierKey(key)) return CaptureAction.Ignore;
         if (key == Key.Escape) return CaptureAction.Cancel;
-        if (mode is KeyCaptureMode.Hotkey or KeyCaptureMode.HotkeyBare)
+        // The picker already holds the modifiers. Esc and Tab remain accessible through its key list.
+        if (mode == KeyCaptureMode.SingleKey) combo = SingleKeyToken(KeyInterop.VirtualKeyFromKey(key));
+        else if (mode is KeyCaptureMode.Hotkey or KeyCaptureMode.HotkeyBare)
         {
             // 两档热键的清空/默认按钮/保留组合语义完全一样，唯一差别：HotkeyBare 允许裸主键
             //（一键直达的裸 `，见 KeyCaptureMode 枚举注释）。

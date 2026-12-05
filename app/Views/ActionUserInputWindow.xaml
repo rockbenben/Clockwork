@@ -1,0 +1,30 @@
+<Window x:Class="Clockwork.Views.ActionUserInputWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:loc="clr-namespace:Clockwork.I18n"
+ Width="560" Height="300" MinWidth="280" MinHeight="220" MaxHeight="432"
+ WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <ScrollViewer x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel>
+    <ScrollViewer MaxHeight="84" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+     <TextBlock x:Name="PromptText" TextWrapping="Wrap"/>
+    </ScrollViewer>
+    <StackPanel x:Name="ToolHost">
+     <ui:TextBox x:Name="ValueBox" VerticalScrollBarVisibility="Auto"
+      HorizontalScrollBarVisibility="Auto" PreviewKeyDown="InputKeyDown"/>
+     <WrapPanel x:Name="ToolBar" Visibility="Collapsed" Margin="0,4,0,0"/>
+    </StackPanel>
+    <DatePicker x:Name="Calendar" Visibility="Collapsed" Margin="0,8,0,0" SelectedDateChanged="DateChanged"/>
+    <TextBlock x:Name="ErrorText" Foreground="{StaticResource BrushDanger}" TextWrapping="Wrap" MaxHeight="80" Margin="0,8,0,0"/>
+   </StackPanel>
+  </ScrollViewer>
+  <WrapPanel Grid.Row="1" Margin="0,12,0,0" HorizontalAlignment="Right">
+   <Button x:Name="HelpButton" Content="{loc:Loc Btn_Help}" ToolTip="{loc:Loc Btn_Help}" Click="ShowHelp" Margin="0,0,8,0" Style="{StaticResource DialogButton}"/>
+   <Button x:Name="AcceptButton" Content="{loc:Loc Ed_Ok}" Click="Accept" IsDefault="True" Margin="0,0,8,0" Style="{StaticResource DialogPrimaryButton}"/>
+   <Button x:Name="CancelButton" Content="{loc:Loc Ed_Cancel}" IsCancel="True" Style="{StaticResource DialogButton}"/>
+  </WrapPanel>
+ </Grid>
+</Window>

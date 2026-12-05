@@ -1,0 +1,279 @@
+{
+  "key": "sys:audioControl",
+  "slug": "audiocontrol",
+  "legacySlug": "audiocontrol",
+  "ownsLegacyContent": true,
+  "name": "音频设备",
+  "description": "获取音频设备信息，设置默认音频设备。",
+  "category": "System",
+  "categoryName": "Windows系统",
+  "stepType": "Action",
+  "helpLink": "https://docs.getquicker.net/v2/xaction/modules/audiocontrol",
+  "inputs": [
+    {
+      "key": "operation",
+      "name": "操作类型",
+      "type": "Enum",
+      "defaultValue": "GetOutputDeviceList",
+      "required": true,
+      "variableMode": "Input",
+      "isControlField": true
+    },
+    {
+      "key": "id",
+      "name": "设备ID",
+      "type": "Text",
+      "description": "要获取或更新信息的设备ID。",
+      "validForList": [
+        "GetDeviceById",
+        "SetDefaultDeviceById",
+        "SetDeviceMute",
+        "SetDeviceVolume"
+      ],
+      "condition": "仅：GetDeviceById, SetDefaultDeviceById, SetDeviceMute, SetDeviceVolume",
+      "defaultValue": "",
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "mute",
+      "name": "静音状态",
+      "type": "Text",
+      "description": "可选值 true/false/toggle 静音、取消静音或切换状态。",
+      "validForList": [
+        "SetDeviceMute"
+      ],
+      "condition": "仅：SetDeviceMute",
+      "defaultValue": "true",
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "volume",
+      "name": "音量",
+      "type": "Number",
+      "description": "0-1.0之间的小数数字。",
+      "validForList": [
+        "SetDeviceVolume"
+      ],
+      "condition": "仅：SetDeviceVolume",
+      "defaultValue": "0.1",
+      "defaultValueRaw": 0.1,
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "returnAll",
+      "name": "返回所有状态的设备",
+      "type": "Boolean",
+      "description": "否则只返回就绪状态 (Active) 的设备",
+      "validForList": [
+        "GetOutputDeviceList",
+        "GetInputDeviceList"
+      ],
+      "condition": "仅：GetOutputDeviceList, GetInputDeviceList",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "deviceName",
+      "name": "蓝牙设备名称",
+      "type": "Text",
+      "validForList": [
+        "ConnectBluetoothDevice"
+      ],
+      "condition": "仅：ConnectBluetoothDevice",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "stopIfFail",
+      "name": "失败后停止动作",
+      "type": "Boolean",
+      "description": "失败后是否停止动作",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "是否成功",
+      "type": "Boolean",
+      "description": "操作是否成功"
+    },
+    {
+      "key": "deviceList",
+      "name": "设备信息列表",
+      "type": "List",
+      "description": "每项的格式为:[icon:图标路径]设备名称(状态: …, ID: …)|设备ID。取设备ID时按最后一个“|”拆分，取其后的部分。",
+      "validForList": [
+        "GetOutputDeviceList",
+        "GetInputDeviceList"
+      ],
+      "condition": "仅：GetOutputDeviceList, GetInputDeviceList"
+    },
+    {
+      "key": "deviceId",
+      "name": "设备ID",
+      "type": "Text",
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice"
+    },
+    {
+      "key": "deviceName",
+      "name": "设备名称",
+      "type": "Text",
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice",
+        "GetDeviceById"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice, GetDeviceById"
+    },
+    {
+      "key": "deviceState",
+      "name": "设备状态",
+      "type": "Text",
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice",
+        "GetDeviceById"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice, GetDeviceById"
+    },
+    {
+      "key": "mute",
+      "name": "是否静音",
+      "type": "Boolean",
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice",
+        "GetDeviceById"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice, GetDeviceById"
+    },
+    {
+      "key": "isPlaying",
+      "name": "是否正在播放",
+      "type": "Boolean",
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice",
+        "GetDeviceById"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice, GetDeviceById"
+    },
+    {
+      "key": "volume",
+      "name": "设置音量",
+      "type": "Number",
+      "description": "设备当前主音量，0–1 之间的小数（0.5 表示 50%），不是 0–100。",
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice",
+        "GetDeviceById"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice, GetDeviceById"
+    },
+    {
+      "key": "masterPeakValue",
+      "name": "实时音量",
+      "type": "Number",
+      "description": "设备当前的峰值电平，0–1 之间的小数。",
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice",
+        "GetDeviceById"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice, GetDeviceById"
+    },
+    {
+      "key": "deviceObject",
+      "name": "原始对象",
+      "type": "Object",
+      "description": "原始MMDevice对象",
+      "isAdvanced": true,
+      "validForList": [
+        "GetOutputDefaultDevice",
+        "GetInputDefaultDevice",
+        "GetDeviceById"
+      ],
+      "condition": "仅：GetOutputDefaultDevice, GetInputDefaultDevice, GetDeviceById"
+    },
+    {
+      "key": "deviceObjectList",
+      "name": "原始对象列表",
+      "type": "Object",
+      "description": "原始MMDevice对象的列表(IList<MMDevice>)",
+      "isAdvanced": true,
+      "validForList": [
+        "GetOutputDeviceList",
+        "GetInputDeviceList"
+      ],
+      "condition": "仅：GetOutputDeviceList, GetInputDeviceList"
+    }
+  ],
+  "selections": {
+    "operation": {
+      "name": "操作类型",
+      "items": [
+        {
+          "value": "GetOutputDeviceList",
+          "name": "获取输出设备列表"
+        },
+        {
+          "value": "GetOutputDefaultDevice",
+          "name": "获取默认输出设备信息"
+        },
+        {
+          "value": "GetInputDeviceList",
+          "name": "获取输入设备列表"
+        },
+        {
+          "value": "GetInputDefaultDevice",
+          "name": "获取默认输入设备信息"
+        },
+        {
+          "value": "GetDeviceById",
+          "name": "获取指定设备的信息"
+        },
+        {
+          "value": "SetDefaultDeviceById",
+          "name": "设置默认设备"
+        },
+        {
+          "value": "SetDeviceMute",
+          "name": "设置静音"
+        },
+        {
+          "value": "SetDeviceVolume",
+          "name": "设置音量"
+        }
+      ]
+    },
+    "mute": {
+      "name": "静音状态",
+      "items": [
+        {
+          "value": "true",
+          "name": "静音"
+        },
+        {
+          "value": "false",
+          "name": "取消静音"
+        },
+        {
+          "value": "toggle",
+          "name": "切换静音状态"
+        }
+      ]
+    }
+  },
+  "sourceFileName": "catalog.json"
+}

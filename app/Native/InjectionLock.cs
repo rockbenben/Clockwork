@@ -9,9 +9,20 @@ public static class InjectionLock
 {
     private static readonly SemaphoreSlim _sem = new(1, 1);
 
+    internal static bool TryEnter() => _sem.Wait(0);
+
     public static bool Enter()
     {
         try { return _sem.Wait(15000); } catch { return false; }
+    }
+    internal static bool Enter(Func<bool> cancelled)
+    {
+        long deadline = Environment.TickCount64 + 15000;
+        do {
+            if (cancelled()) throw new OperationCanceledException();
+            if (_sem.Wait(20)) return true;
+        } while (Environment.TickCount64 < deadline);
+        return false;
     }
 
     public static void Exit(bool got)

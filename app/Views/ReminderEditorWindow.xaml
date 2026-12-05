@@ -1,93 +1,206 @@
-﻿<Window x:Class="Clockwork.Views.ReminderEditorWindow"
+<Window x:Class="Clockwork.Views.ReminderEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:loc="clr-namespace:Clockwork.I18n"
-        Title="{loc:Loc Ed_Title_Reminder}" Width="640" SizeToContent="Height" MaxHeight="392" WindowStartupLocation="CenterOwner"
+        xmlns:views="clr-namespace:Clockwork.Views"
+        Title="{loc:Loc Ed_Title_Reminder}" Width="820" Height="740" MaxHeight="680" WindowStartupLocation="CenterOwner"
         Background="{StaticResource BrushInk}"
-        ShowInTaskbar="False" MinWidth="560" MinHeight="400">
-    <!-- 窗宽 640 而非 600：「循环运行 … 直到 [__] （HH:mm，留空=当天结束）」是本窗最长的一行，
-         600 宽下中文正好把收尾的括号切掉。这一行是横排、不换行的，宽度只能由窗口给。 -->
-    <!-- 右边距 6：同步骤编辑器——滚动条贴窗口边缘，别被边距包进内容区（见那边的注释）。 -->
+        ShowInTaskbar="False" MinWidth="560" MinHeight="360">
+    <!-- A bounded body scrolls while the footer remains reachable on short work areas. -->
     <Grid Margin="16,16,6,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <!-- 横向滚动条是兜底而非常态：18 种语言里总有更长的译文，宁可给一条可拖的滚动条，
-             也别像现在这样把行尾无声切掉——被切掉的那半句用户根本不知道存在。 -->
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Style="{StaticResource FormScroll}">
-            <StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_Trigger}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="TrigCombo" AutomationProperties.Name="{loc:Loc Ed_Trigger}" Width="252" Height="28" SelectionChanged="Trig_Changed"/></StackPanel>
+        <ScrollViewer x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Style="{StaticResource FormScroll}">
+            <StackPanel x:Name="FormBody">
+             <ui:Card x:Name="ScheduleCard" Style="{StaticResource FluentEditorCard}"><StackPanel>
+                <!-- 「什么时候」这一整块（触发 / 周期 / 时刻 / 星期 / 到期）挂一个分区标题，
+                     下面那几行就不再各自重复「时间」这个词。样式与动作组编辑器、手势管理器同源。 -->
+                <TextBlock Text="{loc:Loc Ed_ScheduleHead}" Style="{StaticResource SettingsSectionHeader}" Margin="2,0,0,8"/>
+                <StackPanel x:Name="TriggerRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_Trigger}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="TrigCombo" AutomationProperties.Name="{loc:Loc Ed_Trigger}" Width="252" MinHeight="34" SelectionChanged="Trig_Changed"/></StackPanel>
 
-                <StackPanel x:Name="TimeRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_Time}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="TimeBox" AutomationProperties.Name="{loc:Loc Ed_Time}" Width="100" Height="28"/></StackPanel>
+                <StackPanel x:Name="PanelTimingRow" Visibility="Collapsed" Margin="118,6,0,4">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="AfterRadio" Content="{loc:Loc Panel_After}" GroupName="PanelTiming" Style="{StaticResource SegmentedRadioButton}" Checked="PanelTiming_Changed"/>
+                        <RadioButton x:Name="AtRadio" Content="{loc:Loc Panel_At}" GroupName="PanelTiming" Style="{StaticResource SegmentedRadioButton}" Checked="PanelTiming_Changed"/>
+                    </StackPanel>
+                    <StackPanel x:Name="AfterRow" Orientation="Horizontal" Margin="0,6,0,0">
+                        <ui:TextBox x:Name="AfterMinutesBox" Text="30" Width="80" MinHeight="34" AutomationProperties.Name="{loc:Loc Panel_After}"/>
+                        <TextBlock Text="{loc:Loc Panel_Minutes}" VerticalAlignment="Center" Margin="8,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="TaskListHint" Text="{loc:Loc Schedule_UnifiedHint}" TextWrapping="Wrap" MaxWidth="480" HorizontalAlignment="Left" Margin="0,6,0,4"/>
+                </StackPanel>
+                <!-- 周期与时刻并成一行。这一行只在「按时间」出现，而原来那两行的显隐条件本来就是同一件事
+                     （ReminderEvent.UsesRecurrence 的定义就是 trigger=="time"），合并只是把两处写同一个判据收成一处。
+                     时刻不再单独占一个标签位：格式提示跟在框后面，比「时间（HH:mm）」这个标签更贴近它要说的话。 -->
+                <Grid x:Name="ScheduleRow" Margin="0,3">
+                 <Grid.ColumnDefinitions><ColumnDefinition Width="118"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                 <TextBlock Text="{loc:Loc Ed_Period}" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                 <ComboBox Grid.Column="1" x:Name="RecurCombo" AutomationProperties.Name="{loc:Loc Ed_Period}" MinWidth="190" MinHeight="34" SelectionChanged="Recur_Changed"/>
+                 <ui:TextBox Grid.Column="2" x:Name="TimeBox" AutomationProperties.Name="{loc:Loc Ed_Time}" Width="90" MinHeight="34" Margin="8,0,0,0"/>
+                 <TextBlock Grid.Column="3" Text="{loc:Loc Ed_Hhmm}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                </Grid>
 
                 <StackPanel x:Name="StartupRow" Margin="0,3">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="{loc:Loc Ed_LoginTiming}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="SModeCombo" AutomationProperties.Name="{loc:Loc Ed_LoginTiming}" Width="264" Height="28" SelectionChanged="SMode_Changed"/>
-                        <TextBox x:Name="SHourBox" AutomationProperties.Name="{loc:Loc Ed_LoginTiming}" Width="50" Height="28" Margin="8,0,4,0"/><TextBlock x:Name="SHourLbl" Text="{loc:Loc Ed_Hour}" VerticalAlignment="Center"/></StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="118,4,0,0"><TextBlock Text="{loc:Loc Ed_OnlyBoot}" VerticalAlignment="Center"/><TextBox x:Name="SWithinBox" AutomationProperties.Name="{loc:Loc Ed_OnlyBoot}" Width="50" Height="28" Margin="6,0"/><TextBlock Text="{loc:Loc Ed_WithinHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="{loc:Loc Ed_LoginTiming}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="SModeCombo" AutomationProperties.Name="{loc:Loc Ed_LoginTiming}" Width="264" MinHeight="34" SelectionChanged="SMode_Changed"/>
+                        <ui:TextBox x:Name="SHourBox" AutomationProperties.Name="{loc:Loc Ed_LoginTiming}" Width="50" MinHeight="34" Margin="8,0,4,0"/><TextBlock x:Name="SHourLbl" Text="{loc:Loc Ed_Hour}" VerticalAlignment="Center"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="118,4,0,0"><TextBlock Text="{loc:Loc Ed_OnlyBoot}" VerticalAlignment="Center"/><ui:TextBox x:Name="SWithinBox" AutomationProperties.Name="{loc:Loc Ed_OnlyBoot}" Width="50" MinHeight="34" Margin="6,0"/><TextBlock Text="{loc:Loc Ed_WithinHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center"/></StackPanel>
                 </StackPanel>
 
                 <!-- 事件触发的两个参数行：只有「空闲时」「电量偏低时」用得上，其余事件没有参数 -->
-                <StackPanel x:Name="IdleRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_IdleMinutes}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="IdleBox" AutomationProperties.Name="{loc:Loc Ed_IdleMinutes}" Width="60" Height="28"/><TextBlock Text="{loc:Loc Ed_IdleHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
-                <StackPanel x:Name="BusyRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_BusyMinutes}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="BusyBox" AutomationProperties.Name="{loc:Loc Ed_BusyMinutes}" Width="60" Height="28"/><TextBlock Text="{loc:Loc Ed_BusyHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
-                <StackPanel x:Name="BatteryRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_BatteryPercent}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="BatteryBox" AutomationProperties.Name="{loc:Loc Ed_BatteryPercent}" Width="60" Height="28"/><TextBlock Text="{loc:Loc Ed_BatteryHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
+                <StackPanel x:Name="IdleRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_IdleMinutes}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox x:Name="IdleBox" AutomationProperties.Name="{loc:Loc Ed_IdleMinutes}" Width="60" MinHeight="34"/><TextBlock Text="{loc:Loc Ed_IdleHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
+                <StackPanel x:Name="BusyRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_BusyMinutes}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox x:Name="BusyBox" AutomationProperties.Name="{loc:Loc Ed_BusyMinutes}" Width="60" MinHeight="34"/><TextBlock Text="{loc:Loc Ed_BusyHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
+                <StackPanel x:Name="BatteryRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_BatteryPercent}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox x:Name="BatteryBox" AutomationProperties.Name="{loc:Loc Ed_BatteryPercent}" Width="60" MinHeight="34"/><TextBlock Text="{loc:Loc Ed_BatteryHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
                 <StackPanel x:Name="EventDaysRow" Margin="0,3">
-                    <!-- 三条独立成行的提示都要 MaxWidth：本窗 ScrollViewer 开了横向滚动，子元素测量宽度是无限，
-             不钉上限的话 TextWrapping 不会生效，长译文会顶出横向滚动条并把整窗内容推着走。 -->
+                    <!-- 提示跟随表单宽度换行，并保留保守上限，避免极端文本撑开表单。 -->
         <TextBlock Text="{loc:Loc Ed_EventHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" TextWrapping="Wrap" MaxWidth="430" HorizontalAlignment="Left" Margin="118,0,0,4"/>
                 </StackPanel>
 
-                <StackPanel x:Name="PeriodRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_Period}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="RecurCombo" AutomationProperties.Name="{loc:Loc Ed_Period}" Width="240" Height="28" SelectionChanged="Recur_Changed"/></StackPanel>
-
-                <StackPanel x:Name="DaysRow" Orientation="Horizontal" Margin="118,3,0,3">
-                    <CheckBox x:Name="Day1" Content="{loc:Loc Day_1}" Margin="0,0,10,0"/><CheckBox x:Name="Day2" Content="{loc:Loc Day_2}" Margin="0,0,10,0"/><CheckBox x:Name="Day3" Content="{loc:Loc Day_3}" Margin="0,0,10,0"/>
-                    <CheckBox x:Name="Day4" Content="{loc:Loc Day_4}" Margin="0,0,10,0"/><CheckBox x:Name="Day5" Content="{loc:Loc Day_5}" Margin="0,0,10,0"/><CheckBox x:Name="Day6" Content="{loc:Loc Day_6}" Margin="0,0,10,0"/><CheckBox x:Name="Day7" Content="{loc:Loc Day_7}" Margin="0,0,10,0"/>
-                </StackPanel>
+                <WrapPanel x:Name="DaysRow" Margin="118,6,0,2">
+                    <CheckBox x:Name="Day1" Content="{loc:Loc Day_1}" Style="{StaticResource WeekdayPillCheckBox}"/><CheckBox x:Name="Day2" Content="{loc:Loc Day_2}" Style="{StaticResource WeekdayPillCheckBox}"/><CheckBox x:Name="Day3" Content="{loc:Loc Day_3}" Style="{StaticResource WeekdayPillCheckBox}"/>
+                    <CheckBox x:Name="Day4" Content="{loc:Loc Day_4}" Style="{StaticResource WeekdayPillCheckBox}"/><CheckBox x:Name="Day5" Content="{loc:Loc Day_5}" Style="{StaticResource WeekdayPillCheckBox}"/><CheckBox x:Name="Day6" Content="{loc:Loc Day_6}" Style="{StaticResource WeekdayPillCheckBox}"/><CheckBox x:Name="Day7" Content="{loc:Loc Day_7}" Style="{StaticResource WeekdayPillCheckBox}"/>
+                </WrapPanel>
                 <!-- 星期行默认一个都不勾，而引擎把「空集合」读成每天。没有这句话时，新用户会以为
                      必须先勾几天才能保存，或者以为不勾就永不触发。显隐跟着 DaysRow 走。 -->
                 <TextBlock Text="{loc:Loc Ed_DaysHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}"
                            Margin="118,0,0,4" TextWrapping="Wrap" MaxWidth="430" HorizontalAlignment="Left"
                            Visibility="{Binding Visibility, ElementName=DaysRow}"/>
-                <Grid x:Name="IntervalRow" Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Ed_EveryNDays}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox Grid.Column="1" x:Name="IntervalBox" AutomationProperties.Name="{loc:Loc Ed_EveryNDays}" Width="60" Height="28"/><TextBlock Grid.Column="2" Text="{loc:Loc Ed_AnchorDays}" VerticalAlignment="Center" Margin="6,0"/><TextBox Grid.Column="3" x:Name="AnchorBox" AutomationProperties.Name="{loc:Loc Ed_AnchorDays}" Width="110" Height="28"/><Button Grid.Column="4" Style="{StaticResource PickerButton}" ToolTip="{loc:Loc Btn_PickDate}" AutomationProperties.Name="{loc:Loc Btn_PickDate}" Margin="6,0,0,0" Click="PickAnchor_Click"/><TextBlock Grid.Column="5" Text="{loc:Loc Ed_AnchorHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="175" Margin="6,0,0,0"/></Grid>
-                <StackPanel x:Name="MonthlyRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_MonthlyDay}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="MonthlyBox" AutomationProperties.Name="{loc:Loc Ed_MonthlyDay}" Width="60" Height="28"/></StackPanel>
-                <StackPanel x:Name="OnceRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_OnceDate}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="OnceDateBox" AutomationProperties.Name="{loc:Loc Ed_OnceDate}" Width="110" Height="28"/><Button Style="{StaticResource PickerButton}" ToolTip="{loc:Loc Btn_PickDate}" AutomationProperties.Name="{loc:Loc Btn_PickDate}" Margin="6,0,0,0" Click="PickOnce_Click"/></StackPanel>
+                <Grid x:Name="IntervalRow" Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Ed_EveryNDays}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox Grid.Column="1" x:Name="IntervalBox" AutomationProperties.Name="{loc:Loc Ed_EveryNDays}" Width="60" MinHeight="34"/><TextBlock Grid.Column="2" Text="{loc:Loc Ed_AnchorDays}" VerticalAlignment="Center" Margin="6,0"/><ui:TextBox Grid.Column="3" x:Name="AnchorBox" AutomationProperties.Name="{loc:Loc Ed_AnchorDays}" Width="110" MinHeight="34"/><Button Grid.Column="4" Style="{StaticResource PickerButton}" ToolTip="{loc:Loc Btn_PickDate}" AutomationProperties.Name="{loc:Loc Btn_PickDate}" Margin="6,0,0,0" Click="PickAnchor_Click"/><TextBlock Grid.Column="5" Text="{loc:Loc Ed_AnchorHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="175" Margin="6,0,0,0"/></Grid>
+                <StackPanel x:Name="MonthlyRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_MonthlyDay}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox x:Name="MonthlyBox" AutomationProperties.Name="{loc:Loc Ed_MonthlyDay}" Width="60" MinHeight="34"/></StackPanel>
+                <StackPanel x:Name="OnceRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_OnceDate}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox x:Name="OnceDateBox" AutomationProperties.Name="{loc:Loc Ed_OnceDate}" Width="110" MinHeight="34"/><Button Style="{StaticResource PickerButton}" ToolTip="{loc:Loc Btn_PickDate}" AutomationProperties.Name="{loc:Loc Btn_PickDate}" Margin="6,0,0,0" Click="PickOnce_Click"/></StackPanel>
 
-                <!-- 动作二选一：只是 SilentGroupId 的视图（非空=静默）。选哪边就只显示哪边控件，见 UpdateAction。 -->
-                <StackPanel Orientation="Horizontal" Margin="0,8,0,3"><TextBlock Text="{loc:Loc Ed_Action}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                    <RadioButton x:Name="ActPopup" Content="{loc:Loc Ed_ActPopup}" GroupName="RemAction" VerticalAlignment="Center" Checked="Action_Changed"/>
-                    <RadioButton x:Name="ActSilent" Content="{loc:Loc Ed_ActSilent}" GroupName="RemAction" Margin="18,0,0,0" VerticalAlignment="Center" Checked="Action_Changed"/></StackPanel>
-                <StackPanel x:Name="SilentRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_SilentGroup}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="SilentCombo" AutomationProperties.Name="{loc:Loc Ed_SilentGroup}" Width="240" Height="28"/></StackPanel>
-                <!-- 交叉口指路：「登录时 + 静默动作组」与启动清单是同一件事的两条路。指路牌立在路口
+                <!-- 到期：勾了才出现日期框。留着一个填了不生效的框就是在这扇窗里摆假控件
+                     （「动作」那一块同一条规矩，见 UpdateAction）。不勾=永不到期，也就是老配置的行为。 -->
+                <StackPanel x:Name="UntilRow" Orientation="Horizontal" Margin="118,3,0,3">
+                    <CheckBox x:Name="UntilChk" Content="{loc:Loc Ed_Until}" VerticalAlignment="Center" Checked="Until_Changed" Unchecked="Until_Changed"/>
+                    <ui:TextBox x:Name="UntilBox" AutomationProperties.Name="{loc:Loc Ed_Until}" Width="110" MinHeight="34" Margin="10,0,0,0"/>
+                    <Button x:Name="UntilPickBtn" Style="{StaticResource PickerButton}" ToolTip="{loc:Loc Btn_PickDate}" AutomationProperties.Name="{loc:Loc Btn_PickDate}" Margin="6,0,0,0" Click="PickUntil_Click"/>
+                </StackPanel>
+                <TextBlock Text="{loc:Loc Ed_UntilHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}"
+                           Margin="118,2,0,4" TextWrapping="Wrap" MaxWidth="430" HorizontalAlignment="Left"
+                           Visibility="{Binding Visibility, ElementName=UntilRow}"/>
+
+                <Expander x:Name="TriggerDelayOptions" Header="{loc:Loc Ed_TrigDelay}" Margin="0,8,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <TextBlock Text="{loc:Loc Task_FixedDelay}" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                        <TextBlock Grid.Column="2" Text="{loc:Loc Task_RandomDelay}" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                        <ui:TextBox Grid.Row="1" x:Name="DelayBox" AutomationProperties.Name="{loc:Loc Task_FixedDelay}"/>
+                        <ui:TextBox Grid.Row="1" Grid.Column="2" x:Name="RandomBox" AutomationProperties.Name="{loc:Loc Task_RandomDelay}"/>
+                    </Grid>
+                </Expander>
+
+             </StackPanel></ui:Card>
+             <ui:Card x:Name="ActionCard" Style="{StaticResource FluentEditorCard}" Margin="0,12,0,0"><StackPanel x:Name="ActionFields">
+                <!-- 弹窗或静默动作共享同一份动作引用；确认后执行属于弹窗模式。 -->
+                <Grid x:Name="ActionRow" Margin="0,4,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="118"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="{loc:Loc Ed_Action}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                  <WrapPanel Grid.Column="1">
+                    <RadioButton x:Name="ActPopup" Content="{loc:Loc Ed_ActPopup}" GroupName="RemAction" Style="{StaticResource SegmentedRadioButton}" VerticalAlignment="Center" Checked="Action_Changed"/>
+                    <RadioButton x:Name="ActLibrary" Content="{loc:Loc Ed_ActSilent}" GroupName="RemAction" Style="{StaticResource SegmentedRadioButton}" VerticalAlignment="Center" Checked="Action_Changed"/>
+                  </WrapPanel></Grid>
+
+                <!-- 交叉口指路：「登录时 + 静默动作」与启动清单是同一件事的两条路。指路牌立在路口
                      ——只有真选出这个组合的人才看得到（见 UpdateCrossingHint），诚实写两边各自赢在哪。 -->
                 <TextBlock x:Name="LoginSilentHint" Text="{loc:Loc Ed_LoginSilentHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" TextWrapping="Wrap" MaxWidth="430" HorizontalAlignment="Left" Margin="118,2,0,4"/>
 
-                <StackPanel Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_Text}" Width="108" TextWrapping="Wrap" Margin="0,4,10,0" VerticalAlignment="Top"/><TextBox x:Name="MsgBox" AutomationProperties.Name="{loc:Loc Ed_Text}" Width="420" Height="72" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/></StackPanel>
+                <Grid x:Name="MessageRow" Margin="0,3">
+                 <Grid.ColumnDefinitions><ColumnDefinition Width="118"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                 <TextBlock x:Name="MessageLabel" Text="{loc:Loc Ed_Text}" TextWrapping="Wrap" Margin="0,4,10,0" VerticalAlignment="Top"/>
+                 <ui:TextBox Grid.Column="1" x:Name="MsgBox" AutomationProperties.Name="{loc:Loc Ed_ReminderMessage}" Height="80" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                 <ui:TextBox Grid.Column="1" x:Name="TaskNameBox" AutomationProperties.Name="{loc:Loc Col_Name}" PlaceholderText="{loc:Loc Trigger_LabelHint}" Height="40" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"/>
+                </Grid>
                 <!-- 一个下拉而非两个复选框：提示音与语音播报是两个独立开关，可并排的复选框
                      看起来却像互斥的二选一，实测真会让人问「这两个不是同一个吗」。四个具名状态
                      把组合本身变成一个可选项，解释直接写进选项名，不再需要额外一行说明。 -->
-                <StackPanel x:Name="SoundRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_SoundMode}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="SoundCombo" AutomationProperties.Name="{loc:Loc Ed_SoundMode}" Width="262" Height="28"/></StackPanel>
+                <StackPanel x:Name="SoundRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_SoundMode}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="SoundCombo" AutomationProperties.Name="{loc:Loc Ed_SoundMode}" Width="262" MinHeight="34"/></StackPanel>
 
-                <StackPanel x:Name="OnYesRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_OnYes}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="OnYesTypeCombo" AutomationProperties.Name="{loc:Loc Ed_OnYes}" Width="202" Height="28" SelectionChanged="OnYesType_Changed"/>
-                    <TextBox x:Name="OnYesTargetBox" AutomationProperties.Name="{loc:Loc Ed_OnYes}" Width="150" Height="28" Margin="8,0,0,0"/><Button x:Name="OnYesBrowseBtn" Style="{StaticResource PickerButton}" ToolTip="{loc:Loc Btn_Browse}" AutomationProperties.Name="{loc:Loc Btn_Browse}" Margin="6,0,0,0" Click="BrowseOnYes_Click"/><ComboBox x:Name="OnYesGroupCombo" AutomationProperties.Name="{loc:Loc Ed_OnYes}" Width="220" Height="28" Margin="8,0,0,0"/></StackPanel>
+                <StackPanel x:Name="OnYesRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_OnYes}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ComboBox x:Name="OnYesTypeCombo" AutomationProperties.Name="{loc:Loc Ed_OnYes}" Width="202" MinHeight="34" SelectionChanged="OnYesType_Changed"/>
+                </StackPanel>
+                <StackPanel x:Name="LibraryActionRow" Margin="0,6,0,3">
+                    <StackPanel x:Name="TargetDropdown">
+                        <TextBlock Text="{loc:Loc Flow_StartupTarget}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="LibraryActionPicker" AutomationProperties.Name="{loc:Loc Flow_StartupTarget}" SelectedValuePath="Id" SelectionChanged="LibraryTargetChanged"/>
+                    </StackPanel>
+                    <ScrollViewer x:Name="SequencePreviewRow" MaxHeight="104" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                        <TextBlock x:Name="TaskSequencePreview" TextWrapping="Wrap" Margin="0,4,0,4"/>
+                    </ScrollViewer>
+                    <WrapPanel Margin="0,4,0,0">
+                        <WrapPanel x:Name="QuickTaskTargets" Visibility="Collapsed">
+                            <Button x:Name="NewUrlButton" Tag="url" Content="{loc:Loc Kind_url}" Click="NewLaunch_Click" Margin="0,0,6,4"/>
+                            <Button x:Name="NewProgramButton" Tag="app" Content="{loc:Loc Kind_app}" Click="NewLaunch_Click" Margin="0,0,6,4"/>
+                            <Button x:Name="NewFileButton" Tag="file" Content="{loc:Loc Action_OpenFile}" Click="NewLaunch_Click" Margin="0,0,6,4"/>
+                            <Button x:Name="NewFolderButton" Tag="folder" Content="{loc:Loc Action_OpenFolder}" Click="NewLaunch_Click" Margin="0,0,6,4"/>
+                            <Button x:Name="NewWaitButton" Content="{loc:Loc Flow_Delay}" Click="NewWait_Click" Margin="0,0,6,4"/>
+                        </WrapPanel>
+                        <Button x:Name="PickTaskActionsButton" Content="{loc:Loc Task_PickActions}" Click="PickTaskActions_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="TaskActionBtn" Content="{loc:Loc Menu_NewAction}" Click="ChooseTaskAction_Click" Margin="0,0,0,4"/>
+                    </WrapPanel>
+                    <StackPanel x:Name="SnapshotEditor">
+                        <StackPanel x:Name="SnapshotDetails">
+                            <TextBlock Text="{loc:Loc Col_Name}" Margin="0,8,0,4"/>
+                            <ui:TextBox x:Name="SnapshotNameBox" AutomationProperties.Name="{loc:Loc Col_Name}"/>
+                            <TextBlock x:Name="SnapshotHint" Text="{loc:Loc Flow_Snapshot}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,4"/>
+                        </StackPanel>
+                        <TextBlock Text="{loc:Loc Ed_Url}" Margin="0,4,0,4" Visibility="{Binding Visibility, ElementName=SnapshotUrlBox}"/>
+                        <ui:TextBox x:Name="SnapshotUrlBox" AutomationProperties.Name="{loc:Loc Ed_Url}" AcceptsReturn="True" Height="74" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                        <views:ActionLaunchEditor x:Name="SnapshotLaunchEditor" Visibility="Collapsed"/>
+                        <views:TemplateSettingsEditor x:Name="TemplateSettings"/>
+                        <views:BasicOperationEditor x:Name="SnapshotBasicEditor" Visibility="Collapsed"/>
+                        <WrapPanel x:Name="AppendTaskStepRow" Visibility="Collapsed" Margin="0,6,0,2">
+                            <TextBlock Text="{loc:Loc Builder_AddStep}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                            <Button x:Name="AppendUrlStep" Tag="url" Content="{loc:Loc Kind_url}" Click="AppendTaskStep" Margin="0,0,6,4"/>
+                            <Button x:Name="AppendProgramStep" Tag="app" Content="{loc:Loc Kind_app}" Click="AppendTaskStep" Margin="0,0,6,4"/>
+                            <Button x:Name="AppendFileStep" Tag="file" Content="{loc:Loc Action_OpenFile}" Click="AppendTaskStep" Margin="0,0,6,4"/>
+                            <Button x:Name="AppendFolderStep" Tag="folder" Content="{loc:Loc Action_OpenFolder}" Click="AppendTaskStep" Margin="0,0,6,4"/>
+                            <Button x:Name="AppendWaitStep" Tag="delay" Content="{loc:Loc Flow_Delay}" Click="AppendTaskStep" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                        <views:TaskLaunchStepsEditor x:Name="LaunchSteps" Visibility="Collapsed"/>
+                        <Button x:Name="EditSnapshotButton" Content="{loc:Loc Flow_EditSnapshot}" Click="EditSnapshot" HorizontalAlignment="Left"/>
+                          <StackPanel x:Name="CapturedInputsRow" Margin="0,8,0,0">
+                              <TextBlock x:Name="CapturedInputsText" TextWrapping="Wrap"/>
+                              <Button x:Name="ClearCapturedButton" Content="{loc:Loc Flow_ClearCaptured}" ToolTip="{loc:Loc Flow_ClearCapturedTip}" Click="ClearCaptured" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                          </StackPanel>
+                    </StackPanel>
+                    <Expander x:Name="ActionOptions" Header="{loc:Loc Task_CommandAndDelay}" Margin="0,8,0,0">
+                        <StackPanel x:Name="TaskParameterRow">
+                            <TextBlock Text="{loc:Loc Flow_ActionParameter}" Margin="0,8,0,4"/>
+                            <ui:TextBox x:Name="LibraryParameterBox" AutomationProperties.Name="{loc:Loc Flow_ActionParameter}"/>
+                            <TextBlock Text="{loc:Loc Trigger_ParameterHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock Text="{loc:Loc Flow_StartupAfterDelay}" TextWrapping="Wrap" Margin="0,8,0,4"/>
+                            <ui:TextBox x:Name="ActionAfterDelayBox" AutomationProperties.Name="{loc:Loc Flow_StartupAfterDelay}"/>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
 
-                <!-- 进阶整块折叠：自动关闭 / 催促 / 循环 / 延迟 / 宽限 / 错过必补。新用户建一条「10:00 提醒喝水」
-                     不必面对这六行——收起时折叠条标题是一句实时生成的行为描述（UpdateAdvHeader），
+             </StackPanel></ui:Card>
+                <!-- 进阶整块折叠：自动关闭 / 催促 / 循环 / 宽限 / 错过必补。新用户建一条「10:00 提醒喝水」
+                     不必面对这些设置——收起时折叠条标题是一句实时生成的行为描述（UpdateAdvHeader），
                      「循环 vs 催促」这个最需要文档才讲得清的区别，被翻译成了一句话；配过任意一项的自动展开。 -->
+                <Button x:Name="MoreTaskOptions" Content="{loc:Loc Ed_MoreTaskOptions}" Click="ShowTaskOptions"
+                        HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="Collapsed"/>
                 <Expander x:Name="AdvExp" Margin="0,10,0,0">
                 <StackPanel Margin="0,4,0,0">
-                <StackPanel x:Name="AutoRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_AutoDismiss}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="AutoBox" AutomationProperties.Name="{loc:Loc Ed_AutoDismiss}" Width="60" Height="28"/><TextBlock Text="{loc:Loc Ed_AutoHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
-                <Grid x:Name="NagRow" Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Ed_RepeatNag}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox Grid.Column="1" x:Name="RepeatBox" AutomationProperties.Name="{loc:Loc Ed_RepeatNag}" Width="60" Height="28"/><TextBlock Grid.Column="2" Text="{loc:Loc Ed_RepeatUntilPre}" VerticalAlignment="Center" Margin="6,0"/><TextBox Grid.Column="3" x:Name="RepeatUntilBox" AutomationProperties.Name="{loc:Loc Ed_RepeatUntilPre}" Width="70" Height="28"/><TextBlock Grid.Column="4" Text="{loc:Loc Ed_RepeatUntilHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="175" Margin="6,0,0,0"/></Grid>
-                <Grid x:Name="LoopRow" Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Ed_LoopEvery}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox Grid.Column="1" x:Name="LoopMinBox" AutomationProperties.Name="{loc:Loc Ed_LoopEvery}" Width="60" Height="28"/><TextBlock Grid.Column="2" Text="{loc:Loc Ed_LoopUntilPre}" VerticalAlignment="Center" Margin="6,0"/><TextBox Grid.Column="3" x:Name="LoopUntilBox" AutomationProperties.Name="{loc:Loc Ed_LoopUntilPre}" Width="70" Height="28"/><TextBlock Grid.Column="4" Text="{loc:Loc Ed_LoopUntilHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="175" Margin="6,0,0,0"/></Grid>
-                <StackPanel Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_TrigDelay}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="DelayBox" AutomationProperties.Name="{loc:Loc Ed_TrigDelay}" Width="60" Height="28"/><TextBlock Text="{loc:Loc Ed_DelaySecPlus}" VerticalAlignment="Center" Margin="6,0"/><TextBox x:Name="RandomBox" AutomationProperties.Name="{loc:Loc Ed_DelaySecPlus}" Width="60" Height="28"/><TextBlock Text="{loc:Loc Ed_Sec}" VerticalAlignment="Center" Margin="6,0,0,0"/></StackPanel>
-                <StackPanel x:Name="GraceRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_Grace}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBox x:Name="GraceBox" AutomationProperties.Name="{loc:Loc Ed_Grace}" Width="60" Height="28"/><TextBlock Text="{loc:Loc Ed_GraceHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
+                <StackPanel x:Name="AutoRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_AutoDismiss}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox x:Name="AutoBox" AutomationProperties.Name="{loc:Loc Ed_AutoDismiss}" Width="60" MinHeight="34"/><TextBlock Text="{loc:Loc Ed_AutoHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
+                <Grid x:Name="NagRow" Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Ed_RepeatNag}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox Grid.Column="1" x:Name="RepeatBox" AutomationProperties.Name="{loc:Loc Ed_RepeatNag}" Width="60" MinHeight="34"/><TextBlock Grid.Column="2" Text="{loc:Loc Ed_RepeatUntilPre}" VerticalAlignment="Center" Margin="6,0"/><ui:TextBox Grid.Column="3" x:Name="RepeatUntilBox" AutomationProperties.Name="{loc:Loc Ed_RepeatUntilPre}" Width="70" MinHeight="34"/><TextBlock Grid.Column="4" Text="{loc:Loc Ed_RepeatUntilHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="175" Margin="6,0,0,0"/></Grid>
+                <Grid x:Name="LoopRow" Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{loc:Loc Ed_LoopEvery}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox Grid.Column="1" x:Name="LoopMinBox" AutomationProperties.Name="{loc:Loc Ed_LoopEvery}" Width="60" MinHeight="34"/><TextBlock Grid.Column="2" Text="{loc:Loc Ed_LoopUntilPre}" VerticalAlignment="Center" Margin="6,0"/><ui:TextBox Grid.Column="3" x:Name="LoopUntilBox" AutomationProperties.Name="{loc:Loc Ed_LoopUntilPre}" Width="70" MinHeight="34"/><TextBlock Grid.Column="4" Text="{loc:Loc Ed_LoopUntilHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="175" Margin="6,0,0,0"/></Grid>
+                <StackPanel x:Name="GraceRow" Orientation="Horizontal" Margin="0,3"><TextBlock Text="{loc:Loc Ed_Grace}" Width="108" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/><ui:TextBox x:Name="GraceBox" AutomationProperties.Name="{loc:Loc Ed_Grace}" Width="60" MinHeight="34"/><TextBlock Text="{loc:Loc Ed_GraceHint}" Foreground="{StaticResource BrushMuted}" FontSize="{StaticResource FsBody}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
                 <StackPanel x:Name="CatchUpRow" Orientation="Horizontal" Margin="0,3"><TextBlock Width="90" Margin="0,0,10,0"/><CheckBox x:Name="CatchUpChk" Content="{loc:Loc Ed_CatchUp}" VerticalAlignment="Center"/></StackPanel>
                 </StackPanel>
                 </Expander>
             </StackPanel>
         </ScrollViewer>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,10,0">
-            <Button Content="{loc:Loc Ed_Ok}" Style="{StaticResource DialogPrimaryButton}" Margin="0,0,10,0" Click="Ok_Click" IsDefault="True"/>
-            <Button Content="{loc:Loc Ed_Cancel}" Style="{StaticResource DialogButton}" Click="Cancel_Click" IsCancel="True"/>
-        </StackPanel>
+        <Grid Grid.Row="1" Margin="10,12,10,0">
+            <Button x:Name="DeleteBtn" Content="{loc:Loc Btn_Delete}" Style="{StaticResource DangerButton}"
+                    MinHeight="34" MinWidth="80" Padding="14,0" HorizontalAlignment="Left"
+                    Click="Delete_Click" Visibility="Collapsed"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="SaveButton" Content="{loc:Loc Schedule_SaveTask}" Style="{StaticResource DialogPrimaryButton}" Margin="0,0,10,0" Click="Ok_Click" IsDefault="True"/>
+                <Button Content="{loc:Loc Ed_Cancel}" Style="{StaticResource DialogButton}" Click="Cancel_Click" IsCancel="True"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

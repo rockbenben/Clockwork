@@ -22,14 +22,14 @@ public class DaysLabelRangeTests
     [InlineData(new int[0])]
     [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7 })]
     public void Nothing_or_everything_says_every_day(int[] days)
-        => Assert.Equal(Every, StepDisplay.DaysLabel(days));
+        => Assert.Equal(Every, Weekdays.Label(days));
 
     [Fact]
     public void A_contiguous_run_of_three_or_more_collapses_to_its_ends()
     {
-        Assert.Equal(Day(1) + Dash + Day(5), StepDisplay.DaysLabel(new[] { 1, 2, 3, 4, 5 }));
-        Assert.Equal(Day(2) + Dash + Day(4), StepDisplay.DaysLabel(new[] { 4, 2, 3 }));   // 乱序进、按序出
-        Assert.Equal(Day(1) + Dash + Day(6), StepDisplay.DaysLabel(new[] { 1, 2, 3, 4, 5, 6 }));
+        Assert.Equal(Day(1) + Dash + Day(5), Weekdays.Label(new[] { 1, 2, 3, 4, 5 }));
+        Assert.Equal(Day(2) + Dash + Day(4), Weekdays.Label(new[] { 4, 2, 3 }));   // 乱序进、按序出
+        Assert.Equal(Day(1) + Dash + Day(6), Weekdays.Label(new[] { 1, 2, 3, 4, 5, 6 }));
     }
 
     [Theory]
@@ -44,7 +44,7 @@ public class DaysLabelRangeTests
         {
             Strings.ApplyCulture(code);
             Assert.Equal(expected, Strings.Get("Days_RangeSep"));
-            Assert.Contains(expected, StepDisplay.DaysLabel(new System.Collections.Generic.List<int> { 1, 2, 3 }));
+            Assert.Contains(expected, Weekdays.Label(new System.Collections.Generic.List<int> { 1, 2, 3 }));
         }
         finally { Strings.ApplyCulture(prev.Name); }
     }
@@ -53,7 +53,7 @@ public class DaysLabelRangeTests
     public void Two_days_are_listed_not_ranged()
     {
         // 「周六–周日」比「周六、周日」更不像人话，而且省不了几个字。
-        var label = StepDisplay.DaysLabel(new[] { 6, 7 });
+        var label = Weekdays.Label(new[] { 6, 7 });
         Assert.DoesNotContain(Dash, label);
         Assert.Equal(Join(6, 7), label);
     }
@@ -61,7 +61,7 @@ public class DaysLabelRangeTests
     [Fact]
     public void A_gapped_set_is_listed()
     {
-        var label = StepDisplay.DaysLabel(new[] { 1, 3, 5 });
+        var label = Weekdays.Label(new[] { 1, 3, 5 });
         Assert.DoesNotContain(Dash, label);
         Assert.Equal(Join(1, 3, 5), label);
     }
@@ -70,7 +70,7 @@ public class DaysLabelRangeTests
     public void Sunday_and_monday_never_read_as_every_day()
     {
         // 1..7 里它们是两端。收成区间会写出「周一–周日」——那是「每天」的意思。
-        var label = StepDisplay.DaysLabel(new[] { 7, 1 });
+        var label = Weekdays.Label(new[] { 7, 1 });
         Assert.DoesNotContain(Dash, label);
         Assert.NotEqual(Every, label);
     }
@@ -81,11 +81,11 @@ public class DaysLabelRangeTests
         // 手改 json 塞进来的脏值：不能让它们把区间两端带歪。越界的（0、9）在查文案**之前**
         // 就被滤掉了，所以 Day_0 / Day_9 这两个键根本不会被去取——resx 里也确实一个都没有
         // （真去取会拿回键名本身，不是空串）。
-        var label = StepDisplay.DaysLabel(new[] { 0, 1, 2, 3, 9 });
+        var label = Weekdays.Label(new[] { 0, 1, 2, 3, 9 });
         Assert.Equal(Day(1) + Dash + Day(3), label);
     }
 
     [Fact]
     public void Every_day_survives_when_only_junk_was_set()
-        => Assert.Equal(Every, StepDisplay.DaysLabel(new[] { 0, 8, -1 }));
+        => Assert.Equal(Every, Weekdays.Label(new[] { 0, 8, -1 }));
 }

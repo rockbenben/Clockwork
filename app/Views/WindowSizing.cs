@@ -32,13 +32,18 @@ public static class WindowSizing
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern bool GetMonitorInfo(nint hMonitor, ref MONITORINFO mi);
 
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(nint hwnd, out RECT rect);
+
     private const uint MONITOR_DEFAULTTONEAREST = 2;
 
     /// <summary>在 SourceInitialized 时把窗口高度封进当前屏幕工作区（留出 margin 作为上下呼吸）。
     /// 已设了 Height 的窗口（主窗口、动作组编辑器）若比工作区还高，也一并收回来。
     /// 拿不到显示器信息就什么都不做——退回 XAML 里那个保守的 MaxHeight，不该因为量不到屏幕就开不了窗。</summary>
-    public static void FitToWorkArea(Window window, double margin = 72)
+    public static void FitToWorkArea(Window window, double margin = 72, bool fitWidth = false, bool initialSizeOnly = false)
     {
+        bool fittedHeight = false;
+        bool fittedWidth = false;
         window.SourceInitialized += (_, _) =>
         {
             try
@@ -66,6 +71,55 @@ public static class WindowSizing
 
                 window.MaxHeight = cap;
                 if (!double.IsNaN(window.Height) && window.Height > cap) window.Height = cap;
+                fittedHeight = true;
+                if (fitWidth)
+                {
+                    var hwnd = new WindowInteropHelper(window).Handle;
+                    var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+                    if (GetMonitorInfo(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), ref mi))
+                    {
+                        double width = (mi.rcWork.Right - mi.rcWork.Left) / VisualTreeHelper.GetDpi(window).DpiScaleX - margin;
+                        if (width > 0)
+                        {
+                            window.MinWidth = Math.Min(window.MinWidth, width);
+                            window.MaxWidth = width;
+                            if (!double.IsNaN(window.Width)) window.Width = Math.Min(window.Width, width);
+                            fittedWidth = true;
+                        }
+                    }
+                }
+            }
+            catch { }
+        };
+
+        window.Loaded += (_, _) =>
+        {
+            if (initialSizeOnly)
+            {
+                // Editors can still use the caps during SourceInitialized. Once open,
+                // leave the native tracking limits to Windows for Snap and maximize.
+                if (fittedHeight) window.MaxHeight = double.PositiveInfinity;
+                if (fittedWidth) window.MaxWidth = double.PositiveInfinity;
+                fittedHeight = fittedWidth = false;
+            }
+            // Auto-centering can use the small XAML fallback before SizeToContent grows to its runtime cap.
+            // Keep the final outer bounds visible, preserving deliberate manual/offscreen placement.
+            if (window.WindowStartupLocation == WindowStartupLocation.Manual) return;
+            try
+            {
+                window.UpdateLayout();
+                var hwnd = new WindowInteropHelper(window).Handle;
+                var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+                if (!GetMonitorInfo(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), ref mi)
+                    || !GetWindowRect(hwnd, out var rect)) return;
+                double scale = VisualTreeHelper.GetDpi(window).DpiScaleY;
+                if (scale <= 0) return;
+                double gap = Math.Max(0, margin / 2) * scale;
+                double lower = mi.rcWork.Top + gap;
+                double upper = mi.rcWork.Bottom - gap - (rect.Bottom - rect.Top);
+                if (upper < lower) { lower = mi.rcWork.Top; upper = Math.Max(lower, mi.rcWork.Bottom - (rect.Bottom - rect.Top)); }
+                double top = Math.Clamp(rect.Top, lower, upper);
+                if (top != rect.Top) window.Top += (top - rect.Top) / scale;
             }
             catch { }
         };

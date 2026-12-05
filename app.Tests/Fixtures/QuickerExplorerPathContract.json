@@ -1,0 +1,97 @@
+{
+  "key": "sys:getExplorerPath",
+  "slug": "getexplorerpath",
+  "legacySlug": "getexplorerpath",
+  "ownsLegacyContent": true,
+  "name": "获取资源管理器路径/跳转路径",
+  "description": "获取资源管理器的当前文件夹路径。",
+  "category": "System",
+  "categoryName": "Windows系统",
+  "stepType": "Action",
+  "helpLink": "https://docs.getquicker.net/v2/xaction/modules/getexplorerpath",
+  "inputs": [
+    {
+      "key": "operation",
+      "name": "操作类型",
+      "type": "Enum",
+      "defaultValue": "getPath",
+      "required": true,
+      "variableMode": "Input",
+      "isControlField": true
+    },
+    {
+      "key": "path",
+      "name": "路径",
+      "type": "Text",
+      "validForList": [
+        "setPath"
+      ],
+      "condition": "仅：setPath",
+      "defaultValue": "",
+      "variableMode": "Input"
+    },
+    {
+      "key": "stopIfFail",
+      "name": "失败后停止",
+      "type": "Boolean",
+      "description": "失败后是否停止动作",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "是否成功",
+      "type": "Boolean",
+      "description": "操作是否成功"
+    },
+    {
+      "key": "output",
+      "name": "当前窗口路径",
+      "type": "Text",
+      "description": "当前资源管理器窗口的路径",
+      "validForList": [
+        "getPath"
+      ],
+      "condition": "仅：getPath"
+    },
+    {
+      "key": "allPathList",
+      "name": "所有打开的路径",
+      "type": "List",
+      "description": "所有资源管理器窗口中打开的路径列表",
+      "validForList": [
+        "getPath"
+      ],
+      "condition": "仅：getPath"
+    },
+    {
+      "key": "lastPath",
+      "name": "最近访问的路径",
+      "type": "Text",
+      "description": "最近访问的资源管理器窗口的路径",
+      "validForList": [
+        "getPath"
+      ],
+      "condition": "仅：getPath"
+    }
+  ],
+  "selections": {
+    "operation": {
+      "name": "操作类型",
+      "items": [
+        {
+          "value": "getPath",
+          "name": "获取路径"
+        },
+        {
+          "value": "setPath",
+          "name": "设置路径"
+        }
+      ]
+    }
+  },
+  "sourceFileName": "catalog.json"
+}

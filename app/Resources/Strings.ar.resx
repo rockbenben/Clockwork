@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="App_Subtitle" xml:space="preserve">
-    <value>بدء التشغيل · التذكيرات · إجراءات بلمسة واحدة</value>
-  </data>
   <data name="Tab_Launch" xml:space="preserve">
     <value>قائمة البدء</value>
   </data>
@@ -22,7 +19,10 @@
     <value>المهام المجدولة</value>
   </data>
   <data name="Tab_Group" xml:space="preserve">
-    <value>مجموعات الإجراءات</value>
+    <value>الإجراءات</value>
+  </data>
+  <data name="Tab_ActionLibrary" xml:space="preserve">
+    <value>مكتبة الإجراءات</value>
   </data>
   <data name="Tab_System" xml:space="preserve">
     <value>بدء تشغيل النظام</value>
@@ -30,19 +30,10 @@
   <data name="Tab_Ports" xml:space="preserve">
     <value>المنافذ</value>
   </data>
-  <data name="Launch_Hint" xml:space="preserve">
-    <value>يعمل مرة واحدة عند تسجيل الدخول، من الأعلى إلى الأسفل · اسحب الصفوف لإعادة الترتيب. حسب وقت أو حدث → المهام المجدولة؛ وعند الطلب بنقرة → مجموعات الإجراءات.</value>
-  </data>
   <data name="Reminder_Hint" xml:space="preserve">
     <value>يعمل في وقت محدد أو عند تسجيل الدخول أو مع أحداث مثل إلغاء القفل / الطاقة — تذكير أو مجموعة تعمل بصمت. فقط فتح تطبيقات عند الدخول → قائمة البدء؛ وعند الطلب → مجموعات الإجراءات.</value>
   </data>
-  <data name="Group_Hint" xml:space="preserve">
-    <value>اجمع سلسلة إجراءات في مجموعة وشغّلها في أي وقت عبر اختصار / علبة النظام؛ ويمكن لقائمة البدء والمهام المجدولة الإشارة إليها أيضًا. ما يعمل عند تسجيل الدخول فقط يكون أبسط كخطوات مباشرة في قائمة البدء.</value>
-  </data>
 
-  <data name="Group_Empty" xml:space="preserve">
-    <value>(فارغ)</value>
-  </data>
   <data name="System_Footer" xml:space="preserve">
     <value>التحديد/إلغاؤه يسري فورًا (تعطيل لا حذف؛ قابل للتراجع).</value>
   </data>
@@ -124,9 +115,6 @@
   <data name="Col_Name" xml:space="preserve">
     <value>الاسم</value>
   </data>
-  <data name="Col_Steps" xml:space="preserve">
-    <value>خطوات</value>
-  </data>
   <data name="Col_Command" xml:space="preserve">
     <value>أمر</value>
   </data>
@@ -178,20 +166,11 @@
   <data name="Gesture_ReleaseStuck" xml:space="preserve">
     <value>تحرير زر الفأرة العالق</value>
   </data>
-  <data name="Gesture_Hint" xml:space="preserve">
-    <value>اضغط الزر الأيمن مع الاستمرار وارسم مسارًا، فيُنفَّذ الإجراء المقابل. وبدون إيماءات يعمل الزر الأيمن كالمعتاد.</value>
-  </data>
-  <data name="Gesture_Track" xml:space="preserve">
-    <value>المسار</value>
-  </data>
   <data name="Settings_GestureManage" xml:space="preserve">
     <value>إدارة الإيماءات…</value>
   </data>
   <data name="Settings_PanelManage" xml:space="preserve">
     <value>إدارة اللوحة…</value>
-  </data>
-  <data name="Gesture_None" xml:space="preserve">
-    <value>لا توجد إيماءات بعد. اضغط «إضافة»، اختر إجراءً، ثم ارسم مسارًا على اليمين.</value>
   </data>
   <data name="Ed_GestureDrawHere" xml:space="preserve">
     <value>اضغط الزر الأيسر وارسم هنا</value>
@@ -223,9 +202,6 @@
   <data name="Btn_Edit" xml:space="preserve">
     <value>تعديل</value>
   </data>
-  <data name="Btn_Rename" xml:space="preserve">
-    <value>إعادة التسمية</value>
-  </data>
   <data name="Btn_Delete" xml:space="preserve">
     <value>حذف</value>
   </data>
@@ -240,12 +216,6 @@
   </data>
   <data name="Btn_RunStep" xml:space="preserve">
     <value>▶ تشغيل هذه الخطوة</value>
-  </data>
-  <data name="Btn_RunGroup" xml:space="preserve">
-    <value>▶ تشغيل المجموعة</value>
-  </data>
-  <data name="Btn_StopRun" xml:space="preserve">
-    <value>■ إيقاف</value>
   </data>
   <data name="Btn_Run" xml:space="preserve">
     <value>▶ تشغيل</value>
@@ -265,8 +235,20 @@
   <data name="Settings_LangRestart" xml:space="preserve">
     <value>يُعاد تشغيل Clockwork فورًا لتطبيق اللغة الجديدة.</value>
   </data>
+  <data name="Autostart_Mode" xml:space="preserve"><value>بدء التشغيل عند تسجيل الدخول</value></data>
+  <data name="Autostart_Plain" xml:space="preserve"><value>بدء التشغيل العادي</value></data>
+  <data name="Autostart_Apply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="Autostart_Repair" xml:space="preserve"><value>إصلاح بدء التشغيل</value></data>
+  <data name="Autostart_Applying" xml:space="preserve"><value>جارٍ تطبيق إعدادات بدء التشغيل…</value></data>
+  <data name="Autostart_NeedsRepair" xml:space="preserve"><value>يحتاج عنصر بدء التشغيل إلى إصلاح.</value></data>
+  <data name="Autostart_Account" xml:space="preserve"><value>يتطلب تغيير بدء التشغيل كمسؤول رفع الصلاحيات في حساب المسؤول نفسه.</value></data>
+  <data name="Autostart_Unconfirmed" xml:space="preserve"><value>تعذّر تأكيد حالة بدء التشغيل. انقر على تحديث للتحقق مجددًا. السجل: {0}</value></data>
+  <data name="Autostart_ChangeFailed" xml:space="preserve"><value>تعذّر تغيير إعدادات بدء التشغيل. السجل: {0}</value></data>
+  <data name="Autostart_AccessDenied" xml:space="preserve"><value>رفض Windows الوصول إلى عنصر بدء التشغيل. السجل: {0}</value></data>
+  <data name="Autostart_Conflict" xml:space="preserve"><value>يستخدم عنصر آخر اسم بدء تشغيل Clockwork بالفعل. السجل: {0}</value></data>
+  <data name="Autostart_RollbackIncomplete" xml:space="preserve"><value>تعذّر تأكيد استعادة إعدادات بدء التشغيل السابقة. انقر على تحديث للتحقق من الحالة الحالية. السجل: {0}</value></data>
   <data name="Autostart_Label" xml:space="preserve">
-    <value>التشغيل عند تسجيل الدخول</value>
+    <value>التشغيل عند تسجيل الدخول كمسؤول</value>
   </data>
   <data name="Tray_Show" xml:space="preserve">
     <value>إظهار النافذة</value>
@@ -299,16 +281,10 @@
     <value>تشغيل تطبيق</value>
   </data>
   <data name="Kind_keys" xml:space="preserve">
-    <value>إرسال مفاتيح</value>
-  </data>
-  <data name="Kind_volume" xml:space="preserve">
-    <value>مستوى الصوت</value>
-  </data>
-  <data name="Kind_window" xml:space="preserve">
-    <value>إجراء نافذة</value>
+    <value>إرسال مفاتيح الاختصار</value>
   </data>
   <data name="Kind_system" xml:space="preserve">
-    <value>أمر نظام</value>
+    <value>أوامر النظام</value>
   </data>
   <data name="Kind_url" xml:space="preserve">
     <value>فتح صفحة ويب</value>
@@ -325,78 +301,23 @@
   <data name="Kind_choice" xml:space="preserve">
     <value>اختيار المستخدم</value>
   </data>
-  <data name="Sum_OpenUrl" xml:space="preserve">
-    <value>فتح {0}</value>
-  </data>
-  <data name="Sum_WaitClipboard" xml:space="preserve">
-    <value>انتظار الحافظة ({0}ث)</value>
-  </data>
-  <data name="Warn_WaitClipboard" xml:space="preserve">
-    <value>لم يطرأ أي تغيير على الحافظة خلال {0} ثانية؛ سنواصل على أي حال</value>
-  </data>
   <data name="Warn_AskNoUi" xml:space="preserve">
     <value>تتطلب هذه الخطوة طرح سؤال عليك، ولا يوجد من يمكن سؤاله في هذا المسار (يُنفَّذ هذا التشغيل تلقائيًّا). تم تخطيها.</value>
-  </data>
-  <data name="Warn_DestructiveNoUi" xml:space="preserve">
-    <value>هذه الخطوة تحذف شيئًا بلا رجعة وتحتاج تأكيدك أولًا، ولا يوجد من يُسأل في هذا المسار (يُنفَّذ هذا التشغيل تلقائيًّا). تم تخطّيها.</value>
-  </data>
-  <data name="Warn_ChoiceNoOptions" xml:space="preserve">
-    <value>لم يتم تكوين أي خيارات لهذه الخطوة، لذا لا يوجد ما يمكن اختياره. تم تخطيها.</value>
   </data>
   <data name="Ed_Url" xml:space="preserve">
     <value>URL</value>
   </data>
-  <data name="Ed_WaitSeconds" xml:space="preserve">
-    <value>أقصى انتظار (ث)</value>
-  </data>
-  <data name="Ed_UrlHint" xml:space="preserve">
-    <value>يدعم {clipboard}: يتم استبداله أثناء التشغيل بالنص الموجود في الحافظة، مع تطبيق ترميز URL. استخدمه مع «الحصول على النص المحدد» للبحث عن أي نص قمت بتحديده.</value>
-  </data>
-  <data name="Ed_CopySelectionHint" xml:space="preserve">
-    <value>يضغط على مفتاح «نسخ» نيابة عنك ويضع النص المحدد في الحافظة. وتستدعي الخطوات اللاحقة هذا النص باستخدام {clipboard}.</value>
-  </data>
-  <data name="Ed_AskText" xml:space="preserve">
-    <value>سؤال</value>
-  </data>
   <data name="Ed_AskDefault" xml:space="preserve">
     <value>الإجابة الافتراضية</value>
   </data>
-  <data name="Ed_Options" xml:space="preserve">
-    <value>خيارات</value>
-  </data>
-  <data name="Ed_OptionsHint" xml:space="preserve">
-    <value>واحد في كل سطر. يتم عرض هذه الخيارات في وقت التشغيل، وعليك اختيار واحد منها.</value>
-  </data>
   <data name="Ed_OutputVar" xml:space="preserve">
     <value>حفظ الإجابة باسم</value>
-  </data>
-  <data name="Ed_OutputVarHint" xml:space="preserve">
-    <value>تستخدم الخطوات اللاحقة {0} للإشارة إليها. إذا تُركت فارغة، فلن تنتج هذه الخطوة أي شيء.</value>
-  </data>
-  <data name="Ed_OutputVarSample" xml:space="preserve">
-    <value>الاسم</value>
-  </data>
-  <data name="Mig_PageMoved" xml:space="preserve">
-    <value>نُقلت صفحة اللوحة «{0}» من الإجراءات إلى صفحات اللوحة (المربّعات: {1})</value>
-  </data>
-  <data name="Mig_PageAndAction" xml:space="preserve">
-    <value>«{0}» صفحة لوحة وإجراء في الوقت نفسه (مفتاح اختصار أو مُشار إليه): يبقى الإجراء، وتحتوي الصفحة الآن على مربّع واحد يشير إليه</value>
-  </data>
-  <data name="Mig_PageTrayDropped" xml:space="preserve">
-    <value>لم تعد صفحة اللوحة «{0}» تظهر في قائمة العلبة (الصفحة ليست إجراءً قابلاً للتشغيل)</value>
-  </data>
-  <data name="Mig_Title" xml:space="preserve">تم تحديث الإعدادات</data>
-  <data name="Kind_group" xml:space="preserve">
-    <value>تشغيل مجموعة إجراءات</value>
-  </data>
-  <data name="Kind_message" xml:space="preserve">
-    <value>رسالة</value>
   </data>
   <data name="Kind_delay" xml:space="preserve">
     <value>تأخير</value>
   </data>
   <data name="Kind_text" xml:space="preserve">
-    <value>إرسال نص</value>
+    <value>محاكاة إدخال الكتابة</value>
   </data>
   <data name="Sys_showDesktop" xml:space="preserve">
     <value>إظهار سطح المكتب</value>
@@ -443,9 +364,6 @@
   <data name="Vol_unmute" xml:space="preserve">
     <value>إلغاء الكتم</value>
   </data>
-  <data name="Vol_set" xml:space="preserve">
-    <value>مستوى الصوت {0}%</value>
-  </data>
   <data name="Win_close" xml:space="preserve">
     <value>إغلاق النافذة</value>
   </data>
@@ -455,71 +373,11 @@
   <data name="Win_maximize" xml:space="preserve">
     <value>تكبير</value>
   </data>
-  <data name="Cmd_playPause" xml:space="preserve">
-    <value>تشغيل / إيقاف مؤقت</value>
-  </data>
-  <data name="Cmd_prevTrack" xml:space="preserve">
-    <value>المقطع السابق</value>
-  </data>
-  <data name="Cmd_nextTrack" xml:space="preserve">
-    <value>المقطع التالي</value>
-  </data>
-  <data name="Cmd_volUp" xml:space="preserve">
-    <value>رفع الصوت</value>
-  </data>
-  <data name="Cmd_volDown" xml:space="preserve">
-    <value>خفض الصوت</value>
-  </data>
   <data name="Win_topmost" xml:space="preserve">
     <value>تبديل إبقاء النافذة في المقدمة</value>
   </data>
-  <data name="Win_topmostFg" xml:space="preserve">
-    <value>تبديل إبقاء النافذة الحالية في المقدمة</value>
-  </data>
-  <data name="Ed_TopmostHint" xml:space="preserve">
-    <value>ينطبق هذا على كل نافذة على حدة: لإيقاف تشغيل هذه الميزة في إحدى النوافذ، قم أولاً بإحضار تلك النافذة إلى المقدمة.</value>
-  </data>
-  <data name="Win_activate" xml:space="preserve">
-    <value>إحضار للأمام</value>
-  </data>
-  <data name="Win_sendkey" xml:space="preserve">
-    <value>للأمام وإرسال مفاتيح</value>
-  </data>
-  <data name="Win_restore" xml:space="preserve">
-    <value>العودة إلى النافذة السابقة</value>
-  </data>
-  <data name="Sum_SendKeys" xml:space="preserve">
-    <value>إرسال {0}</value>
-  </data>
-  <data name="Sum_Delay_Sec" xml:space="preserve">
-    <value>تأخير {0}ث</value>
-  </data>
-  <data name="Sum_Delay_Ms" xml:space="preserve">
-    <value>تأخير {0}مث</value>
-  </data>
-  <data name="Sum_RunGroup" xml:space="preserve">
-    <value>تشغيل المجموعة: {0}</value>
-  </data>
   <data name="Sum_Unset" xml:space="preserve">
     <value>(غير محدد)</value>
-  </data>
-  <data name="Sum_Text" xml:space="preserve">
-    <value>إدخال {0}</value>
-  </data>
-  <data name="Sum_Ask" xml:space="preserve">
-    <value>سؤال: {0}</value>
-  </data>
-  <data name="Sum_ToVar" xml:space="preserve">
-    <value> → {0}</value>
-  </data>
-  <data name="Sum_MsgCard" xml:space="preserve">
-    <value>بطاقة: {0}</value>
-  </data>
-  <data name="Sum_Before" xml:space="preserve">
-    <value> (فقط قبل {0})</value>
-  </data>
-  <data name="Sum_DaysSuffix" xml:space="preserve">
-    <value> ({0})</value>
   </data>
   <data name="Days_EveryDay" xml:space="preserve">
     <value>يوميًا</value>
@@ -605,15 +463,6 @@
   <data name="Ed_Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
-  <data name="Ed_Title_Step" xml:space="preserve">
-    <value>تعديل الخطوة</value>
-  </data>
-  <data name="Ed_Type" xml:space="preserve">
-    <value>النوع</value>
-  </data>
-  <data name="Ed_Label" xml:space="preserve">
-    <value>التسمية</value>
-  </data>
   <data name="Ed_Target" xml:space="preserve">
     <value>الهدف</value>
   </data>
@@ -626,29 +475,8 @@
   <data name="Ed_Elevated" xml:space="preserve">
     <value>التشغيل كمسؤول</value>
   </data>
-  <data name="Ed_AppHint" xml:space="preserve">
-    <value>يمكن أن يكون الهدف برنامجًا (مسارًا كاملًا أو الاسم فقط) أو اختصارًا أو نصًا برمجيًا أو مجلدًا أو رابطًا أو مستندًا أو بروتوكولًا مثل ms-settings:.</value>
-  </data>
-  <data name="Ed_Combo" xml:space="preserve">
-    <value>اختصار</value>
-  </data>
   <data name="Ed_KeysHint" xml:space="preserve">
     <value>مثال: ⁨Win+D / Alt+K / Ctrl+Enter / F5.⁩ يُرسَل إلى النافذة النشطة؛ أحضر الهدف للأمام أولًا. التركيبات التي يحجزها ⁨Windows⁩ ⁨(Win+D, Win+6…)⁩ لا يمكن التقاطها — انقر نقرًا مزدوجًا على الحقل لكتابتها. إجراءات الفأرة مع مفاتيح التعديل موجودة هنا أيضًا: مرّر داخل الحقل لتسجيل واحد (⁨Ctrl⁩ للتكبير، ⁨Shift⁩ للتمرير الأفقي). أما التمرير أو النقر العادي فخطوة «الفأرة» أسهل.</value>
-  </data>
-  <data name="Ed_MouseHint" xml:space="preserve">
-    <value>يذهب التمرير إلى النافذة تحت المؤشر، أما النقر فيقع حيث يوجد المؤشر بالفعل (لا يحرّك هذا البرنامج المؤشر أبدًا). لذا هيّئ الهدف أولًا عبر إجراء النافذة ← الإحضار إلى المقدمة، أو اكتفِ بإجراءات لا تعتمد على الموضع مثل رجوع/تقدّم. للنقر N مرة أو التمرير N درجة ارفع عدد التكرارات بالأسفل، واضبط الإيقاع بمهلة ما بعد الخطوة.</value>
-  </data>
-  <data name="Wheel_down" xml:space="preserve">
-    <value>التمرير لأسفل</value>
-  </data>
-  <data name="Wheel_right" xml:space="preserve">
-    <value>التمرير لليمين</value>
-  </data>
-  <data name="Mouse_forward" xml:space="preserve">
-    <value>تقدّم (زر جانبي)</value>
-  </data>
-  <data name="Mouse_back" xml:space="preserve">
-    <value>رجوع (زر جانبي)</value>
   </data>
   <data name="Mouse_middleClick" xml:space="preserve">
     <value>نقر أوسط</value>
@@ -662,56 +490,17 @@
   <data name="Mouse_leftClick" xml:space="preserve">
     <value>نقر أيسر</value>
   </data>
-  <data name="Wheel_left" xml:space="preserve">
-    <value>التمرير لليسار</value>
-  </data>
-  <data name="Wheel_up" xml:space="preserve">
-    <value>التمرير لأعلى</value>
-  </data>
   <data name="Kind_mouse" xml:space="preserve">
     <value>الفأرة</value>
   </data>
   <data name="Ed_Action" xml:space="preserve">
     <value>الإجراء</value>
   </data>
-  <data name="Ed_Level" xml:space="preserve">
-    <value>مستوى الصوت (0-100)</value>
-  </data>
   <data name="Ed_Process" xml:space="preserve">
     <value>العملية</value>
   </data>
-  <data name="Ed_SendKey" xml:space="preserve">
-    <value>إرسال مفاتيح</value>
-  </data>
-  <data name="Ed_WaitWin" xml:space="preserve">
-    <value>انتظار النافذة (ث)</value>
-  </data>
-  <data name="Ed_PostDelay" xml:space="preserve">
-    <value>بعد الظهور (ث)</value>
-  </data>
-  <data name="Ed_WindowHint" xml:space="preserve">
-    <value>اسم العملية دون .exe (مثل Weixin / msedge). الإحضار للأمام / إرسال المفاتيح يتطلب التركيز وقد لا يعمل عند البدء.</value>
-  </data>
-  <data name="Ed_RestoreHint" xml:space="preserve">
-    <value>يعيد النافذة التي كنت تستخدمها عند تشغيل هذا الإجراء. لا يوجد هدف يمكن اختياره لهذا الإجراء.</value>
-  </data>
-  <data name="Ed_Command" xml:space="preserve">
-    <value>أمر</value>
-  </data>
   <data name="Ed_Text" xml:space="preserve">
     <value>نص</value>
-  </data>
-  <data name="Ed_TextProcess" xml:space="preserve">
-    <value>العملية الهدف</value>
-  </data>
-  <data name="Ed_TextHint" xml:space="preserve">
-    <value>يكتب حرفًا حرفًا (سطر جديد = Enter). اترك العملية فارغة للإرسال إلى النافذة النشطة (الأكثر موثوقية).</value>
-  </data>
-  <data name="Ed_Message" xml:space="preserve">
-    <value>رسالة</value>
-  </data>
-  <data name="Ed_Speak" xml:space="preserve">
-    <value>قراءة صوتية</value>
   </data>
   <data name="Snd_Both" xml:space="preserve">
     <value>رنّة + قراءة صوتية</value>
@@ -728,86 +517,17 @@
   <data name="Ed_SoundMode" xml:space="preserve">
     <value>الصوت</value>
   </data>
-  <data name="Ed_Confirm" xml:space="preserve">
-    <value>تأكيد نعم/لا (نعم = متابعة، لا = إلغاء المجموعة)</value>
-  </data>
   <data name="Ed_OnYes" xml:space="preserve">
     <value>بعد «نعم»</value>
-  </data>
-  <data name="Ed_Present" xml:space="preserve">
-    <value>طريقة العرض</value>
-  </data>
-  <data name="Present_Dialog" xml:space="preserve">
-    <value>مربع حوار (يوقف التنفيذ)</value>
-  </data>
-  <data name="Present_Card" xml:space="preserve">
-    <value>بطاقة (بدون توقف)</value>
-  </data>
-  <data name="Ed_Group" xml:space="preserve">
-    <value>مجموعة إجراءات</value>
-  </data>
-  <data name="Ed_DelayMs" xml:space="preserve">
-    <value>تأخير بعده (مث)</value>
-  </data>
-  <data name="Ed_Repeat" xml:space="preserve">
-    <value>عدد التكرارات</value>
   </data>
   <data name="Ed_Note" xml:space="preserve">
     <value>ملاحظة</value>
   </data>
-  <data name="Ed_DaysHeader" xml:space="preserve">
-    <value>التشغيل في هذه الأيام فقط (لا شيء = يوميًا)</value>
-  </data>
-  <data name="Ed_OnlyBefore" xml:space="preserve">
-    <value>فقط قبل</value>
-  </data>
-  <data name="Ed_BeforeTimeHint" xml:space="preserve">
-    <value>الصيغة H:mm، مثال 08:30؛ يمكن إدخال الساعة فقط (مثل 8)؛ الافتراضي 08:00.</value>
-  </data>
-  <data name="Ed_HourBefore" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="Ed_Vol_Set" xml:space="preserve">
-    <value>تعيين الصوت</value>
-  </data>
   <data name="Ed_OnYes_None" xml:space="preserve">
     <value>لا شيء</value>
   </data>
-  <data name="Ed_OnYes_Run" xml:space="preserve">
-    <value>تشغيل / فتح ملف</value>
-  </data>
-  <data name="Ed_OnYes_Url" xml:space="preserve">
-    <value>فتح رابط</value>
-  </data>
-  <data name="Ed_Group_None" xml:space="preserve">
-    <value>(لا شيء)</value>
-  </data>
-  <data name="Ed_GroupMissing" xml:space="preserve">
-    <value>(الهدف محذوف)</value>
-  </data>
-  <data name="Warn_SendKeyFail" xml:space="preserve">
-    <value>فشل إرسال المفاتيح إلى «{0}»: لم تظهر النافذة أو تعذّر إحضارها للأمام (شائع عند البدء/في الخلفية)</value>
-  </data>
-  <data name="Warn_WindowNotFound" xml:space="preserve">
-    <value>لم يُعثر على نافذة لـ «{0}» (العملية غير مشغّلة أو غير جاهزة؟)؛ {1} بلا أثر</value>
-  </data>
-  <data name="Warn_WindowActionFailed" xml:space="preserve">
-    <value>تم العثور على نافذة «{0}» لكن {1} لم يُنفَّذ (قفل المقدمة، أو رفضت النافذة الإغلاق، أو أنها تعمل بصلاحيات المسؤول)</value>
-  </data>
   <data name="Warn_RestoreFailed" xml:space="preserve">
     <value>تعذر العودة إلى النافذة السابقة: إما أن النافذة الأمامية مقفلة، أو أن تلك النافذة قد أُغلقت.</value>
-  </data>
-  <data name="Warn_UnknownWindowAction" xml:space="preserve">
-    <value>إجراء نافذة غير معروف: {0}</value>
-  </data>
-  <data name="Warn_NotForCurrentWindow" xml:space="preserve">
-    <value>النافذة الحالية لا تسمح بهذا الإجراء ({0}): تنشيطها بلا معنى، ولإرسال المفاتيح استخدم خطوة «إرسال مفاتيح». تم تخطّيه.</value>
-  </data>
-  <data name="Warn_UnknownVolume" xml:space="preserve">
-    <value>إجراء صوت غير معروف: {0}</value>
-  </data>
-  <data name="Warn_UnknownKind" xml:space="preserve">
-    <value>نوع خطوة غير معروف: {0}</value>
   </data>
   <data name="Warn_SelfSkip" xml:space="preserve">
     <value>تم تخطي «{0}»: الهدف هو Clockwork نفسه (لتجنّب حلقة بدء تلقائي)</value>
@@ -815,20 +535,11 @@
   <data name="Warn_LaunchFail" xml:space="preserve">
     <value>فشل التشغيل: {0} — {1}</value>
   </data>
-  <data name="Warn_QuickExit" xml:space="preserve">
-    <value>انتهى «{0}» خلال 0.5 ث (الرمز {1})؛ فشل تشغيل محتمل</value>
-  </data>
   <data name="Warn_ConfigUnreadable" xml:space="preserve">
-    <value>تعذّرت قراءة ملف الإعدادات (على الأرجح JSON تالف)؛ تم البدء بالإعدادات الافتراضية. نُسخ الملف الأصلي إلى {0} — أصلحه ثم أعد التشغيل للاسترجاع.</value>
+    <value>تعذّرت قراءة ملف الإعدادات (على الأرجح JSON تالف)؛ تم البدء بالإعدادات الافتراضية. نُسخ الملف الأصلي إلى {0} — أصلحه ثم أعد التشغيل للاسترجاع. التغييرات في الذاكرة فقط. أصلح الملف الأصلي أو استورد إعدادات صالحة وأعد التشغيل.</value>
   </data>
   <data name="Err_ScriptMissing" xml:space="preserve">
     <value>تعذّر العثور على ملف البرنامج النصي (أدخل المسار الكامل)</value>
-  </data>
-  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
-    <value>لم يعمل البرنامج النصي: PowerShell المرفق مع Windows لا يستطيع قراءة هذا الترميز. احفظ البرنامج النصي بترميز UTF-8 مع BOM أو استخدم PowerShell 7.</value>
-  </data>
-  <data name="Mark_Unverified" xml:space="preserve">
-    <value>~ أُرسل (غير مؤكد)</value>
   </data>
   <data name="Mark_Exception" xml:space="preserve">
     <value>خطأ: {0}</value>
@@ -844,13 +555,6 @@
   </data>
   <data name="Note_ActiveSetup" xml:space="preserve">
     <value>Active Setup</value>
-  </data>
-  <data name="Ed_Title_Group" xml:space="preserve">
-    <value>تعديل مجموعة الإجراءات</value>
-  </data>
-
-  <data name="Val_GroupName" xml:space="preserve">
-    <value>يرجى إدخال اسم المجموعة.</value>
   </data>
   <data name="Ed_Title_Reminder" xml:space="preserve">
     <value>تعديل المهمة المجدولة</value>
@@ -922,13 +626,7 @@
     <value>تذكير منبثق</value>
   </data>
   <data name="Ed_ActSilent" xml:space="preserve">
-    <value>تشغيل مجموعة إجراءات بصمت</value>
-  </data>
-  <data name="Ed_SilentGroup" xml:space="preserve">
-    <value>تشغيل مجموعة إجراءات</value>
-  </data>
-  <data name="Ed_OnYes_Group" xml:space="preserve">
-    <value>تشغيل مجموعة إجراءات</value>
+    <value>تشغيل إجراء بصمت</value>
   </data>
   <data name="Ed_AutoDismiss" xml:space="preserve">
     <value>إغلاق تلقائي (ث)</value>
@@ -981,9 +679,6 @@
   <data name="Ed_TrigDelay" xml:space="preserve">
     <value>تأخير بعد التشغيل</value>
   </data>
-  <data name="Ed_DelaySecPlus" xml:space="preserve">
-    <value>ث، بالإضافة إلى عشوائي 0~</value>
-  </data>
   <data name="Ed_Sec" xml:space="preserve">
     <value>ث</value>
   </data>
@@ -1020,9 +715,6 @@
   <data name="Val_OnceDatePast" xml:space="preserve">
     <value>هذا التاريخ قد مضى — لن تُشغَّل هذه المهمة بعد الحفظ (غيّر التاريخ وأعد التفعيل لاستخدامها مجددًا)</value>
   </data>
-  <data name="Val_SilentNoGroup" xml:space="preserve">
-    <value>تم اختيار «تشغيل مجموعة إجراءات بصمت» لكن لم يتم اختيار مجموعة بعد</value>
-  </data>
   <data name="Confirm_Title" xml:space="preserve">
     <value>Clockwork · تأكيد</value>
   </data>
@@ -1033,7 +725,7 @@
     <value>هل أنت متأكد من تنفيذ «{0}»؟</value>
   </data>
   <data name="Confirm_RerunLaunchList" xml:space="preserve">
-    <value>إعادة تشغيل قائمة البدء؟ سيُنفَّذ ما يلي مرة أخرى:</value>
+    <value>هل تريد إعادة تشغيل قائمة بدء التشغيل؟ الإجراءات المفعّلة مدرجة أدناه. يُنفَّذ كل إجراء حسب الأيام والأوقات المحددة له.</value>
   </data>
   <data name="Confirm_RerunLaunchListMore" xml:space="preserve">
     <value>…و {0} أخرى</value>
@@ -1048,17 +740,14 @@
 
 السجل: {1}</value>
   </data>
-  <data name="Run_Title" xml:space="preserve">
-    <value>Clockwork · تشغيل</value>
-  </data>
   <data name="Tray_ReminderTitle" xml:space="preserve">
     <value>مهمة مجدولة</value>
   </data>
   <data name="Tray_LaunchStopped" xml:space="preserve">
-    <value>أُوقفت قائمة البدء: نُفِّذت {0} خطوة، وتم تخطي الباقي</value>
+    <value>توقفت قائمة بدء التشغيل بعد معالجة {0} إجراء.</value>
   </data>
   <data name="Tray_LaunchWarn" xml:space="preserve">
-    <value>اكتملت قائمة البدء: {0} خطوة، {1} بها تحذيرات (العلبة → آخر سجل)</value>
+    <value>تمت معالجة {0} إجراء؛ فشل {1}. راجع السجل.</value>
   </data>
   <data name="Hotkey_Unrecognized" xml:space="preserve">
     <value>مفتاح الإيقاف «{0}» غير معروف؛ غيّره في النافذة الرئيسية. «إيقاف الإجراءات الجارية» من العلبة لا يزال متاحًا.</value>
@@ -1092,6 +781,15 @@
   </data>
   <data name="Settings_CheckUpdatesTip" xml:space="preserve">
     <value>عند التفعيل يتصل البرنامج مرة واحدة عند بدء التشغيل بـ GitHub للتحقق من وجود إصدار أحدث — وهو اتصاله الوحيد بالإنترنت؛ وكل ما عداه يبقى دون اتصال.</value>
+  </data>
+  <data name="Update_SetupAvailable" xml:space="preserve">
+    <value>يتوفر الإصدار {0}. أغلق Clockwork وشغّل مثبت Setup من صفحة الإصدار للترقية.</value>
+  </data>
+  <data name="Update_SetupUnavailable" xml:space="preserve">
+    <value>الإصدار {0} متاح، لكن لا يوجد مثبت Setup له بعد.</value>
+  </data>
+  <data name="Update_OpenRelease" xml:space="preserve">
+    <value>فتح صفحة الإصدار</value>
   </data>
   <data name="Update_Ready" xml:space="preserve">
     <value>تم تنزيل الإصدار {0}. البرنامج الجديد موجود في {1}. أغلق البرنامج الجاري تشغيله وانسخ الجديد فوقه لإتمام التحديث.</value>
@@ -1129,12 +827,6 @@
   <data name="Confirm_Keep" xml:space="preserve">
     <value>الاحتفاظ</value>
   </data>
-  <data name="Confirm_DeletePage" xml:space="preserve">
-    <value>هل تريد حذف الصفحة «{0}»؟ سيتم حذف المربعات {1} الموجودة عليها معها. أما المربع الذي يشير إلى إجراء ما، فإنه يزيل تلك الإشارة فقط؛ بينما يبقى الإجراء نفسه.</value>
-  </data>
-  <data name="Confirm_DeleteCategory" xml:space="preserve">
-    <value>هل تريد حذف الفئة «{0}»؟ لن يتم حذف الصفحة (الصفحات) {1} الموجودة فيها — بل ستُعاد إلى «{2}».</value>
-  </data>
   <data name="Confirm_DeleteSysItem" xml:space="preserve">
     <value>هل تريد حذف عنصر بدء التشغيل «{0}» نهائيًا من النظام؟ لا يمكن التراجع عن هذا الإجراء (لمنع تشغيله عند البدء فقط، ألغِ التحديد بدلًا من ذلك).</value>
   </data>
@@ -1151,13 +843,7 @@
     <value>فشل حذف «{0}»: {1}</value>
   </data>
   <data name="Config_ExportSamePath" xml:space="preserve">
-    <value>لا يمكن أن تكون وجهة التصدير ملف الإعدادات نفسه — اختر اسمًا أو موقعًا آخر.</value>
-  </data>
-  <data name="Val_SendKeys" xml:space="preserve">
-    <value>نص المفاتيح المرسلة ليس تسلسل مفاتيح صالحًا: تحقق من الأقواس المعقوفة غير المغلقة وأسماء المفاتيح غير المعروفة (مثل {ENTER}؛ يُكتب { الحرفي {{} و } الحرفي {}}).</value>
-  </data>
-  <data name="Val_SearchUrl" xml:space="preserve">
-    <value>‏عنوان البحث يحتاج إلى {0} — فهناك يوضع النص المطلوب. بدونه ستفتح هذه الخطوة الصفحة نفسها في كل مرة.</value>
+    <value>لا يمكن للتصدير استبدال البيانات المستخدمة أو نسخ الاسترداد. اختر اسماً أو موقعاً آخر.</value>
   </data>
   <data name="Ed_CatchUp" xml:space="preserve">
     <value>التعويض إذا فات (بعد السكون/الإيقاف)</value>
@@ -1186,44 +872,8 @@
   <data name="Warn_SaveConfigFail" xml:space="preserve">
     <value>فشل حفظ الإعدادات: {0} (التغييرات في الذاكرة فقط وستُفقد عند إعادة التشغيل)</value>
   </data>
-  <data name="Warn_SilentGroupMissing" xml:space="preserve">
-    <value>مجموعة الإجراءات التي يشير إليها التذكير «{0}» لم تعد موجودة؛ لم يُنفَّذ شيء هذه المرة</value>
-  </data>
-  <data name="Warn_SilentGroupDisabled" xml:space="preserve">
-    <value>مجموعة الإجراءات التي يشير إليها التذكير «{0}» معطّلة؛ لم يُنفَّذ شيء هذه المرة</value>
-  </data>
-  <data name="Skip_GroupNotFound" xml:space="preserve">
-    <value>مجموعة الإجراءات المشار إليها غير موجودة</value>
-  </data>
-  <data name="Skip_GroupDisabled" xml:space="preserve">
-    <value>مجموعة الإجراءات «{0}» معطّلة؛ تم التخطي</value>
-  </data>
-  <data name="Skip_GroupReentrant" xml:space="preserve">
-    <value>إعادة دخول مجموعة الإجراءات (إشارة دائرية أو قيد التشغيل بالفعل)؛ تم التخطي</value>
-  </data>
-  <data name="Toast_GroupStepSkipped" xml:space="preserve">
-    <value>{0}، {1}</value>
-  </data>
-  <data name="Toast_GroupCancelled" xml:space="preserve">
-    <value>تم طلب إلغاء مجموعة الإجراءات «{0}».</value>
-  </data>
-  <data name="Toast_GroupStarted" xml:space="preserve">
-    <value>تم بدء مجموعة الإجراءات «{0}».</value>
-  </data>
-  <data name="Toast_GroupBusy" xml:space="preserve">
-    <value>مجموعة الإجراءات «{0}» قيد التشغيل بالفعل (بدأت من مكان آخر)؛ هذا المفتاح لا يوقفها — استخدم مفتاح الإيقاف الطارئ.</value>
-  </data>
   <data name="Warn_RunBudget" xml:space="preserve">
     <value>توقّف التشغيل عند حد 5000 خطوة؛ تم تخطي الخطوات المتبقية (تحقّق من وجود عدد تكرار كبير جدًا)</value>
-  </data>
-  <data name="Warn_OnYesGroupMissing" xml:space="preserve">
-    <value>مجموعة الإجراءات المقرر تشغيلها عند «نعم» لم تعد موجودة؛ تم التخطي</value>
-  </data>
-  <data name="Warn_OnYesGroupDisabled" xml:space="preserve">
-    <value>مجموعة الإجراءات المقرر تشغيلها عند «نعم» معطّلة؛ تم التخطي</value>
-  </data>
-  <data name="Warn_OnYesFailed" xml:space="preserve">
-    <value>تعذّر تنفيذ الإجراء بعد «نعم»: {0}</value>
   </data>
   <data name="Warn_TakeoverUnsupported" xml:space="preserve">
     <value>لا يمكن نقل هذا العنصر إلى قائمة البدء — النقل مدعوم فقط لمفاتيح Run في السجل وعناصر مجلد بدء التشغيل.</value>
@@ -1253,10 +903,7 @@
     <value>الوقت: {0}</value>
   </data>
   <data name="Log_Summary" xml:space="preserve">
-    <value>‏{0} خطوة إجمالًا: {1} فشلت أو حذّرت، و{2} أُرسلت دون إمكانية التحقق، والباقي نجح</value>
-  </data>
-  <data name="Log_UnverNote" xml:space="preserve">
-    <value>(~ تعني أن ضغطة مفتاح أو اختصارًا قد أُرسل، لكن لا يمكن تأكيد استجابة الهدف)</value>
+    <value>تمت معالجة {0} من إجراءات بدء التشغيل؛ فشل {1}</value>
   </data>
   <data name="Log_ReadyGate" xml:space="preserve">
     <value>بوابة الجاهزية: انتظار {0} ثانية (الصدفة={1} الشبكة={2})</value>
@@ -1269,24 +916,6 @@
   </data>
   <data name="Log_BudgetHit" xml:space="preserve">
     <value>بلغ هذا التشغيل حد {0} خطوة، ولم تُنفَّذ الخطوات المتبقية</value>
-  </data>
-  <data name="Log_Nth" xml:space="preserve">
-    <value> ({0} من {1})</value>
-  </data>
-  <data name="Log_GroupBusy" xml:space="preserve">
-    <value>مجموعة الإجراءات «{0}» قيد التشغيل بالفعل (بدأت من مكان آخر)، لذا تم تخطيها هذه المرة</value>
-  </data>
-  <data name="Log_GroupMissing" xml:space="preserve">
-    <value>لم يُعثر على مجموعة الإجراءات</value>
-  </data>
-  <data name="Log_GroupDisabled" xml:space="preserve">
-    <value>مجموعة الإجراءات «{0}» معطّلة، لذا تم تخطيها</value>
-  </data>
-  <data name="Log_GroupCycle" xml:space="preserve">
-    <value>إشارة دائرية، لذا تم التخطي</value>
-  </data>
-  <data name="Log_RunGroup" xml:space="preserve">
-    <value>تشغيل مجموعة الإجراءات: {0}</value>
   </data>
   <data name="Log_Stopped" xml:space="preserve">
     <value>أُوقف يدويًا، ولم تُنفَّذ الخطوات التالية</value>
@@ -1369,26 +998,11 @@
   <data name="Tpl_SearchAsk" xml:space="preserve">
     <value>ابحث عن ماذا؟</value>
   </data>
-  <data name="Tpl_SearchVar" xml:space="preserve">
-    <value>الكلمة المفتاحية</value>
-  </data>
   <data name="Tpl_SedentaryMsg" xml:space="preserve">
     <value>قم وتحرّك قليلاً</value>
   </data>
   <data name="Smp_Mute" xml:space="preserve">
     <value>كتم الصوت عند البدء (مثال · لمنع التشغيل التلقائي)</value>
-  </data>
-  <data name="Smp_OpenApp" xml:space="preserve">
-    <value>افتح متصفحك (مثال · قم بتوجيهه إلى أحد التطبيقات التي تستخدمها فعليًّا)</value>
-  </data>
-  <data name="Smp_OpenSite" xml:space="preserve">
-    <value>افتح موقعًا تستخدمه (مثال · أيام العمل فقط؛ بريدك أو مهامك)</value>
-  </data>
-  <data name="Smp_OpenChat" xml:space="preserve">
-    <value>افتح تطبيق المحادثة (مثال · يبدأ مصغّرًا في الخلفية)</value>
-  </data>
-  <data name="Smp_ShowDesktop" xml:space="preserve">
-    <value>إظهار سطح المكتب بـ Win+D (مثال · إرسال اختصار لوحة المفاتيح)</value>
   </data>
   <data name="Smp_RemWater" xml:space="preserve">
     <value>قم وتحرك قليلاً واشرب بعض الماء (مثال)</value>
@@ -1404,9 +1018,6 @@
   </data>
   <data name="Confirm_RelaunchAdmin" xml:space="preserve">
     <value>يتطلب هذا الإجراء صلاحيات المسؤول. هل تريد إعادة فتح Clockwork كمسؤول؟</value>
-  </data>
-  <data name="Confirm_DeleteGroupRefs" xml:space="preserve">
-    <value>مجموعة الإجراءات «{0}» مُشار إليها من {1} تذكير و{2} خطوة. حذفها سيمسح هذه الإشارات أيضًا (تصبح التذكيرات نوافذ منبثقة فقط؛ وتُزال الخطوات المشيرة إليها). أتريد الحذف رغم ذلك؟</value>
   </data>
   <data name="Btn_Browse" xml:space="preserve">
     <value>استعراض…</value>
@@ -1441,14 +1052,8 @@
   <data name="Ed_ActivateIfRunning" xml:space="preserve">
     <value>تنشيط النافذة إذا كانت قيد التشغيل (بدون إعادة تشغيل)</value>
   </data>
-  <data name="Ed_ActivateProcess" xml:space="preserve">
-    <value>العملية المراد تنشيطها</value>
-  </data>
   <data name="Ed_AltTargets" xml:space="preserve">
     <value>مسارات بديلة</value>
-  </data>
-  <data name="Ed_AltTargetsHint" xml:space="preserve">
-    <value>مسار كامل واحد في كل سطر؛ إذا لم يوجد الهدف يُستخدم أول مسار موجود (للأجهزة ذات مسارات مختلفة)</value>
   </data>
   <data name="Picker_Process" xml:space="preserve">
     <value>اختيار عملية</value>
@@ -1462,10 +1067,6 @@
   <data name="Capture_Key" xml:space="preserve">
     <value>التقاط مفتاح</value>
   </data>
-  <data name="Ed_GroupHotkey" xml:space="preserve">
-    <value>اختصار عام</value>
-  </data>
-
   <data name="Hotkey_GroupRegisterFail" xml:space="preserve">
     <value>تعذّر تسجيل الاختصار {1} لمجموعة الإجراءات «{0}»: قد يكون مستخدمًا بالفعل</value>
   </data>
@@ -1475,23 +1076,11 @@
   <data name="Hotkey_Reserved" xml:space="preserve">
     <value>{0} تركيبة محجوزة للنظام (تسجيلها سيخطف مفتاح نظام) ولا يمكن استخدامها كاختصار</value>
   </data>
-  <data name="Ed_GroupRepeat" xml:space="preserve">
-    <value>تكرار المجموعة بالكامل</value>
-  </data>
   <data name="Ed_GroupShowInTray" xml:space="preserve">
     <value>إظهار في قائمة علبة النظام</value>
   </data>
-  <data name="Ed_GroupRepeatDelay" xml:space="preserve">
-    <value>التأخير بين الجولات (مث)</value>
-  </data>
-  <data name="Val_GroupCycle" xml:space="preserve">
-    <value>توجد حلقة إشارة دائرية للمجموعة ({0})، يرجى فك سلسلة الإشارات قبل الحفظ</value>
-  </data>
   <data name="Btn_Copy" xml:space="preserve">
     <value>تكرار</value>
-  </data>
-  <data name="Side_SelectedRow" xml:space="preserve">
-    <value>المحدد</value>
   </data>
   <data name="Btn_ExportConfig" xml:space="preserve">
     <value>تصدير الإعدادات</value>
@@ -1509,10 +1098,10 @@
     <value>فشل الاستيراد: {0}</value>
   </data>
   <data name="Config_ImportConfirm" xml:space="preserve">
-    <value>سيؤدي الاستيراد إلى الكتابة فوق جميع الإعدادات الحالية (قائمة البدء / التذكيرات / مجموعات الإجراءات / الإعدادات). هل تريد المتابعة؟</value>
+    <value>سيستبدل الاستيراد التذكيرات والإعدادات وتعيينات المواقع والإجراءات وكل مداخل تشغيلها، ثم يعيد التشغيل. هل تريد المتابعة؟</value>
   </data>
   <data name="Config_Filter" xml:space="preserve">
-    <value>إعدادات Clockwork|*.json|كل الملفات|*.*</value>
+    <value>نسخة Clockwork الاحتياطية|*.json|كل الملفات|*.*</value>
   </data>
   <data name="Config_ExportFail" xml:space="preserve">
     <value>فشل التصدير: {0}</value>
@@ -1523,44 +1112,11 @@
   <data name="Relaunch_Fail" xml:space="preserve">
     <value>تعذّرت إعادة التشغيل تلقائيًا. يُرجى إعادة فتح Clockwork يدويًا. ({0})</value>
   </data>
-  <data name="Vol_micMute" xml:space="preserve">
-    <value>كتم الميكروفون</value>
-  </data>
-  <data name="Vol_micUnmute" xml:space="preserve">
-    <value>إلغاء كتم الميكروفون</value>
-  </data>
   <data name="Sys_setClipboard" xml:space="preserve">
     <value>تعيين نص الحافظة</value>
   </data>
-  <data name="Menu_SecCommon" xml:space="preserve">
-    <value>شائعة</value>
-  </data>
-  <data name="Cmd_copy" xml:space="preserve">
-    <value>نسخ</value>
-  </data>
-  <data name="Cmd_paste" xml:space="preserve">
-    <value>لصق</value>
-  </data>
-  <data name="Cmd_back" xml:space="preserve">
-    <value>رجوع</value>
-  </data>
-  <data name="Cmd_forward" xml:space="preserve">
-    <value>تقدّم</value>
-  </data>
-  <data name="Cmd_toBottom" xml:space="preserve">
-    <value>الانتقال إلى الأسفل</value>
-  </data>
   <data name="Win_current" xml:space="preserve">
     <value>النافذة الحالية</value>
-  </data>
-  <data name="Win_minimizeFg" xml:space="preserve">
-    <value>تصغير النافذة الحالية</value>
-  </data>
-  <data name="Win_maximizeFg" xml:space="preserve">
-    <value>تكبير النافذة الحالية</value>
-  </data>
-  <data name="Win_closeFg" xml:space="preserve">
-    <value>إغلاق النافذة الحالية</value>
   </data>
   <data name="Sys_searchSelection" xml:space="preserve">
     <value>البحث عن النص المحدد</value>
@@ -1568,32 +1124,11 @@
   <data name="Sys_playSound" xml:space="preserve">
     <value>تشغيل صوت (صوت النظام أو ملف ⁨.wav⁩)</value>
   </data>
-  <data name="Ed_SearchUrl" xml:space="preserve">
-    <value>عنوان البحث</value>
-  </data>
-  <data name="Ed_SearchEngine" xml:space="preserve">
-    <value>محرك البحث</value>
-  </data>
-  <data name="Ed_SearchCustom" xml:space="preserve">
-    <value>مخصص…</value>
-  </data>
   <data name="Err_NoSelection" xml:space="preserve">
     <value>لا يوجد نص محدد. حدّد ما تريد البحث عنه ثم شغّل هذه الخطوة.</value>
   </data>
   <data name="Warn_NoForegroundWindow" xml:space="preserve">
     <value>لا توجد نافذة يمكن تنفيذ ذلك عليها الآن (الواجهة هي Clockwork نفسه أو سطح المكتب)</value>
-  </data>
-  <data name="Ed_ProcessHint" xml:space="preserve">
-    <value>اكتب * لتعني النافذة الحالية، أي التي كنت فيها قبل رسم الإيماءة أو فتح اللوحة. وإن تركته فارغًا فلن تفعل هذه الخطوة شيئًا.</value>
-  </data>
-  <data name="Ed_SearchUrlHint" xml:space="preserve">
-    <value>‏{0} هو النص المطلوب البحث عنه، ويُرمَّز تلقائيًا.</value>
-  </data>
-  <data name="Ed_SoundFile" xml:space="preserve">
-    <value>ملف صوتي</value>
-  </data>
-  <data name="Ed_SoundHint" xml:space="preserve">
-    <value>اترك هذا الحقل فارغًا لاستخدام صوت إشعار النظام. أو أدخل المسار الكامل لملف بتنسيق .wav.</value>
   </data>
   <data name="Sys_brightness" xml:space="preserve">
     <value>سطوع الشاشة</value>
@@ -1621,72 +1156,6 @@
   </data>
   <data name="Err_PowerStateUnavailable" xml:space="preserve">
     <value>هذا الجهاز لا يدعم حالة الطاقة تلك أو أنها معطّلة (تحقّق باستخدام powercfg /a)</value>
-  </data>
-  <data name="Sum_SysArg" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
-  <data name="Ed_ClipText" xml:space="preserve">
-    <value>نص الحافظة</value>
-  </data>
-  <data name="Ed_Brightness" xml:space="preserve">
-    <value>السطوع (0-100)</value>
-  </data>
-  <data name="Ed_BrightnessHint" xml:space="preserve">
-    <value>يعمل فقط مع الشاشات التي يتحكم بها النظام (شاشات الحواسيب المحمولة)؛ الشاشات الخارجية غير مدعومة.</value>
-  </data>
-  <data name="Ed_OnlyAfter" xml:space="preserve">
-    <value>فقط بعد</value>
-  </data>
-  <data name="Ed_HourAfter" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="Ed_AfterTimeHint" xml:space="preserve">
-    <value>الصيغة H:mm، مثل 18:30؛ يكفي إدخال الساعة فقط (مثل 18)؛ الافتراضي 18:00.</value>
-  </data>
-  <data name="Ed_Cond_Any" xml:space="preserve">
-    <value>بدون قيد</value>
-  </data>
-  <data name="Ed_IfProcess" xml:space="preserve">
-    <value>شرط العملية</value>
-  </data>
-  <data name="Ed_IfProc_Running" xml:space="preserve">
-    <value>العملية قيد التشغيل</value>
-  </data>
-  <data name="Ed_IfProc_Not" xml:space="preserve">
-    <value>العملية ليست قيد التشغيل</value>
-  </data>
-  <data name="Ed_IfPower" xml:space="preserve">
-    <value>شرط الطاقة</value>
-  </data>
-  <data name="Ed_IfPower_Ac" xml:space="preserve">
-    <value>فقط عند التوصيل بالكهرباء</value>
-  </data>
-  <data name="Ed_IfPower_Battery" xml:space="preserve">
-    <value>فقط على البطارية</value>
-  </data>
-  <data name="Ed_IfPath" xml:space="preserve">
-    <value>المسار موجود</value>
-  </data>
-  <data name="Ed_IfPathHint" xml:space="preserve">
-    <value>إذا مُلئ، تُنفَّذ الخطوة فقط عند وجود ذلك الملف أو المجلد؛ اتركه فارغًا لإلغاء القيد.</value>
-  </data>
-  <data name="Sum_After" xml:space="preserve">
-    <value> (فقط بعد {0})</value>
-  </data>
-  <data name="Sum_IfProcRunning" xml:space="preserve">
-    <value> ({0} قيد التشغيل)</value>
-  </data>
-  <data name="Sum_IfProcNot" xml:space="preserve">
-    <value> ({0} غير مشغَّل)</value>
-  </data>
-  <data name="Sum_IfAc" xml:space="preserve">
-    <value> (على الكهرباء)</value>
-  </data>
-  <data name="Sum_IfBattery" xml:space="preserve">
-    <value> (على البطارية)</value>
-  </data>
-  <data name="Sum_IfPath" xml:space="preserve">
-    <value> ({0} موجود)</value>
   </data>
   <data name="Ed_Trig_Idle" xml:space="preserve">
     <value>عند الخمول</value>
@@ -1722,7 +1191,7 @@
     <value>يُنفَّذ مرة واحدة أثناء العمل على البطارية عندما ينخفض الشحن دون هذه النسبة؛ ويعود للاستعداد بعد الشحن أو التوصيل بالكهرباء.</value>
   </data>
   <data name="Ed_EventHint" xml:space="preserve">
-    <value>يُنفَّذ لحظة وقوع الحدث. لا تزال أيام الأسبوع أدناه تحدّد الأيام السارية؛ أما مهلة السماح وتعويض الفائت فلا تنطبق على الأحداث وقد أُخفيت.</value>
+    <value>عند وقوع الحدث في أحد الأيام المسموح بها، تبدأ المهمة بعد مدة التأخير المحددة.</value>
   </data>
   <data name="Period_OnEvent" xml:space="preserve">
     <value>في كل مرة</value>
@@ -1754,9 +1223,6 @@
   <data name="Tpl_Restore" xml:space="preserve">
     <value>العودة إلى الوضع الطبيعي</value>
   </data>
-  <data name="Settings_Boot" xml:space="preserve">
-    <value>بدء التشغيل</value>
-  </data>
   <data name="Settings_Backup" xml:space="preserve">
     <value>النسخ الاحتياطي</value>
   </data>
@@ -1764,7 +1230,7 @@
     <value>يصدّر ملف .json واحدًا. والاستيراد يستبدل كل الإعدادات الحالية.</value>
   </data>
   <data name="Settings_StartupDelayTip" xml:space="preserve">
-    <value>من 0 إلى 600 ثانية، وتسري فقط عند تفعيل «التشغيل عند تسجيل الدخول»: تنتظر هذه المدة بعد تسجيل الدخول قبل تشغيل القائمة لتفادي ازدحام البداية. التشغيل اليدوي لا يتأثر.</value>
+    <value>0–600 ثانية. في كلا الوضعين، ينتظر Clockwork قبل تنفيذ القائمة. يتجاوز التشغيل اليدوي هذا الانتظار.</value>
   </data>
   <data name="Settings_WaitReady" xml:space="preserve">
     <value>الانتظار حتى يصبح النظام جاهزًا (سطح المكتب / الشبكة)</value>
@@ -1777,15 +1243,6 @@
 
   <data name="Ed_LoginSilentHint" xml:space="preserve">
     <value>فتح التطبيقات عند تسجيل الدخول بترتيب وتأخير أسهل في قائمة البدء؛ أما شروط مثل «فقط خلال N دقيقة من الإقلاع» أو «صباحًا فقط» فهي بالضبط لما هنا.</value>
-  </data>
-  <data name="Ed_NoGroupsHint" xml:space="preserve">
-    <value>لا توجد مجموعات إجراءات بعد — أنشئ واحدة في تبويب «مجموعات الإجراءات» أولًا، ثم أشر إليها هنا.</value>
-  </data>
-  <data name="Ed_CondHeader" xml:space="preserve">
-    <value>الشروط والتكرار: {0}</value>
-  </data>
-  <data name="Ed_CondAlways" xml:space="preserve">
-    <value>يعمل دائمًا</value>
   </data>
   <data name="Ed_AdvHeader" xml:space="preserve">
     <value>متقدم: {0}</value>
@@ -1850,12 +1307,6 @@
   <data name="Warn_StartupSkippedShift" xml:space="preserve">
     <value>تم تخطّي قائمة البدء لأن مفتاح Shift كان مضغوطًا عند الإقلاع. هذه المرة فقط، وستعمل القائمة كالمعتاد في المرة القادمة.</value>
   </data>
-  <data name="Warn_GroupNotFound" xml:space="preserve">
-    <value>لا توجد مجموعة إجراءات بالاسم «{0}»، فلم يُنفَّذ شيء.</value>
-  </data>
-  <data name="Warn_GroupDisabled" xml:space="preserve">
-    <value>مجموعة الإجراءات «{0}» معطّلة، فلم يُنفَّذ شيء.</value>
-  </data>
   <data name="Unit_Ms" xml:space="preserve">
     <value>مللي ثانية</value>
   </data>
@@ -1879,18 +1330,6 @@
   </data>
   <data name="Settings_UsePanelTip" xml:space="preserve">
     <value>عند الإيقاف يعود مفتاح الاختصار إلى البرامج الأخرى، ولا يُثبَّت خطّاف الزر الأوسط، ويختفي عنصر العلبة. صفحات اللوحة تبقى كما هي، ويمكنك ترتيبها من «إدارة اللوحة…».</value>
-  </data>
-  <data name="Settings_UseGestures" xml:space="preserve">
-    <value>استخدام إيماءات الفأرة</value>
-  </data>
-  <data name="Settings_UseGesturesTip" xml:space="preserve">
-    <value>عند الإيقاف لا يُراقَب الزر الأيمن إطلاقًا فيعود إلى سلوكه المعتاد. الإيماءات نفسها تُرسم في مدير الإيماءات، من الشريط الجانبي في «مجموعات الإجراءات».</value>
-  </data>
-  <data name="Settings_PanelLayout" xml:space="preserve">
-    <value>التخطيط</value>
-  </data>
-  <data name="Settings_PanelLayoutTip" xml:space="preserve">
-    <value>عدد الأعمدة × الصفوف في الشاشة يحدّد كم خانة تتّسع في الشاشة الواحدة وعرض اللوحة؛ صفوف الأعلى هي موضع الفاصل (تساوي عدد الصفوف في الشاشة = شريط واحد). عدد الصفوف حدّ أعلى — الشاشة الأصغر تعرض أقلّ والباقي بالتمرير.</value>
   </data>
   <data name="Settings_PanelColumns" xml:space="preserve">
     <value>عدد المربّعات في الصف</value>
@@ -1916,19 +1355,13 @@
   <data name="Settings_PanelIconOnlyTip" xml:space="preserve">
     <value>تبقى الأسماء في التلميح، ويتّسع المعروض لعدد أكبر بكثير من الإجراءات.</value>
   </data>
-  <data name="Ed_GroupPanelForProcess" xml:space="preserve">
-    <value>في هذا التطبيق فقط</value>
-  </data>
   <data name="Settings_PanelTopRows" xml:space="preserve">
-    <value>صفوف الأعلى</value>
+    <value>الحد الأقصى للصفوف العامة</value>
   </data>
   <data name="Settings_PanelRowsPerScreen" xml:space="preserve">
     <value>الصفوف في الشاشة</value>
   </data>
   <data name="Ed_Icon" xml:space="preserve">أيقونة</data>
-  <data name="Ed_IconHint" xml:space="preserve">
-    <value>إن تركته فارغًا مُلئ تلقائيًا: «تشغيل تطبيق» يأخذ أيقونة الهدف نفسها، وما عداه يأخذ أيقونة خطّية بحسب نوعه.</value>
-  </data>
   <data name="Btn_Close" xml:space="preserve">
     <value>إغلاق</value>
   </data>
@@ -1936,53 +1369,16 @@
     <value>إدارة اللوحة</value>
   </data>
   <data name="Panel_Global" xml:space="preserve">
-    <value>أي تطبيق</value>
-  </data>
-  <data name="Panel_AddPage" xml:space="preserve">
-    <value>إضافة صفحة</value>
-  </data>
-  <data name="Panel_NewPage" xml:space="preserve">
-    <value>صفحة جديدة</value>
-  </data>
-  <data name="Panel_BelowFold" xml:space="preserve">
-    <value>↓ {0} خانة أخرى في الأسفل · مرّر داخل اللوحة لرؤيتها</value>
-  </data>
-  <data name="Panel_ScreenRows" xml:space="preserve">
-    <value>هذه الشاشة تتّسع {0} صفًا؛ الإعدادات تقول {1} — تعرض اللوحة ما تسمح به الشاشة، والباقي بالتمرير.</value>
-  </data>
-  <data name="Panel_NoPages" xml:space="preserve">
-    <value>لا توجد صفحات حتى الآن. اضغط على علامة «+» الموجودة في نهاية شريط علامات التبويب لإنشاء صفحة جديدة؛ ثم أضف الإجراءات إليها.</value>
+    <value>مثبّت في كل التطبيقات</value>
   </data>
   <data name="Panel_Uncategorized" xml:space="preserve">
     <value>بلا تصنيف</value>
   </data>
-  <data name="Panel_NewCategory" xml:space="preserve">
-    <value>تصنيف جديد</value>
-  </data>
-  <data name="Panel_NewCategoryTip" xml:space="preserve">
-    <value>تصنيف جديد — يبدأ بصفحة فارغة</value>
-  </data>
-  <data name="Panel_Category" xml:space="preserve">
-    <value>التصنيف</value>
-  </data>
-  <data name="Panel_Pages" xml:space="preserve">
-    <value>الصفحات</value>
-  </data>
-  <data name="Panel_CategoryHint" xml:space="preserve">
-    <value>التصنيف الذي تنتمي إليه هذه الصفحة. الصف العلوي فيه تبويب لكل تصنيف، واختيار أحدها يعرض صفحاته وحدها.</value>
-  </data>
-  <data name="Panel_ManagerHint" xml:space="preserve">اختر التصنيف في الأعلى والصفحة في اليسار؛ في الوسط الصفحة التي تعدّلها الآن، وعلى اليمين إعدادات المظهر (تعمل فورًا). اسحب مربعًا إلى تبويب صفحة لنقله إليها، وانقر على عنوان البطاقة لإعادة تسميتها، وانقر بزر الفأرة الأيمن على صف الصفحة لإعادة التسمية أو الحذف.</data>
   <data name="Panel_ShowLeftTabs" xml:space="preserve">
-    <value>إظهار تبويبات اليسار</value>
+    <value>إظهار محدد المجموعة</value>
   </data>
   <data name="Panel_ShowTopTabs" xml:space="preserve">
-    <value>إظهار صف التصنيفات</value>
-  </data>
-  <data name="Panel_BarsHint" xml:space="preserve">
-    <value>في الأعلى تختار تصنيفًا، وعلى اليسار تُعرض صفحاته. فإن كان التصنيف واحدًا لم يُرسم الصف العلوي، وإن كانت في التصنيف الحالي صفحة واحدة لم يُرسم الصف الجانبي؛ وهذان الخياران يخفيانهما حتى مع التعدّد. أما نافذة الإدارة فتُبقي صف التصنيفات دائمًا، وعلامة + التي فيه هي مدخل إنشاء تصنيف.</value>
-  </data>
-  <data name="Panel_SceneHint" xml:space="preserve">
-    <value>اتركه فارغًا لتظهر الصفحة دائمًا. وإن حدّدت اسم عملية فلن تظهر إلا إذا كان ذلك التطبيق في المقدّمة لحظة فتح اللوحة.</value>
+    <value>إظهار تبويبات النطاقات</value>
   </data>
   <data name="Icon_Pick" xml:space="preserve">
     <value>اختيار أيقونة</value>
@@ -2021,32 +1417,14 @@
     <value>حسب Windows</value>
   </data>
   <data name="Settings_ThemeTip" xml:space="preserve">
-    <value>يعيد Clockwork التشغيل فورًا لتطبيق المظهر. و«حسب Windows» يتبع وضع التطبيقات في إعدادات Windows.</value>
+    <value>«حسب Windows» يتبع وضع التطبيقات في Windows فورًا.</value>
   </data>
-  <!-- ===== 3.0.1: quick open / path step / gesture sensitivity & trail / variable picker sections ===== -->
-  <data name="Btn_InsertVar" xml:space="preserve">
-    <value>إدراج متغير</value>
-  </data>
-  <data name="Ed_Path" xml:space="preserve">
-    <value>المسار</value>
-  </data>
-  <data name="Ed_PathHint" xml:space="preserve">
-    <value>يدعم متغيرات البيئة مثل %APPDATA%، وتُوسَّع تلقائيًا أثناء التشغيل. اضغط { } لإدراج مجلد شائع.</value>
-  </data>
+
   <data name="Kind_path" xml:space="preserve">
     <value>فتح ملف أو مجلد</value>
   </data>
-  <data name="Sum_OpenPath" xml:space="preserve">
-    <value>فتح {0}</value>
-  </data>
   <data name="Sys_quickOpen" xml:space="preserve">
     <value>فتح سريع (يتعرّف تلقائيًا على رابط ويب أو مسار ملف أو رابط مغناطيسي أو مفتاح سجل من النص المحدد)</value>
-  </data>
-  <data name="Err_QuickOpenUnrecognized" xml:space="preserve">
-    <value>تعذّر التعرّف على النص المحدد: {0}</value>
-  </data>
-  <data name="Err_RegEditBusy" xml:space="preserve">
-    <value>محرر السجل يعمل بالفعل وتعذّر إغلاقه تلقائيًا؛ وقد أُحضرت نافذته إلى الأمام. أغلقه يدويًا ثم حاول مرة أخرى.</value>
   </data>
   <data name="Settings_QuickOpenHotkey" xml:space="preserve">
     <value>مفتاح الفتح السريع</value>
@@ -2081,18 +1459,6 @@
   <data name="Gesture_Trail_Thick" xml:space="preserve">
     <value>سميك</value>
   </data>
-  <data name="Gesture_App" xml:space="preserve">
-    <value>اختيار تطبيق</value>
-  </data>
-  <data name="Gesture_AppHint" xml:space="preserve">
-    <value>لا تعمل الإيماءة إلا عندما يكون هذا التطبيق في المقدمة. اتركه فارغًا لتعمل في كل التطبيقات.</value>
-  </data>
-  <data name="Var_SecFolders" xml:space="preserve">
-    <value>مجلدات شائعة</value>
-  </data>
-  <data name="Var_SecEnv" xml:space="preserve">
-    <value>متغيرات البيئة</value>
-  </data>
   <data name="Panel_UsageCount" xml:space="preserve">
     <value>{0} نقرات</value>
   </data>
@@ -2105,128 +1471,35 @@
   <data name="Confirm_ResetUsage" xml:space="preserve">
     <value>هل تريد مسح إحصاءات النقر لجميع مربّعات اللوحة؟ لا يمكن التراجع عن هذه الخطوة.</value>
   </data>
-  <data name="Kind_step" xml:space="preserve">
-    <value>تشغيل عنصر بدء التشغيل</value>
-  </data>
-  <data name="Sum_RunRef" xml:space="preserve">
-    <value>تشغيل عنصر بدء التشغيل: {0}</value>
-  </data>
-  <data name="Ed_RefTarget" xml:space="preserve">
-    <value>عنصر بدء التشغيل</value>
-  </data>
-  <data name="Ed_RefMissing" xml:space="preserve">
-    <value>(تم حذف الهدف)</value>
-  </data>
-  <data name="Skip_RefNotFound" xml:space="preserve">
-    <value>لم يتم العثور على عنصر بدء التشغيل</value>
-  </data>
-  <data name="Skip_RefDisabled" xml:space="preserve">
-    <value>عنصر بدء التشغيل «{0}» معطّل؛ تم التجاهل</value>
-  </data>
-  <data name="Ed_NoRefsHint" xml:space="preserve">
-    <value>قائمة البدء فارغة — أضف عنصرًا هناك أولاً ثم أشِر إليه من هنا.</value>
-  </data>
-  <data name="Confirm_DeleteStepRefs" xml:space="preserve">
-    <value>«{0}» مُشار إليه من {1} مربّع في اللوحة؛ سيؤدي الحذف إلى إزالة تلك المربّعات أيضًا. متابعة الحذف؟</value>
-  </data>
   <data name="Kind_browserUrl" xml:space="preserve">قراءة عنوان المتصفح</data>
-  <data name="Kind_siteMap" xml:space="preserve">فتح ملف مصدر الموقع</data>
+  <data name="Kind_siteMap" xml:space="preserve">
+    <value>تحديد الملف المحلي عبر الرابط</value>
+  </data>
   <data name="Kind_regex" xml:space="preserve">استخراج بتعبير نمطي</data>
   <data name="Kind_replace" xml:space="preserve">استبدال النص</data>
-  <data name="Kind_urlDecode" xml:space="preserve">فك ترميز عنوان URL</data>
-  <data name="Menu_SecText" xml:space="preserve">نص</data>
-  <data name="Sum_OpenSource" xml:space="preserve">فتح ملف المصدر: {0}</data>
-  <data name="Sum_LocateSource" xml:space="preserve">تحديد موقع ملف المصدر: {0}</data>
-  <data name="Sum_CurrentUrl" xml:space="preserve">العنوان الحالي</data>
-  <data name="Sum_UrlDecode" xml:space="preserve">فك الترميز: {0}</data>
-  <data name="Sum_Regex" xml:space="preserve">استخراج {1} من «{0}»</data>
-  <data name="Sum_Replace" xml:space="preserve">استبدال {0} بـ {1}</data>
-  <data name="Warn_BrowserUrlNone" xml:space="preserve">تعذّرت قراءة عنوان المتصفح. تأكّد من وجود صفحة مفتوحة في Chrome أو Edge (Firefox غير مدعوم بعد).</data>
   <data name="Warn_SiteMapBadUrl" xml:space="preserve">لا يبدو عنوانًا: {0}</data>
   <data name="Warn_SiteMapNoMatch" xml:space="preserve">نطاق ذلك العنوان غير موجود في قائمة المواقع. أضِفه في خطوة خريطة المواقع.</data>
   <data name="Warn_SiteMapBadRoot" xml:space="preserve">مجلد الموقع المحلي لـ «{0}» غير موجود. تحقّق من sourceRoot.</data>
   <data name="Warn_SiteMapNotFound" xml:space="preserve">تم الربط بهذا المسار، لكن الملف غير موجود محليًا: {0}</data>
   <data name="Warn_SiteMapOpenFail" xml:space="preserve">تم العثور على الملف لكن تعذّر فتحه: {0}</data>
   <data name="Warn_RegexNoPattern" xml:space="preserve">لا توجد بعد تعبير نمطي في هذه الخطوة.</data>
-  <data name="Warn_RegexBadPattern" xml:space="preserve">تعبير النمطي غير صالح: {0}</data>
   <data name="Warn_RegexNoMatch" xml:space="preserve">لم يطابق التعبير النمطي شيئًا.</data>
-  <data name="Warn_RegexNoGroup" xml:space="preserve">لا توجد مجموعة التقاط {0} في هذا التطابق (الأعلى هو {1}).</data>
-  <data name="Warn_UrlDecodeBad" xml:space="preserve">تعذّر فك ترميز ذلك: {0}</data>
-  <data name="Ed_BrowserUrlHint" xml:space="preserve">يقرأ شريط العنوان في المتصفح الحالي وينتج عنوانًا للخطوات التالية. يدعم متصفحات Chromium مثل Chrome وEdge؛ ولا يدعم Firefox بعد.</data>
   <data name="Ed_SiteMapAction" xml:space="preserve">طريقة الفتح</data>
-  <data name="Ed_SiteMapUrlHint" xml:space="preserve">أدخل عنوانًا (تعمل العناصر النائبة {name}). لمتابعة الصفحة التي أمامك، أضف أولًا خطوة «قراءة عنوان المتصفح» لتكتب العنوان في متغيّر، ثم ضع {ذلك المتغيّر} هنا.</data>
   <data name="Ed_RegexPattern" xml:space="preserve">تعبير نمطي</data>
-  <data name="Ed_RegexGroup" xml:space="preserve">مجموعة الالتقاط</data>
-  <data name="Ed_RegexHint" xml:space="preserve">٠ = المطابقة كاملة؛ 1 فما فوق = المجموعة بين قوسين. صيغة تعبير نمطي من .NET.</data>
   <data name="Ed_ReplaceWith" xml:space="preserve">استبدال بـ</data>
   <data name="Val_SiteMapOpen" xml:space="preserve">فتح الملف</data>
   <data name="Val_SiteMapReveal" xml:space="preserve">إظهار في مستكشف الملفات</data>
   <data name="Val_SiteMapNone" xml:space="preserve">إخراج المسار فقط</data>
-  <data name="Sum_SourcePath" xml:space="preserve">إخراج المسار فقط: {0}</data>
-  <data name="Kind_waitKey" xml:space="preserve">انتظار مفتاح</data>
-  <data name="Kind_splitLines" xml:space="preserve">تقسيم إلى أسطر</data>
-  <data name="Kind_math" xml:space="preserve">حساب</data>
-  <data name="Kind_skip" xml:space="preserve">تخطٍّ</data>
-  <data name="Kind_each" xml:space="preserve">لكل عنصر (حلقة)</data>
-  <data name="Sum_WaitKey" xml:space="preserve">انتظار مفتاح: {0}</data>
-  <data name="Sum_SplitLines" xml:space="preserve">تقسيم أسطر: {0}</data>
-  <data name="Sum_Math" xml:space="preserve">حساب: {0}</data>
-  <data name="Sum_SkipBlock" xml:space="preserve">تخطّي بقية هذه الكتلة</data>
-  <data name="Sum_SkipRun" xml:space="preserve">إيقاف الإجراء بالكامل</data>
-  <data name="Sum_Each" xml:space="preserve">لكل عنصر: {0}</data>
-  <data name="Ed_WaitKeys" xml:space="preserve">المفاتيح المطلوبة (مفصولة بفواصل)</data>
-  <data name="Ed_WaitKeyHint" xml:space="preserve">العدد بالثواني هو أقصى مدة الانتظار؛ 0 = انتظار دائم. يخرج المفتاح باسم مثل ＂Insert＂ أو ＂Escape＂ جاهزًا للاستخدام في شرط الخطوة التالية.</data>
-  <data name="Ed_SplitHint" xml:space="preserve">يحوّل النص متعدد الأسطر إلى قائمة يمرّ عليها حلقة ＂لكل عنصر＂. تُحفظ الأسطر الفارغة: عند كتابة الأوامر في الطرفية سطرًا بسطر، يكون السطر الفارغ غالبًا هو السطر الذي أردت إرساله.</data>
-  <data name="Ed_Expr" xml:space="preserve">تعبير</data>
-  <data name="Ed_MathHint" xml:space="preserve">اكتبه ＂يسار معامل يمين＂ مع + - * ÷. يمكن وضع {متغير} في أي جهة، ويُستبدل قبل الحساب — مثل {index}+1.</data>
-  <data name="Ed_SkipMode" xml:space="preserve">تخطٍّ حتى</data>
-  <data name="Ed_SkipHint" xml:space="preserve">＂تخطّي بقية هذه الكتلة＂ يتخطّى بقية خطوات الكتلة ويستمرّ خارجها (داخل حلقة: التكرار التالي). ＂إيقاف الإجراء بالكامل＂ ينهي هذا التشغيل: لا تُنفَّذ أي خطوة بعدها.</data>
-  <data name="Ed_EachList" xml:space="preserve">مرّر على هذه القائمة</data>
-  <data name="Ed_EachItem" xml:space="preserve">متغير العنصر الحالي</data>
-  <data name="Ed_EachIndex" xml:space="preserve">متغير الفهرس</data>
-  <data name="Ed_EachHint" xml:space="preserve">اسم القائمة يأتي من إخراج متغيّر في خطوة سابقة (كلا «قائمة» و«تقسيم إلى أسطر» ينتج قائمة). اترك الاسمين فارغين فيكونان item و index. والخطوات ذات المسافة البادئة أدناه هي جسم الحلقة.</data>
-  <data name="Val_SkipBlock" xml:space="preserve">تخطّي بقية الكتلة</data>
-  <data name="Val_SkipRun" xml:space="preserve">إيقاف الإجراء بالكامل</data>
+  <data name="Kind_each" xml:space="preserve">
+    <value>تكرار حلقي</value>
+  </data>
   <data name="Confirm_DeleteBlockWithSteps" xml:space="preserve">يحتوي ＂{0}＂ على {1} خطوة. هل تحذفها أيضًا؟</data>
-  <data name="Skip_EachNoList" xml:space="preserve">القائمة {0} التي يطلبها ＂لكل عنصر＂ ليست متغير قائمة — نفّذ أولًا الخطوة التي تنتجها (خطوة ＂تقسيم إلى أسطر＂ وحدها تنتج قائمة).</data>
-  <data name="Warn_NoKeysAccepted" xml:space="preserve">لا يوجد مفتاح لانتظاره في هذه الخطوة: {0}</data>
-  <data name="Warn_WaitKeyTimeout" xml:space="preserve">مرّت {0} ثانية ولم يُضغط ذلك المفتاح.</data>
-  <data name="Warn_SplitNoText" xml:space="preserve">لا يوجد نص لتقسيمه (الحقل فارغ ولا يشير إلى أي متغير).</data>
-  <data name="Warn_MathBad" xml:space="preserve">تعذّر الحساب: {0}</data>
-  <data name="Kind_list" xml:space="preserve">قائمة (إدخال متعدد الأسطر)</data>
-  <data name="Kind_join" xml:space="preserve">دمج (قائمة إلى نص)</data>
-  <data name="Sum_Join" xml:space="preserve">دمج: {0}</data>
-  <data name="Ed_ListDefault" xml:space="preserve">محتوى معبّأ مسبقًا</data>
-  <data name="Ed_ListHint" xml:space="preserve">سيظهر مربع ل入力 عدة أسطر: Enter لسطر جديد، Ctrl+Enter للتأكيد. يُقسَّم النص سطرًا سطرًا إلى قائمة، وتبقى الأسطر الفارغة.</data>
-  <data name="Ed_JoinList" xml:space="preserve">هذه القائمة</data>
   <data name="Ed_Separator" xml:space="preserve">الفاصل</data>
-  <data name="Ed_JoinHint" xml:space="preserve">يدمج عناصر القائمة في نص واحد بهذا الفاصل ويحفظه في متغير. فارغ = يُدمج بلا شيء بينهما.</data>
-  <data name="Warn_JoinNoName" xml:space="preserve">لم تُحدَّد هذه الخطوة أي قائمة بعد.</data>
-  <data name="Warn_JoinNoList" xml:space="preserve">＂{0}＂ ليس متغير قائمة. نفّذ أولًا الخطوة التي تنتج قائمة (قائمة أو تقسيم إلى أسطر).</data>
   <data name="Tpl_TypeLines" xml:space="preserve">إدخال سطرًا بسطر</data>
   <data name="Tpl_TypeLinesAsk" xml:space="preserve">اكتب هنا ما تريد إدخاله سطرًا بسطر، عنصر واحد في كل سطر. Insert للسطر التالي، Esc للإنهاء.</data>
-  <data name="Tpl_LinesVar" xml:space="preserve">أسطر</data>
-  <data name="Tpl_KeyVar" xml:space="preserve">مفتاح</data>
   <data name="Tpl_SiteSource" xml:space="preserve">فتح ملف المصدر المحلي</data>
 
-  <data name="Menu_SecCtrl" xml:space="preserve">التحكم في التدفق</data>
-  <data name="Menu_SecUI" xml:space="preserve">الواجهة</data>
-  <data name="Menu_SecClip" xml:space="preserve">الحافظة</data>
-  <data name="Menu_SecFile" xml:space="preserve">الملفات والمسارات</data>
-  <data name="Menu_SecSys" xml:space="preserve">النظام</data>
-  <data name="Menu_SecCalc" xml:space="preserve">حساب</data>
-  <data name="Menu_SecPreset" xml:space="preserve">الإعدادات الجاهزة</data>
   <data name="Warn_SiteMapNoUrl" xml:space="preserve">لا يوجد عنوان في هذه الخطوة. اكتب عنوانًا في الأعلى؛ وإذا أردت أن يتبع العنوان الصفحة الحالية، فأضف أولًا خطوة «قراءة عنوان المتصفح»، واكتبه في متغيّر، ثم ضع {متغير} هنا.</data>
-  <data name="Tpl_UrlVar" xml:space="preserve">العنوان</data>
-  <data name="Tbx_Title" xml:space="preserve">صندوق الأدوات</data>
-  <data name="Tbx_Search" xml:space="preserve">ابحث عن خطوات…</data>
-  <data name="Tbx_SearchTip" xml:space="preserve">اكتب اسم الخطوة أو نوعها فيُصفّي صندوق الأدوات فورًا. انقر نقرًا مزدوجًا أو اضغط Enter لإضافتها.</data>
-  <data name="Tbx_Section" xml:space="preserve">التصنيف</data>
-  <data name="Tbx_All" xml:space="preserve">الكل</data>
-  <data name="Tbx_Empty" xml:space="preserve">لا توجد خطوات مطابقة</data>
-  <data name="Ed_Vars" xml:space="preserve">المتغيرات</data>
-  <data name="Ed_VarsEmpty" xml:space="preserve">لا توجد متغيّرات في هذه المجموعة بعد. عيّن «حفظ الإجابة باسم» لأي خطوة فتظهر هنا. انقر نقرًا مزدوجًا لنسخ {الاسم}.</data>
-  <data name="Ed_Appearance" xml:space="preserve">المظهر</data>
   <data name="Site_Title" xml:space="preserve">جدول ربط المواقع</data>
   <data name="Site_Hint" xml:space="preserve">ترجع خطوة «فتح ملف مصدر الموقع» إلى هذا الجدول. أضف موقعًا، ثم املأ نطاقه وجذر ملفاته المصدرية المحلية فيصبح صالحًا للاستخدام.</data>
   <data name="Site_Add" xml:space="preserve">إضافة موقع</data>
@@ -2248,11 +1521,10 @@
   <data name="Site_Match" xml:space="preserve">المطابقة (تعبير نمطي)</data>
   <data name="Site_Replace" xml:space="preserve">الاستبدال</data>
   <data name="Site_Empty" xml:space="preserve">لا توجد مواقع بعد. انقر «إضافة موقع»، واملأ النطاق وجذر الملفات المصدرية المحلية.</data>
-  <data name="Site_SettingsRow" xml:space="preserve">النطاق ← المسار المحلي</data>
   <data name="Site_Open" xml:space="preserve">فتح جدول المواقع…</data>
   <data name="Site_SettingsTip" xml:space="preserve">الجدول الذي تستخدمه خطوة «فتح ملف مصدر الموقع».</data>
-  <data name="TplMgr_Title" xml:space="preserve">قوالب مجموعات الإجراءات</data>
-  <data name="TplMgr_Hint" xml:space="preserve">القالب إجراء جاهز. القوالب المعدّلة تُحفظ، ومن ثم يُضاف ما تعدّله؛ و«استعادة الافتراضي» تعيد القالب إلى نسخته المدمجة.</data>
+  <data name="TplMgr_Title" xml:space="preserve">قوالب الإجراءات</data>
+  <data name="TplMgr_Hint" xml:space="preserve"><value>تستخدم العناصر المرتبطة الإعدادات المحفوظة. تؤدي إضافة إجراء جديد إلى إنشاء نسخة مستقلة.</value></data>
   <data name="TplMgr_Add" xml:space="preserve">إضافة كإجراء جديد</data>
   <data name="TplMgr_Edit" xml:space="preserve">تعديل القالب</data>
   <data name="TplMgr_Reset" xml:space="preserve">استعادة الافتراضي</data>
@@ -2260,24 +1532,17 @@
   <data name="TplMgr_Detail" xml:space="preserve">{0} خطوة</data>
   <data name="TplMgr_DetailCustomized" xml:space="preserve">{0} خطوة · معدّل</data>
   <data name="TplMgr_Empty" xml:space="preserve">لا توجد قوالب</data>
-  <data name="Ed_StepsEmpty" xml:space="preserve">لا توجد خطوات في هذا الإجراء بعد. اختر واحدة من صندوق الأدوات على اليسار.</data>
-
-
-
-
-
-
   <data name="Btn_Combine" xml:space="preserve">دمجها في إجراء واحد</data>
-  <data name="Btn_CombineTip" xml:space="preserve">اختر إجراءين أو أكثر وسلسلها بترتيب القائمة في إجراء جديد واحد. تبقى الإجراءات الأصلية قابلة للتعديل.</data>
+  <data name="Btn_CombineTip" xml:space="preserve"><value>اختر إجراءين على الأقل، ثم رتّب تنفيذهما. تسري التعديلات اللاحقة على الإجراءات الأصلية عند تشغيل المجموعة.</value></data>
+  <data name="Combine_Order" xml:space="preserve"><value>ترتيب التنفيذ ({0})</value></data>
+  <data name="Combine_Uncheck" xml:space="preserve"><value>إلغاء التحديد</value></data>
   <data name="Group_CombinedName" xml:space="preserve">دمج {0} إجراءات</data>
-  <data name="Panel_NewCompound" xml:space="preserve">إجراء مركّب جديد…</data>
   <data name="Gesture_IgnoreApps" xml:space="preserve">التطبيقات المستبعدة…</data>
   <data name="Gesture_IgnoreAppsN" xml:space="preserve">التطبيقات المستبعدة ({0})</data>
   <data name="Gesture_IgnoreHint" xml:space="preserve">لا تُلتقط الإيماءات في هذه التطبيقات — يذهب الزر الأيمن إلى البرنامج مباشرة.</data>
   <data name="Gesture_IgnoreTitle" xml:space="preserve">التطبيقات التي لا تعمل فيها الإيماءات</data>
   <data name="Gesture_IgnoreMessage" xml:space="preserve">اسم عملية في كل سطر (مثل mstsc أو vmware). في هذه التطبيقات لا يلمس Clockwork الزر الأيمن إطلاقًا — يذهب إلى البرنامج كما هو.</data>
   <data name="Gesture_ShowActionLabel" xml:space="preserve">أظهر اسم الإجراء أثناء الرسم</data>
-  <data name="Mig_StepParams" xml:space="preserve">فُصلت الإجراء والرقم المشتركان بين {0} خطوة إلى حقول خاصة بكل نوع (ما تفعله كل خطوة لم يتغيّر)</data>
 
   <data name="Gesture_Style" xml:space="preserve">النمط</data>
   <data name="Gesture_Style_Classic" xml:space="preserve">لومن</data>
@@ -2292,6 +1557,1911 @@
   <data name="Gesture_IgnoreAdd" xml:space="preserve">أضف برنامجًا…</data>
   <data name="Gesture_IgnoreCurrent" xml:space="preserve">الإيماءات معطّلة في:</data>
   <data name="Gesture_IgnoreEmpty" xml:space="preserve">(لا شيء بعد)</data>
-  <data name="Gesture_SearchNone" xml:space="preserve">لا توجد إيماءات مطابقة. جرّب كلمة أخرى.</data>
-  <data name="Ed_MoreOptions" xml:space="preserve">إعدادات إضافية</data>
+  <data name="Picker_ProgramTitle" xml:space="preserve">اختر برنامجًا</data>
+  <data name="Picker_Scanning" xml:space="preserve">جارٍ البحث عن البرامج المثبَّتة…</data>
+  <data name="Scn_Title" xml:space="preserve">سيناريوهات</data>
+  <data name="Scn_Button" xml:space="preserve">سيناريو…</data>
+  <data name="Scn_Hint" xml:space="preserve">اختر سيناريو: تُضبط الخطوات والوقت معًا.</data>
+  <data name="Scn_RunCommand" xml:space="preserve">تشغيل أمر في وقت محدد</data>
+  <data name="Scn_RunCommand_Desc" xml:space="preserve">ينفّذ أمرًا تلقائيًا في الوقت المحدد، مثل عملية بناء.</data>
+  <data name="Scn_OpenThenRun" xml:space="preserve">فتح برنامج وتشغيل أمر</data>
+  <data name="Scn_OpenThenRun_Desc" xml:space="preserve">يجلب البرنامج إلى المقدمة ثم ينفّذ أمرًا.</data>
+  <data name="Scn_OpenSite" xml:space="preserve">فتح صفحة ويب في وقت محدد</data>
+  <data name="Scn_OpenSite_Desc" xml:space="preserve">يفتح صفحة ويب تلقائيًا في الوقت المحدد، مثل لوحة المتابعة كل صباح.</data>
+  <data name="Scn_MeetingMode" xml:space="preserve">الدخول في وضع الاجتماع في وقت محدد</data>
+  <data name="Scn_MeetingMode_Desc" xml:space="preserve">يكتم الإشعارات وينظّف سطح المكتب ويضبط مستوى الصوت.</data>
+  <data name="Scn_ProgPlaceholder" xml:space="preserve">البرنامج المراد فتحه</data>
+  <data name="Scn_CmdPlaceholder" xml:space="preserve">الأمر المراد تنفيذه</data>
+  <data name="Tray_NewReminder" xml:space="preserve">مهمة مجدولة جديدة…</data>
+  <data name="Ed_ScheduleHead" xml:space="preserve">
+    <value>الجدولة</value>
+  </data>
+  <data name="Ed_Until" xml:space="preserve">
+    <value>تعيين تاريخ الانتهاء</value>
+  </data>
+  <data name="Ed_UntilHint" xml:space="preserve">
+    <value>بعد هذا التاريخ تُعطَّل المهمة تلقائيًا ولا تبدأ أي عملية تنفيذ جديدة (يوم الانتهاء نفسه لا يزال محسوبًا).</value>
+  </data>
+  <data name="Val_UntilDate" xml:space="preserve">
+    <value>يجب أن يكون تاريخ الانتهاء بصيغة yyyy-MM-dd (أو فارغًا)</value>
+  </data>
+  <data name="Toast_ReminderExpired" xml:space="preserve">
+    <value>انتهت المدة، أُعطِّلت تلقائيًا: {0}</value>
+  </data>
+  <data name="Ed_Hhmm" xml:space="preserve">
+    <value>HH:mm</value>
+  </data>
+  <data name="Update_ErrNoAsset" xml:space="preserve">لا يتضمن هذا الإصدار ملف zip مستقل لـ win-x64</data>
+  <data name="Update_ErrNoSums" xml:space="preserve">لا يتضمن هذا الإصدار {0}</data>
+  <data name="Update_ErrSumsNoEntry" xml:space="preserve">لا يوجد في {0} مدخل لهذه الحزمة</data>
+  <data name="Update_ErrNoExe" xml:space="preserve">ملف zip الذي تم تنزيله لا يتضمن ملفًا قابلًا للتنفيذ</data>
+  <data name="Toast_ReminderOncePassed" xml:space="preserve">انقضى التاريخ، أُعطِّلت تلقائيًا: {0}</data>
+  <data name="Sec_System" xml:space="preserve">
+    <value>النوافذ والنظام</value>
+  </data>
+  <data name="Sec_Interact" xml:space="preserve">
+    <value>الحافظة والتفاعل</value>
+  </data>
+  <data name="Sec_Text" xml:space="preserve">
+    <value>معالجة النصوص</value>
+  </data>
+  <data name="Sec_Logic" xml:space="preserve">
+    <value>المسار والبيانات</value>
+  </data>
+  <data name="Menu_NewAction" xml:space="preserve">إجراء جديد…</data>
+  <data name="Ports_OwnerChanged" xml:space="preserve">
+    <value>تغيرت العملية أو ما زال المنفذ مشغولاً. حدّث وحاول مجدداً.</value>
+  </data>
+  <data name="Ports_IdentityUnavailable" xml:space="preserve">
+    <value>تعذر التحقق من هوية العملية الأصلية. حدّث وحاول مجدداً.</value>
+  </data>
+  <data name="Ports_ExitTimeout" xml:space="preserve">
+    <value>انتهت مهلة انتظار خروج العملية. حدّث المنافذ.</value>
+  </data>
+  <data name="Warn_ConfigBackupFailed" xml:space="preserve">
+    <value>تعذرت قراءة الإعدادات ونسخها احتياطياً. تم حفظ الملف الأصلي {0}؛ التغييرات في الذاكرة فقط. أصلحه أو استورد إعدادات صالحة وأعد التشغيل. خطأ النسخ: {1}</value>
+  </data>
+  <data name="Warn_TakeoverRollback" xml:space="preserve">
+    <value>تعذر حفظ التراجع. حدّث قائمتَي بدء التشغيل وتحقق منهما لتجنب التشغيل المكرر.</value>
+  </data>
+  <data name="Warn_TakeoverSaveFailed" xml:space="preserve">
+    <value>تعذر حفظ قائمة بدء التشغيل. تم الاحتفاظ بعنصر بدء التشغيل الأصلي.</value>
+  </data>
+  <data name="Scn_Shutdown" xml:space="preserve"><value>إيقاف تشغيل مجدول</value></data>
+  <data name="Scn_Restart" xml:space="preserve"><value>إعادة تشغيل مجدولة</value></data>
+  <data name="Scn_Sleep" xml:space="preserve"><value>سكون مجدول</value></data>
+  <data name="Scn_LockScreen" xml:space="preserve"><value>قفل شاشة مجدول</value></data>
+  <data name="Scn_Power_Desc" xml:space="preserve"><value>يعمل تلقائيًا دون تأكيد. احفظ ملفاتك أولًا؛ يعمل مرة واحدة افتراضيًا.</value></data>
+  <data name="Scn_OneOff_Desc" xml:space="preserve"><value>اختر الوقت فقط. يعمل مرة واحدة افتراضيًا؛ ويمكن ضبط التكرار.</value></data>
+  <data name="Ed_AllowUnattended" xml:space="preserve"><value>السماح بالتنفيذ دون مراقبة (بلا تأكيد)</value></data>
+  <data name="Scn_Hibernate" xml:space="preserve"><value>إسبات مجدول</value></data>
+  <data name="Scn_Hibernate_Desc" xml:space="preserve"><value>يحفظ الجلسة ثم يدخل في الإسبات. يجب تفعيل الإسبات في النظام؛ يعمل مرة واحدة افتراضيًا.</value></data>
+  <data name="Scn_MonitorOff" xml:space="preserve"><value>إطفاء الشاشة بوقت محدد</value></data>
+  <data name="Scn_MonitorOff_Desc" xml:space="preserve"><value>يطفئ الشاشة فقط ويستمر الكمبيوتر في العمل؛ يعمل مرة واحدة افتراضيًا.</value></data>
+  <data name="Scn_Mute" xml:space="preserve"><value>كتم صوت مجدول</value></data>
+  <data name="Scn_Mute_Desc" xml:space="preserve"><value>يكتم صوت التشغيل دون التأثير على الميكروفون؛ يعمل مرة واحدة افتراضيًا.</value></data>
+  <data name="Scn_Unmute" xml:space="preserve"><value>إلغاء كتم صوت مجدول</value></data>
+  <data name="Scn_Unmute_Desc" xml:space="preserve"><value>يلغي كتم صوت التشغيل مع الإبقاء على مستوى الصوت؛ يعمل مرة واحدة افتراضيًا.</value></data>
+  <data name="Scn_OpenProgram" xml:space="preserve"><value>فتح برنامج بوقت محدد</value></data>
+  <data name="Scn_OpenProgram_Desc" xml:space="preserve"><value>اختر برنامجًا أو ملفًا، ثم الوقت. لا حاجة لكتابة أوامر.</value></data>
+  <data name="Scn_CloseProgram" xml:space="preserve"><value>إغلاق برنامج بوقت محدد</value></data>
+  <data name="Scn_CloseProgram_Desc" xml:space="preserve"><value>اختر البرنامج ثم الوقت. لا يفرض الإغلاق؛ قد يمنعه وجود عمل غير محفوظ.</value></data>
+  <data name="Scn_Search" xml:space="preserve"><value>البحث عن إجراء</value></data>
+  <data name="Scn_SearchNone" xml:space="preserve"><value>لا توجد إجراءات مطابقة. جرّب عبارة بحث أخرى.</value></data>
+  <data name="Delay_Invalid" xml:space="preserve"><value>أدخل عدداً صحيحاً من الدقائق من 1 إلى 10080.</value></data>
+  <data name="Panel_After" xml:space="preserve"><value>بعد</value></data>
+  <data name="Panel_At" xml:space="preserve"><value>في وقت محدد</value></data>
+  <data name="Panel_Minutes" xml:space="preserve"><value>دقائق لاحقًا</value></data>
+  <data name="Panel_Scheduled" xml:space="preserve"><value>تمت جدولة {0} في {1}. غيّر الموعد أو ألغِه في المهام المجدولة.</value></data>
+  <data name="Panel_Future" xml:space="preserve"><value>اختر تاريخًا ووقتًا في المستقبل.</value></data>
+  <data name="Panel_Schedule" xml:space="preserve"><value>جدولة…</value></data>
+  <data name="Run_Completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Run_Cancelled" xml:space="preserve"><value>ملغى</value></data>
+  <data name="Schedule_Invalid" xml:space="preserve"><value>تحقق من الجدول والخطوات الفرعية ومتغيرات الإدخال.</value></data>
+  <data name="Schedule_UnifiedHint" xml:space="preserve"><value>بعد التأكيد، تظهر المهمة في قائمة المهام المجدولة.</value></data>
+  <data name="Schedule_SaveTask" xml:space="preserve"><value>حفظ المهمة</value></data>
+  <data name="Input_Fixed" xml:space="preserve"><value>قيمة ثابتة</value></data>
+  <data name="Input_Invalid" xml:space="preserve"><value>المعلمة غير صالحة أو لم تنتج الخطوة المصدر نتيجة بعد.</value></data>
+  <data name="ActionLibrary_SaveFailed" xml:space="preserve"><value>تعذر حفظ الإجراءات.</value></data>
+  <data name="Flow_Title" xml:space="preserve"><value>إجراء مركب</value></data>
+  <data name="Flow_AddSearch" xml:space="preserve"><value>البحث في التحديد…</value></data>
+  <data name="Flow_Steps" xml:space="preserve"><value>الخطوات</value></data>
+  <data name="Flow_Variables" xml:space="preserve"><value>المتغيرات</value></data>
+  <data name="Flow_Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Flow_Text" xml:space="preserve"><value>نص</value></data>
+  <data name="Flow_Boolean" xml:space="preserve"><value>قيمة منطقية</value></data>
+  <data name="Flow_Number" xml:space="preserve"><value>رقم</value></data>
+  <data name="Flow_IfElse" xml:space="preserve"><value>إذا / وإلا</value></data>
+  <data name="Flow_Condition" xml:space="preserve"><value>الشرط</value></data>
+  <data name="Flow_Then" xml:space="preserve"><value>عند التحقق</value></data>
+  <data name="Flow_Else" xml:space="preserve"><value>وإلا</value></data>
+  <data name="Flow_WaitMs" xml:space="preserve"><value>انتظار الحافظة (مللي ثانية)</value></data>
+  <data name="Flow_Trim" xml:space="preserve"><value>إزالة الفراغات الطرفية</value></data>
+  <data name="Flow_StopIfFail" xml:space="preserve"><value>إيقاف الإجراء عند الفشل</value></data>
+  <data name="Flow_Success" xml:space="preserve"><value>النجاح</value></data>
+  <data name="Flow_Encoded" xml:space="preserve"><value>المحتوى بترميز URL</value></data>
+  <data name="Flow_BindingHint" xml:space="preserve"><value>أدخل قيمة أو اختر متغيرًا لاستخدام نتيجة خطوة سابقة. ابدأ بـ $$ لوضع متغير داخل النص، مثل ‎$$Hello, {name}‎. ابدأ بـ $= لحساب قيمة، مثل ‎$= {count} + 1‎.</value></data>
+  <data name="Flow_BindingShortcuts" xml:space="preserve"><value>F1: قيمة خام ← استيفاء $$ ← تعبير $=. Ctrl+Shift+C: نسخ الإدخال بالكامل، بما في ذلك البادئة.</value></data>
+  <data name="Flow_SelectionFailed" xml:space="preserve"><value>تعذرت قراءة التحديد. تأكد من تركيز النافذة المستهدفة ودعمها للنسخ.</value></data>
+  <data name="Flow_Repeat" xml:space="preserve"><value>تكرار</value></data>
+  <data name="Flow_Count" xml:space="preserve"><value>العدد (-1 بلا حد)</value></data>
+  <data name="Flow_StartIndex" xml:space="preserve"><value>الفهرس الأولي</value></data>
+  <data name="Flow_StopCondition" xml:space="preserve"><value>شرط التوقف (اختياري)</value></data>
+  <data name="Flow_Interval" xml:space="preserve"><value>الفاصل (مللي ثانية)</value></data>
+  <data name="Flow_Index" xml:space="preserve"><value>الفهرس</value></data>
+  <data name="Flow_List" xml:space="preserve"><value>قائمة</value></data>
+  <data name="Flow_Item" xml:space="preserve"><value>العنصر الحالي</value></data>
+  <data name="Flow_Break" xml:space="preserve"><value>الخروج من الحلقة</value></data>
+  <data name="Flow_Continue" xml:space="preserve"><value>التكرار التالي</value></data>
+  <data name="Flow_Stop" xml:space="preserve"><value>إيقاف وإرجاع</value></data>
+  <data name="Flow_StopMethod" xml:space="preserve"><value>الطريقة (default / forcestop)</value></data>
+  <data name="Flow_IsError" xml:space="preserve"><value>وضع علامة خطأ</value></data>
+  <data name="Flow_Return" xml:space="preserve"><value>قيمة الإرجاع</value></data>
+  <data name="Flow_Message" xml:space="preserve"><value>رسالة</value></data>
+  <data name="Flow_Any" xml:space="preserve"><value>أي قيمة</value></data>
+  <data name="Flow_Body" xml:space="preserve"><value>محتوى الحلقة</value></data>
+  <data name="Flow_ExpressionError" xml:space="preserve"><value>{0} — {1} (السطر {2}، العمود {3})
+{4}
+{5}</value></data>
+  <data name="Flow_ExpressionParse" xml:space="preserve"><value>خطأ تحليل</value></data>
+  <data name="Flow_ExpressionCompile" xml:space="preserve"><value>خطأ ترجمة برمجية</value></data>
+  <data name="Flow_ExpressionRuntime" xml:space="preserve"><value>خطأ تنفيذ</value></data>
+  <data name="Flow_ExpressionConversion" xml:space="preserve"><value>خطأ تحويل النوع</value></data>
+  <data name="Flow_Subprogram" xml:space="preserve"><value>تشغيل برنامج فرعي</value></data>
+  <data name="Flow_Subprograms" xml:space="preserve"><value>البرامج الفرعية المحلية</value></data>
+  <data name="Flow_SubprogramInput" xml:space="preserve"><value>إدخال</value></data>
+  <data name="Flow_SubprogramOutput" xml:space="preserve"><value>إخراج</value></data>
+  <data name="Flow_CallDepth" xml:space="preserve"><value>تم تجاوز الحد الأقصى لعمق استدعاءات البرامج الفرعية.</value></data>
+  <data name="Flow_RunAction" xml:space="preserve"><value>تشغيل إجراء أو إيقافه</value></data>
+  <data name="Flow_ActionTarget" xml:space="preserve"><value>الإجراء الهدف (المعرّف أو الاسم الكامل)</value></data>
+  <data name="Flow_ActionParameter" xml:space="preserve"><value>معامل الأمر</value></data>
+  <data name="Flow_WaitForAction" xml:space="preserve"><value>انتظار الاكتمال</value></data>
+  <data name="Flow_HideStopMessage" xml:space="preserve"><value>إخفاء رسالة الإيقاف</value></data>
+  <data name="Flow_ActionOutput" xml:space="preserve"><value>مخرجات الإجراء</value></data>
+  <data name="Flow_RunningCount" xml:space="preserve"><value>عدد النسخ قيد التشغيل</value></data>
+  <data name="Flow_StartCurrentAction" xml:space="preserve"><value>تشغيل الإجراء الحالي</value></data>
+  <data name="Flow_StopAction" xml:space="preserve"><value>إيقاف الإجراء</value></data>
+  <data name="Flow_StopOtherInstances" xml:space="preserve"><value>إيقاف النسخ الأخرى من هذا الإجراء</value></data>
+  <data name="Flow_CountActionRuns" xml:space="preserve"><value>الحصول على عدد النسخ قيد التشغيل</value></data>
+  <data name="Flow_ActionMissing" xml:space="preserve"><value>لم يتم العثور على الإجراء: {0}.</value></data>
+  <data name="Flow_ActionAmbiguous" xml:space="preserve"><value>اسم الإجراء غير فريد: {0}.</value></data>
+  <data name="Flow_ActionCallDepth" xml:space="preserve"><value>تم تجاوز الحد الأقصى لعمق استدعاءات الإجراءات.</value></data>
+  <data name="Flow_ActionHostMissing" xml:space="preserve"><value>لا يوفر هذا المضيف مكتبة إجراءات.</value></data>
+  <data name="Flow_ActionStopped" xml:space="preserve"><value>تم طلب إيقاف الإجراء: {0}.</value></data>
+  <data name="Flow_StartAction" xml:space="preserve"><value>تشغيل إجراء</value></data>
+  <data name="Flow_PublicSubprograms" xml:space="preserve"><value>البرامج الفرعية العامة</value></data>
+  <data name="Flow_References" xml:space="preserve"><value>البحث عن المراجع</value></data>
+  <data name="Flow_PromotePublic" xml:space="preserve"><value>تحويل إلى عام</value></data>
+  <data name="Flow_CopyToLocal" xml:space="preserve"><value>نسخ إلى الإجراء</value></data>
+  <data name="Flow_LocalDependency" xml:space="preserve"><value>حوّل البرامج الفرعية المحلية التابعة إلى عامة أولاً.</value></data>
+  <data name="Flow_ReferencedCannotDelete" xml:space="preserve"><value>لا يزال لهذا العنصر مراجع مؤكدة. أزل نقاط الدخول أو الاستدعاءات المرتبطة أولاً.</value></data>
+  <data name="Flow_DynamicReferences" xml:space="preserve"><value>تمنع الأهداف الديناميكية أو الملتبسة فحصاً ثابتاً كاملاً. لا يتم تنفيذ التعبيرات.</value></data>
+  <data name="Flow_NoReferences" xml:space="preserve"><value>لم يتم العثور على مراجع.</value></data>
+  <data name="Flow_ReferenceDynamic" xml:space="preserve"><value>هدف وقت التشغيل</value></data>
+  <data name="Flow_ReferenceAmbiguous" xml:space="preserve"><value>اسم ملتبس</value></data>
+  <data name="Flow_ReferenceConfirmed" xml:space="preserve"><value>مرجع مؤكد</value></data>
+  <data name="Flow_ReferenceIndirect" xml:space="preserve"><value>مرجع غير مباشر</value></data>
+  <data name="Flow_UseActionParam" xml:space="preserve"><value>استخدام معلمة الإجراء عند توفيرها</value></data>
+  <data name="Flow_StartupActions" xml:space="preserve"><value>إجراءات بدء التشغيل</value></data>
+  <data name="Flow_StartupHint" xml:space="preserve"><value>تُشغّل عناصر بدء التشغيل المفعّلة بالترتيب عند تسجيل الدخول أو إعادة تشغيل القائمة يدويًا. فعّل بدء التطبيق تلقائيًا من الإعدادات.</value></data>
+  <data name="Flow_StartupDelay" xml:space="preserve"><value>التأخير قبل التنفيذ (مللي ثانية)</value></data>
+  <data name="Startup_BeforeDelayValue" xml:space="preserve"><value>قبل التنفيذ: {0} {1}</value></data>
+  <data name="Startup_AfterDelayValue" xml:space="preserve"><value>بعد التنفيذ: {0} {1}</value></data>
+  <data name="Flow_StartupTarget" xml:space="preserve"><value>اختيار إجراء</value></data>
+  <data name="Flow_GestureRules" xml:space="preserve"><value>قواعد الإيماءات</value></data>
+  <data name="Flow_GestureShapes" xml:space="preserve"><value>أشكال الإيماءات</value></data>
+  <data name="Flow_GestureScenes" xml:space="preserve"><value>مشاهد البرامج</value></data>
+  <data name="Flow_GestureGlobal" xml:space="preserve"><value>عام</value></data>
+  <data name="Flow_GestureBlocked" xml:space="preserve"><value>حظر هذه الإيماءة في هذا المشهد ومنع الوراثة</value></data>
+  <data name="Flow_GestureHint" xml:space="preserve"><value>الأشكال مشتركة بين السياقات. احذف قاعدة البرنامج لوراثة القاعدة العامة، أو احظرها لمنع الوراثة. احفظ لتطبيق القواعد.</value></data>
+  <data name="Flow_GesturePath" xml:space="preserve"><value>تسلسل الاتجاهات (L/U/R/D/7/9/1/3 أو الأسهم)</value></data>
+  <data name="Flow_GestureProcess" xml:space="preserve"><value>اسم العملية (مثل notepad.exe)</value></data>
+  <data name="Flow_ReminderAction" xml:space="preserve"><value>تشغيل إجراء</value></data>
+  <data name="Flow_ScheduleAction" xml:space="preserve"><value>جدولة إجراء (Clockwork)</value></data>
+  <data name="Flow_ScheduleMode" xml:space="preserve"><value>نمط التوقيت</value></data>
+  <data name="Flow_ScheduleAfter" xml:space="preserve"><value>بعد (دقائق)</value></data>
+  <data name="Flow_ScheduleAt" xml:space="preserve"><value>الوقت المحلي (yyyy-MM-dd HH:mm[:ss])</value></data>
+  <data name="Flow_FreezeAction" xml:space="preserve"><value>حفظ نسخة مستقلة من المحتوى</value></data>
+  <data name="Flow_AppointmentId" xml:space="preserve"><value>معرّف الموعد</value></data>
+  <data name="Flow_Snapshot" xml:space="preserve"><value>نسخة محتوى الإجراء</value></data>
+  <data name="Flow_EditSnapshot" xml:space="preserve"><value>تحرير نسخة المحتوى</value></data>
+  <data name="Flow_Delay" xml:space="preserve"><value>انتظار</value></data>
+  <data name="Flow_DelayMs" xml:space="preserve"><value>الانتظار (مللي ثانية)</value></data>
+  <data name="Flow_ScheduleUnavailable" xml:space="preserve"><value>لا يدعم هذا المضيف حفظ المواعيد.</value></data>
+  <data name="Flow_PanelLocations" xml:space="preserve"><value>مواضع اللوحة</value></data>
+  <data name="Flow_PanelGroups" xml:space="preserve"><value>مجموعات اللوحة</value></data>
+  <data name="Flow_DefaultPanelGroup" xml:space="preserve"><value>بلا مجموعة</value></data>
+  <data name="Flow_PositionLastUsed" xml:space="preserve"><value>آخر نقرة: {0}</value></data>
+  <data name="Flow_DeletePanelGroup" xml:space="preserve"><value>حذف المجموعة «{0}» ومواضعها البالغ عددها {1}؟ ستبقى تعريفات الإجراءات والمواضع الأخرى.</value></data>
+  <data name="Flow_PanelLabel" xml:space="preserve"><value>عنوان الموضع (فارغ لاتباع الإجراء)</value></data>
+  <data name="Flow_ScheduleSteps" xml:space="preserve"><value>جدولة الخطوات (Clockwork)</value></data>
+  <data name="Flow_CaptureVariables" xml:space="preserve"><value>أسماء المتغيرات لحفظها (قائمة)</value></data>
+  <data name="Flow_ScheduleStepsHint" xml:space="preserve"><value>تعمل الكتلة مستقلة عند الموعد. تُحفظ المتغيرات المدرجة فقط وتُهيأ البقية من جديد. تبقى التعريفات المشتركة حية.</value></data>
+  <data name="Flow_CapturedInputs" xml:space="preserve"><value>المدخلات المحفوظة: {0}</value></data>
+  <data name="Flow_ClearCaptured" xml:space="preserve"><value>مسح المدخلات المحفوظة</value></data>
+  <data name="Flow_ClearCapturedTip" xml:space="preserve"><value>استخدام القيم الافتراضية لمتغيرات النسخة. يسري بعد حفظ المهمة.</value></data>
+  <data name="Flow_ScheduleRule" xml:space="preserve"><value>قاعدة الوقت والتكرار والحدث</value></data>
+  <data name="Flow_ScheduleAsk" xml:space="preserve"><value>اختيار الوقت عند كل تشغيل</value></data>
+  <data name="Flow_EditTiming" xml:space="preserve"><value>ضبط قاعدة الوقت…</value></data>
+  <data name="Flow_ScheduleNoInteraction" xml:space="preserve"><value>لا يمكن لهذا الاستدعاء السؤال عن وقت الموعد لأن التفاعل غير متاح.</value></data>
+  <data name="Flow_SplitText" xml:space="preserve"><value>تقسيم النص إلى قائمة</value></data>
+  <data name="Flow_JoinText" xml:space="preserve"><value>دمج القائمة في نص</value></data>
+  <data name="Flow_TextResult" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Flow_EscapeSeparator" xml:space="preserve"><value>توسيع محارف الهروب في الفاصل</value></data>
+  <data name="Flow_MultiSeparator" xml:space="preserve"><value>فواصل متعددة (واحد في كل سطر)</value></data>
+  <data name="Flow_RemoveEmpty" xml:space="preserve"><value>إزالة العناصر الفارغة</value></data>
+  <data name="Flow_FindText" xml:space="preserve"><value>نص البحث</value></data>
+  <data name="Flow_BatchReplacements" xml:space="preserve"><value>أزواج البحث والاستبدال</value></data>
+  <data name="Flow_ReplaceSingle" xml:space="preserve"><value>استبدال واحد</value></data>
+  <data name="Flow_ReplaceBatch" xml:space="preserve"><value>استبدالات متعددة</value></data>
+  <data name="Flow_EscapeFind" xml:space="preserve"><value>توسيع محارف الهروب في البحث</value></data>
+  <data name="Flow_EscapeReplacement" xml:space="preserve"><value>توسيع محارف الهروب في الاستبدال</value></data>
+  <data name="Flow_UseRegex" xml:space="preserve"><value>استخدام تعبيرات نمطية</value></data>
+  <data name="Flow_IgnoreCase" xml:space="preserve"><value>تجاهل حالة الأحرف</value></data>
+  <data name="Flow_SingleLine" xml:space="preserve"><value>وضع السطر الواحد للنمط</value></data>
+  <data name="Flow_MultiLine" xml:space="preserve"><value>وضع الأسطر المتعددة للنمط</value></data>
+  <data name="Flow_RightToLeft" xml:space="preserve"><value>من اليمين إلى اليسار</value></data>
+  <data name="Flow_RegexMode" xml:space="preserve"><value>طريقة الاستخراج</value></data>
+  <data name="Flow_RegexValues" xml:space="preserve"><value>قيم جميع التطابقات</value></data>
+  <data name="Flow_RegexFirstGroups" xml:space="preserve"><value>مجموعات التطابق الأول</value></data>
+  <data name="Flow_RegexAllGroups" xml:space="preserve"><value>مجموعات جميع التطابقات</value></data>
+  <data name="Flow_RegexMatches" xml:space="preserve"><value>جميع التطابقات</value></data>
+  <data name="Flow_RegexMatch" xml:space="preserve"><value>التطابق {0}</value></data>
+  <data name="Flow_RegexMatchObject" xml:space="preserve"><value>كائن Match</value></data>
+  <data name="Flow_RegexCollection" xml:space="preserve"><value>كائن MatchCollection</value></data>
+  <data name="Flow_StringProcess" xml:space="preserve"><value>معالجة النص</value></data>
+  <data name="Flow_StringMethod" xml:space="preserve"><value>العملية</value></data>
+  <data name="Flow_SourceEncoding" xml:space="preserve"><value>ترميز المصدر</value></data>
+  <data name="Flow_TargetEncoding" xml:space="preserve"><value>ترميز الهدف</value></data>
+  <data name="Flow_TextStart" xml:space="preserve"><value>البداية (من 0؛ يمكن أن تكون سالبة)</value></data>
+  <data name="Flow_TextLength" xml:space="preserve"><value>الطول (للاقتطاع: 0 حتى النهاية؛ السالب يستثني الذيل)</value></data>
+  <data name="Flow_TextWidth" xml:space="preserve"><value>العرض الكلي</value></data>
+  <data name="Flow_PaddingChar" xml:space="preserve"><value>حرف الحشو</value></data>
+  <data name="Flow_Str_toUpper" xml:space="preserve"><value>تحويل إلى أحرف كبيرة</value></data>
+  <data name="Flow_Str_toLower" xml:space="preserve"><value>تحويل إلى أحرف صغيرة</value></data>
+  <data name="Flow_Str_reverse" xml:space="preserve"><value>عكس النص</value></data>
+  <data name="Flow_Str_substring" xml:space="preserve"><value>اقتطاع نص</value></data>
+  <data name="Flow_Str_trimStart" xml:space="preserve"><value>حذف الفراغات في البداية</value></data>
+  <data name="Flow_Str_trimEnd" xml:space="preserve"><value>حذف الفراغات في النهاية</value></data>
+  <data name="Flow_Str_trim" xml:space="preserve"><value>حذف الفراغات من الطرفين</value></data>
+  <data name="Flow_Str_urlEncode" xml:space="preserve"><value>ترميز URL</value></data>
+  <data name="Flow_Str_urlDecode" xml:space="preserve"><value>فك URL (+ كمسافة)</value></data>
+  <data name="Flow_Str_urlDataDecode" xml:space="preserve"><value>فك بيانات URL (مع إبقاء +)</value></data>
+  <data name="Flow_Str_htmlEncode" xml:space="preserve"><value>ترميز HTML</value></data>
+  <data name="Flow_Str_htmlDecode" xml:space="preserve"><value>فك HTML</value></data>
+  <data name="Flow_Str_intercappedToSentence" xml:space="preserve"><value>فصل الكلمات ذات الأحرف الكبيرة الداخلية</value></data>
+  <data name="Flow_Str_base64Encode" xml:space="preserve"><value>ترميز Base64</value></data>
+  <data name="Flow_Str_base64Decode" xml:space="preserve"><value>فك Base64</value></data>
+  <data name="Flow_Str_removeEmptyLine" xml:space="preserve"><value>حذف الأسطر الفارغة</value></data>
+  <data name="Flow_Str_mergeEmptyLine" xml:space="preserve"><value>دمج الأسطر الفارغة</value></data>
+  <data name="Flow_Str_sortLinesAsc" xml:space="preserve"><value>ترتيب الأسطر تصاعديًا</value></data>
+  <data name="Flow_Str_sortLinesDesc" xml:space="preserve"><value>ترتيب الأسطر تنازليًا</value></data>
+  <data name="Flow_Str_reverseLines" xml:space="preserve"><value>عكس ترتيب الأسطر</value></data>
+  <data name="Flow_Str_toTitleCase" xml:space="preserve"><value>تكبير أول حرف من الكلمات</value></data>
+  <data name="Flow_Str_formatJson" xml:space="preserve"><value>تنسيق JSON</value></data>
+  <data name="Flow_Str_md5" xml:space="preserve"><value>حساب MD5</value></data>
+  <data name="Flow_Str_sha256Hash" xml:space="preserve"><value>حساب SHA256</value></data>
+  <data name="Flow_Str_sha1Hash" xml:space="preserve"><value>حساب SHA1</value></data>
+  <data name="Flow_Str_escapeJson" xml:space="preserve"><value>تهريب قيمة سلسلة JSON</value></data>
+  <data name="Flow_Str_DecodeUnicode" xml:space="preserve"><value>فك محارف Unicode المهربة</value></data>
+  <data name="Flow_Str_convertEncoding" xml:space="preserve"><value>تحويل الترميز</value></data>
+  <data name="Flow_Str_toCnNum" xml:space="preserve"><value>أرقام مالية صينية</value></data>
+  <data name="Flow_Str_cn2num" xml:space="preserve"><value>تحويل الصينية إلى رقم</value></data>
+  <data name="Flow_Str_num2cn" xml:space="preserve"><value>تحويل رقم إلى الصينية</value></data>
+  <data name="Flow_Str_ExpandEnvironmentVariables" xml:space="preserve"><value>توسيع متغيرات البيئة</value></data>
+  <data name="Flow_Str_padLeft" xml:space="preserve"><value>حشو من اليسار</value></data>
+  <data name="Flow_Str_padRight" xml:space="preserve"><value>حشو من اليمين</value></data>
+  <data name="Flow_Str_insert" xml:space="preserve"><value>إدراج نص</value></data>
+  <data name="Flow_Str_append" xml:space="preserve"><value>إلحاق نص</value></data>
+  <data name="Flow_Str_remove" xml:space="preserve"><value>حذف نص</value></data>
+  <data name="Flow_Str_removeZeroWidthChars" xml:space="preserve"><value>حذف المحارف عديمة العرض</value></data>
+  <data name="Flow_Str_html2text" xml:space="preserve"><value>تحويل HTML إلى نص عادي</value></data>
+  <data name="Flow_Integer" xml:space="preserve"><value>عدد صحيح</value></data>
+  <data name="Flow_DateTime" xml:space="preserve"><value>التاريخ والوقت</value></data>
+  <data name="Flow_FormatText" xml:space="preserve"><value>تنسيق النص</value></data>
+  <data name="Flow_FormatTemplate" xml:space="preserve"><value>سلسلة التنسيق</value></data>
+  <data name="Flow_FormatParameter" xml:space="preserve"><value>المعامل {0}</value></data>
+  <data name="Flow_TextCounter" xml:space="preserve"><value>إحصاء النص</value></data>
+  <data name="Flow_LineCount" xml:space="preserve"><value>الأسطر</value></data>
+  <data name="Flow_CharCount" xml:space="preserve"><value>المحارف</value></data>
+  <data name="Flow_VisibleCount" xml:space="preserve"><value>المحارف المرئية</value></data>
+  <data name="Flow_HanCount" xml:space="preserve"><value>محارف هان</value></data>
+  <data name="Flow_JsonExtract" xml:space="preserve"><value>استخراج JSON</value></data>
+  <data name="Flow_JsonPath" xml:space="preserve"><value>مسار الاستخراج {0}</value></data>
+  <data name="Flow_JsonValue" xml:space="preserve"><value>القيمة {0}</value></data>
+  <data name="Flow_JsonRoot" xml:space="preserve"><value>الكائن الجذر (JToken)</value></data>
+  <data name="Flow_JsonDateText" xml:space="preserve"><value>معالجة التواريخ كنص</value></data>
+  <data name="Flow_Dictionary" xml:space="preserve">
+    <value>قاموس</value>
+  </data>
+  <data name="Flow_DictOperations" xml:space="preserve">
+    <value>عمليات القاموس</value>
+  </data>
+  <data name="Flow_QueryString" xml:space="preserve">
+    <value>سلسلة الاستعلام</value>
+  </data>
+  <data name="Flow_DictKey" xml:space="preserve">
+    <value>المفتاح</value>
+  </data>
+  <data name="Flow_DictValue" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="Flow_DictMissingEmpty" xml:space="preserve">
+    <value>إرجاع null عند غياب المفتاح</value>
+  </data>
+  <data name="Flow_Dict_get" xml:space="preserve">
+    <value>قراءة القيمة</value>
+  </data>
+  <data name="Flow_Dict_set" xml:space="preserve">
+    <value>تعيين قيمة نصية</value>
+  </data>
+  <data name="Flow_Dict_setOriginValue" xml:space="preserve">
+    <value>تعيين القيمة بنوعها الأصلي</value>
+  </data>
+  <data name="Flow_Dict_remove" xml:space="preserve">
+    <value>حذف عنصر</value>
+  </data>
+  <data name="Flow_Dict_clear" xml:space="preserve">
+    <value>مسح الكل</value>
+  </data>
+  <data name="Flow_Dict_keyList" xml:space="preserve">
+    <value>قراءة قائمة المفاتيح</value>
+  </data>
+  <data name="Flow_Dict_valueList" xml:space="preserve">
+    <value>قراءة قائمة القيم النصية</value>
+  </data>
+  <data name="Flow_Dict_reverse" xml:space="preserve">
+    <value>تبديل المفاتيح والقيم</value>
+  </data>
+  <data name="Flow_Dict_queryStringToDict" xml:space="preserve">
+    <value>تحويل سلسلة الاستعلام إلى قاموس</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryString" xml:space="preserve">
+    <value>تحويل القاموس إلى سلسلة استعلام</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryStringNoEncode" xml:space="preserve">
+    <value>تحويل القاموس إلى سلسلة استعلام (دون ترميز)</value>
+  </data>
+  <data name="Flow_Assign" xml:space="preserve">
+    <value>إسناد قيمة</value>
+  </data>
+  <data name="Flow_ReadClipboard" xml:space="preserve">
+    <value>قراءة نص الحافظة</value>
+  </data>
+  <data name="Flow_ClipboardFormat" xml:space="preserve">
+    <value>تنسيق بيانات النص</value>
+  </data>
+  <data name="Flow_ClipboardCustom" xml:space="preserve">
+    <value>اسم التنسيق المخصص</value>
+  </data>
+  <data name="Flow_ClipboardEncoding" xml:space="preserve">
+    <value>ترميز النص</value>
+  </data>
+  <data name="Flow_ClipboardRetry" xml:space="preserve">
+    <value>مدة إعادة المحاولة (مللي ثانية)</value>
+  </data>
+  <data name="Flow_ClipboardFullText" xml:space="preserve">
+    <value>نص النتيجة الكامل</value>
+  </data>
+  <data name="Flow_ClipboardFragment" xml:space="preserve">
+    <value>جزء HTML</value>
+  </data>
+  <data name="Flow_ClipboardDocument" xml:space="preserve">
+    <value>مستند HTML الكامل</value>
+  </data>
+  <data name="Flow_ClipboardSourceUrl" xml:space="preserve">
+    <value>عنوان المصدر</value>
+  </data>
+  <data name="Flow_ClipboardAge" xml:space="preserve">
+    <value>المللي ثانية منذ التحديث المرصود (-1 غير معروف)</value>
+  </data>
+  <data name="Flow_ClipboardMissing" xml:space="preserve">
+    <value>تنسيق النص المحدد غير موجود في الحافظة</value>
+  </data>
+  <data name="Flow_ClipboardUnavailable" xml:space="preserve">
+    <value>مضيف قراءة الحافظة غير متاح</value>
+  </data>
+  <data name="Flow_ClipboardSystemEncoding" xml:space="preserve">
+    <value>صفحة رموز النظام الافتراضية</value>
+  </data>
+  <data name="Flow_ClipFormat_UnicodeText" xml:space="preserve">
+    <value>نص Unicode عادي</value>
+  </data>
+  <data name="Flow_ClipFormat_Custom" xml:space="preserve">
+    <value>تنسيق مخصص</value>
+  </data>
+  <data name="Flow_ClipFormat_Rtf" xml:space="preserve">
+    <value>RTF</value>
+  </data>
+  <data name="Flow_ClipFormat_Html" xml:space="preserve">
+    <value>HTML</value>
+  </data>
+  <data name="Flow_ClipFormat_CommaSeparatedValue" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_8" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16" xml:space="preserve">
+    <value>UTF-16 LE</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16BE" xml:space="preserve">
+    <value>UTF-16 BE</value>
+  </data>
+  <data name="Flow_ClipEncoding_us_ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_7" xml:space="preserve">
+    <value>UTF-7</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_32" xml:space="preserve">
+    <value>UTF-32</value>
+  </data>
+  <data name="Flow_WaitWindow" xml:space="preserve">
+    <value>عرض نافذة الانتظار</value>
+  </data>
+  <data name="Flow_WaitMode" xml:space="preserve">
+    <value>العملية</value>
+  </data>
+  <data name="Flow_WaitTitle" xml:space="preserve">
+    <value>عنوان النافذة</value>
+  </data>
+  <data name="Flow_WaitPrompt" xml:space="preserve">
+    <value>نص الإرشاد</value>
+  </data>
+  <data name="Flow_WaitButton" xml:space="preserve">
+    <value>نص الزر الافتراضي</value>
+  </data>
+  <data name="Flow_WaitLocation" xml:space="preserve">
+    <value>موضع النافذة</value>
+  </data>
+  <data name="Flow_WaitProgress" xml:space="preserve">
+    <value>التقدم (الحالي/الأقصى؛ السالب للعد التنازلي)</value>
+  </data>
+  <data name="Flow_WaitOperations" xml:space="preserve">
+    <value>أزرار إضافية (كل سطر: نص أو نص|قيمة)</value>
+  </data>
+  <data name="Flow_WaitIconSize" xml:space="preserve">
+    <value>حجم الأيقونة (DIP)</value>
+  </data>
+  <data name="Flow_WaitFontSize" xml:space="preserve">
+    <value>حجم خط الأزرار (DIP)</value>
+  </data>
+  <data name="Flow_WaitStopClose" xml:space="preserve">
+    <value>إيقاف هذا الإجراء بعد تأكيد ×</value>
+  </data>
+  <data name="Flow_WaitAutoClose" xml:space="preserve">
+    <value>الإغلاق التلقائي بالثواني (0 للتعطيل)</value>
+  </data>
+  <data name="Flow_WaitActivate" xml:space="preserve">
+    <value>وضع التنشيط</value>
+  </data>
+  <data name="Flow_WaitHelp" xml:space="preserve">
+    <value>المساعدة (Markdown أساسي)</value>
+  </data>
+  <data name="Flow_WaitIsClosed" xml:space="preserve">
+    <value>هل أغلقت</value>
+  </data>
+  <data name="Flow_WaitSelected" xml:space="preserve">
+    <value>قيمة الزر المختار</value>
+  </data>
+  <data name="Flow_WaitClipboard" xml:space="preserve">
+    <value>انتظار تغير الحافظة</value>
+  </data>
+  <data name="Flow_WaitSeconds" xml:space="preserve">
+    <value>أقصى انتظار بالثواني</value>
+  </data>
+  <data name="Flow_RecentChange" xml:space="preserve">
+    <value>تضمين التغييرات السابقة (مللي ثانية)</value>
+  </data>
+  <data name="Flow_MonitorWait" xml:space="preserve">
+    <value>إلغاء الانتظار عند إغلاق نافذته</value>
+  </data>
+  <data name="Flow_ClipboardChanged" xml:space="preserve">
+    <value>هل تغيرت</value>
+  </data>
+  <data name="Flow_WaitUnavailable" xml:space="preserve">
+    <value>خدمة نافذة الانتظار غير متاحة.</value>
+  </data>
+  <data name="Flow_WaitNoInteraction" xml:space="preserve">
+    <value>لا يسمح هذا المدخل بعرض نافذة انتظار.</value>
+  </data>
+  <data name="Flow_WaitClosed" xml:space="preserve">
+    <value>أغلقت نافذة الانتظار.</value>
+  </data>
+  <data name="Flow_WaitTimeout" xml:space="preserve">
+    <value>انتهت مهلة انتظار تغير الحافظة.</value>
+  </data>
+  <data name="Flow_WaitStopQuestion" xml:space="preserve">
+    <value>إيقاف هذا الإجراء؟ اختر لا لإبقاء نافذة الانتظار مفتوحة.</value>
+  </data>
+  <data name="Flow_Wait_show" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Flow_Wait_update" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="Flow_Wait_check" xml:space="preserve">
+    <value>التحقق من الإغلاق</value>
+  </data>
+  <data name="Flow_Wait_close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Flow_Wait_waitClose" xml:space="preserve">
+    <value>انتظار الإغلاق</value>
+  </data>
+  <data name="Flow_Wait_showAndWaitClose" xml:space="preserve">
+    <value>عرض وانتظار الإغلاق</value>
+  </data>
+  <data name="Flow_Wait_NotActivatable" xml:space="preserve">
+    <value>غير قابلة للتنشيط (الفأرة فقط)</value>
+  </data>
+  <data name="Flow_Wait_NotActivated" xml:space="preserve">
+    <value>قابلة للتنشيط؛ تفتح دون تركيز</value>
+  </data>
+  <data name="Flow_Wait_AutoActivate" xml:space="preserve">
+    <value>تنشيط عند الفتح</value>
+  </data>
+  <data name="Flow_Wait_WithMouse1" xml:space="preserve">
+    <value>حول المؤشر</value>
+  </data>
+  <data name="Flow_Wait_WithMouse2" xml:space="preserve">
+    <value>أسفل يمين المؤشر</value>
+  </data>
+  <data name="Flow_Wait_LastPosition" xml:space="preserve">
+    <value>آخر موضع</value>
+  </data>
+  <data name="Flow_Wait_TopLeft" xml:space="preserve">
+    <value>أعلى · يسار</value>
+  </data>
+  <data name="Flow_Wait_TopCenter" xml:space="preserve">
+    <value>أعلى · وسط</value>
+  </data>
+  <data name="Flow_Wait_TopRight" xml:space="preserve">
+    <value>أعلى · يمين</value>
+  </data>
+  <data name="Flow_Wait_LeftCenter" xml:space="preserve">
+    <value>وسط · يسار</value>
+  </data>
+  <data name="Flow_Wait_RightCenter" xml:space="preserve">
+    <value>وسط · يمين</value>
+  </data>
+  <data name="Flow_Wait_BottomLeft" xml:space="preserve">
+    <value>أسفل · يسار</value>
+  </data>
+  <data name="Flow_Wait_BottomCenter" xml:space="preserve">
+    <value>أسفل · وسط</value>
+  </data>
+  <data name="Flow_Wait_BottomRight" xml:space="preserve">
+    <value>أسفل · يمين</value>
+  </data>
+  <data name="Flow_Wait_CenterScreen" xml:space="preserve">
+    <value>وسط الشاشة</value>
+  </data>
+  <data name="Flow_WriteClipboard" xml:space="preserve">
+    <value>الكتابة إلى الحافظة</value>
+  </data>
+  <data name="Flow_Image" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="Flow_ImageNoDefault" xml:space="preserve">
+    <value>متغيرات الصور لا تدعم القيم الافتراضية.</value>
+  </data>
+  <data name="Flow_ClipboardFastImage" xml:space="preserve">
+    <value>الوضع السريع (تجاهل الشفافية)</value>
+  </data>
+  <data name="Flow_ClipboardSuccessMessage" xml:space="preserve">
+    <value>رسالة النجاح (اختيارية)</value>
+  </data>
+  <data name="Flow_ClipboardWriteUnavailable" xml:space="preserve">
+    <value>خدمة الكتابة إلى الحافظة غير متاحة.</value>
+  </data>
+  <data name="Flow_ClipboardNotifyUnavailable" xml:space="preserve">
+    <value>خدمة الإشعارات غير متاحة؛ تمت الكتابة إلى الحافظة.</value>
+  </data>
+  <data name="Flow_ClipboardHistoryFailed" xml:space="preserve">
+    <value>تعذر على النظام مسح محفوظات الحافظة.</value>
+  </data>
+  <data name="Flow_ClipboardWrite_auto" xml:space="preserve">
+    <value>تلقائي (نص عادي أو صورة)</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clear" xml:space="preserve">
+    <value>مسح الحافظة الحالية</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clearHistory" xml:space="preserve">
+    <value>مسح محفوظات الحافظة (مع إبقاء العناصر المثبتة)</value>
+  </data>
+  <data name="Flow_ReadClipboardImage" xml:space="preserve">
+    <value>قراءة صورة الحافظة</value>
+  </data>
+  <data name="Flow_ClipboardNoImage" xml:space="preserve">
+    <value>لا توجد صورة متاحة في الحافظة.</value>
+  </data>
+  <data name="Flow_ClipboardImageHint" xml:space="preserve">
+    <value>ربط نتيجة النجاح يخفي تنبيهات فشل القراءة. عطّل الإيقاف عند الفشل لمعالجته باستخدام If.</value>
+  </data>
+  <data name="Flow_WaitKeyboard" xml:space="preserve">
+    <value>انتظار مفتاح</value>
+  </data>
+  <data name="Flow_KeyOperation" xml:space="preserve">
+    <value>العملية</value>
+  </data>
+  <data name="Flow_KeyTargets" xml:space="preserve">
+    <value>المفاتيح المنتظرة</value>
+  </data>
+  <data name="Flow_KeyModifiers" xml:space="preserve">
+    <value>مفاتيح التعديل</value>
+  </data>
+  <data name="Flow_KeyFilter" xml:space="preserve">
+    <value>حجب حدث لوحة المفاتيح الأصلي</value>
+  </data>
+  <data name="Flow_KeyRelease" xml:space="preserve">
+    <value>انتظار تحرير المفتاح</value>
+  </data>
+  <data name="Flow_KeyIgnoreSimulated" xml:space="preserve">
+    <value>تجاهل الإدخال المحاكى</value>
+  </data>
+  <data name="Flow_KeyHelp" xml:space="preserve">
+    <value>التلميح</value>
+  </data>
+  <data name="Flow_KeyFont" xml:space="preserve">
+    <value>خطوط التلميح</value>
+  </data>
+  <data name="Flow_KeyMouseThrough" xml:space="preserve">
+    <value>تمرير النقر عبر التلميح</value>
+  </data>
+  <data name="Flow_KeyName" xml:space="preserve">
+    <value>اسم المفتاح</value>
+  </data>
+  <data name="Flow_KeyValue" xml:space="preserve">
+    <value>قيمة المفتاح</value>
+  </data>
+  <data name="Flow_KeyHold" xml:space="preserve">
+    <value>مدة الضغط (مللي ثانية)</value>
+  </data>
+  <data name="Flow_Key_waitKeyDown" xml:space="preserve">
+    <value>انتظار الضغط</value>
+  </data>
+  <data name="Flow_Key_waitAllKeyUp" xml:space="preserve">
+    <value>انتظار تحرير جميع مفاتيح لوحة المفاتيح</value>
+  </data>
+  <data name="Flow_KeyUnavailable" xml:space="preserve">
+    <value>مضيف انتظار المفاتيح غير متاح.</value>
+  </data>
+  <data name="Flow_KeyHint" xml:space="preserve">
+    <value>افصل أسماء المفاتيح أو قيمها بفواصل إنجليزية؛ الفراغ يعني لوحة المفاتيح فقط. لا تحجب أزرار الفأرة وwheel. المهلة 0 بلا حد.</value>
+  </data>
+  <data name="Flow_KeyNoInteraction" xml:space="preserve">
+    <value>لا يمكن لهذا المدخل عرض تلميح للمفاتيح؛ امسح التلميح للانتظار دون نافذة.</value>
+  </data>
+  <data name="Flow_NativeWindowWait" xml:space="preserve">
+    <value>انتظار حدث نافذة</value>
+  </data>
+  <data name="Flow_WindowCondition" xml:space="preserve">
+    <value>شرط الانتظار</value>
+  </data>
+  <data name="Flow_WindowTarget" xml:space="preserve">
+    <value>نوع الهدف</value>
+  </data>
+  <data name="Flow_WindowHandle" xml:space="preserve">
+    <value>معرّف النافذة</value>
+  </data>
+  <data name="Flow_WindowTitleContains" xml:space="preserve">
+    <value>عنوان النافذة يحتوي</value>
+  </data>
+  <data name="Flow_WindowClass" xml:space="preserve">
+    <value>فئة النافذة</value>
+  </data>
+  <data name="Flow_WindowIncludeHidden" xml:space="preserve">
+    <value>تضمين النوافذ المخفية</value>
+  </data>
+  <data name="Flow_WindowOutcome" xml:space="preserve">
+    <value>نتيجة الانتظار</value>
+  </data>
+  <data name="Flow_WindowCount" xml:space="preserve">
+    <value>عدد النوافذ المطابقة</value>
+  </data>
+  <data name="Flow_WindowVisible" xml:space="preserve">
+    <value>النافذة مرئية</value>
+  </data>
+  <data name="Flow_WindowForeground" xml:space="preserve">
+    <value>النافذة في المقدمة</value>
+  </data>
+  <data name="Flow_WindowMinimized" xml:space="preserve">
+    <value>النافذة مصغرة</value>
+  </data>
+  <data name="Flow_WindowElapsed" xml:space="preserve">
+    <value>الوقت المنقضي (مللي ثانية)</value>
+  </data>
+  <data name="Flow_WindowAttempts" xml:space="preserve">
+    <value>عدد الفحوص</value>
+  </data>
+  <data name="Flow_WindowBadProcess" xml:space="preserve">
+    <value>أدخل اسم ملف العملية مع .exe أو بدونه؛ المسارات غير مقبولة.</value>
+  </data>
+  <data name="Flow_WindowLost" xml:space="preserve">
+    <value>فُقدت النافذة المستهدفة أو أُعيد استخدام معرّفها.</value>
+  </data>
+  <data name="Flow_WindowInvalid" xml:space="preserve">
+    <value>هدف النافذة أو الاستعلام غير صالح.</value>
+  </data>
+  <data name="Flow_WindowUnavailable" xml:space="preserve">
+    <value>مضيف استعلام النوافذ غير متاح.</value>
+  </data>
+  <data name="Flow_WindowIdentityFailed" xml:space="preserve">
+    <value>تعذر إنشاء هوية ثابتة للنافذة المستهدفة.</value>
+  </data>
+  <data name="Flow_WindowQueryFailed" xml:space="preserve">
+    <value>تعذرت قراءة حالة النافذة بشكل موثوق.</value>
+  </data>
+  <data name="Flow_WindowHint" xml:space="preserve">
+    <value>تجتمع الشروط بـ AND. يحتوي العنوان وتطابق الفئة تام دون تمييز حالة الأحرف. 0 ثانية بلا حد؛ إغلاق نافذة الانتظار المرتبطة يلغي الانتظار.</value>
+  </data>
+  <data name="Flow_Window_appeared" xml:space="preserve">
+    <value>ظهرت</value>
+  </data>
+  <data name="Flow_Window_disappeared" xml:space="preserve">
+    <value>اختفت</value>
+  </data>
+  <data name="Flow_Window_foreground" xml:space="preserve">
+    <value>أصبحت في المقدمة</value>
+  </data>
+  <data name="Flow_Window_minimized" xml:space="preserve">
+    <value>مصغرة</value>
+  </data>
+  <data name="Flow_Window_restored" xml:space="preserve">
+    <value>مستعادة (غير مصغرة)</value>
+  </data>
+  <data name="Flow_Window_query" xml:space="preserve">
+    <value>بحث حسب الشروط</value>
+  </data>
+  <data name="Flow_Window_handle" xml:space="preserve">
+    <value>تحديد معرّف النافذة</value>
+  </data>
+  <data name="Flow_WindowInfo" xml:space="preserve">
+    <value>معلومات النافذة / البحث عن نافذة</value>
+  </data>
+  <data name="Flow_InfoWhich" xml:space="preserve">
+    <value>النافذة المستهدفة</value>
+  </data>
+  <data name="Flow_InfoProcessFilter" xml:space="preserve">
+    <value>اسم العملية أو PID</value>
+  </data>
+  <data name="Flow_InfoVisibility" xml:space="preserve">
+    <value>تصفية الرؤية</value>
+  </data>
+  <data name="Flow_InfoRequireTitle" xml:space="preserve">
+    <value>اشتراط عنوان غير فارغ</value>
+  </data>
+  <data name="Flow_InfoRegex" xml:space="preserve">
+    <value>تعبير نمطي للفئة والعنوان</value>
+  </data>
+  <data name="Flow_InfoInvisibleBorder" xml:space="preserve">
+    <value>تضمين الإطار غير المرئي في الموقع</value>
+  </data>
+  <data name="Flow_InfoPid" xml:space="preserve">
+    <value>معرّف العملية</value>
+  </data>
+  <data name="Flow_InfoPath" xml:space="preserve">
+    <value>مسار البرنامج</value>
+  </data>
+  <data name="Flow_InfoParent" xml:space="preserve">
+    <value>معرّف النافذة الأم</value>
+  </data>
+  <data name="Flow_InfoRoot" xml:space="preserve">
+    <value>معرّف الجذر</value>
+  </data>
+  <data name="Flow_InfoRootOwner" xml:space="preserve">
+    <value>معرّف مالك الجذر</value>
+  </data>
+  <data name="Flow_InfoRect" xml:space="preserve">
+    <value>حدود النافذة وحجمها</value>
+  </data>
+  <data name="Flow_InfoRectNoSize" xml:space="preserve">
+    <value>حدود النافذة (أربع حواف)</value>
+  </data>
+  <data name="Flow_InfoRectDict" xml:space="preserve">
+    <value>قاموس حدود النافذة</value>
+  </data>
+  <data name="Flow_InfoTopmost" xml:space="preserve">
+    <value>دائماً في الأعلى</value>
+  </data>
+  <data name="Flow_InfoShowState" xml:space="preserve">
+    <value>حالة العرض</value>
+  </data>
+  <data name="Flow_InfoAlpha" xml:space="preserve">
+    <value>العتامة (0–255)</value>
+  </data>
+  <data name="Flow_InfoBorderColor" xml:space="preserve">
+    <value>لون الإطار الذي حدده الإجراء</value>
+  </data>
+  <data name="Flow_InfoAllChildren" xml:space="preserve">
+    <value>كل النوافذ التابعة</value>
+  </data>
+  <data name="Flow_InfoChildDetails" xml:space="preserve">
+    <value>تفاصيل النوافذ التابعة المطابقة</value>
+  </data>
+  <data name="Flow_InfoTopWindows" xml:space="preserve">
+    <value>كل النوافذ العليا</value>
+  </data>
+  <data name="Flow_InfoNoInteraction" xml:space="preserve">
+    <value>هذا المدخل لا يسمح باختيار نافذة تفاعلياً.</value>
+  </data>
+  <data name="Flow_InfoNoPointer" xml:space="preserve">
+    <value>لا يوجد هدف مؤشر قبل فتح اللوحة؛ استخدم وضع المؤشر الحالي.</value>
+  </data>
+  <data name="Flow_InfoNotFound" xml:space="preserve">
+    <value>لم يتم العثور على نافذة صالحة.</value>
+  </data>
+  <data name="Flow_InfoPickFailed" xml:space="preserve">
+    <value>تعذر بدء إدخال اختيار النافذة أو إكماله.</value>
+  </data>
+  <data name="Flow_InfoPickHint" xml:space="preserve">
+    <value>انقر النافذة المطلوبة. اضغط Esc للإلغاء.</value>
+  </data>
+  <data name="Flow_InfoHint" xml:space="preserve">
+    <value>تتغير المخرجات حسب الوضع. المعرّف الفارغ أو 0 يستخدم المقدمة؛ هدف ما قبل اللوحة يتطلب الاستدعاء من لوحة.</value>
+  </data>
+  <data name="Flow_Info_which_foreground" xml:space="preserve">
+    <value>نافذة المقدمة الحالية</value>
+  </data>
+  <data name="Flow_Info_which_selectWindow" xml:space="preserve">
+    <value>اختيار نافذة</value>
+  </data>
+  <data name="Flow_Info_which_pointing" xml:space="preserve">
+    <value>النافذة تحت المؤشر قبل فتح اللوحة</value>
+  </data>
+  <data name="Flow_Info_which_pointing_root" xml:space="preserve">
+    <value>الجذر تحت المؤشر قبل فتح اللوحة</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now" xml:space="preserve">
+    <value>النافذة تحت المؤشر الآن</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now_root" xml:space="preserve">
+    <value>الجذر تحت المؤشر الآن</value>
+  </data>
+  <data name="Flow_Info_which_fromHwnd" xml:space="preserve">
+    <value>المعرّف المحدد</value>
+  </data>
+  <data name="Flow_Info_which_findWindow" xml:space="preserve">
+    <value>البحث عن نافذة عليا واحدة</value>
+  </data>
+  <data name="Flow_Info_which_top_windows" xml:space="preserve">
+    <value>سرد النوافذ العليا</value>
+  </data>
+  <data name="Flow_Info_which_findChildWindow" xml:space="preserve">
+    <value>البحث عن تابع مباشر واحد</value>
+  </data>
+  <data name="Flow_Info_which_child_windows" xml:space="preserve">
+    <value>البحث عن النوافذ المتفرعة المطابقة</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_default" xml:space="preserve">
+    <value>القواعد الافتراضية</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_1" xml:space="preserve">
+    <value>المرئية فقط</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_0" xml:space="preserve">
+    <value>تضمين المخفية</value>
+  </data>
+  <data name="Flow_WindowOperations" xml:space="preserve">
+    <value>عمليات النوافذ</value>
+  </data>
+  <data name="Flow_OpX" xml:space="preserve">
+    <value>إحداثي X</value>
+  </data>
+  <data name="Flow_OpY" xml:space="preserve">
+    <value>إحداثي Y</value>
+  </data>
+  <data name="Flow_OpWidth" xml:space="preserve">
+    <value>العرض (السالب: دون تغيير)</value>
+  </data>
+  <data name="Flow_OpHeight" xml:space="preserve">
+    <value>الارتفاع (السالب: دون تغيير)</value>
+  </data>
+  <data name="Flow_OpArea" xml:space="preserve">
+    <value>المنطقة (يسار،أعلى،يمين،أسفل)</value>
+  </data>
+  <data name="Flow_OpMove" xml:space="preserve">
+    <value>نقل النافذة</value>
+  </data>
+  <data name="Flow_OpMoveEx" xml:space="preserve">
+    <value>نقل النافذة (متقدم)</value>
+  </data>
+  <data name="Flow_OpTop" xml:space="preserve">
+    <value>إبقاء النافذة في الأعلى</value>
+  </data>
+  <data name="Flow_OpUntop" xml:space="preserve">
+    <value>إلغاء البقاء في الأعلى</value>
+  </data>
+  <data name="Flow_OpBottom" xml:space="preserve">
+    <value>إرسال النافذة للخلف</value>
+  </data>
+  <data name="Flow_OpKill" xml:space="preserve">
+    <value>إنهاء العملية</value>
+  </data>
+  <data name="Flow_OpTransparency" xml:space="preserve">
+    <value>ضبط العتامة أو تعديلها</value>
+  </data>
+  <data name="Flow_OpHide" xml:space="preserve">
+    <value>إخفاء</value>
+  </data>
+  <data name="Flow_OpShow" xml:space="preserve">
+    <value>إظهار</value>
+  </data>
+  <data name="Flow_OpToggleMax" xml:space="preserve">
+    <value>تبديل التكبير والاستعادة</value>
+  </data>
+  <data name="Flow_OpUnsupported" xml:space="preserve">
+    <value>عملية النافذة غير منفذة أو غير موثقة:</value>
+  </data>
+  <data name="Flow_OpUnavailable" xml:space="preserve">
+    <value>خدمة عمليات النوافذ غير متاحة.</value>
+  </data>
+  <data name="Flow_OpLost" xml:space="preserve">
+    <value>فُقدت النافذة أو تغيرت هويتها.</value>
+  </data>
+  <data name="Flow_OpFailed" xml:space="preserve">
+    <value>لم يتم تطبيق عملية النافذة.</value>
+  </data>
+  <data name="Flow_OpOwnWindow" xml:space="preserve">
+    <value>لا يمكن تنفيذ هذه العملية على نوافذ هذه العملية.</value>
+  </data>
+  <data name="Flow_OpHint" xml:space="preserve">
+    <value>المقبض الفارغ يستخدم النافذة الأمامية الحالية. الإحداثيات بالبكسل والنسب لمساحة عمل شاشتها. الإنهاء ينهي العملية بأكملها وقد يفقد البيانات. يستمر الإخفاء بعد الإجراء؛ التعطيل يعيد النافذة.</value>
+  </data>
+  <data name="Flow_OpKeepCurrent" xml:space="preserve">
+    <value>الاحتفاظ بالنافذة الحالية</value>
+  </data>
+  <data name="Flow_OpDirection" xml:space="preserve">
+    <value>اتجاه التبديل</value>
+  </data>
+  <data name="Flow_OpRequested" xml:space="preserve">
+    <value>طلبات الإغلاق المرسلة</value>
+  </data>
+  <data name="Flow_OpRequestFailed" xml:space="preserve">
+    <value>طلبات الإغلاق الفاشلة</value>
+  </data>
+  <data name="Flow_OpDenied" xml:space="preserve">
+    <value>حالات رفض الإذن</value>
+  </data>
+  <data name="Flow_OpSkipped" xml:space="preserve">
+    <value>النوافذ المتخطاة</value>
+  </data>
+  <data name="Flow_OpAffected" xml:space="preserve">
+    <value>النوافذ المعالجة</value>
+  </data>
+  <data name="Flow_OpFailedCount" xml:space="preserve">
+    <value>العمليات الفاشلة</value>
+  </data>
+  <data name="Flow_OpSwitchSimilar" xml:space="preserve">
+    <value>التبديل إلى نافذة مشابهة</value>
+  </data>
+  <data name="Flow_OpCloseSimilar" xml:space="preserve">
+    <value>إغلاق النوافذ المشابهة</value>
+  </data>
+  <data name="Flow_OpMinimizeSimilar" xml:space="preserve">
+    <value>تصغير النوافذ المشابهة</value>
+  </data>
+  <data name="Flow_OpRestoreSimilar" xml:space="preserve">
+    <value>استعادة النوافذ المشابهة</value>
+  </data>
+  <data name="Flow_OpNext" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Flow_OpPrevious" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Flow_OpIdentity" xml:space="preserve">
+    <value>تعذر تحديد هوية تطبيق النافذة بصورة موثوقة.</value>
+  </data>
+  <data name="Flow_EdgeAutoHide" xml:space="preserve">
+    <value>إخفاء تلقائي عند الحافة</value>
+  </data>
+  <data name="Flow_EdgeAction" xml:space="preserve">
+    <value>عملية الحافة</value>
+  </data>
+  <data name="Flow_EdgeSide" xml:space="preserve">
+    <value>الحافة</value>
+  </data>
+  <data name="Flow_EdgeReveal" xml:space="preserve">
+    <value>عرض الشريط (DIP، 2–16)</value>
+  </data>
+  <data name="Flow_EdgeDelay" xml:space="preserve">
+    <value>تأخير الإخفاء (مللي ثانية، 100–5000)</value>
+  </data>
+  <data name="Flow_EdgeEnabled" xml:space="preserve">
+    <value>هل الإخفاء عند الحافة مفعّل</value>
+  </data>
+  <data name="Flow_EdgeToggle" xml:space="preserve">
+    <value>تبديل</value>
+  </data>
+  <data name="Flow_EdgeDisable" xml:space="preserve">
+    <value>تعطيل واستعادة</value>
+  </data>
+  <data name="Flow_EdgeAuto" xml:space="preserve">
+    <value>تلقائي</value>
+  </data>
+  <data name="Flow_EdgeLeft" xml:space="preserve">
+    <value>اليسار</value>
+  </data>
+  <data name="Flow_EdgeTop" xml:space="preserve">
+    <value>الأعلى</value>
+  </data>
+  <data name="Flow_EdgeRight" xml:space="preserve">
+    <value>اليمين</value>
+  </data>
+  <data name="Flow_EdgeBottom" xml:space="preserve">
+    <value>الأسفل</value>
+  </data>
+  <data name="Flow_EdgeUnsupported" xml:space="preserve">
+    <value>النافذة لا تدعم الإخفاء عند الحافة.</value>
+  </data>
+  <data name="Flow_EdgeBusy" xml:space="preserve">
+    <value>وحدة تحكم أخرى تدير النافذة بالفعل.</value>
+  </data>
+  <data name="Flow_EdgePending" xml:space="preserve">
+    <value>لم تكتمل استعادة النافذة أو تغيير حالتها.</value>
+  </data>
+  <data name="Flow_EdgeRegionRecovery" xml:space="preserve">
+    <value>أصبحت النافذة مرئية مجددًا، لكن نسخة منطقة النافذة المخصصة الأصلية مفقودة أو تالفة.</value>
+  </data>
+  <data name="Action_OpenFile" xml:space="preserve">
+    <value>فتح ملف</value>
+  </data>
+  <data name="Action_OpenFolder" xml:space="preserve">
+    <value>فتح مجلد</value>
+  </data>
+  <data name="Flow_OutputText" xml:space="preserve">
+    <value>إرسال نص إلى نافذة</value>
+  </data>
+  <data name="Flow_OutputMethod" xml:space="preserve">
+    <value>الطريقة</value>
+  </data>
+  <data name="Flow_OutputPaste" xml:space="preserve">
+    <value>لصق (Ctrl+V)</value>
+  </data>
+  <data name="Flow_OutputInput" xml:space="preserve">
+    <value>كتابة الأحرف</value>
+  </data>
+  <data name="Flow_OutputBefore" xml:space="preserve">
+    <value>تأخير قبل اللصق (ms)</value>
+  </data>
+  <data name="Flow_OutputAfter" xml:space="preserve">
+    <value>تأخير بعد اللصق (ms)</value>
+  </data>
+  <data name="Flow_OutputBetween" xml:space="preserve">
+    <value>تأخير بين الأحرف (ms)</value>
+  </data>
+  <data name="Flow_OutputReturn" xml:space="preserve">
+    <value>إضافة Enter في النهاية</value>
+  </data>
+  <data name="Flow_OutputHistory" xml:space="preserve">
+    <value>إخفاء من محفوظات الحافظة</value>
+  </data>
+  <data name="Flow_OutputTarget" xml:space="preserve">
+    <value>تغيرت النافذة المستهدفة أو أصبحت غير متاحة أو تابعة لـ Clockwork.</value>
+  </data>
+  <data name="Flow_OutputModifiers" xml:space="preserve">
+    <value>حرر مفاتيح Ctrl وShift وAlt وWin قبل الإرسال.</value>
+  </data>
+  <data name="Flow_OutputBusy" xml:space="preserve">
+    <value>قناة الإدخال مشغولة؛ لم يتم الإرسال.</value>
+  </data>
+  <data name="Flow_OutputFailed" xml:space="preserve">
+    <value>لم يكتمل الإدخال أو تغيرت الحافظة.</value>
+  </data>
+  <data name="Flow_SendKeys" xml:space="preserve">
+    <value>إرسال مفاتيح بالتتابع</value>
+  </data>
+  <data name="Flow_SendKeysSequence" xml:space="preserve">
+    <value>تسلسل المفاتيح</value>
+  </data>
+  <data name="Flow_SendKeysHint" xml:space="preserve"><value>أدخل تسلسل المفاتيح. مثلًا، يضغط ‎^f{ENTER}‎ على Ctrl+F ثم Enter.</value></data>
+  <data name="Flow_SendKeysFailed" xml:space="preserve">
+    <value>خطأ في إرسال المفاتيح.</value>
+  </data>
+  <data name="Flow_SendKeysSyntax" xml:space="preserve">
+    <value>تسلسل مفاتيح غير صالح عند الحرف {0}.</value>
+  </data>
+  <data name="Flow_KeyInput" xml:space="preserve">
+    <value>إرسال مجموعة مفاتيح</value>
+  </data>
+  <data name="Flow_KeyInputRepeat" xml:space="preserve">
+    <value>عدد التكرارات</value>
+  </data>
+  <data name="Flow_KeyInputInterval" xml:space="preserve">
+    <value>فاصل التكرار (ms)</value>
+  </data>
+  <data name="Flow_KeyInputHold" xml:space="preserve">
+    <value>مدة الضغط (ms)</value>
+  </data>
+  <data name="Flow_KeyInputExample" xml:space="preserve"><value>سجّل المفاتيح التي تريد ضغطها معًا أو اخترها، مثل Ctrl+F. يمكنك تكرارها أو تحديد مدة الضغط.</value></data>
+  <data name="Flow_KeyInputHint" xml:space="preserve">
+    <value>تركيبة المفاتيح المسجلة ثابتة؛ الأرقام تدعم المتغيرات والتعبيرات. يلغي Esc التسجيل وتتيح القوائم اختيار مفاتيح متعددة. ‎-1 يستخدم مدة الضغط الافتراضية (0 مللي ثانية).</value>
+  </data>
+  <data name="Flow_KeyInputHeld" xml:space="preserve">
+    <value>حرر المفاتيح المراد محاكاتها أولاً.</value>
+  </data>
+  <data name="Flow_KeyInputCleanup" xml:space="preserve">
+    <value>تعذر تحرير جميع المفاتيح التي ضغطتها هذه الخطوة.</value>
+  </data>
+  <data name="Flow_KeyInputKeys" xml:space="preserve">
+    <value>المفاتيح</value>
+  </data>
+  <data name="Flow_KeyControl" xml:space="preserve">
+    <value>فحص مفتاح واحد أو التحكم فيه</value>
+  </data>
+  <data name="Flow_KeyControl_get_key_state" xml:space="preserve">
+    <value>قراءة حالة المفتاح</value>
+  </data>
+  <data name="Flow_KeyControl_key_down" xml:space="preserve">
+    <value>ضغط المفتاح</value>
+  </data>
+  <data name="Flow_KeyControl_key_up" xml:space="preserve">
+    <value>تحرير المفتاح</value>
+  </data>
+  <data name="Flow_KeyControl_key_keydown_v1" xml:space="preserve">
+    <value>ضغط المفتاح الافتراضي V1</value>
+  </data>
+  <data name="Flow_KeyControl_key_keyup_v1" xml:space="preserve">
+    <value>تحرير المفتاح الافتراضي V1</value>
+  </data>
+  <data name="Flow_KeyActualState" xml:space="preserve">
+    <value>قراءة الحالة الفعلية (قد لا تتاح عن بُعد)</value>
+  </data>
+  <data name="Flow_KeyKeepMs" xml:space="preserve">
+    <value>مدة الضغط (ms)</value>
+  </data>
+  <data name="Flow_KeyIsDown" xml:space="preserve">
+    <value>مضغوط</value>
+  </data>
+  <data name="Flow_KeyIsToggled" xml:space="preserve">
+    <value>مقفل</value>
+  </data>
+  <data name="Flow_KeyVirtualUnavailable" xml:space="preserve">
+    <value>لا يدعم هذا المضيف المفتاح الافتراضي V1 بعد؛ لن يُستبدل بمفتاح آخر.</value>
+  </data>
+  <data name="Flow_KeyControlHint" xml:space="preserve">
+    <value>قرن الضغط بالتحرير. تُقرأ الحالة المنطقية افتراضياً؛ قد لا تتاح الحالة الفعلية عن بُعد أو على سطح مكتب آمن. لم يُوصل V1 بعد.</value>
+  </data>
+  <data name="Flow_MouseXy" xml:space="preserve"><value>الإحداثيات</value></data>
+  <data name="Flow_MouseSlow" xml:space="preserve"><value>تحريك تدريجي</value></data>
+  <data name="Flow_MouseAfter" xml:space="preserve"><value>بعد التحريك</value></data>
+  <data name="Flow_MouseReturn" xml:space="preserve"><value>استعادة موضع ما قبل الخطوة عند النجاح</value></data>
+  <data name="Flow_MouseCursor" xml:space="preserve"><value>نوع المؤشر</value></data>
+  <data name="Flow_MouseNoOrigin" xml:space="preserve"><value>لم يُسجّل موضع تشغيل الإجراء</value></data>
+  <data name="Flow_MouseClipped" xml:space="preserve"><value>لم يصل المؤشر إلى الموضع المطلوب</value></data>
+  <data name="Flow_Mouse_restore" xml:space="preserve"><value>استعادة موضع التشغيل</value></data>
+  <data name="Flow_Mouse_move" xml:space="preserve"><value>تحريك بمقدار إزاحة</value></data>
+  <data name="Flow_Mouse_moveTo" xml:space="preserve"><value>انتقال بإحداثيي X وY منفصلين</value></data>
+  <data name="Flow_Mouse_moveToXy" xml:space="preserve"><value>انتقال إلى X,Y أو نسب مئوية</value></data>
+  <data name="Flow_Mouse_getMouseOriginPosition" xml:space="preserve"><value>قراءة موضع التشغيل</value></data>
+  <data name="Flow_Mouse_getMouseCurrentPosition" xml:space="preserve"><value>قراءة الموضع الحالي ونوع المؤشر</value></data>
+  <data name="Flow_MouseHint" xml:space="preserve"><value>حرّر الأزرار ومفاتيح التعديل صراحةً؛ الإكمال أو الإلغاء لا يحررها. اترك 10 مللي ثانية على الأقل بين خطوات لوحة المفاتيح والفأرة. الإحداثيات نسبة لإطار النافذة؛ فارغ/0 يختار النافذة الأمامية وقت التنفيذ. الاستعادة عند النجاح فقط. البحث بالصور والمؤشرات قيد الإضافة.</value></data>
+  <data name="Flow_MouseX" xml:space="preserve"><value>X</value></data>
+  <data name="Flow_MouseY" xml:space="preserve"><value>Y</value></data>
+  <data name="Flow_MouseButton" xml:space="preserve"><value>الزر</value></data>
+  <data name="Flow_MouseButton_left" xml:space="preserve"><value>الزر الأيسر</value></data>
+  <data name="Flow_MouseButton_right" xml:space="preserve"><value>الزر الأيمن</value></data>
+  <data name="Flow_MouseButton_middle" xml:space="preserve"><value>الزر الأوسط</value></data>
+  <data name="Flow_Mouse_click" xml:space="preserve"><value>نقرة</value></data>
+  <data name="Flow_Mouse_dbclick" xml:space="preserve"><value>نقرة مزدوجة</value></data>
+  <data name="Flow_Mouse_down" xml:space="preserve"><value>ضغط</value></data>
+  <data name="Flow_Mouse_up" xml:space="preserve"><value>تحرير</value></data>
+  <data name="Flow_Mouse_scroll" xml:space="preserve"><value>تمرير</value></data>
+  <data name="Flow_MouseButton_x1" xml:space="preserve"><value>X1</value></data>
+  <data name="Flow_MouseButton_x2" xml:space="preserve"><value>X2</value></data>
+  <data name="Flow_MouseWindowXy" xml:space="preserve"><value>إحداثيات نسبية للنافذة</value></data>
+  <data name="Flow_Mouse_ctrlDown" xml:space="preserve"><value>ضغط Ctrl</value></data>
+  <data name="Flow_Mouse_ctrlUp" xml:space="preserve"><value>تحرير Ctrl</value></data>
+  <data name="Flow_Mouse_shiftDown" xml:space="preserve"><value>ضغط Shift</value></data>
+  <data name="Flow_Mouse_shiftUp" xml:space="preserve"><value>تحرير Shift</value></data>
+  <data name="Flow_Mouse_toWinTL" xml:space="preserve"><value>انتقال إلى أعلى يسار النافذة مع إزاحة</value></data>
+  <data name="Flow_Mouse_toWinTR" xml:space="preserve"><value>انتقال إلى أعلى يمين النافذة مع إزاحة</value></data>
+  <data name="Flow_Mouse_toWinBL" xml:space="preserve"><value>انتقال إلى أسفل يسار النافذة مع إزاحة</value></data>
+  <data name="Flow_Mouse_toWinBR" xml:space="preserve"><value>انتقال إلى أسفل يمين النافذة مع إزاحة</value></data>
+  <data name="Flow_Mouse_toWinCenter" xml:space="preserve"><value>انتقال إلى مركز النافذة مع إزاحة</value></data>
+  <data name="Flow_Mouse_moveToWinXy" xml:space="preserve"><value>انتقال بإحداثيات النافذة أو نسب مئوية</value></data>
+  <data name="Flow_StepGroup" xml:space="preserve"><value>مجموعة خطوات</value></data>
+  <data name="Flow_GroupIgnore" xml:space="preserve"><value>تجاهل الأخطاء الداخلية</value></data>
+  <data name="Flow_GroupSkipDebug" xml:space="preserve"><value>إخفاء محتوى المجموعة عند التصحيح</value></data>
+  <data name="Flow_GroupError" xml:space="preserve"><value>رسالة الخطأ</value></data>
+  <data name="Flow_GroupHint" xml:space="preserve"><value>انتظر جميع الفروع المتوازية أو تابع بعد أول فرع. الإلغاء تعاوني؛ يظل المثيل قابلاً للإيقاف حتى انتهاء العمل الخلفي. تجنب تعارض الكتابة إلى المتغيرات. تُخفى سجلات التصحيح المتوازية.</value></data>
+  <data name="Flow_GroupParallel" xml:space="preserve"><value>تشغيل الخطوات الفرعية المباشرة بالتوازي</value></data>
+  <data name="Flow_GroupLoopControl" xml:space="preserve"><value>لا يمكن لفرع متوازٍ الانتقال إلى حلقة الخيط الأب. ضع الحلقة داخل الفرع.</value></data>
+  <data name="Flow_GroupWaitAny" xml:space="preserve"><value>WaitAny: المتابعة بعد أول فرع</value></data>
+  <data name="Flow_GroupCancelRemaining" xml:space="preserve"><value>إلغاء الفروع المتبقية بعد WaitAny</value></data>
+  <data name="Flow_EachMode" xml:space="preserve"><value>وضع الخيوط</value></data>
+  <data name="Flow_EachSerial" xml:space="preserve"><value>خيط واحد (تسلسلي)</value></data>
+  <data name="Flow_EachParallel" xml:space="preserve"><value>خيوط متعددة (متزامنة)</value></data>
+  <data name="Flow_EachThreadDelay" xml:space="preserve"><value>فاصل بدء الخيوط (مللي ثانية)</value></data>
+  <data name="Flow_EachConcurrency" xml:space="preserve"><value>الخيوط المتزامنة</value></data>
+  <data name="Flow_EachTimeout" xml:space="preserve"><value>المهلة بعد بدء جميع الخيوط (مللي ثانية، -1 بلا حد)</value></data>
+  <data name="Flow_EachLocalContext" xml:space="preserve"><value>إنشاء سياق محلي لكل خيط</value></data>
+  <data name="Flow_EachProgressTitle" xml:space="preserve"><value>عنوان التقدم</value></data>
+  <data name="Flow_EachHint" xml:space="preserve"><value>تبقى تغييرات القيم البسيطة في نسخة الخيط؛ تظل الحاويات مشتركة. يمكن إيقاف الفروع المتبقية بعد WaitAny أو انتهاء المهلة.</value></data>
+  <data name="Flow_EachTimedOut" xml:space="preserve"><value>تجاوز انتظار الحلقة المتوازية {0} مللي ثانية.</value></data>
+  <data name="Flow_RequiredInput" xml:space="preserve"><value>يجب إدخال قيمة للمعامل: {0}</value></data>
+  <data name="Trace_Title" xml:space="preserve"><value>سجل التنفيذ</value></data>
+  <data name="Trace_ShowHidden" xml:space="preserve"><value>إظهار الخطوات المستبعدة من التصحيح</value></data>
+  <data name="Trace_Event" xml:space="preserve"><value>الحدث</value></data>
+  <data name="Trace_State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Trace_Duration" xml:space="preserve"><value>المدة (مللي ثانية)</value></data>
+  <data name="Trace_Detail" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="Trace_Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="Trace_Start" xml:space="preserve"><value>بدأ</value></data>
+  <data name="Trace_LinearEnd" xml:space="preserve"><value>عودة المسار الرئيسي</value></data>
+  <data name="Trace_End" xml:space="preserve"><value>انتهى</value></data>
+  <data name="Trace_Skipped" xml:space="preserve"><value>تم التخطي</value></data>
+  <data name="Trace_Input" xml:space="preserve"><value>إدخال</value></data>
+  <data name="Trace_Output" xml:space="preserve"><value>إخراج</value></data>
+  <data name="Trace_Running" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="Trace_Completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Trace_Handled" xml:space="preserve"><value>فشل تمت معالجته</value></data>
+  <data name="Trace_Cancelled" xml:space="preserve"><value>ملغى</value></data>
+  <data name="Trace_Stopped" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Trace_Failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Trace_Run" xml:space="preserve"><value>تجربة مع تسجيل المعلمات</value></data>
+  <data name="Trace_Last" xml:space="preserve"><value>عرض السجل الأخير</value></data>
+  <data name="Trace_Privacy" xml:space="preserve"><value>تسجل التجارب العادية بيانات وصفية مثل النوع والطول. ينفذ تسجيل المعلمات الإجراء ويحفظ محتويات المعلمات، التي قد تكون حساسة، في الذاكرة. لا تُحفظ السجلات أو تُصدّر تلقائيًا.</value></data>
+  <data name="Trace_Count" xml:space="preserve"><value>السجلات: {0}؛ المحذوفة بسبب الحد: {1}؛ أخطاء التسجيل: {2}.</value></data>
+  <data name="Debug_Title" xml:space="preserve"><value>التصحيح</value></data>
+  <data name="Debug_Start" xml:space="preserve"><value>بدء التصحيح</value></data>
+  <data name="Debug_Continue" xml:space="preserve"><value>تصغير ومتابعة</value></data>
+  <data name="Debug_Over" xml:space="preserve"><value>تجاوز F10</value></data>
+  <data name="Debug_Into" xml:space="preserve"><value>دخول F11</value></data>
+  <data name="Debug_Out" xml:space="preserve"><value>خروج Shift+F11</value></data>
+  <data name="Debug_Pause" xml:space="preserve"><value>طلب إيقاف مؤقت</value></data>
+  <data name="Debug_Stop" xml:space="preserve"><value>إيقاف التصحيح</value></data>
+  <data name="Debug_Breakpoint" xml:space="preserve"><value>تبديل نقطة توقف لجلسة التحرير الحالية</value></data>
+  <data name="Debug_Paused" xml:space="preserve"><value>متوقف قبل الخطوة الحالية</value></data>
+  <data name="Debug_Stopping" xml:space="preserve"><value>جارٍ الإيقاف وانتظار التنظيف</value></data>
+  <data name="Debug_Ready" xml:space="preserve"><value>ابدأ التصحيح من محرر الإجراءات المركبة في المكتبة</value></data>
+  <data name="Debug_Degraded" xml:space="preserve"><value>تعمل المناطق المتوازية أو المستبعدة دون توقف أو تنفيذ خطوة بخطوة. لا تعني ملخصات المتغيرات أن جميع الفروع متوقفة.</value></data>
+  <data name="Debug_Hint" xml:space="preserve"><value>ينفذ التصحيح إجراءات فعلية ويحفظ ملخصات المعلمات والمتغيرات في الذاكرة. يؤدي البدء أو المتابعة إلى تصغير المحرر لتحرير المقدمة. تتوقف أول خطوة تسلسلية مؤهلة قبل تنفيذها. تخص نقاط التوقف نافذة المحرر هذه فقط ولا تُحفظ في الإجراء.</value></data>
+  <data name="Debug_Help" xml:space="preserve"><value>مساعدة التصحيح</value></data>
+  <data name="Flow_DebugAction" xml:space="preserve"><value>تشغيل التصحيح (تسجيل المعلمات)</value></data>
+  <data name="ActionMenu_Definition" xml:space="preserve"><value>تعريف قائمة السياق</value></data>
+  <data name="ActionMenu_Show" xml:space="preserve"><value>عرض قائمة سياق الإجراء</value></data>
+  <data name="ActionMenu_OnlyCustom" xml:space="preserve"><value>العناصر المخصصة فقط</value></data>
+  <data name="ActionMenu_InvalidLine" xml:space="preserve"><value>تنسيق قائمة السياق غير صالح في السطر {0}.</value></data>
+  <data name="ActionMenu_Empty" xml:space="preserve"><value>لا يحتوي هذا الإجراء على عناصر قائمة مخصصة قابلة للتنفيذ.</value></data>
+  <data name="Script_Error" xml:space="preserve"><value>السطر {0}، العمود {1} في البرنامج النصي: {2}: {3}</value></data>
+  <data name="Script_Required" xml:space="preserve"><value>لا يمكن أن يكون {0} فارغًا.</value></data>
+  <data name="Script_ParameterType" xml:space="preserve"><value>قيمة أو نوع غير صالح لـ {0}.</value></data>
+  <data name="Script_InvalidEntry" xml:space="preserve"><value>نقطة دخول غير صالحة: Main غير عام واحد، حتى 64 معاملاً؛ أسماء __cw_ محجوزة.</value></data>
+  <data name="Script_UnsupportedSyntax" xml:space="preserve"><value>صيغة البرنامج النصي هذه غير مدعومة.</value></data>
+  <data name="Script_InvalidParameter" xml:space="preserve"><value>تعريف البرنامج النصي أو إعدادات المعاملات غير صالحة.</value></data>
+  <data name="Script_UnsupportedOutput" xml:space="preserve"><value>القيمة المعادة ليست نوع بيانات مدعومًا.</value></data>
+  <data name="Script_LimitExceeded" xml:space="preserve"><value>تم تجاوز حد تنفيذ البرنامج النصي أو البيانات.</value></data>
+  <data name="Script_CleanupDenied" xml:space="preserve"><value>هذه العملية غير مسموحة أثناء التنظيف بعد الإيقاف.</value></data>
+  <data name="Script_Title" xml:space="preserve"><value>إجراء نصي</value></data>
+  <data name="Script_Edit" xml:space="preserve"><value>تحرير البرنامج النصي</value></data>
+  <data name="Script_New" xml:space="preserve"><value>برنامج نصي جديد</value></data>
+  <data name="Script_Parameters" xml:space="preserve"><value>معاملات الإجراء</value></data>
+  <data name="Script_InputHint" xml:space="preserve"><value>استخدم النقطة العشرية للأرقام وJSON للمصفوفات والكائنات وتواريخ ISO وتنسيق TimeSpan القياسي للمدد.</value></data>
+  <data name="Script_Timeout" xml:space="preserve"><value>المهلة (بالثواني، 0 بلا حد)</value></data>
+  <data name="Script_Prompt" xml:space="preserve"><value>طلب المعاملات</value></data>
+  <data name="Script_Check" xml:space="preserve"><value>فحص</value></data>
+  <data name="Script_Code" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Script_Logs" xml:space="preserve"><value>السجلات</value></data>
+  <data name="Script_Checked" xml:space="preserve"><value>نجح الفحص. لم يُنفّذ البرنامج النصي.</value></data>
+  <data name="Script_DefaultHint" xml:space="preserve"><value>نجح الفحص. لكل المعاملات قيم افتراضية؛ لن يُفتح نموذج تلقائي. فعّل طلب المعاملات أو استخدم Ask.</value></data>
+  <data name="Script_Running" xml:space="preserve"><value>جارٍ التنفيذ…</value></data>
+  <data name="Script_Stop" xml:space="preserve"><value>إيقاف التنفيذ</value></data>
+  <data name="Script_NoReturn" xml:space="preserve"><value>لا توجد قيمة معادة</value></data>
+  <data name="Script_Unsaved" xml:space="preserve"><value>توجد تغييرات غير محفوظة. هل تريد الحفظ قبل الإغلاق أم تجاهلها؟</value></data>
+  <data name="Script_SaveClose" xml:space="preserve"><value>حفظ وإغلاق</value></data>
+  <data name="Script_Discard" xml:space="preserve"><value>تجاهل التغييرات</value></data>
+  <data name="Script_ImageDisposed" xml:space="preserve"><value>تم تحرير مرجع الصورة.</value></data>
+  <data name="Script_ImageInvalid" xml:space="preserve"><value>مرجع الصورة لا ينتمي إلى هذا التشغيل.</value></data>
+  <data name="Script_ImageEncodeFailed" xml:space="preserve"><value>فشل ترميز الصورة.</value></data>
+  <data name="Script_ContextImageFailed" xml:space="preserve"><value>تعذر نسخ صورة السياق؛ لم يتم توفير مرجع للصورة.</value></data>
+  <data name="Script_SelectionSnapshotSkipped" xml:space="preserve"><value>لقطة الحافظة الأصلية غير متاحة؛ لن تتم استعادتها بعد القراءة.</value></data>
+  <data name="Script_SelectionRestoreFailed" xml:space="preserve"><value>تعذرت استعادة محتويات الحافظة السابقة لقراءة التحديد.</value></data>
+  <data name="Script_SelectionOwnerUnknown" xml:space="preserve"><value>تعذر تأكيد ملكية النسخة؛ لم تُستخدم محتويات الحافظة أو تُستعد.</value></data>
+  <data name="Flow_SelectionWithoutClipboard" xml:space="preserve"><value>محاولة القراءة دون الحافظة</value></data>
+  <data name="Flow_SelectionUiaFailed" xml:space="preserve"><value>تعذرت قراءة النص المحدد عبر واجهة إمكانية الوصول.</value></data>
+  <data name="Flow_SelectionTooLarge" xml:space="preserve"><value>يتجاوز النص المحدد أو عدد النطاقات حد القراءة المحلي.</value></data>
+  <data name="Flow_SelectedFiles" xml:space="preserve">
+    <value>قراءة الملفات المحددة أو تغييرها</value>
+  </data>
+  <data name="Flow_FileSort" xml:space="preserve">
+    <value>ترتيب قائمة الملفات</value>
+  </data>
+  <data name="Flow_FileRules" xml:space="preserve">
+    <value>مسارات أو أسماء (سطر لكل قاعدة؛ regex: / pinyin:)</value>
+  </data>
+  <data name="Flow_FilePaths" xml:space="preserve">
+    <value>قائمة المسارات</value>
+  </data>
+  <data name="Flow_FirstFile" xml:space="preserve">
+    <value>المسار الأول</value>
+  </data>
+  <data name="Flow_FileNames" xml:space="preserve">
+    <value>أسماء الملفات والمجلدات</value>
+  </data>
+  <data name="Flow_FirstFileName" xml:space="preserve">
+    <value>اسم الملف أو المجلد الأول</value>
+  </data>
+  <data name="Flow_FileCount" xml:space="preserve">
+    <value>عدد الملفات</value>
+  </data>
+  <data name="Flow_FileSelectionFailed" xml:space="preserve">
+    <value>تعذرت قراءة تحديد الملفات أو تغييره.</value>
+  </data>
+  <data name="Flow_Files_getSelection" xml:space="preserve">
+    <value>قراءة الملفات المحددة</value>
+  </data>
+  <data name="Flow_Files_setSelection" xml:space="preserve">
+    <value>تعيين الملفات المحددة</value>
+  </data>
+  <data name="Flow_FileSort_Default" xml:space="preserve">
+    <value>افتراضي (ترتيب طبيعي للأسماء)</value>
+  </data>
+  <data name="Flow_FileSort_Origin" xml:space="preserve">
+    <value>ترتيب النظام الأصلي</value>
+  </data>
+  <data name="Flow_FileSort_FileName" xml:space="preserve">
+    <value>الاسم (أبجدي)</value>
+  </data>
+  <data name="Flow_FileSort_FileNameNature" xml:space="preserve">
+    <value>الاسم (طبيعي)</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeAsc" xml:space="preserve">
+    <value>الحجم (الأصغر أولاً)</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeDesc" xml:space="preserve">
+    <value>الحجم (الأكبر أولاً)</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeDesc" xml:space="preserve">
+    <value>الإنشاء (الأحدث أولاً)</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeAsc" xml:space="preserve">
+    <value>الإنشاء (الأقدم أولاً)</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeDesc" xml:space="preserve">
+    <value>الوصول (الأحدث أولاً)</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeAsc" xml:space="preserve">
+    <value>الوصول (الأقدم أولاً)</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeDesc" xml:space="preserve">
+    <value>الكتابة (الأحدث أولاً)</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeAsc" xml:space="preserve">
+    <value>الكتابة (الأقدم أولاً)</value>
+  </data>
+  <data name="Flow_ExplorerPaths" xml:space="preserve">
+    <value>مسارات المستكشف / الانتقال</value>
+  </data>
+  <data name="Flow_ExplorerTarget" xml:space="preserve">
+    <value>مسار المجلد الهدف</value>
+  </data>
+  <data name="Flow_ExplorerCurrent" xml:space="preserve">
+    <value>مسار النافذة الحالية</value>
+  </data>
+  <data name="Flow_ExplorerAll" xml:space="preserve">
+    <value>كل المسارات المفتوحة</value>
+  </data>
+  <data name="Flow_ExplorerLast" xml:space="preserve">
+    <value>آخر مسار تمت زيارته</value>
+  </data>
+  <data name="Flow_ExplorerFailed" xml:space="preserve">
+    <value>تعذرت قراءة مجلدات المستكشف أو تغييرها.</value>
+  </data>
+  <data name="Flow_Explorer_getPath" xml:space="preserve">
+    <value>قراءة المسارات</value>
+  </data>
+  <data name="Flow_Explorer_setPath" xml:space="preserve">
+    <value>تعيين المسار</value>
+  </data>
+  <data name="Flow_ExplorerNotFound" xml:space="preserve">
+    <value>لم يتم العثور على نافذة مستكشف قابلة للاستخدام.</value>
+  </data>
+  <data name="Flow_ExplorerDirectoryMissing" xml:space="preserve">
+    <value>المجلد المحدد غير موجود.</value>
+  </data>
+  <data name="Flow_MsgBox" xml:space="preserve"><value>رسالة أو تأكيد</value></data>
+  <data name="Flow_MsgTitle" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Flow_MsgIcon" xml:space="preserve"><value>الأيقونة</value></data>
+  <data name="Flow_MsgDefault" xml:space="preserve"><value>قيمة الزر الافتراضي</value></data>
+  <data name="Flow_MsgRestore" xml:space="preserve"><value>استعادة النافذة النشطة</value></data>
+  <data name="Flow_MsgResult" xml:space="preserve"><value>الزر المحدد</value></data>
+  <data name="Flow_MsgConfirmed" xml:space="preserve"><value>تم التأكيد</value></data>
+  <data name="Flow_MsgStandard" xml:space="preserve"><value>قياسي</value></data>
+  <data name="Flow_MsgCustom" xml:space="preserve"><value>مخصص</value></data>
+  <data name="Flow_MsgIcon_None" xml:space="preserve"><value>بلا</value></data>
+  <data name="Flow_MsgIcon_Information" xml:space="preserve"><value>معلومات</value></data>
+  <data name="Flow_MsgIcon_Question" xml:space="preserve"><value>سؤال</value></data>
+  <data name="Flow_MsgIcon_Warning" xml:space="preserve"><value>تحذير</value></data>
+  <data name="Flow_MsgIcon_Error" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Flow_MsgButtons_OK" xml:space="preserve"><value>موافق</value></data>
+  <data name="Flow_MsgButtons_OKCancel" xml:space="preserve"><value>موافق / إلغاء</value></data>
+  <data name="Flow_MsgButtons_YesNo" xml:space="preserve"><value>نعم / لا</value></data>
+  <data name="Flow_UserInput" xml:space="preserve"><value>إدخال المستخدم</value></data>
+  <data name="Flow_InputTools" xml:space="preserve"><value>أدوات اختيار النص</value></data>
+  <data name="Flow_InputExtra" xml:space="preserve"><value>إعدادات إضافية</value></data>
+  <data name="Flow_InputPattern" xml:space="preserve"><value>نمط التحقق</value></data>
+  <data name="Flow_InputRequired" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="Flow_InputDeactivate" xml:space="preserve"><value>إغلاق عند فقدان التركيز</value></data>
+  <data name="Flow_InputReturn" xml:space="preserve"><value>Enter للإرسال وShift+Enter لسطر جديد</value></data>
+  <data name="Flow_InputIme" xml:space="preserve"><value>حالة محرر الإدخال</value></data>
+  <data name="Flow_InputTopMost" xml:space="preserve"><value>دائمًا في المقدمة</value></data>
+  <data name="Flow_InputEmpty" xml:space="preserve"><value>فارغ</value></data>
+  <data name="Flow_InputRequiredError" xml:space="preserve"><value>أدخل قيمة.</value></data>
+  <data name="Flow_InputNumberError" xml:space="preserve"><value>أدخل عددًا محدودًا صالحًا.</value></data>
+  <data name="Flow_InputDateError" xml:space="preserve"><value>أدخل تاريخًا ووقتًا صالحين.</value></data>
+  <data name="Flow_InputPatternError" xml:space="preserve"><value>الإدخال لا يطابق النمط أو انتهت مهلة التحقق.</value></data>
+  <data name="Flow_Input_text" xml:space="preserve"><value>نص بسطر واحد</value></data>
+  <data name="Flow_Input_multiline" xml:space="preserve"><value>نص متعدد الأسطر</value></data>
+  <data name="Flow_Input_number" xml:space="preserve"><value>عدد</value></data>
+  <data name="Flow_Input_date_time" xml:space="preserve"><value>التاريخ والوقت</value></data>
+  <data name="Flow_Input_NO_CONTROL" xml:space="preserve"><value>دون تحكم</value></data>
+  <data name="Flow_Input_ON" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Flow_Input_OFF" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Flow_InputSeed" xml:space="preserve"><value>أدخل قيمة</value></data>
+  <data name="Flow_Tool_EditInCodeWindow" xml:space="preserve"><value>تحرير في محرر</value></data>
+  <data name="Flow_Tool_SelectSingleFile" xml:space="preserve"><value>اختيار ملف واحد</value></data>
+  <data name="Flow_Tool_SelectMultiFile" xml:space="preserve"><value>اختيار ملفات متعددة</value></data>
+  <data name="Flow_Tool_SelectSingleFolder" xml:space="preserve"><value>اختيار مجلد</value></data>
+  <data name="Flow_Tool_SelectSavePath" xml:space="preserve"><value>اختيار مسار الحفظ</value></data>
+  <data name="Flow_Tool_ExtraSelectMenu" xml:space="preserve"><value>المزيد من أدوات الاختيار</value></data>
+  <data name="Flow_ToolUnavailable" xml:space="preserve"><value>أداة النص غير متاحة بعد: {0}</value></data>
+  <data name="Flow_ToolContentChanged" xml:space="preserve"><value>تغير الإدخال؛ لم تُطبق نتيجة الأداة القديمة.</value></data>
+  <data name="Flow_Notify" xml:space="preserve"><value>إشعار</value></data>
+  <data name="Flow_NotifyMaxLines" xml:space="preserve"><value>الحد الأقصى للأسطر (0: بلا حد)</value></data>
+  <data name="Flow_NotifyDuration" xml:space="preserve"><value>المدة بالثواني</value></data>
+  <data name="Flow_NotifyTime" xml:space="preserve"><value>إظهار وقت الإرسال</value></data>
+  <data name="Flow_NotifyDuplicate" xml:space="preserve"><value>التحكم في التكرار</value></data>
+  <data name="Flow_NotifyClick" xml:space="preserve"><value>إجراء النقر</value></data>
+  <data name="Flow_NotifyWindows" xml:space="preserve"><value>إشعار Windows</value></data>
+  <data name="Flow_NotifyDefault" xml:space="preserve"><value>الموضع الافتراضي (الإعدادات العامة)</value></data>
+  <data name="Flow_NotifyClose" xml:space="preserve"><value>إغلاق الإشعار</value></data>
+  <data name="Flow_NotifyFull" xml:space="preserve"><value>موضع الإشعارات ممتلئ. أغلق إشعارًا أولًا.</value></data>
+  <data name="Flow_NotifyDefaultDuration" xml:space="preserve"><value>المدة الافتراضية بالثواني (0: تلقائي)</value></data>
+  <data name="Flow_NotifyDefaultsTip" xml:space="preserve"><value>الموضع والمدة الافتراضيان لإشعارات الإجراءات. 0 حسب طول النص، و1–30 مدة ثابتة بالثواني.</value></data>
+  <data name="Flow_SelectItems" xml:space="preserve"><value>الخيارات</value></data>
+  <data name="Flow_SelectSize" xml:space="preserve"><value>الحد الأقصى للحجم / الموضع</value></data>
+  <data name="Flow_SelectKeep" xml:space="preserve"><value>الاحتفاظ بآخر موضع</value></data>
+  <data name="Flow_SelectNoKeyboard" xml:space="preserve"><value>عدم أخذ التركيز</value></data>
+  <data name="Flow_SelectFilter" xml:space="preserve"><value>تمكين التصفية</value></data>
+  <data name="Flow_SelectQuery" xml:space="preserve"><value>نص التصفية</value></data>
+  <data name="Flow_SelectEmpty" xml:space="preserve"><value>السماح بتأكيد اختيار فارغ</value></data>
+  <data name="Flow_SelectQuick" xml:space="preserve"><value>تأكيد سريع</value></data>
+  <data name="Flow_SelectStop" xml:space="preserve"><value>الإيقاف عند الإلغاء</value></data>
+  <data name="Flow_SelectWindowKey" xml:space="preserve"><value>معرّف النافذة</value></data>
+  <data name="Flow_SelectIndices" xml:space="preserve"><value>الفهارس المحددة</value></data>
+  <data name="Flow_SelectValues" xml:space="preserve"><value>القيم المحددة</value></data>
+  <data name="Flow_SelectFull" xml:space="preserve"><value>العناصر المحددة كاملة</value></data>
+  <data name="Flow_SelectSingle" xml:space="preserve"><value>اختيار واحد</value></data>
+  <data name="Flow_SelectMulti" xml:space="preserve"><value>اختيار متعدد</value></data>
+  <data name="Flow_SelectManual" xml:space="preserve"><value>موضع مخصص</value></data>
+  <data name="Flow_SelectSeed" xml:space="preserve"><value>يرجى الاختيار</value></data>
+  <data name="Flow_SelectKeep_0" xml:space="preserve"><value>عدم الاحتفاظ</value></data>
+  <data name="Flow_SelectKeep_3" xml:space="preserve"><value>هذا التشغيل: الموضع</value></data>
+  <data name="Flow_SelectKeep_1" xml:space="preserve"><value>هذا التشغيل: الموضع والعرض</value></data>
+  <data name="Flow_SelectKeep_5" xml:space="preserve"><value>هذا التشغيل: الموضع والحجم</value></data>
+  <data name="Flow_SelectKeep_7" xml:space="preserve"><value>هذا التشغيل: الحجم</value></data>
+  <data name="Flow_SelectKeep_4" xml:space="preserve"><value>بين التشغيلات: الموضع</value></data>
+  <data name="Flow_SelectKeep_2" xml:space="preserve"><value>بين التشغيلات: الموضع والعرض</value></data>
+  <data name="Flow_SelectKeep_6" xml:space="preserve"><value>بين التشغيلات: الموضع والحجم</value></data>
+  <data name="Flow_SelectKeep_8" xml:space="preserve"><value>بين التشغيلات: الحجم</value></data>
+  <data name="Flow_SelectFilterOff" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Flow_SelectFilterOn" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Flow_SelectFilterAuto" xml:space="preserve"><value>تلقائي (أكثر من 10 عناصر)</value></data>
+  <data name="Flow_BrowserUrlFailed" xml:space="preserve"><value>تعذرت قراءة عنوان المتصفح الحالي. تأكد من أن المتصفح المستهدف في المقدمة ويدعم نسخ شريط العنوان.</value></data>
+  <data name="Flow_SiteMapPath" xml:space="preserve"><value>المسار المحلي</value></data>
+  <data name="Warn_SiteMapRule" xml:space="preserve"><value>قاعدة المسار للموقع «{0}» رقم {1} غير صالحة أو انتهت مهلتها.</value></data>
+  <data name="Warn_SiteMapPath" xml:space="preserve"><value>المسار الناتج غير صالح أو خارج مجلد المصدر الجذر.</value></data>
+  <data name="Flow_Audio" xml:space="preserve"><value>أجهزة الصوت</value></data>
+  <data name="Flow_AudioId" xml:space="preserve"><value>معرّف الجهاز</value></data>
+  <data name="Flow_AudioVolume" xml:space="preserve"><value>مستوى الصوت (0–1)</value></data>
+  <data name="Flow_AudioAll" xml:space="preserve"><value>تضمين الأجهزة غير الجاهزة</value></data>
+  <data name="Flow_AudioName" xml:space="preserve"><value>اسم الجهاز</value></data>
+  <data name="Flow_AudioList" xml:space="preserve"><value>قائمة معلومات الأجهزة</value></data>
+  <data name="Flow_AudioState" xml:space="preserve"><value>حالة الجهاز</value></data>
+  <data name="Flow_AudioPlaying" xml:space="preserve"><value>قيد التشغيل</value></data>
+  <data name="Flow_AudioPeak" xml:space="preserve"><value>مستوى الذروة الحالي (0–1)</value></data>
+  <data name="Flow_AudioObject" xml:space="preserve"><value>كائن الجهاز الأصلي</value></data>
+  <data name="Flow_AudioObjects" xml:space="preserve"><value>قائمة كائنات الأجهزة الأصلية</value></data>
+  <data name="Flow_AudioToggle" xml:space="preserve"><value>تبديل كتم الصوت</value></data>
+  <data name="Flow_AudioFailed" xml:space="preserve"><value>تعذر إكمال عملية جهاز الصوت.</value></data>
+  <data name="Flow_AudioDefaultUnavailable" xml:space="preserve"><value>واجهة Windows لتعيين جهاز الصوت الافتراضي غير متاحة.</value></data>
+  <data name="Flow_AudioNoDevice" xml:space="preserve"><value>لا يتوفر جهاز صوت افتراضي.</value></data>
+  <data name="Flow_Audio_GetOutputDeviceList" xml:space="preserve"><value>جلب أجهزة الإخراج</value></data>
+  <data name="Flow_Audio_GetOutputDefaultDevice" xml:space="preserve"><value>جلب جهاز الإخراج الافتراضي</value></data>
+  <data name="Flow_Audio_GetInputDeviceList" xml:space="preserve"><value>جلب أجهزة الإدخال</value></data>
+  <data name="Flow_Audio_GetInputDefaultDevice" xml:space="preserve"><value>جلب جهاز الإدخال الافتراضي</value></data>
+  <data name="Flow_Audio_GetDeviceById" xml:space="preserve"><value>جلب الجهاز حسب المعرّف</value></data>
+  <data name="Flow_Audio_SetDefaultDeviceById" xml:space="preserve"><value>تعيين الجهاز الافتراضي</value></data>
+  <data name="Flow_Audio_SetDeviceMute" xml:space="preserve"><value>ضبط كتم الجهاز</value></data>
+  <data name="Flow_Audio_SetDeviceVolume" xml:space="preserve"><value>ضبط مستوى صوت الجهاز</value></data>
+  <data name="Flow_Sound" xml:space="preserve"><value>تشغيل صوت</value></data>
+  <data name="Flow_SoundLocal" xml:space="preserve"><value>صوت التنبيه</value></data>
+  <data name="Flow_SoundUri" xml:space="preserve"><value>مسار الملف</value></data>
+  <data name="Flow_SoundGain" xml:space="preserve"><value>معامل مستوى الصوت (0–4)</value></data>
+  <data name="Flow_SoundWait" xml:space="preserve"><value>انتظار اكتمال التشغيل</value></data>
+  <data name="Flow_SoundFailed" xml:space="preserve"><value>فشل تشغيل الصوت.</value></data>
+  <data name="Flow_SoundOffline" xml:space="preserve"><value>صوت الشبكة غير متاح في وضع عدم الاتصال.</value></data>
+  <data name="Flow_SoundSpeech" xml:space="preserve"><value>صوت النظام غير متاح.</value></data>
+  <data name="Flow_Sound_LOCAL" xml:space="preserve"><value>تنبيه مدمج</value></data>
+  <data name="Flow_Sound_EXTERN" xml:space="preserve"><value>ملف صوتي محلي</value></data>
+  <data name="Flow_Sound_TTS" xml:space="preserve"><value>قراءة النص بصوت عال</value></data>
+  <data name="Flow_Sound_info" xml:space="preserve"><value>معلومات</value></data>
+  <data name="Flow_Sound_snip" xml:space="preserve"><value>لقطة شاشة</value></data>
+  <data name="Flow_Sound_succeed" xml:space="preserve"><value>نجاح</value></data>
+  <data name="Flow_Sound_warning" xml:space="preserve"><value>تحذير</value></data>
+  <data name="Flow_Sound_wrong" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Flow_Sound_dim" xml:space="preserve"><value>تنبيه خافت</value></data>
+  <data name="Flow_Table" xml:space="preserve"><value>جدول</value></data>
+  <data name="Flow_TableColumns" xml:space="preserve"><value>إعدادات الجدول…</value></data>
+  <data name="Flow_TableNoDefault" xml:space="preserve"><value>لا تقبل الجداول تعبيرات أو بيانات افتراضية. استخدم إعدادات الأعمدة.</value></data>
+  <data name="Flow_TableNoAssign" xml:space="preserve"><value>لا يمكن استبدال الجدول بتعيين عام.</value></data>
+  <data name="Flow_TableNoCapture" xml:space="preserve"><value>لا يمكن حفظ الجداول أو استعادتها كحالة موعد. حوّلها إلى نص JSON أولاً.</value></data>
+  <data name="Flow_TableColumnHint" xml:space="preserve"><value>يمكن زيادة أعمدة الأعداد الصحيحة تلقائياً؛ طول النص 0 غير محدود. تستخدم الصيغ DataColumn.Expression؛ اتركها فارغة للقيم المخزنة.</value></data>
+  <data name="Flow_TableNull" xml:space="preserve"><value>السماح بقيمة خالية</value></data>
+  <data name="Flow_TableUnique" xml:space="preserve"><value>فريد</value></data>
+  <data name="Flow_TableAuto" xml:space="preserve"><value>زيادة تلقائية</value></data>
+  <data name="Flow_TableLength" xml:space="preserve"><value>أقصى طول للنص</value></data>
+  <data name="Flow_TableExpression" xml:space="preserve"><value>تعبير محسوب</value></data>
+  <data name="Flow_Monitor" xml:space="preserve"><value>شاشة</value></data>
+  <data name="Flow_MonitorTarget" xml:space="preserve"><value>الشاشة المستهدفة</value></data>
+  <data name="Flow_MonitorId" xml:space="preserve"><value>معرّف الشاشة</value></data>
+  <data name="Flow_MonitorBrightness" xml:space="preserve"><value>السطوع (0–100)</value></data>
+  <data name="Flow_MonitorStep" xml:space="preserve"><value>التعديل (نقاط مئوية)</value></data>
+  <data name="Flow_MonitorOsd" xml:space="preserve"><value>إظهار لوحة السطوع</value></data>
+  <data name="Flow_MonitorResults" xml:space="preserve"><value>نتائج الشاشات</value></data>
+  <data name="Flow_MonitorMissing" xml:space="preserve"><value>لم يتم العثور على الشاشة المستهدفة.</value></data>
+  <data name="Flow_MonitorAmbiguous" xml:space="preserve"><value>تعذر ربط الهدف بشاشة فعلية بشكل فريد.</value></data>
+  <data name="Flow_MonitorOsdUnavailable" xml:space="preserve"><value>لوحة السطوع غير متصلة بعد.</value></data>
+  <data name="Flow_MonitorUnsupported" xml:space="preserve"><value>سطوع الأجهزة غير متاح لهذا الجهاز.</value></data>
+  <data name="Flow_MonitorFailed" xml:space="preserve"><value>فشلت عملية الشاشة.</value></data>
+  <data name="Flow_Monitor_get" xml:space="preserve"><value>قراءة السطوع</value></data>
+  <data name="Flow_Monitor_set" xml:space="preserve"><value>ضبط السطوع</value></data>
+  <data name="Flow_Monitor_increase" xml:space="preserve"><value>زيادة السطوع</value></data>
+  <data name="Flow_Monitor_decrease" xml:space="preserve"><value>خفض السطوع</value></data>
+  <data name="Flow_Monitor_listMonitors" xml:space="preserve"><value>سرد الشاشات</value></data>
+  <data name="Flow_Monitor_getMonitor" xml:space="preserve"><value>قراءة معلومات الشاشة</value></data>
+  <data name="Flow_Monitor_showBrightnessOsd" xml:space="preserve"><value>إظهار لوحة السطوع</value></data>
+  <data name="Flow_Monitor_mouse" xml:space="preserve"><value>الشاشة عند المؤشر</value></data>
+  <data name="Flow_Monitor_primary" xml:space="preserve"><value>الشاشة الرئيسية</value></data>
+  <data name="Flow_Monitor_specified" xml:space="preserve"><value>شاشة محددة</value></data>
+  <data name="Flow_Monitor_all" xml:space="preserve"><value>جميع الشاشات</value></data>
+  <data name="Flow_MonitorPick" xml:space="preserve"><value>اختيار شاشة…</value></data>
+  <data name="Flow_ProcessCheck" xml:space="preserve"><value>التحقق من تشغيل العملية / معلومات العملية</value></data>
+  <data name="Flow_ProcessQuery" xml:space="preserve"><value>اسم العملية / PID</value></data>
+  <data name="Flow_ProcessExists" xml:space="preserve"><value>قيد التشغيل</value></data>
+  <data name="Flow_ProcessIds" xml:space="preserve"><value>جميع معرّفات العمليات</value></data>
+  <data name="Flow_ProcessStartTime" xml:space="preserve"><value>وقت البدء</value></data>
+  <data name="Flow_ProcessActive" xml:space="preserve"><value>معلومات العملية في المقدمة</value></data>
+  <data name="Flow_ProcessUnavailable" xml:space="preserve"><value>تعذرت قراءة العملية المستهدفة أو تغيرت هويتها.</value></data>
+  <data name="Flow_RunOpen" xml:space="preserve"><value>تشغيل أو فتح</value></data>
+  <data name="Flow_RunWaitIdle" xml:space="preserve"><value>انتظار جاهزية الإدخال</value></data>
+  <data name="Flow_RunWaitExit" xml:space="preserve"><value>انتظار انتهاء العملية</value></data>
+  <data name="Flow_RunActivateHotkey" xml:space="preserve"><value>اختصار تنشيط النافذة</value></data>
+  <data name="Flow_RunUsername" xml:space="preserve"><value>اسم المستخدم</value></data>
+  <data name="Flow_RunPassword" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Flow_RunEncoding" xml:space="preserve"><value>ترميز إخراج وحدة التحكم</value></data>
+  <data name="Flow_RunEnvironment" xml:space="preserve"><value>متغيرات البيئة</value></data>
+  <data name="Flow_RunConsole" xml:space="preserve"><value>إخراج وحدة التحكم</value></data>
+  <data name="Flow_RunStdout" xml:space="preserve"><value>إخراج stdout</value></data>
+  <data name="Flow_RunStderr" xml:space="preserve"><value>إخراج stderr</value></data>
+  <data name="Flow_RunExitCode" xml:space="preserve"><value>رمز الخروج</value></data>
+  <data name="Flow_RunOem" xml:space="preserve"><value>OEM</value></data>
+  <data name="Flow_RunCaptureElevation" xml:space="preserve"><value>لا يمكن طلب صلاحيات المسؤول عند التقاط إخراج وحدة التحكم؛ سيجري التشغيل دون رفع الصلاحيات.</value></data>
+  <data name="Flow_RunOptionsUnavailable" xml:space="preserve"><value>لا يدعم وضع التشغيل هذا مجموعة الخيارات المحددة.</value></data>
+  <data name="Flow_RunNoProcess" xml:space="preserve"><value>لم يُرجع النظام عملية يمكن انتظارها أو فحصها.</value></data>
+  <data name="Flow_RunOutputLimit" xml:space="preserve"><value>تجاوز إخراج وحدة التحكم المحتفظ به الحد المحلي للطول.</value></data>
+  <data name="Flow_RunAmbiguous" xml:space="preserve"><value>تطابقت عدة عمليات؛ تعذر تحديد نافذة واحدة لتنشيطها.</value></data>
+  <data name="Flow_SystemAttempted" xml:space="preserve"><value>تمت محاولة التنفيذ</value></data>
+  <data name="Flow_SystemUnattended" xml:space="preserve"><value>يتطلب تسجيل الخروج أو إعادة التشغيل أو إيقاف التشغيل تأكيدًا؛ اسمح بالتنفيذ دون إشراف صراحةً.</value></data>
+  <data name="Flow_SystemCanceled" xml:space="preserve"><value>أُلغيت عملية النظام.</value></data>
+  <data name="Flow_SystemFailed" xml:space="preserve"><value>فشل طلب النظام.</value></data>
+  <data name="Flow_SystemExitFailed" xml:space="preserve"><value>أعاد أمر النظام رمز الخروج {0}.</value></data>
+  <data name="Flow_SmartOpen" xml:space="preserve"><value>فتح النص بذكاء</value></data>
+  <data name="Flow_SmartUnrecognized" xml:space="preserve"><value>النص ليس عنوان URL أو مسارًا أو رابط مغناطيس أو مفتاح سجل معروفًا.</value></data>
+  <data name="Flow_SmartRegistryInteractive" xml:space="preserve"><value>يتطلب فتح مفتاح السجل تشغيلًا تفاعليًا.</value></data>
+  <data name="Flow_SmartRegistryBusy" xml:space="preserve"><value>لا يزال محرر السجل قيد التشغيل؛ لم يتغير موضعه المحفوظ. أغلقه يدويًا وأعد المحاولة.</value></data>
+  <data name="Flow_ActionHotkeys" xml:space="preserve">
+    <value>اختصارات الإجراءات</value>
+  </data>
+  <data name="Flow_HotkeyReleaseFailed" xml:space="preserve">
+    <value>تعذر تحرير الاختصار {0}. قد يظل محجوزًا؛ تم إيقاف إرسال الإجراءات.</value>
+  </data>
+  <data name="Flow_HotkeyRegisterFailed" xml:space="preserve">
+    <value>تعذر تسجيل الاختصار {0}: قد يكون مستخدمًا أو متعارضًا مع اختصار وظيفة.</value>
+  </data>
+  <data name="Flow_EntryChanged" xml:space="preserve"><value>تم تغيير هذا الإجراء أو المدخل أو إزالته. حدّث وحاول مجددًا.</value></data>
+  <data name="Flow_ActionListHint" xml:space="preserve"><value>يؤثر تعديل الإجراء المشترك في جميع مراجعه. يضيف العرض في قائمة العلبة مدخلاً؛ إلغاء تحديده يحتفظ بتعريف الإجراء. تحقق من المراجع قبل الحذف.</value></data>
+  <data name="Flow_GesturePreferencesHint" xml:space="preserve"><value>يُطبّق المفتاح الرئيسي وإعدادات الإيماءات فورًا. الإلغاء لا يتراجع عن هذه الإعدادات العامة.</value></data>
+  <data name="Config_ImportRecovery" xml:space="preserve">
+    <value>تعذرت استعادة الملفات السابقة. سيُغلق التطبيق؛ استعد بياناتك من clockwork.before-import.zip.</value>
+  </data>
+  <data name="Config_BackupUnavailable" xml:space="preserve">
+    <value>تعذرت قراءة البيانات الحالية بالكامل. لا يمكن تصدير نسخة احتياطية كاملة.</value>
+  </data>
+  <data name="Flow_Compute" xml:space="preserve">
+    <value>حساب</value>
+  </data>
+  <data name="Flow_ComputeExpression" xml:space="preserve">
+    <value>التعبير</value>
+  </data>
+  <data name="Flow_ComputeEnhanced" xml:space="preserve">
+    <value>الوضع المحسّن</value>
+  </data>
+  <data name="Flow_VariableRenameHint" xml:space="preserve"><value>يحدّث تأكيد الاسم الروابط والاستيفاء والتعبيرات في هذا الجزء. متغيرات البرامج الفرعية مستقلة؛ أعد ربط المنافذ بعد إعادة تسميتها. راجع النصوص والأسماء أو الصيغ المنشأة أثناء التشغيل.</value></data>
+  <data name="Flow_SelectReplaceBlocked" xml:space="preserve"><value>تعذر إغلاق نافذة الاختيار التي تحمل هذا المعرّف.</value></data>
+  <data name="Flow_Tool_SelectActionId" xml:space="preserve"><value>اختيار معرّف الإجراء</value></data>
+  <data name="Flow_Tool_SelectActionName" xml:space="preserve"><value>اختيار اسم الإجراء</value></data>
+  <data name="Flow_TextSelectTools" xml:space="preserve"><value>أدوات التحديد</value></data>
+  <data name="Flow_ToolSelector" xml:space="preserve"><value>أداة التحديد</value></data>
+  <data name="Flow_ToolCurrentValue" xml:space="preserve"><value>القيمة الحالية</value></data>
+  <data name="Flow_PublicInterfaceImpact" xml:space="preserve"><value>تغيّرت أسماء أو معلمات {0} من البرامج الفرعية العامة. عُثر على {1} من المراجع أو الاستدعاءات المحتملة.</value></data>
+  <data name="Flow_ReviewInterfaceChanges" xml:space="preserve"><value>مراجعة الاستدعاءات المتأثرة</value></data>
+  <data name="Flow_SingleInstance" xml:space="preserve"><value>منع تشغيل مثيلات متزامنة</value></data>
+  <data name="Flow_ActionAlreadyRunning" xml:space="preserve"><value>الإجراء «{0}» قيد التشغيل بالفعل؛ لم يبدأ مثيل جديد.</value></data>
+  <data name="Flow_IgnoreGlobalStop" xml:space="preserve"><value>تجاهل عند إيقاف الإجراءات الجارية</value></data>
+  <data name="Script_Entry" xml:space="preserve"><value>نقطة التشغيل</value></data>
+  <data name="Script_MenuSourceChanged" xml:space="preserve"><value>تم تحديث المصدر. أعد فتح قائمة السياق.</value></data>
+  <data name="Script_InvalidMenu" xml:space="preserve"><value>تعريف القائمة غير صالح. تحقق من توقيع الدالة ومسار القائمة.</value></data>
+  <data name="Script_Find" xml:space="preserve"><value>بحث</value></data>
+  <data name="Script_ReplaceAll" xml:space="preserve"><value>استبدال الكل</value></data>
+  <data name="Script_MatchCase" xml:space="preserve"><value>مطابقة حالة الأحرف</value></data>
+  <data name="Script_Complete" xml:space="preserve"><value>إكمال</value></data>
+  <data name="Flow_StateStorage" xml:space="preserve"><value>تخزين الحالة</value></data>
+  <data name="Flow_StateRead" xml:space="preserve"><value>قراءة حالة الإجراء</value></data>
+  <data name="Flow_StateSave" xml:space="preserve"><value>كتابة حالة الإجراء</value></data>
+  <data name="Flow_StateBadge" xml:space="preserve"><value>نص الشارة</value></data>
+  <data name="Flow_StateOverlay" xml:space="preserve"><value>أيقونة التراكب</value></data>
+  <data name="Flow_StateMenu" xml:space="preserve"><value>قائمة سياق إضافية</value></data>
+  <data name="Flow_StateGlobalRead" xml:space="preserve"><value>قراءة الحالة العامة (بحذر)</value></data>
+  <data name="Flow_StateGlobalSave" xml:space="preserve"><value>كتابة الحالة العامة (بحذر)</value></data>
+  <data name="Flow_StateBadgeColor" xml:space="preserve"><value>خلفية الشارة</value></data>
+  <data name="Flow_StateBadgeTextColor" xml:space="preserve"><value>لون نص الشارة</value></data>
+  <data name="Flow_StateAskEmpty" xml:space="preserve"><value>السؤال عند الفراغ</value></data>
+  <data name="Flow_StateUsage" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Flow_StateUsageHint" xml:space="preserve"><value>تحميل $var:name عند البدء؛ التحديث عند إخراج الخطوة والانتهاء العادي. إعادة التسمية لا تنقل الحالة القديمة.</value></data>
+  <data name="Flow_StateVariableType" xml:space="preserve"><value>تدعم متغيرات الحالة النص والمنطق والأعداد والأعداد الصحيحة والتاريخ والوقت والقوائم والقواميس فقط.</value></data>
+  <data name="Flow_StateVariableMarker" xml:space="preserve"><value>لا يمكن أن يساوي نص الحالة علامة الحذف المحجوزة {0}.</value></data>
+  <data name="Action_Information" xml:space="preserve"><value>معلومات</value></data>
+  <data name="Action_Data" xml:space="preserve"><value>بيانات الإجراء</value></data>
+  <data name="Action_DeleteData" xml:space="preserve"><value>حذف بيانات الإجراء</value></data>
+  <data name="Action_DataHint" xml:space="preserve"><value>مفاتيح هذا الإجراء المخزنة مؤقتًا، بما فيها المتغيرات المحفوظة كحالة. المفاتيح العامة وزخارف الأزرار منفصلة. قد تكتب الإجراءات الجارية مجددًا.</value></data>
+  <data name="Action_DataFileHint" xml:space="preserve"><value>اضغط مع الاستمرار على Shift ثم انقر حذف لحفظ الذاكرة المؤقتة وفتح ملف كل الإجراءات والمفاتيح العامة. أعد التشغيل بعد التعديل اليدوي.</value></data>
+  <data name="Action_DataEmpty" xml:space="preserve"><value>لا توجد بيانات حالة لهذا الإجراء.</value></data>
+  <data name="Flow_SpecifiedType" xml:space="preserve"><value>نوع محدد</value></data>
+  <data name="Flow_CSharpType" xml:space="preserve"><value>نوع C#…</value></data>
+  <data name="Flow_CSharpTypePrompt" xml:space="preserve"><value>أدخل نوع C# مثل int أو System.DateTime أو List&lt;string&gt;. القيمة الافتراضية الفارغة تستخدم default(T)، والنص العادي يبقى سلسلة نصية.</value></data>
+  <data name="Flow_SpecifiedRequired" xml:space="preserve"><value>أدخل نوع C# للمتغير {0}.</value></data>
+  <data name="Flow_SpecifiedUnsupported" xml:space="preserve"><value>لا يمكن استخدام النوع {0} كمتغير وقت التشغيل.</value></data>
+  <data name="Flow_SpecifiedMismatch" xml:space="preserve"><value>المتغير {0} يتطلب {1}؛ نوع القيمة الفعلي هو {2}.</value></data>
+  <data name="Flow_CSharpTypeHintPrompt" xml:space="preserve"><value>نوع C# اختياري للإكمال، مثل Newtonsoft.Json.Linq.JToken. اتركه فارغًا لمسح التلميح؛ لا يفحص قيم وقت التشغيل أو يحولها.</value></data>
+  <data name="Flow_ExpressionCompletionHint" xml:space="preserve"><value>Ctrl+Space للإكمال المحلي؛ الأسهم للاختيار، وTab/Enter للقبول، وEsc للإغلاق. تقبل المسافة أيضًا اسم المتغير.</value></data>
+  <data name="Flow_NewVariable" xml:space="preserve"><value>إنشاء متغير…</value></data>
+  <data name="Flow_VariableConfirmHint" xml:space="preserve"><value>يحدّث التأكيد مسودة البرنامج. احفظ الإجراء لكتابتها في المكتبة؛ إلغاء محرر الإجراء بالكامل يتجاهل المسودة.</value></data>
+  <data name="Script_RunTo" xml:space="preserve"><value>تشغيل حتى المؤشر Ctrl+F10</value></data>
+  <data name="Script_RestoreTarget" xml:space="preserve"><value>استعادة الهدف وإعادة المحاولة</value></data>
+  <data name="Script_DebugScope" xml:space="preserve"><value>لقطات للقراءة فقط للدالة المتوقفة. النقاط المجوفة غير مرتبطة؛ لا تتوقف الدوال المجهولة أو الإجراءات والخيوط الأخرى. انقر بزر الفأرة الأيمن لتعيين شرط أو رسالة سجل.</value></data>
+  <data name="Script_CallStack" xml:space="preserve"><value>مكدس الاستدعاءات</value></data>
+  <data name="Script_ForegroundBlocked" xml:space="preserve"><value>تعذرت استعادة النافذة الهدف. استعدها وأعد المحاولة أو أوقف؛ لا يزال البرنامج النصي ينتظر.</value></data>
+  <data name="Script_ValueUnavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Script_SourcePaused" xml:space="preserve"><value>متوقف مؤقتًا.</value></data>
+  <data name="Script_BreakpointCondition" xml:space="preserve"><value>شرط نقطة التوقف…</value></data>
+  <data name="Script_BreakpointConditionHint" xml:space="preserve"><value>استخدم تعبيرًا منطقيًا يبدأ بـ $=، مثل $= {index} == 2؛ اتركه فارغًا للمطابقة دائمًا.</value></data>
+  <data name="Script_BreakpointLog" xml:space="preserve"><value>رسالة السجل…</value></data>
+  <data name="Script_BreakpointLogHint" xml:space="preserve"><value>تُسجّل الرسالة غير الفارغة عند المطابقة دون إيقاف مؤقت. امسحها لاستعادة الإيقاف. يُطبع النص حرفيًا.</value></data>
+  <data name="Script_BreakpointError" xml:space="preserve"><value>فشل شرط نقطة التوقف: {0}</value></data>
+  <data name="Script_BreakpointBoolean" xml:space="preserve"><value>يجب أن يعيد شرط نقطة التوقف قيمة منطقية.</value></data>
+  <data name="Script_ProcessTimeout" xml:space="preserve"><value>انتهت مهلة انتظار العملية.</value></data>
+  <data name="Script_ProcessNormal" xml:space="preserve"><value>تعذر الحصول على سياق تشغيل موثّق لمستخدم سطح المكتب بصلاحيات عادية.</value></data>
+  <data name="Script_ProcessProtected" xml:space="preserve"><value>لا يمكن إنهاء عمليات جلسات تسجيل الدخول الأخرى أو Clockwork وعملياته المساعدة أو مستكشف Windows أو عمليات النظام الحرجة.</value></data>
+  <data name="Flow_AudioDefaultInactive" xml:space="preserve"><value>لا يمكن تعيين جهاز صوت كافتراضي إلا إذا كان متاحًا (Active).</value></data>
+  <data name="Flow_InputScript" xml:space="preserve"><value>تسلسل الإدخال</value></data>
+  <data name="Flow_InputScriptData" xml:space="preserve"><value>برنامج الخطوات</value></data>
+  <data name="Flow_InputScriptPending" xml:space="preserve"><value>في انتظار انتهاء الإدخال</value></data>
+  <data name="Builder_New" xml:space="preserve"><value>إجراء جديد</value></data>
+  <data name="Builder_More" xml:space="preserve"><value>المزيد</value></data>
+  <data name="Builder_LibraryEmpty" xml:space="preserve"><value>لا توجد إجراءات بعد. اختر إجراء جديد للبدء بمسار فارغ أو استخدم قالبًا.</value></data>
+  <data name="Builder_EditSteps" xml:space="preserve"><value>تحرير الخطوات…</value></data>
+  <data name="Builder_Triggers" xml:space="preserve"><value>كيفية تشغيل هذا الإجراء</value></data>
+  <data name="Builder_Advanced" xml:space="preserve"><value>إعدادات متقدمة</value></data>
+  <data name="Builder_StepCount" xml:space="preserve"><value>عدد الخطوات الرئيسية: {0}</value></data>
+  <data name="Builder_AddStep" xml:space="preserve"><value>إضافة خطوة</value></data>
+  <data name="Builder_Search" xml:space="preserve"><value>البحث عن الخطوات أو خياراتها</value></data>
+  <data name="Builder_NoResults" xml:space="preserve"><value>لا توجد خطوات مطابقة. جرّب كلمة أخرى.</value></data>
+  <data name="Builder_StepsEmpty" xml:space="preserve"><value>اختر خطوة من القائمة ثم انقر على إضافة خطوة للبدء.</value></data>
+  <data name="Builder_Parameters" xml:space="preserve"><value>معلمات الخطوة</value></data>
+  <data name="Builder_All" xml:space="preserve"><value>كل الخطوات</value></data>
+  <data name="Builder_Common" xml:space="preserve"><value>الشائعة</value></data>
+  <data name="Builder_AdvancedValue" xml:space="preserve"><value>تستخدم هذه المعلمة متغيرًا أو تعبيرًا أو نوعًا متقدمًا. افتح الإعدادات المتقدمة لعرضها وتحريرها.</value></data>
+  <data name="Builder_SelectStep" xml:space="preserve"><value>حدد خطوة في التسلسل لتعديل معلماتها هنا.</value></data>
+  <data name="Builder_ActionSettings" xml:space="preserve"><value>إعدادات الإجراء</value></data>
+  <data name="Builder_EditStepHint" xml:space="preserve"><value>انقر مرتين على خطوة أو اضغط Enter / F2 لتعديل معلماتها. أدر المتغيرات وإعدادات الإجراء على اليمين.</value></data>
+  <data name="Builder_ActionOptions" xml:space="preserve"><value>خيارات</value></data>
+  <data name="Builder_FinishEditing" xml:space="preserve"><value>إنهاء التحرير</value></data>
+  <data name="Builder_DragStepHint" xml:space="preserve"><value>اسحب الوحدات من اليسار لإضافة خطوات، أو اسحب الخطوات لإعادة ترتيبها. أفلتها على عنوان جسم أو فرع للنقل إلى داخله.</value></data>
+  <data name="Builder_ClearSearch" xml:space="preserve"><value>مسح البحث</value></data>
+  <data name="Trigger_DraftHint" xml:space="preserve"><value>اختر «حفظ وإغلاق» في النافذة السابقة لتطبيق التغييرات.</value></data>
+  <data name="Trigger_EmptyHint" xml:space="preserve"><value>لا توجد إدخالات بعد. اختر إضافة؛ وإذا كان الزر غير متاح، أنشئ إجراءً أولاً.</value></data>
+  <data name="Trigger_ParameterHint" xml:space="preserve"><value>اختياري. اتركه فارغاً إذا لم تحتج إلى وسائط للأمر.</value></data>
+  <data name="Trigger_HotkeyHint" xml:space="preserve"><value>عدد الإدخالات: {0}. شغّل هذا الإجراء باختصار لوحة المفاتيح.</value></data>
+  <data name="Trigger_StartupHint" xml:space="preserve"><value>عدد الإدخالات: {0}. تشغيل تلقائي عند بدء Clockwork.</value></data>
+  <data name="Trigger_PanelHint" xml:space="preserve"><value>عدد الإدخالات: {0}. انقر للتشغيل من لوحة الإجراءات.</value></data>
+  <data name="Trigger_LabelHint" xml:space="preserve"><value>اتركه فارغاً لاستخدام اسم الإجراء.</value></data>
+  <data name="Trigger_DelayHint" xml:space="preserve"><value>1000 مللي ثانية = ثانية واحدة؛ استخدم 0 لعدم الانتظار.</value></data>
+  <data name="Gesture_AddRule" xml:space="preserve"><value>إضافة إيماءة</value></data>
+  <data name="Gesture_Copy" xml:space="preserve"><value>نسخ (Ctrl+C)</value></data>
+  <data name="Gesture_RuleGuide" xml:space="preserve"><value>اختر «إضافة إيماءة»، وارسم الإيماءة في محرر القواعد، ثم اختر البرنامج والإجراء الذي تريد تشغيله.</value></data>
+  <data name="Gesture_ShapeGuide" xml:space="preserve"><value>اختر إضافة لإنشاء شكل، ثم اسحب على مساحة الرسم مع الضغط على زر الفأرة الأيسر.</value></data>
+  <data name="Scene_EditGuide" xml:space="preserve"><value>بعد الإضافة، أدخل اسماً وبرنامجاً مثل notepad.exe. المشاهد مشتركة بين الإيماءات والاختصارات ومجموعات اللوحة.</value></data>
+  <data name="Gesture_NoRules" xml:space="preserve"><value>لا توجد قواعد مطابقة. جرّب كلمة أخرى أو امسح البحث.</value></data>
+  <data name="Trigger_GestureHint" xml:space="preserve"><value>عدد الإدخالات: {0}. شغّل هذا الإجراء بإيماءة الفأرة.</value></data>
+  <data name="Schedule_EmptyHint" xml:space="preserve"><value>لا توجد مهام مجدولة بعد. اختر إضافة لإنشاء تذكير، أو ابدأ بقالب سيناريو.</value></data>
+  <data name="Settings_AutoSaveHint" xml:space="preserve"><value>أكّد الإعدادات التي تحتوي على زر تطبيق. تُحفظ الإعدادات الأخرى تلقائيًا. لحفظ رقم، اضغط على Enter أو غادر الحقل.</value></data>
+  <data name="Scan_Failed" xml:space="preserve"><value>فشل الفحص: {0}. اختر تحديث للمحاولة مجددًا.</value></data>
+  <data name="Btn_Help" xml:space="preserve"><value>مساعدة</value></data>
+  <data name="Flow_StartupAfterDelay" xml:space="preserve"><value>التأخير بعد التشغيل (مللي ثانية)</value></data>
+  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
+    <value>لم يعمل البرنامج النصي: PowerShell المرفق مع Windows لا يستطيع قراءة هذا الترميز. احفظ البرنامج النصي بترميز UTF-8 مع BOM أو استخدم PowerShell 7.</value>
+  </data>
+  <data name="Flow_StartupDays" xml:space="preserve"><value>أيام بدء التشغيل</value></data>
+  <data name="Flow_BasicMicMute" xml:space="preserve"><value>كتم الميكروفون</value></data>
+  <data name="Flow_BasicMicUnmute" xml:space="preserve"><value>إلغاء كتم الميكروفون</value></data>
+  <data name="Flow_BasicWindowReadyDelay" xml:space="preserve"><value>الانتظار بعد ظهور النافذة (ثوانٍ)</value></data>
+  <data name="Flow_BasicWindowReadyDelayMs" xml:space="preserve"><value>الانتظار بعد ظهور النافذة (مللي ثانية)</value></data>
+  <data name="ActionList_Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="ActionList_OverviewCount" xml:space="preserve"><value>يُعرض {0} من أصل {1} إجراء</value></data>
+  <data name="ActionList_ViewAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="ActionList_AllActions" xml:space="preserve"><value>كل الإجراءات</value></data>
+  <data name="ActionList_PanelCount" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="ActionList_OverviewEmpty" xml:space="preserve"><value>لا توجد إجراءات في النظرة العامة. اختر «كل الإجراءات» لعرض القائمة الكاملة.</value></data>
+  <data name="ActionList_Usage" xml:space="preserve"><value>مواضع الاستخدام</value></data>
+  <data name="ActionList_Tray" xml:space="preserve"><value>علبة النظام</value></data>
+  <data name="ActionList_Unbound" xml:space="preserve"><value>لا توجد نقطة تشغيل مُعدّة</value></data>
+  <data name="ActionList_NoMatches" xml:space="preserve"><value>لا توجد إجراءات تطابق البحث والتصفية الحاليين.</value></data>
+  <data name="ActionList_FlowCalls" xml:space="preserve"><value>تستدعيها سير العمل</value></data>
+  <data name="ActionList_BackToOverview" xml:space="preserve"><value>العودة إلى النظرة العامة</value></data>
+  <data name="Builder_AdvancedTools" xml:space="preserve"><value>أدوات متقدمة</value></data>
+  <data name="Builder_AdvancedToolsHint" xml:space="preserve"><value>استخدم المتغيرات لتمرير نتيجة خطوة إلى الخطوة التالية. استخدم الإجراءات الفرعية لإعادة استخدام مجموعة من الخطوات. شغّل الإجراء خطوة بخطوة لتفحص النتائج أثناء التصحيح.</value></data>
+  <data name="Startup_Direct" xml:space="preserve"><value>إعداد مباشر</value></data>
+  <data name="Startup_Add" xml:space="preserve"><value>اختيار من مكتبة الإجراءات…</value></data>
+  <data name="Startup_Empty" xml:space="preserve"><value>قائمة بدء التشغيل فارغة. اضبط عملية مباشرة أو اختر إجراءً من المكتبة.</value></data>
+  <data name="Startup_EmptyNoActions" xml:space="preserve"><value>قائمة بدء التشغيل فارغة. اضبط عملية لتشغيلها.</value></data>
+  <data name="Startup_NoRun" xml:space="preserve"><value>لم يُشغّل أي إجراء عند بدء التشغيل. تحقق من العناصر المفعّلة وأيامها وأوقاتها.</value></data>
+  <data name="Builder_BindField" xml:space="preserve"><value>تبديل ربط المتغير أو التعبير</value></data>
+  <data name="Builder_PopoutParams" xml:space="preserve"><value>تحرير في نافذة مستقلة</value></data>
+  <data name="Builder_AddToBranch" xml:space="preserve"><value>إضافة إلى هذا الفرع</value></data>
+  <data name="Builder_OutputVars" xml:space="preserve"><value>متغيرات الإخراج ({0})</value></data>
+  <data name="Panel_LayoutBar" xml:space="preserve"><value>مظهر اللوحة</value></data>
+  <data name="Panel_EditAction" xml:space="preserve"><value>تحرير الإجراء…</value></data>
+  <data name="Panel_NewSharedAction" xml:space="preserve"><value>إجراء جديد…</value></data>
+  <data name="Launch_CommonTargets" xml:space="preserve"><value>تطبيقات شائعة…</value></data>
+  <data name="Task_MoreActions" xml:space="preserve"><value>إجراءات أخرى…</value></data>
+  <data name="Task_ReplaceAction" xml:space="preserve"><value>استبدال الإجراء…</value></data>
+  <data name="App_Notepad" xml:space="preserve"><value>المفكرة</value></data>
+  <data name="App_Calculator" xml:space="preserve"><value>الحاسبة</value></data>
+  <data name="App_FileExplorer" xml:space="preserve"><value>مستكشف الملفات</value></data>
+  <data name="App_TaskManager" xml:space="preserve"><value>إدارة المهام</value></data>
+  <data name="App_ControlPanel" xml:space="preserve"><value>لوحة التحكم</value></data>
+  <data name="App_CommandPrompt" xml:space="preserve"><value>موجّه الأوامر</value></data>
+  <data name="Panel_PickProgram" xml:space="preserve"><value>اختيار برنامج…</value></data>
+  <data name="Panel_PickProcess" xml:space="preserve"><value>الالتقاط من نافذة…</value></data>
+  <data name="Panel_AdvancedLaunch" xml:space="preserve"><value>خيارات التشغيل والإعدادات المتقدمة</value></data>
+  <data name="ActionList_PreviewSteps" xml:space="preserve"><value>خطوات سير العمل</value></data>
+  <data name="ActionList_FilterActions" xml:space="preserve"><value>تصفية الإجراءات…</value></data>
+  <data name="Panel_Common" xml:space="preserve"><value>مشترك</value></data>
+  <data name="Panel_GlobalImpact" xml:space="preserve"><value>أعلى كل لوحة</value></data>
+  <data name="Panel_CommonImpact" xml:space="preserve"><value>يُعرض افتراضيًا إذا لم تكن للتطبيق مجموعات خاصة، ويمكن اختياره في أي تطبيق.</value></data>
+  <data name="Panel_AddProgram" xml:space="preserve"><value>إضافة تطبيق</value></data>
+  <data name="Panel_AddPage" xml:space="preserve"><value>مجموعة جديدة</value></data>
+  <data name="Panel_AddTile" xml:space="preserve"><value>إضافة مربع</value></data>
+  <data name="Panel_GroupEmpty" xml:space="preserve"><value>لا توجد مربعات في هذه المجموعة بعد.</value></data>
+  <data name="Panel_ScopeEmpty" xml:space="preserve"><value>لا توجد مجموعات في هذا النطاق بعد.</value></data>
+  <data name="Panel_Group" xml:space="preserve"><value>المجموعة</value></data>
+  <data name="Panel_NewGroupName" xml:space="preserve"><value>المجموعة {0}</value></data>
+  <data name="Tpl_WindowKeys" xml:space="preserve"><value>إحضار النافذة إلى الأمام وإرسال مفاتيح</value></data>
+  <data name="Flow_WindowKeysRecordHint" xml:space="preserve"><value>انقر لتسجيل المفاتيح أو انقر مرتين لكتابتها، مثل Ctrl+F.</value></data>
+  <data name="Help_CaptureKeys" xml:space="preserve"><value>انقر ثم اضغط المفاتيح التي تريد التقاطها، مثل Ctrl+F. اضغط Esc للإلغاء.</value></data>
+  <data name="Help_WindowHandle" xml:space="preserve"><value>رقم يمنحه Windows لكل نافذة مفتوحة. يمكنك العثور عليه عبر خطوة الحصول على معلومات النافذة.</value></data>
+  <data name="Help_ProcessName" xml:space="preserve"><value>الاسم الذي يستخدمه التطبيق أثناء تشغيله. مثلًا، يعمل WeChat باسم Weixin.</value></data>
+  <data name="Help_ProcessId" xml:space="preserve"><value>معرّف العملية PID رقم يمنحه Windows لكل نسخة قيد التشغيل من البرنامج.</value></data>
+  <data name="Help_Dictionary" xml:space="preserve"><value>ابحث عن قيمة حسب اسمها كما في جهات الاتصال، أو أضف مدخلًا أو عدّله.</value></data>
+  <data name="Help_JsonExtract" xml:space="preserve"><value>استخرج حقلًا من بيانات JSON، مثل سعر منتج.</value></data>
+  <data name="Help_Regex" xml:space="preserve"><value>ابحث عن نص يوافق نمطًا. مثلًا، يعثر ‎[0-9]+‎ على سلسلة من الأرقام.</value></data>
+  <data name="Help_StoreState" xml:space="preserve"><value>احفظ نتيجة لاستخدامها في التشغيل التالي، مثل آخر عنصر عالجته.</value></data>
+  <data name="Help_Assign" xml:space="preserve"><value>خزّن قيمة في متغير لتستخدمها الخطوات التالية.</value></data>
+  <data name="Help_InputScript" xml:space="preserve"><value>اكتب أمرًا في كل سطر للضغط أو النقر أو الانتظار. مثلًا، يضغط ‎keypress:Enter‎ على Enter مرة واحدة.</value></data>
+  <data name="Help_StartupList" xml:space="preserve"><value>شغّل إجراءات Clockwork بالترتيب الذي اخترته بعد تسجيل الدخول.</value></data>
+  <data name="Help_WindowsStartup" xml:space="preserve"><value>اطّلع على ما يشغّله Windows تلقائيًا وأدر عناصر بدء التشغيل هذه.</value></data>
+  <data name="Help_Ports" xml:space="preserve"><value>اعرف البرامج التي تستخدم منافذ الشبكة المحلية، مثل المنفذ 3000.</value></data>
+  <data name="Gesture_RetryStroke" xml:space="preserve"><value>لم يتم التعرّف على إيماءة صالحة. ارسم المسار مرة أخرى.</value></data>
+  <data name="ActionList_CopyRunCommand" xml:space="preserve"><value>نسخ أمر تشغيل الإجراء</value></data>
+  <data name="Task_ChooseFirstAction" xml:space="preserve"><value>اختر الإجراء الذي ستنفذه هذه المهمة.</value></data>
+  <data name="Task_PickActions" xml:space="preserve"><value>اختيار إجراءات أو دمجها…</value></data>
+  <data name="Task_PickActionsHint" xml:space="preserve"><value>اختر إجراءً واحدًا أو عدة إجراءات ورتّب تنفيذها. تستخدم المهمة أحدث نسخة محفوظة من كل إجراء عند تشغيلها.</value></data>
+  <data name="Ed_NewTask" xml:space="preserve"><value>مهمة مجدولة جديدة</value></data>
+  <data name="Ed_ReminderMessage" xml:space="preserve"><value>نص التذكير</value></data>
+  <data name="Ed_MoreTaskOptions" xml:space="preserve"><value>الصوت وشروط التشغيل وخيارات أخرى</value></data>
+  <data name="Tpl_ProcessList" xml:space="preserve"><value>أسماء العمليات (اسم في كل سطر)</value></data>
+  <data name="Tpl_IntervalMinutes" xml:space="preserve"><value>الفاصل الزمني (بالدقائق)</value></data>
+  <data name="Tpl_SearchEngine" xml:space="preserve"><value>محرك البحث</value></data>
+  <data name="Tpl_PowerNote" xml:space="preserve"><value>ستُنفّذ المهمة تلقائيًا في موعدها. احفظ عملك قبل إيقاف التشغيل أو إعادة التشغيل المجدولة.</value></data>
+  <data name="Tpl_LaunchOrSwitch" xml:space="preserve"><value>تشغيل أو تبديل النافذة</value></data>
+  <data name="Flow_FindAppWindow" xml:space="preserve"><value>البحث عن نافذة تطبيق</value></data>
+  <data name="Flow_WindowFilterRequired" xml:space="preserve"><value>أدخل اسم عملية أو جزءًا من عنوان النافذة.</value></data>
+  <data name="Tpl_PreferSelection" xml:space="preserve"><value>استخدام النص المحدد أو طلب الإدخال إذا كان فارغًا</value></data>
+  <data name="Tpl_SearchUrlPrefix" xml:space="preserve"><value>بادئة عنوان البحث المخصص</value></data>
+  <data name="Assist_Title" xml:space="preserve"><value>مساعد لوحة المفاتيح</value></data>
+  <data name="Assist_Caps" xml:space="preserve"><value>طبقة تحرير CapsLock للمؤشر والتحديد والنوافذ</value></data>
+  <data name="Assist_Symbols" xml:space="preserve"><value>كتابة الرموز باستخدام Ctrl أو Win الأيسر مع علامة الاقتباس الخلفية أو Shift الأيسر مع 9</value></data>
+  <data name="Assist_Release" xml:space="preserve"><value>اضغط Esc مرتين لتحرير مفاتيح التعديل</value></data>
+  <data name="Assist_Released" xml:space="preserve"><value>تم تحرير Ctrl وAlt وShift وWin.</value></data>
+  <data name="Assist_Desktop" xml:space="preserve"><value>ينتقل Ctrl+Alt+D إلى سطح المكتب التالي أو ينشئ واحدًا في النهاية</value></data>
+  <data name="Assist_WeChat" xml:space="preserve"><value>يغلق F5+W نوافذ WeChat أو يفتحها</value></data>
+  <data name="Assist_KeePass" xml:space="preserve"><value>تصغير نافذة KeePass أيضًا إذا احتوى عنوانها على (اختياري)</value></data>
+  <data name="Assist_Folder" xml:space="preserve"><value>مجلد اختصارات مفاتيح F (يحتوي على المجلدات الفرعية F1 وF2 وغيرها)</value></data>
+  <data name="Assist_Reader" xml:space="preserve"><value>جزء من عنوان نافذة القارئ (يفتح Enter المقال التالي)</value></data>
+  <data name="Assist_Abbreviation" xml:space="preserve"><value>الاختصار المراد توسيعه بمفتاح المسافة</value></data>
+  <data name="Assist_ExpansionHint" xml:space="preserve"><value>استخدم من 1 إلى 48 حرفًا لاتينيًا أو رقمًا من ASCII. أدخل الاختصار والنص البديل معًا أو اتركهما فارغين.</value></data>
+  <data name="Tpl_QQGroup" xml:space="preserve"><value>فتح مجموعة QQ</value></data>
+  <data name="Assist_QQGroupId" xml:space="preserve"><value>رقم مجموعة QQ</value></data>
+  <data name="Assist_QQAccount" xml:space="preserve"><value>حساب QQ المرسل (اختياري)</value></data>
+  <data name="Trigger_PickKeys" xml:space="preserve"><value>اختيار المفاتيح…</value></data>
+  <data name="Trigger_HeldPrefix" xml:space="preserve"><value>مفتاح البادئة (اختياري)</value></data>
+  <data name="Trigger_PrefixCaptureHint" xml:space="preserve"><value>انقر على حقل الاختصار، واضغط مطولًا على F2 ثم اضغط على 1. حرّر المفتاحين لتسجيل F2+1. يمكنك أيضًا اختيار المفاتيح بالماوس.</value></data>
+  <data name="Trigger_FindBinding" xml:space="preserve"><value>البحث عن اختصار أو إجراء</value></data>
+  <data name="Trigger_ManageHotkeys" xml:space="preserve"><value>إدارة الاختصارات</value></data>
+  <data name="Assist_TextExpansion" xml:space="preserve"><value>توسيع النص</value></data>
+  <data name="Assist_Legacy" xml:space="preserve"><value>الاختصارات المفعّلة سابقًا</value></data>
+  <data name="Trigger_BindHint" xml:space="preserve"><value>اختر الإجراء ثم سجّل الاختصار. يُحفظ الإجراء المُعدّ مباشرةً مع هذا الاختصار فقط.</value></data>
+  <data name="Settings_KeyboardInput" xml:space="preserve"><value>لوحة المفاتيح والإدخال</value></data>
+  <data name="Trigger_AddForAction" xml:space="preserve"><value>أضف اختصارًا لـ «{0}».</value></data>
+  <data name="Trigger_InvalidShortcut" xml:space="preserve"><value>الاختصار غير صالح. سجّل مجموعة مفاتيح أو أدخل مثلًا F2+1 أو Ctrl+J.</value></data>
+  <data name="Trigger_Disabled" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Assist_DuplicateAbbreviation" xml:space="preserve"><value>الاختصار النصي «{0}» موجود بالفعل. اختر غيره.</value></data>
+  <data name="Trigger_AllPrefixes" xml:space="preserve"><value>كل الاختصارات</value></data>
+  <data name="Trigger_NoPrefix" xml:space="preserve"><value>بلا مفتاح بادئ</value></data>
+  <data name="Trigger_PressKey" xml:space="preserve"><value>اضغط على مفتاح</value></data>
+  <data name="Trigger_KeyList" xml:space="preserve"><value>اختر من القائمة…</value></data>
+  <data name="Trigger_SaveToLibrary" xml:space="preserve"><value>حفظ في المكتبة وربط الإجراء</value></data>
+  <data name="Template_Link" xml:space="preserve"><value>التبديل إلى قالب</value></data>
+  <data name="Builtin_Invoke" xml:space="preserve"><value>استدعاء إجراء مدمج</value></data>
+  <data name="Tpl_Use" xml:space="preserve"><value>استخدام قالب إجراء</value></data>
+  <data name="Tpl_SaveAs" xml:space="preserve"><value>حفظ كقالب إجراء</value></data>
+  <data name="Builtin_Title" xml:space="preserve"><value>إجراء مدمج</value></data>
+  <data name="Catalog_DraftStale" xml:space="preserve"><value>تغيّرت المكتبة. يحفظ زر التطبيق التغييرات في الأقسام المستقلة. يؤدي تجاهل التغييرات إلى تحميل النسخة المحفوظة من هذه الصفحة.</value></data>
+  <data name="Builder_LastTrial" xml:space="preserve"><value>آخر تشغيل: {0}</value></data>
+  <data name="Startup_TimeFrom" xml:space="preserve"><value>وقت البدء (مشمول)</value></data>
+  <data name="Startup_TimeUntil" xml:space="preserve"><value>وقت الانتهاء (غير مشمول)</value></data>
+  <data name="Task_FixedDelay" xml:space="preserve"><value>التأخير الثابت (بالثواني)</value></data>
+  <data name="Task_RandomDelay" xml:space="preserve"><value>الحد الأقصى للتأخير العشوائي الإضافي (بالثواني)</value></data>
+  <data name="Task_NonnegativeDelay" xml:space="preserve"><value>أدخل عددًا صحيحًا يساوي صفرًا أو أكبر لمدة التأخير.</value></data>
+  <data name="Task_CommandAndDelay" xml:space="preserve"><value>معامل الأمر والتأخير بعد التشغيل</value></data>
+  <data name="Startup_TimeOrder" xml:space="preserve"><value>يجب أن يكون وقت الانتهاء بعد وقت البدء.</value></data>
+  <data name="Tpl_Personal" xml:space="preserve"><value>قوالبي</value></data>
+  <data name="Tpl_NewPersonal" xml:space="preserve"><value>قالب جديد…</value></data>
+  <data name="Tpl_UseDefaults" xml:space="preserve"><value>استعادة إعدادات القالب الافتراضية</value></data>
+  <data name="Tpl_SearchBox" xml:space="preserve"><value>البحث في القوالب</value></data>
+  <data name="Tpl_ResetConfirm" xml:space="preserve"><value>هل تريد استعادة النسخة المضمّنة من «{0}»؟ ستستخدم العناصر المرتبطة القالب المستعاد بعد الحفظ.</value></data>
+  <data name="Ref_Search" xml:space="preserve"><value>البحث عن المدخلات أو الجهات المستدعية أو المعلمات</value></data>
+  <data name="Ref_SettingsInUse" xml:space="preserve"><value>تستخدم هذه المدخلات معلمات ستتم إزالتها. عدّل كل مدخل لاستعادة القيم الافتراضية للقالب أو تغيير الإجراء. في المهام المجدولة قد تحتاج أيضًا إلى مسح قيم الإدخال المحفوظة.</value></data>
+  <data name="Ref_ReminderSave" xml:space="preserve"><value>تُحفظ المهام المجدولة بشكل مستقل في محررها.</value></data>
+  <data name="Ref_DraftSave" xml:space="preserve"><value>تسري تعديلات المدخلات عند الحفظ في المحرر الرئيسي.</value></data>
+  <data name="Ref_ResetParameters" xml:space="preserve"><value>استعادة القيم الافتراضية للمعلمات المتأثرة</value></data>
+  <data name="Ref_ClearInputs" xml:space="preserve"><value>مسح المدخلات المتأثرة</value></data>
+  <data name="Ref_Resolved" xml:space="preserve"><value>تم تحديث جميع المدخلات المتأثرة. أغلق هذه النافذة لمتابعة حفظ القالب.</value></data>
+  <data name="Call_Explain" xml:space="preserve"><value>البرنامج الفرعي العام مجموعة خطوات يمكن لعدة إجراءات استخدامها. مثلًا، يمكنه إضافة بادئة إلى اسم ملف، فيستقبل «تذكرة» ويعيد «مصروف-تذكرة».</value></data>
+  <data name="Call_Ports" xml:space="preserve"><value>حدّد «إدخال» ليتمكن الإجراء من إرسال قيمة، وحدّد «إخراج» ليتمكن من استعادتها.</value></data>
+  <data name="Call_Insert" xml:space="preserve"><value>إضافة خطوة استدعاء</value></data>
+  <data name="Call_Missing" xml:space="preserve"><value>معلمات مفقودة: {0}</value></data>
+  <data name="Call_RepairHint" xml:space="preserve"><value>تغيّرت أسماء هذه المعلمات أو حُذفت. انقل كل ارتباط إلى معلمة جديدة أو أزله إن لم تعد بحاجة إليه.</value></data>
+  <data name="Call_Rebind" xml:space="preserve"><value>نقل الارتباط إلى…</value></data>
+  <data name="Call_Disconnect" xml:space="preserve"><value>إزالة الارتباط</value></data>
+  <data name="Call_OutputHint" xml:space="preserve"><value>اختر متغيرًا لكل نتيجة تريد الاحتفاظ بها. اترك النتائج غير المستخدمة فارغة.</value></data>
+  <data name="Call_Manage" xml:space="preserve"><value>إدارة البرامج الفرعية</value></data>
+  <data name="Call_Repaired" xml:space="preserve"><value>تمت معالجة الارتباطات المفقودة في هذه الخطوة. ارجع إلى المحرر لحفظ الإجراء وتجربته.</value></data>
+  <data name="Call_ReviewSource" xml:space="preserve"><value>راجع هذا المرجع في الإجراء أو القالب أو المهمة المجدولة التي تحتوي عليه.</value></data>
+  <data name="Call_DraftHint" xml:space="preserve"><value>تُعدّل الارتباطات في المسودة. أغلق القائمة وأكّد التغييرات في المحرر.</value></data>
 </root>

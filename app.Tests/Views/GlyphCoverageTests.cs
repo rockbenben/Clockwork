@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -25,8 +25,8 @@ public class GlyphCoverageTests
     // 那时跳过而不是红：这条测的是「我们挑的码位对不对」，不是「这台机器装没装字体」。
     private const string FontPath = @"C:\Windows\Fonts\segmdl2.ttf";
 
-    // SystemCommands.cs 里的 0xF170 / 0xFFFF 是 Win32 消息常量，不是字形，扫描要绕开。
-    private static readonly string[] NotGlyphFiles = { "SystemCommands.cs" };
+    // 这两份文件里的私用区数值用于 Win32 系统命令及其掩码，未用于渲染字形。
+    private static readonly string[] NotGlyphFiles = { "SystemCommands.cs", "DevKeySend.cs" };
 
     private static DirectoryInfo RepoRoot()
     {
@@ -54,14 +54,10 @@ public class GlyphCoverageTests
             foreach (Match m in Regex.Matches(text, @"&#x([EF][0-9A-Fa-f]{3});"))
                 Add(found, Convert.ToInt32(m.Groups[1].Value, 16), name);
         }
-        // **出厂配置里写着的图标**（默认面板页那几格）。它们是四位十六进制的字符串而不是
-        // 0x 字面量，上面两条正则都够不着——而挑错的码位一样是个空心方框，
-        // 且首启那一页正是最不能出方框的地方。裸的四位十六进制不能直接当正则扫
-        //（会误命中一堆普通字符串），所以把默认配置真的建一份出来读。
-        foreach (var page in Clockwork.Core.RootConfig.Default().PanelPages)
-            foreach (var step in page.Steps)
-                if (Regex.Match(step.Icon ?? "", @"^([EF][0-9A-Fa-f]{3})$") is { Success: true } hit)
-                    Add(found, Convert.ToInt32(hit.Groups[1].Value, 16), "RootConfig.Default()");
+        // Template icons are stored as plain hexadecimal strings, outside the source-literal scan.
+        foreach (var template in Clockwork.Core.ActionTemplates.Resolve(new()))
+            if (Regex.Match(template.Definition.Icon ?? "", @"^([EF][0-9A-Fa-f]{3})$") is { Success: true } hit)
+                Add(found, Convert.ToInt32(hit.Groups[1].Value, 16), "ActionTemplates");
         return found;
     }
 

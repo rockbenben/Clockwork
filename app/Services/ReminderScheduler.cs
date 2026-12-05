@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.NetworkInformation;
 using System.Windows.Threading;
 using Clockwork.Core;
@@ -32,7 +32,11 @@ internal sealed class ReminderScheduler
     public Action<Reminder>? AddReminderRow;
     public Action<Reminder>? RemoveReminderRow;
     public Action? RefreshReminderRows;
+    public Action? RebuildReminderRows;
+    public Action<RootConfig>? WriteAppointmentConfig;
     public Action? OnDisplayChangedRehook;      // ApplyMouseHook：主屏变了要按新宽度重建手势门槛
+    internal Func<string, bool, int, int?, (string Action, int? Snooze)> ShowReminderPopup { get; set; }
+        = Views.ReminderPopupWindow.Show;
 
     private RootConfig _config => _cfg();
     private void ShowToast(string title, string message, Views.ToastLevel level = Views.ToastLevel.Info,
@@ -65,7 +69,7 @@ internal sealed class ReminderScheduler
             if (kv.Value.SnoozeUntil is DateTime su && su.Date < DateTime.Now.Date)
             {
                 var owner = _config.Reminders.FirstOrDefault(x => x.Id == kv.Key);
-                if (owner is { Enabled: true, CatchUpIfMissed: true } && !ReminderEvent.IsEvent(owner.Trigger)) continue;
+                if (owner is { Enabled: true, CatchUpIfMissed: true } && ReminderEvent.HonoursCatchUp(owner.Trigger)) continue;
                 kv.Value.SnoozeUntil = null; cleaned = true;
             }
         // 陈旧的「今天不再」同理清掉。它是耐久内容（Save 的跳空判断认它），不扫的话一月里跳过一次的提醒
@@ -117,9 +121,10 @@ internal sealed class ReminderScheduler
     {
         // 弹窗 ShowDialog 是 UI 线程的嵌套消息循环，其间 DispatcherTimer 仍在走。无守卫会重入本方法、
         // 在已有模态弹窗上再叠一个。首个 tick 处理完（含所有到点提醒依次弹完）前，后续 tick 直接跳过。
-        if (_reminderTickBusy) return;
+        if (_reminderTickBusy || _runner.IsRetired) return;
         Tick?.Invoke();   // 状态灯的拍：先于勿扰早退——tooltip 恰恰要在勿扰里也报剩余
-        // 勿扰生效：本 tick 不触发任何东西（含静默组），到期自动恢复。但基线要照常刷——
+        if (_runner.IsRetired) return;
+        // 勿扰生效：本 tick 不触发任何东西（含静默动作），到期自动恢复。但基线要照常刷——
         // 不刷的话，勿扰期间拔的电源会在勿扰结束后的第一个 tick 被当成「刚拔」补弹一次，
         // 与订阅类事件（锁屏/解锁/唤醒，勿扰期间直接不算）行为相反。勿扰的语义只有一条：期间发生的事件不算数。
         if (DndRemaining != null) { PollEnvironmentTriggers(DateTime.Now, fire: false); return; }
@@ -128,6 +133,7 @@ internal sealed class ReminderScheduler
         {
             var now = DateTime.Now;
             bool durableChanged = false;
+            bool configChanged = false;
             // 清理孤儿运行态：已删除/已改 id 的提醒不再留状态（防长驻累积，也防按 id 串状态）。
             if (_reminderStates.Count > 0)
             {
@@ -143,25 +149,50 @@ internal sealed class ReminderScheduler
             durableChanged |= PollEnvironmentTriggers(now);
             foreach (var r in _config.Reminders.ToList())
             {
+                if (_runner.IsRetired) return;
                 if (!_reminderStates.TryGetValue(r.Id, out var st)) { st = new ReminderState(); _reminderStates[r.Id] = st; }
                 string firedBefore = st.LastFiredDate;
-                var d = ReminderEngine.Decide(r, now, _startTime, st, _uptimeAtLaunch, _startupReminderIds.Contains(r.Id));
+                ReminderDecision Decide() => ReminderEngine.Decide(r, now, _startTime, st, _uptimeAtLaunch, _startupReminderIds.Contains(r.Id));
+                var d = Decide();
                 if (d.Action == "arm" && d.Base is DateTime b)
                 {
                     // 到点后延迟：'arm' 交 ArmAt 算 pendingFireAt（与事件触发共用同一份口径）。
                     // 固定延时不设上限（用户可能有意配多天错峰）。
                     ArmAt(r, st, b);
+                    // A delay already elapsed at this tick. Waiting for a second poll can exceed the grace period.
+                    if (st.PendingFireAt <= now) d = Decide();
                 }
-                else if (d.Action == "fire")
+                if (d.Action == "fire")
                 {
                     // 仅"时间型首触发"(本次 Decide 刚把 LastFiredDate 置为今天)在弹模态前先落盘，防被杀/断电后次日重复弹。
                     // 稍后/重复型触发不预存——它们清掉的 SnoozeUntil/NextRepeatAt 若在弹窗时被杀，宁可从盘上旧值恢复重弹也别丢。
                     // durable：此处的意义就是「先写成盘再弹窗」，不能走失败转后台的快路径（后台没落地就被杀等于没存）。
                     if (st.LastFiredDate != firedBefore) ReminderStateStore.Save(_statePath, _reminderStates, durable: true);
                     FireAndAdvance(r, st);
+                    if (_runner.IsRetired) return;
                     durableChanged = true;   // 稍后/重复又改了状态 → 循环末再存一次
                 }
             }
+            // 失效自动停用：这条再也不会产生新的触发（过了到期日 / 「仅一次」的日期已过、那天没赶上），
+            // 勾着它只是一行永远不会响的死行——由 App 把勾撤掉（条目留着，想再用改个日期即可）。
+            // 排在 Decide 那一轮之后是承重的：当天排下的「稍后 / 催促 / 循环」尾巴得先送完，
+            // 提前停用会被 Decide 开头那道 !Enabled 连尾巴一起吞掉（判据里那个「尾巴走完」的条件就是为这个）。
+            // 不会反复写盘：停完 Enabled 已是 false，下一轮判据直接不成立；toast 也天然只有一条。
+            foreach (var r in _config.Reminders.ToList())
+            {
+                if (_runner.IsRetired) return;
+                if (!ReminderEngine.ShouldDeactivate(r, now, PeekState(r))) continue;
+                // 快速提醒（Temporary）是个当场用完的计时器，不是配置：留行只是堆垃圾——整条删掉
+                // （与它响完时的收尾、以及启动时的过期清理同一条路）。
+                if (r.Temporary) { RemoveReminderRow?.Invoke(r); continue; }
+                r.Enabled = false;
+                configChanged = true;
+                ShowToast(Strings.Get("Tray_ReminderTitle"),
+                          Lf(ReminderEngine.IsExpired(r, now) ? "Toast_ReminderExpired" : "Toast_ReminderOncePassed",
+                             ReminderDisplay.TextSummary(r, _runner.ActionCatalog?.Invoke())),
+                          Views.ToastLevel.Info, key: "dead:" + r.Id);
+            }
+            if (configChanged) { _saveConfig(); RefreshReminderRows?.Invoke(); }
             // 模态弹窗挂着时攒下的会话/电源事件（FireReminderEvent 忙时排队）在这儿兜底补发——
             // 事件自己的出口通常先清掉队列，这里保证最晚一个 tick 内一定补上。
             durableChanged |= DrainPendingEvents();
@@ -174,8 +205,10 @@ internal sealed class ReminderScheduler
     // 「稍后」和「没确认就催」在事件型任务上会静默失效（SnoozeUntil 落了盘却没人来看）。
     private void FireAndAdvance(Reminder r, ReminderState st)
     {
+        if (_runner.IsRetired) return;
         if (DeferForFullScreen(r, st)) return;
         var (action, snooze) = FireReminder(r);
+        if (_runner.IsRetired) return;
         // 排下一步（稍后/重复）必须用弹窗返回后的时刻，不能用触发前的 now——弹窗是模态的，
         // 自动关闭设得长（如 30 分钟）时 now 已陈旧半小时，「稍后 10 分钟」会算出一个已经过去的
         // SnoozeUntil，下个 tick 立即重弹、再挂 30 分钟，成了永久模态循环；重复催促同理会背靠背连弹。
@@ -239,12 +272,40 @@ internal sealed class ReminderScheduler
     //   · 探测失败 —— UserNotificationState.Busy() 取不到时返回 false，照常弹（见那边的注释）。
     private bool DeferForFullScreen(Reminder r, ReminderState st)
     {
-        if (r.Temporary || !string.IsNullOrWhiteSpace(r.SilentGroupId)) return false;
+        if (r.Temporary || r.LibraryAction is { RequireConfirmation: false }) return false;
         if (!Native.UserNotificationState.Busy()) return false;
         ReminderEngine.Snooze(r, st, DateTime.Now, FullScreenDeferMinutes);
         // 有意不发 toast：让路的全部意义就是此刻别在屏幕上出现，为此弹一张「已推迟」的卡片是自相矛盾。
         // 用户看到的是它在出全屏之后正常响——而不是一条解释自己为什么迟到的通知。
         return true;
+    }
+
+    public void SchedulePanelAction(Reminder reminder)
+    {
+        AddReminderRow!(reminder);
+        ShowToast("Clockwork", Lf("Panel_Scheduled", reminder.Message,
+            reminder.ScheduledAt?.ToString("g") ?? reminder.Time));
+    }
+
+    internal string CreateLibraryAppointment(ActionAppointmentRequest request, Func<bool> cancelled)
+    {
+        if (!Disp.CheckAccess()) return Disp.Invoke(() => CreateLibraryAppointment(request, cancelled));
+        if (cancelled()) return "";
+        var write = WriteAppointmentConfig ?? throw new InvalidOperationException(Strings.Get("Flow_ScheduleUnavailable"));
+        var rebuild = RebuildReminderRows ?? throw new InvalidOperationException(Strings.Get("Flow_ScheduleUnavailable"));
+        var reminder = ActionAppointment.Prepare(request, _runner.ActionCatalog?.Invoke() ?? new(), DateTime.Now);
+        var config = _config;
+        var snapshot = ConfigStore.DeepClone(config);
+        snapshot.Reminders.Add(reminder);
+        if (cancelled()) return "";
+        // Commit before publishing to the live collection. A failed write must not leave a runnable, unsaved task.
+        long started = UiStallWatch.Begin();
+        try { write(snapshot); }
+        finally { UiStallWatch.End("appointment-save", started); }
+        config.Reminders.Add(reminder);
+        try { rebuild(); }
+        catch (Exception ex) { WarnToast(Lf("Mark_Exception", ex.Message)); }
+        return reminder.Id;
     }
 
     // 托盘「快速提醒」：N 分钟后响一次，响完自删。复用「仅一次」那套机制，不新开一条计时路径。
@@ -318,7 +379,7 @@ internal sealed class ReminderScheduler
         ReminderStateStore.Save(_statePath, _reminderStates, durable: true);
         RefreshReminderRows?.Invoke();   // 跳过状态显示在时间列上，改了就得让那一行重画
         ShowToast("Clockwork", Lf(undo ? "Toast_SkipTodayOff" : "Toast_SkipToday",
-                                  ReminderDisplay.TextSummary(r, _config.ActionGroups)),
+                                  ReminderDisplay.TextSummary(r, _runner.ActionCatalog?.Invoke())),
                   Views.ToastLevel.Info, key: "skip:" + r.Id);   // TextSummary 自己已经截断，别再套一层
     }
 
@@ -412,6 +473,7 @@ internal sealed class ReminderScheduler
     // （热键钩子上的 WM_DEVICECHANGE「usb」事件也由 App 接到这里。）
     public void FireReminderEvent(string ev)
     {
+        if (_runner.IsRetired) return;
         if (!Disp.CheckAccess()) { try { Disp.BeginInvoke(() => FireReminderEvent(ev)); } catch { } return; }
         if (DndRemaining != null) return;    // 勿扰期间事件不触发（与计时器一个待遇），也不排队——没发生就是没发生
         var now = DateTime.Now;
@@ -456,6 +518,7 @@ internal sealed class ReminderScheduler
     // 之后正是为此）——否则编辑器收下了延迟、运行时却当场弹，等于静默吞掉一项用户设置。
     private bool FireEventNow(string ev, DateTime now)
     {
+        if (_runner.IsRetired) return false;
         bool changed = false;
         foreach (var r in _config.Reminders.ToList())
         {
@@ -471,6 +534,7 @@ internal sealed class ReminderScheduler
     // 「空闲 10 分钟后再等 5 分钟」这类配置会在轮询路径被静默吞掉，和评审 #5 同一个坑再挖一遍。
     private void FireOrArm(Reminder r)
     {
+        if (_runner.IsRetired) return;
         var st = StateOf(r);
         if (r.DelaySeconds > 0 || r.RandomDelaySeconds > 0) ArmAt(r, st, DateTime.Now);
         else FireAndAdvance(r, st);
@@ -572,29 +636,42 @@ internal sealed class ReminderScheduler
         return changed;
     }
 
-    // 触发一条提醒：静默组 / 语音 / 通知 / 弹窗（是-否-稍后）。
+    // 触发一条提醒：动作库 / 语音 / 通知 / 弹窗（是-否-稍后）。
     // 返回 (result, snoozeMinutes)：result ∈ yes/no/ok/snooze(手点稍后)/autosnooze(超时自动稍后)/""(超时未确认)。
     // 手点与自动必须分开传到 FireAndAdvance——只有后者计入「连续无人应答」的降级计数。
     // preview=编辑器「预览这条」：被动提醒 toast 固定几秒自动消失（预览是试看，不该常驻堆屏）。
     private (string Action, int? Snooze) FireReminder(Reminder r, bool preview = false)
     {
-        if (!string.IsNullOrWhiteSpace(r.SilentGroupId))
+        if (_runner.IsRetired) return ("", null);
+        ActionReminderPlan? libraryPlan = null;
+        nint libraryTarget = 0;
+        if (r.LibraryAction != null)
         {
-            var g = ActionGroupResolver.Resolve(_config.ActionGroups, r.SilentGroupId);
-            if (g != null && g.Enabled) _runner.RunGroupAsync(g, unattended: true);   // 提醒到点自己跑的，没人在看
-            // 引用的组被删/被禁用时不再静默装作成功——夜间例程停摆却零反馈是最难察觉的故障；警告但仍记已处理（不重弹刷屏）。
-            else WarnToast(Lf(g == null ? "Warn_SilentGroupMissing" : "Warn_SilentGroupDisabled", StepHelpers.Ellipsis(r.Message)));
-            // 静默组无确认交互，跑一次即完结——返回 "ok"：让 UpdateAfterFire 停掉催促（否则配了 repeatMinutes
-            // 会每 N 分钟把整组（可能含静音/关应用/锁屏）重跑），同时排下一轮「循环运行」（intervalMinutes）——
-            // 静默任务的周期轮询正是靠这个返回值成立，改动它会悄悄弄断循环。
-            return ("ok", null);
+            try
+            {
+                r = ConfigStore.DeepClone(r);
+                libraryPlan = new(r, _runner.ActionCatalog?.Invoke() ?? new());
+                if (preview || libraryPlan.Reference.RequireConfirmation) libraryTarget = CaptureActionTarget();
+            }
+            catch (Exception ex)
+            {
+                if (!preview) _diag.AppendErrorLog($"scheduled action {r.Id}: {ex.Message}");
+                WarnToast(ex.Message);
+                return ("ok", null);
+            }
+            if (!libraryPlan.Reference.RequireConfirmation)
+            {
+                DispatchLibraryReminder(libraryPlan, libraryTarget, preview);
+                // Delivery is consumed once. Completion is reported separately; failure must not replay side effects.
+                return ("ok", null);
+            }
         }
         // 提示音先于朗读：一声短提示把头抬起来，随后的朗读才有人在听。两者都开时必须给朗读一段前导——
         // SystemSounds.Play() 是异步的，不传前导的话「叮」会和第一个字同时响，等于两个都没听清。
-        // 静默组走不到这里（上面已 return）——「静默」就该是静默的。
+        // 静默动作走不到这里（上面已 return）——「静默」就该是静默的。
         if (r.Sound) ReminderActions.Ding();
         if (r.Speak) ReminderActions.Speak(r.Message, r.Sound ? ReminderActions.SoundLeadInMs : 0);
-        bool confirm = r.OnYes != null && r.OnYes.Type != "none";
+        bool confirm = libraryPlan != null;
         // 无动作、非重复 → 走右下角提醒卡片（不置顶抢视线）。时长遵循配置的「自动关闭」（0=常驻到点击）。
         if (!confirm && r.RepeatMinutes <= 0)
         {
@@ -621,7 +698,7 @@ internal sealed class ReminderScheduler
         int timeoutSecs = psecs > 0 ? psecs : ReminderEngine.UnattendedPopupSeconds;
         int? autoSnooze = r.RepeatMinutes > 0 ? null : ReminderEngine.UnattendedSnoozeMinutes;
         var shownAt = DateTime.Now;
-        var (act, snooze) = Views.ReminderPopupWindow.Show(r.Message, confirm, timeoutSecs, autoSnooze);
+        var (act, snooze) = ShowReminderPopup(r.Message, confirm, timeoutSecs, autoSnooze);
         // 弹窗路径也在托盘「最近通知」留痕——卡片路径由 ShowToast 顺手记，这条路之前没人记，
         // 于是「22:00 到底弹没弹」只能去翻状态文件反推。无人应答（超时未确认/自动稍后）记警示级：
         // 那是「你需要知道」的结果，不是看过就算的回执。预览不留痕，与卡片路径同口径。
@@ -629,12 +706,47 @@ internal sealed class ReminderScheduler
         // 留默认 0 等于声明"常驻"，于是回看一条 60 秒的提醒会得到一张永不自动关的卡片。
         if (!preview) _diag.AddNotificationTrace(new NotificationEntry(shownAt, Strings.Get("Tray_ReminderTitle"), r.Message,
             Warn: act is "" or "autosnooze", Key: ReminderToastKey(r), DurationMs: timeoutSecs * 1000));
-        if (act == "yes") ReminderActions.RunOnYes(r.OnYes, _config.ActionGroups, g => _runner.RunGroupAsync(g), WarnToast);
+        if (act == "yes")
+        {
+            if (libraryPlan != null) DispatchLibraryReminder(libraryPlan, libraryTarget, preview);
+        }
         if (act is "snooze" or "autosnooze") return (act, snooze);
         return (act, null);
     }
 
     private static string ReminderToastKey(Reminder r) => "reminder:" + r.Id;
+
+    internal Func<nint> CaptureActionTarget = Native.Win32.ForegroundWindowOfOthers;
+
+    internal Task<ActionFlowResult> RunReminderActionAsync(ActionReminderPlan plan, nint target, bool preview)
+    {
+        var invocation = new ActionInvocation(plan.Reference.RequireConfirmation ? ActionEntrySource.ReminderConfirmation : ActionEntrySource.Schedule,
+            plan.ReminderId, Interactive: preview || plan.Reference.RequireConfirmation);
+        if (_runner.IsRetired) return Task.FromResult(new ActionFlowResult(false, true, new Dictionary<string, object>(), [], Invocation: invocation));
+        var host = _runner.CreateLibraryHost?.Invoke(invocation, target)
+            ?? throw new InvalidOperationException(Strings.Get("Input_Invalid"));
+        return _runner.RunLibraryAsync(plan.Action, host with { AfterRunDelayMs = plan.Reference.AfterDelayMs },
+            prepare: plan.Reference.RequireConfirmation ? cancelled => ActionDelay.WaitAsync(200, cancelled) : null,
+            document: plan.Document, inputParameter: plan.Reference.InputParameter, initialVariables: plan.InitialVariables);
+    }
+
+    private async void DispatchLibraryReminder(ActionReminderPlan plan, nint target, bool preview)
+    {
+        try
+        {
+            var result = await RunReminderActionAsync(plan, target, preview);
+            if (!preview) _diag.AppendErrorLog($"scheduled action {plan.ReminderId}: completed={result.Completed}, cancelled={result.Cancelled}"
+                + (result.Completed || result.Cancelled ? "" : $", error={result.Failure?.Error}"));
+            if (!string.IsNullOrEmpty(result.Message)) ShowToast(plan.Action.Name, result.Message);
+            if (result.ShouldReportFailure)
+                WarnToast(result.Failure?.Error ?? Strings.Get("Flow_SelectionFailed"));
+        }
+        catch (Exception ex)
+        {
+            if (!preview) _diag.AppendErrorLog($"scheduled action {plan.ReminderId}: {ex.Message}");
+            WarnToast(ex.Message);
+        }
+    }
 
     // 「预览这条」：立即触发一次。预览不改任何运行状态——FireReminder 的返回值（含超时自动稍后）整个丢弃。
     // 与 tick 共用重入守卫：预览的模态弹窗期间 tick 不再往上叠新提醒窗；反向 tick 正忙时预览静默忽略
@@ -647,7 +759,7 @@ internal sealed class ReminderScheduler
         finally { _reminderTickBusy = false; }
     }
 
-    // —— 勿扰（暂停提醒）——旧版同款：会话级、不落盘；生效期间提醒 tick 整体跳过（含静默组），
+    // —— 勿扰（暂停提醒）——旧版同款：会话级、不落盘；生效期间提醒 tick 整体跳过（含静默动作），
     // 到期自动恢复；期间错过的提醒按宽限/错过必补的正常规则处理。
     private DateTime? _dndUntil;
 
@@ -729,7 +841,7 @@ internal sealed class ReminderScheduler
     //   NextIntervalAt —— 「循环运行」的下一轮。它与 SnoozeUntil 同属落盘状态（见 ReminderState），
     //                     漏迁的后果是：改一下文案，跑了一上午的「每 30 分钟」当场停到明天——
     //                     换新 id 后 LastFiredDate 也清空了，当天首发窗口早已过去，Decide 一路返回 none。
-    // 只在新配置仍配了循环时迁 NextIntervalAt：在编辑里把循环关掉的，不该再多跑一轮（静默组会整组重跑）。
+    // 只在新配置仍配了循环时迁 NextIntervalAt：在编辑里把循环关掉的，不该再多跑一轮（静默动作会整组重跑）。
     // 不迁 LastFiredDate——「编辑即可当天重弹」正是换 id 的本意。迁完即耐久落盘，防编辑后崩溃丢状态。
     public void MigrateReminderState(string oldId, Reminder updated)
     {

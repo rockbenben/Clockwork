@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Clockwork.Core;
@@ -110,14 +110,14 @@ public class RunCancelTests
     }
 
     // 全局急停是「推」进来的，不是本闸去「拉」的：InterruptibleSleep 只等自己那一个事件，
-    // 急停由 App.RequestStop → ActionGroupRunner.CancelAll 把 Request() 推给每个在途闸。
+    // 持有者调用 Request() 唤醒已在等待的作用域事件。
     // 这样全局信号全程只有 IsRequested 一个读法，不会出现「内核句柄置位、IsSet 为假」的永久分歧。
     // 本例锁定推送这一半：睡到一半被推送即刻醒。
     [Fact]
     public async Task Sleep_wakes_up_when_a_global_stop_is_pushed_in()
     {
         var c = new RunCancel();
-        var t = Task.Run(() => { Thread.Sleep(120); StopSignal.Request(); c.Request(); });   // RequestStop 的等价动作
+        var t = Task.Run(() => { Thread.Sleep(120); StopSignal.Request(); c.Request(); });   // 持有者推送取消
         var sw = Stopwatch.StartNew();
         try
         {

@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using Clockwork.Core;
 using Clockwork.Engine;
@@ -7,35 +7,30 @@ using Clockwork.Native;
 
 namespace Clockwork.Services;
 
-// 快捷面板：Tile 浮窗的开关/复活、页面与操作瓦片构建、面板管理器与格子的增删改。
-// 自 App 拆出（纯结构重构）。对别的域的出站依赖全部显式化：运行走 RunOrchestrator，
-// 勿扰四态走 ReminderScheduler，统计走 PanelUsageTracker，组开关闭环由 App 接 ToggleGroup。
-// 主窗列表的行级刷新经回调（面板编辑复用的正是主界面那两个编辑器）。
+// 面板生命周期和内置控制保留在此；动作位置与管理入口由 App 注入。
 internal sealed class PanelCoordinator
 {
     private readonly Func<RootConfig> _cfg;
-    private readonly Action _saveConfig;
     private readonly AppDiagnostics _diag;
     private readonly RunOrchestrator _runner;
     private readonly ReminderScheduler _reminders;
-    private readonly PanelUsageTracker _usage;
-    // 别名保留原名：「_panelUsage, ResetPanelUsage」这段传参文本是 PanelClickHookTests 的锚点。
-    private Dictionary<string, PanelUsageStore.TileUsage> _panelUsage => _usage._panelUsage;
-    private void ResetPanelUsage() => _usage.ResetPanelUsage();
-
-    public PanelCoordinator(Func<RootConfig> cfg, Action saveConfig, AppDiagnostics diag,
-                            RunOrchestrator runner, ReminderScheduler reminders, PanelUsageTracker usage)
+    public PanelCoordinator(Func<RootConfig> cfg, AppDiagnostics diag,
+                            RunOrchestrator runner, ReminderScheduler reminders)
     {
-        _cfg = cfg; _saveConfig = saveConfig; _diag = diag; _runner = runner; _reminders = reminders; _usage = usage;
+        _cfg = cfg; _diag = diag; _runner = runner; _reminders = reminders;
     }
 
     // App 装配的出站接线。
     public Action? ShowMainEdge;
     public Action? OpenGestureManager;
-    public Action<ActionGroup, IntPtr>? ToggleGroup;   // 组步骤的「再触发即停」语义在 HotkeyManager
     public Func<Window?>? DialogOwner;
-    public Action? ResyncMainGroups;
-    public Action? RefreshMainGroupRows;
+    public Func<string?, IEnumerable<Views.PanelTilePage>>? ActionPages;
+    public Action<Window?>? ShowPanelManager;
+    public Func<ActionPanelMove, bool>? SaveTileOrder;
+    public nint InvocationTarget { get; private set; }
+    public ActionPointerSnapshot? InvocationPointer { get; private set; }
+    public ActionMousePoint? InvocationMouseOrigin { get; private set; }
+    public ActionScriptOrigin? InvocationScriptOrigin { get; private set; }
 
     private RootConfig _config => _cfg();
     private void AppendErrorLog(string line) => _diag.AppendErrorLog(line);
@@ -48,21 +43,6 @@ internal sealed class PanelCoordinator
 
     // 手势起笔/开管理器前收面板（App 接到 GestureCoordinator.DismissPanel）。
     public void Dismiss() => _panel?.Dismiss();
-
-    // 面板格子被点一下：计数与「跑不跑」在同一个漏斗里发生（守卫见 PanelClickHookTests），
-    // 统计与去抖落盘的实现在 Services/PanelUsageTracker.cs。
-    // 面板格子被点一下：计数与「跑不跑」在同一个漏斗里发生（PanelClickHookTests 钉这段接线），
-    // 统计的去抖落盘在 PanelUsageTracker，执行走本类的 RunStep 唯一漏斗。
-    private void RecordPanelClick(LaunchStep step)
-    {
-        // 统计聚合到被引用条目：点击数据回答「哪个动作最常用」，格子只是入口——
-        // 同一个动作摆在三页上，权重就该是一格三倍，而不是三格各记各的。
-        // 悬空引用（目标已删）记在格子自己头上：它不该污染任何真条目的权重。
-        var usage = step.Kind == StepDisplay.RefKind
-                    && StepRefResolver.Resolve(_config.LaunchSteps, step.RefId) is { } tgt ? tgt : step;
-        if (!_usage.RecordClick(usage.Id)) return;
-        RunStep(step);
-    }
 
     // 面板是开关：热键再按一次收起来。这一点必须做对——面板没有标题栏也没有关闭按钮，
     // 而用户按出它之后的第一反应就是再按一次；那一下要是把面板重开一份（旧的还在），
@@ -89,7 +69,7 @@ internal sealed class PanelCoordinator
             return;
         }
         // 前台进程必须**在建面板之前**问：面板一显示就把前台抢走了，那之后再问只会得到 Clockwork 自己。
-        // 这是场景页整个功能的时序命门，别把它挪到下面去（见 Win32.ForegroundProcessName 的注释）。
+        // HWND 与场景进程必须来自同一个外部窗口，不能在两次前台读取之间切换目标。
         //
         // **这一段要包一圈计时，别删。** 它是 `TogglePanel` 里唯一没有名字的部分（`Popup()` 的前台
         // 等待另有 `foreground-wait`），而它有具体嫌疑：2026-09-18 有一次 **2547ms** 的 UI 线程卡顿，
@@ -102,13 +82,19 @@ internal sealed class PanelCoordinator
         long t0 = Core.UiStallWatch.Begin();
         try
         {
-            var foreground = Win32.ForegroundProcessName();
-            var s = _config.Settings;
-            var look = new Views.PanelLook(s.PanelColumns, s.PanelTileSize, s.PanelIconOnly, s.PanelShowOps,
-                                           s.PanelTopRows, s.PanelBottomRows, s.PanelLeftTabs, s.PanelTopTabs);
+            InvocationTarget = Win32.ForegroundWindowOfOthers();
+            InvocationPointer = WindowInformationNative.CapturePointer(out var mouseOrigin);
+            InvocationMouseOrigin = mouseOrigin;
+            InvocationScriptOrigin = ActionScriptContextNative.Capture(new(ActionEntrySource.Panel) { MouseOrigin = mouseOrigin, Pointer = InvocationPointer }, InvocationTarget);
+            var foreground = Win32.ProcessNameForWindow(InvocationTarget);
+            var look = Views.PanelLook.FromSettings(_config.Settings);
             // 一页就是一页：格子多了在面板的坑里往下滚，不再按容量切成好几屏。
             w = new Views.QuickPanelWindow(BuildPanelPages(foreground), BuildPanelOps(), look,
-                                           BuildPanelWaistOps());
+                                           BuildPanelWaistOps())
+            {
+                SaveTileOrder = SaveTileOrder,
+                ReloadTilePages = () => BuildPanelPages(foreground),
+            };
             _panel = w;
         }
         finally { Core.UiStallWatch.End("panel-build", t0); }
@@ -125,202 +111,14 @@ internal sealed class PanelCoordinator
             AppendErrorLog("panel shown but foreground not acquired");
     }
 
-    // 面板上「你自己的东西」那一片：摆哪些格子由 Core.PanelLayout（纯函数、有测试）决定，
-    // 这里只负责给每一格接上真正要执行的动作。一格 = 一个步骤，走 RunStep（下面那个）。
-    //
-    // 这段注释一度写着「group 类型在 StepRunner 里展开成整组运行，所以面板只有一条执行路径」——
-    // **StepRunner 里根本没有 group 分支**（`default: Warn_UnknownKind`）。于是每一个
-    // 「运行动作组」的格子点下去都只弹一句「未知步骤类型：group」，什么也没跑，
-    // 而 PanelLayout 还特意为它取被引用那个组的图标，看上去完全正常。
-    // 另外三个调用方（手势、主列表、组编辑器的试跑）都先分流，只有这条漏了。
-    /// <summary>跑一个步骤：group 类型转交整组运行，其余走单步。</summary>
-    //
-    // 整组运行有「再触发即停」的语义（热键与手势都是这么做的，18 种语言的说明也都这么写），
-    // 走单步执行会丢掉这个停法——而一个跑了一半停不下来的组，正是急停键存在的理由。
-    public void RunStep(LaunchStep step, Window? owner = null, StepTrigger by = StepTrigger.Button,
-                         IntPtr gestureOrigin = default)
-    {
-        // 「引用启动项」格子：这一格没有自己的动作，真身在清单里。解析与三分结局同组引用一路。
-        // 措辞借 Toast_GroupStepSkipped 那张通用皮（「{0}，{1}」）：主语由 StepSummary 自带
-        //（「引用启动项：微信」），不必为第二种引用再造一条只有标点差别的文案。
-        if (step.Kind == StepDisplay.RefKind)
-        {
-            var t = StepRefResolver.ResolveForRun(_config.LaunchSteps, step.RefId);
-            if (t.Skip is { } skip)
-            {
-                ShowToast("Clockwork", Lf("Toast_GroupStepSkipped", StepDisplay.StepSummary(step), skip.Text()),
-                          skip.Benign ? Views.ToastLevel.Info : Views.ToastLevel.Warn,
-                          key: "refskip:" + step.RefId);
-                AppendErrorLog($"panel/gesture step-ref {step.RefId} - {skip.TextEn()}");
-                return;
-            }
-            _runner.RunStepAsync(t.Step!, owner, by, gestureOrigin);
-            return;
-        }
-        if (step.Kind == "group")
-        {
-            // 用 ResolveForRun 而不是 Resolve：目标缺失 / 已禁用要**说一声**。
-            // 从前这里是 `if (g is { Enabled: true })`——两种落空都静默 return，于是一个指着
-            // 已删动作的面板格子（或手势）画得出来、点得到、图标名字都正常，点下去什么都不发生：
-            // 没有气泡、没有日志、没有任何线索。而别的每一条运行路径都会如实报
-            //（LaunchSequence 有「⚠ 找不到动作组」，动作组里的嵌套引用走 OnStepSkipped）。
-            // 措辞与良性判定都在 ActionGroupResolver 里定过一次，这里只是把它用上。
-            var target = ActionGroupResolver.ResolveForRun(_config.ActionGroups, step.GroupId);
-            if (target.Skip is { } skip)
-            {
-                ShowToast("Clockwork", Lf("Toast_GroupStepSkipped", StepDisplay.StepSummary(step), skip.Text()),
-                          skip.Benign ? Views.ToastLevel.Info : Views.ToastLevel.Warn,
-                          key: "runstepgroup:" + step.GroupId);
-                AppendErrorLog($"panel/gesture group step {StepDisplay.StepSummary(step)} - {skip.TextEn()}");
-                return;
-            }
-            var g = target.Group;
-            if (g is { Enabled: true }) ToggleGroup?.Invoke(g, gestureOrigin);
-            return;
-        }
-        _runner.RunStepAsync(step, owner, by, gestureOrigin);
-    }
+    internal List<Views.PanelTilePage> BuildPanelPages(string? foreground = null)
+        => (ActionPages?.Invoke(foreground) ?? []).ToList();
 
-    private List<Views.PanelTilePage> BuildPanelPages(string? foreground = null)
-        => PanelLayout.BuildPages(_config.PanelPages, foreground, actions: _config.ActionGroups,
-                                  listItems: _config.LaunchSteps)
-            .Select(p => new Views.PanelTilePage(
-                p.Title,
-                p.Items.Select(it => new Views.PanelTile(it.Label, it.Icon, () => RecordPanelClick(it.Step), it.Enabled,
-                                                         OnEdit: () => EditPanelItem(it),
-                                                         OnDelete: () => DeletePanelItem(it),
-                                                         Tip: StepDisplay.StepSummary(it.Step),
-                                                         Search: StepDisplay.StepSearchText(it.Step))).ToList(),
-                AddStepTo(p), p.Tab))
-            .ToList();
-
-    // —— 面板上的增删改：一律复用主界面那两个编辑器 ——
-    //
-    // 面板不自己造编辑界面。步骤编辑器（十几种类型、条件、重复、试跑）已经在那儿了，
-    // 面板要做的只是「知道这一格是谁」然后把它交给它——PanelItem 本来就带着 Page 和 Step，
-    // 那两个字段一开始就是为这件事留的。
-    //
-    // 三个动作都先 Dismiss()：编辑器是模态窗，面板又是失焦即关，不先收掉的话面板会在编辑器打开的
-    // 同一瞬间消失，而它持有的回调还指着一个正在关的窗口。收掉之后编辑完不自动重开面板——
-    // 你点的是「编辑」，此刻该看到的是编辑器；要接着用面板，再按一次热键就是了。
-
-    // 从面板自己打开管理器。先收面板：管理器是模态窗，而面板失焦即关，
-    // 不先收掉的话面板会在管理器打开的同一瞬间消失，看着像"点了一下就没了"。
     public void OpenPanelManager()
     {
         _panel?.Dismiss();
-        var owner = DialogOwner?.Invoke();
-        var w = new Views.PanelManagerWindow(_config, _saveConfig, _panelUsage, ResetPanelUsage) { Owner = owner };
-        // 没有 Owner 时（主窗口还在托盘里）必须自己置顶，否则这扇窗会开在所有窗口后面，
-        // 用户只看到面板消失、什么都没出来。
-        if (owner == null) { w.WindowStartupLocation = WindowStartupLocation.CenterScreen; w.Topmost = true; }
-        w.ShowDialog();
-        // 管理器现在只动 _config.PanelPages，动作列表一根汗毛都不碰（页独立成实体之后，
-        // 「添加面板页」不再是「新建一个动作组」）。但它能改**格子里的步骤**，而那些步骤可能
-        // 指向某个动作——重画一次动作列表最省心，也不必去分辨这次到底改没改到。
-        ResyncMainGroups?.Invoke();
-    }
-
-    // 每一格都是某一页里的某一步，所以编辑一律是「编辑那一步」——没有第二种分支要判。
-    // 换出来的是新对象，得替回它在组里的原位，不能只改副本。
-    private void EditPanelItem(PanelItem it)
-    {
-        // 引用格子的「编辑」= 编辑被引用的那条清单项——这就是这个功能存在的全部意义：
-        // 改路径只改一处，格子跟着活。引用悬空时退回编辑格子本身（在那里可以重指/换类型）。
-        if (it.Step.Kind == StepDisplay.RefKind && StepRefResolver.Resolve(_config.LaunchSteps, it.Step.RefId) is { } target)
-        {
-            _panel?.Dismiss();
-            var owner = DialogOwner?.Invoke();
-            var edited = Views.StepEditorWindow.Edit(owner, target, _config.ActionGroups);
-            if (edited == null) return;
-            int ti = _config.LaunchSteps.IndexOf(target);
-            if (ti < 0) return;   // 期间清单里被删了：格子变悬空引用，由 RunStep 那路如实报
-            _config.LaunchSteps[ti] = edited;
-            _saveConfig();
-            RefreshMainGroupRows?.Invoke();
-            return;
-        }
-        _panel?.Dismiss();
-        var edOwner = DialogOwner?.Invoke();
-        var editedItem = Views.StepEditorWindow.Edit(edOwner, it.Step, _config.ActionGroups, _config.LaunchSteps);
-        if (editedItem == null) return;
-        int i = it.Page.Steps.IndexOf(it.Step);
-        if (i < 0) return;   // 期间被别处删了：什么都不做，好过把它又插回去
-        it.Page.Steps[i] = editedItem;
-        _saveConfig();
-        RefreshMainGroupRows?.Invoke();
-    }
-
-    // 删的是这一页里的这一格。指向某个动作的格子（group 类型的步骤）删掉的也只是这个引用，
-    // 那个动作本身还在——要删动作仍得去主界面，那里会先把「谁在引用它」摆给你看。
-    private void DeletePanelItem(PanelItem it)
-    {
-        _panel?.Dismiss();
-        var owner = DialogOwner?.Invoke();
-        // 与三个列表页、组编辑器同一条删除契约：必先确认，且确认框里点名删的是什么。
-        if (!Views.BrandDialog.ConfirmDelete(owner, StepDisplay.StepListSummary(it.Step))) return;
-        if (!it.Page.Steps.Remove(it.Step)) return;
-        _saveConfig();
-        RefreshMainGroupRows?.Invoke();
-    }
-
-    // 每一页都收得下新东西——往它的格子列表末尾加一步而已。
-    // 取的是 p.Source 而不是 p.Items[0].Page：空页没有第一个格子，从格子反推会得到 null，
-    // 于是「面板上唯一一张空页」反而是唯一加不进东西的那张。
-    private Action? AddStepTo(PanelPageView p)
-    {
-        if (p.Source is not { } page) return null;
-        return () =>
-        {
-            var owner = DialogOwner?.Invoke();
-            var config = _cfg();
-
-            // **与管理器同一个分流**（见 PanelManagerWindow.AddStep 与 Quicker 的格子菜单）：
-            // 「加一个步骤」与「做一个复杂动作」是两种东西，此前这里只有前者——直接开
-            // 「运行程序」的编辑器，于是浮动面板上根本没有编复杂动作的入口，那条路只在管理器里有。
-            ContextMenu? menu = null;
-            var compound = new MenuItem { Header = Strings.Get("Panel_NewCompound") };
-            compound.Click += (_, _) =>
-            {
-                // 菜单此刻还开着（这一段就是菜单项的点击回调）：先把菜单收掉，再收面板，最后才开编辑器。
-                // 面板若在菜单还开着时就没了，菜单那扇浮窗跟着一起没——菜单项点下去像是没反应。
-                menu!.IsOpen = false;
-                _panel?.Dismiss();
-                var g = Views.GroupEditorWindow.Edit(
-                    owner, new ActionGroup { Name = Strings.Get("Panel_NewCompound") },
-                    config.ActionGroups, config.Settings.FunctionHotkeys());
-                if (g == null) return;
-                config.ActionGroups.Add(g);
-                page.Steps.Add(new LaunchStep { Kind = "group", GroupId = g.Id });
-                _saveConfig();
-                RefreshMainGroupRows?.Invoke();
-            };
-
-            menu = Views.StepMenu.Build((kind, seed) =>
-            {
-                // 同上：菜单先收、面板再收、编辑器最后开。
-                menu!.IsOpen = false;
-                _panel?.Dismiss();
-                // 传 _config.LaunchSteps：面板语境独有的「引用启动项」类型靠它现身（见 StepDisplay.RefKind）。
-                var s = Views.StepEditorWindow.Create(owner, kind, seed, config.ActionGroups, config.LaunchSteps);
-                if (s == null) return;
-                page.Steps.Add(s);
-                _saveConfig();
-                RefreshMainGroupRows?.Invoke();
-            }, presets: true, headerItems: new[] { compound });
-
-            // 菜单挂在**面板**上，不能挂在一个已经不存在的窗口上。
-            //
-            // PlacementTarget 为空的 ContextMenu 是一扇**没有归属的浮窗**：它收不到
-            // 「本程序失去前台」这件事，于是切到别的程序之后它就留在屏幕上不走（用户报的就是这个）。
-            // 主窗通常还缩在托盘里（DialogOwner 给的就是 null），所以这条路上锚点只能是面板自己——
-            // 面板也得因此**晚一点收**：菜单开着的时候先收面板，菜单那扇浮窗会跟着一起没。
-            //
-            // 面板在菜单开着的时候不能自己关掉（失焦即关），那一条由 QuickPanelWindow 挂菜单时接管。
-            var anchor = _panel;
-            anchor?.HoldMenu(menu);
-            Views.StepMenu.OpenAt(anchor, menu);
-        };
+        try { (ShowPanelManager ?? throw new InvalidOperationException(Strings.Get("Flow_OpUnavailable")))(DialogOwner?.Invoke()); }
+        catch (Exception error) { ShowToast("Clockwork", error.Message, Views.ToastLevel.Warn); }
     }
 
     // 面板底部那一片：程序自带的几个高频操作。与上面那片用分隔线隔开——

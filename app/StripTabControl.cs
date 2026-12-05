@@ -23,6 +23,13 @@ public sealed class StripTabControl : TabControl
         protected override List<AutomationPeer> GetChildrenCore()
         {
             var children = base.GetChildrenCore() ?? new List<AutomationPeer>();
+            // Fluent navigation owns the destinations, so page headers have no visual parent.
+            // TabControlAutomationPeer otherwise drops the selected page from the accessibility tree.
+            if (Owner is TabControl { SelectedItem: TabItem { IsVisible: false }, SelectedContent: FrameworkElement content })
+            {
+                var page = UIElementAutomationPeer.CreatePeerForElement(content) ?? new FrameworkElementAutomationPeer(content);
+                if (page.GetChildren() is { } controls) children.AddRange(controls);
+            }
             // Tag 现在挂的是一排按钮（管理面板 / 管理手势 / 急停），不是单个控件。
             // 只补容器自己的 peer 不够：容器的 peer 未必把子控件展开，读屏软件就会漏掉整排。
             // 逐个补子元素；Tag 仍是单控件时按原样补它自己。

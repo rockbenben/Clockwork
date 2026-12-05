@@ -40,4 +40,11 @@ public class IconLoaderBudgetTests
     [Fact]
     public void An_empty_path_is_not_a_lookup()
         => Assert.Null(IconLoader.Load("   "));
+
+    [Fact]
+    public void Quoted_path_does_not_throw()
+    {
+        var bmp = IconLoader.Load(""" + Dead + """);
+        Assert.Null(bmp);
+    }
 }

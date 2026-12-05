@@ -55,7 +55,7 @@ public class PaletteContrastTests
     public void Body_tiers_clear_AA_on_every_surface(string palette)
     {
         foreach (var token in new[] { "Paper", "Muted" })
-            foreach (var surface in new[] { "Ink", "Slate", "Steel" })
+            foreach (var surface in new[] { "Ink", "Slate", "Steel", "Input" })
                 Assert.True(Contrast(Hex(palette, token), Hex(palette, surface)) >= 4.5,
                     $"{palette} {token} 压 {surface} = {Contrast(Hex(palette, token), Hex(palette, surface)):0.##}:1，低于 4.5");
     }
@@ -69,6 +69,24 @@ public class PaletteContrastTests
             Assert.True(Contrast(Hex(palette, "Faint"), Hex(palette, surface)) >= 4.5,
                 $"{palette} Faint 压 {surface} = {Contrast(Hex(palette, "Faint"), Hex(palette, surface)):0.##}:1，低于 4.5——" +
                 "表头/分组标签/日历列名都是这一档，全是最小的字");
+    }
+
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void Quick_panel_surfaces_are_quiet_and_text_and_focus_stay_legible(string palette)
+    {
+        var panel = Hex(palette, "PanelSurface");
+        foreach (var surface in new[] { "PanelTile", "PanelChrome" })
+            Assert.InRange(Contrast(panel, Hex(palette, surface)), 1, 1.25);
+
+        foreach (var surface in new[] { "PanelSurface", "PanelTile", "PanelChrome", "PanelHover", "PanelLine" })
+        {
+            var background = Hex(palette, surface);
+            Assert.True(Contrast(background, Hex(palette, "PanelText")) >= 4.5, $"{palette} {surface} text");
+            Assert.True(Contrast(background, Hex(palette, "PanelMuted")) >= 4.5, $"{palette} {surface} secondary text");
+            Assert.True(Contrast(background, Hex(palette, "PanelFocus")) >= 3, $"{palette} {surface} focus");
+        }
     }
 
     // 档与档之间要还看得出是三层：相邻两档的对比度差不能塌成一样。

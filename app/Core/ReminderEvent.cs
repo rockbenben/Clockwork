@@ -1,4 +1,4 @@
-namespace Clockwork.Core;
+﻿namespace Clockwork.Core;
 
 // 事件触发：不看钟表，看机器身上发生了什么。
 //
@@ -42,6 +42,17 @@ public static class ReminderEvent
     // 而列表上一直写着「每次登录」。判据集中到这一个谓词，别再各处手写触发类型的补集。
     public static bool UsesRecurrence(string? trigger) => trigger == "time";
 
+    // 「宽限」这一族只属于按时间触发：它量的是「到点之后那几分钟还算不迟到」，而「登录时」没有
+    // 一个可以迟到的钟点，事件是发生即触发、机器不在就根本没发生。全仓只有 ReminderEngine 的
+    // 时间分支读 GraceMinutes——判据写在这里，编辑器的显隐与以后任何读点都从这里取。
+    public static bool HonoursGrace(string? trigger) => UsesRecurrence(trigger);
+
+    // 「错过必补」比它宽：除了时间分支那条主路，还有一条「跨天的陈旧『稍后』补发一次」的路也认它，
+    // 而那条用的是「非事件」——**包含「登录时」**（23:50 登录、点「稍后 30 分钟」、机器睡过去，
+    // 次日开机后那次补发就该认）。界面曾按 `== "time"` 把这一行对「登录时」藏掉，
+    // 于是那个勾选仍在决定行为，用户既看不见也关不掉——正是 UsesRecurrence 那次事故的同形结构。
+    public static bool HonoursCatchUp(string? trigger) => !IsEvent(trigger);
+
     // 本条提醒是否该响应这次 ev。星期过滤照旧生效（「工作日解锁时打卡」是真实需求）；
     // recurType 那一套（每 N 天 / 每月 / 仅一次）对事件没有意义，编辑器保存事件触发时会把它归成 daily。
     // st 只用来看「今天不再提醒」：这是本方法唯一读运行态的地方——事件的语义仍是"发生了就是发生了"，
@@ -51,9 +62,12 @@ public static class ReminderEvent
     public static bool ShouldFire(Reminder r, string ev, DateTime now, ReminderState? st)
     {
         if (r == null || !r.Enabled || r.Trigger != ev) return false;
+        // 到期：事件型不走 Decide，那道门在那儿对它不生效，必须在这儿另上一次——
+        // 否则「这周五之前每次解锁打卡」过了周五还在打卡，而列表上它早就是一行没勾着的了。
+        if (ReminderEngine.IsExpired(r, now)) return false;
         if (st != null && st.SkippedDate == ReminderEngine.DateKey(now)) return false;
         var days = r.Days ?? new();
-        return days.Count == 0 || days.Contains(StepCondition.IsoDayOfWeek(now));
+        return days.Count == 0 || days.Contains(Weekdays.IsoDayOfWeek(now));
     }
 
     // 「空闲」是轮询事件之一（系统不发这个通知），它的判定也在这儿：

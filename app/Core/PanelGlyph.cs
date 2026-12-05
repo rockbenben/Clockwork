@@ -52,17 +52,22 @@ public static class PanelGlyph
     /// <summary>按步骤类型取图标。</summary>
     public static string ForKind(string? kind) => kind switch
     {
-        "app" => char.ConvertFromUtf32(0xECAA),       // AppIconDefault ＝ 运行程序 / 打开文件
-        "keys" => char.ConvertFromUtf32(0xE765),      // KeyboardClassic ＝ 发送按键
-        "mouse" => char.ConvertFromUtf32(0xE962),     // Mouse ＝ 鼠标动作
-        "text" => char.ConvertFromUtf32(0xE70F),      // Edit ＝ 发送文本
+        "app" or "startProgram" => char.ConvertFromUtf32(0xECAA), // AppIconDefault ＝ 启动程序
+        "keys" => char.ConvertFromUtf32(0xE765),      // KeyboardClassic ＝ 发送快捷键
+        "mouse" => char.ConvertFromUtf32(0xE962),     // Mouse ＝ 鼠标
+        "text" => char.ConvertFromUtf32(0xE70F),      // Edit ＝ 模拟打字输入
+        "script" => Code,                             // CodeBraces ＝ 执行脚本
         "volume" => char.ConvertFromUtf32(0xE767),    // Volume ＝ 音量
-        "window" => char.ConvertFromUtf32(0xE7C4),    // TaskView ＝ 窗口操作
-        "system" => char.ConvertFromUtf32(0xE713),    // Settings ＝ 系统命令
-        "group" => Group,                             // 引用另一个组：与「整组一格」同图标，说的是同一件事
+        "window" => char.ConvertFromUtf32(0xE7C4),    // TaskView ＝ 窗口控制
+        "system" => char.ConvertFromUtf32(0xE713),    // Settings ＝ 系统指令
+        "schedule" => char.ConvertFromUtf32(0xE787),  // Calendar ＝ 预约执行
+        "builtin" => char.ConvertFromUtf32(0xE7B8),   // Package
+        "template" => char.ConvertFromUtf32(0xE7C3),  // Page
+        "group" or "composite" => Group,
         "step" => Group,                              // 引用清单项：同一个「复用」语义，同一个字形
-        "url" => char.ConvertFromUtf32(0xE774),       // Globe ＝ 打开网址
-        "path" => char.ConvertFromUtf32(0xE838),      // FolderOpen ＝ 打开文件或文件夹（取不到目标自己的图标时才露这个）
+        "url" or "openUrl" => char.ConvertFromUtf32(0xE774),    // Globe ＝ 打开网址
+        "openFile" => char.ConvertFromUtf32(0xE8A5),            // Document ＝ 打开文件
+        "path" or "openFolder" => char.ConvertFromUtf32(0xE838), // FolderOpen ＝ 打开文件夹
         // 下面五个是新加的类型（网址→本地源文件 / 读地址栏 / URL 解码 / 正则 / 替换）。
         // 码位经 GlyphCoverageTests 验过「在字体里存在」，但**语义是挑的、没经过人眼确认**——
         // 那条测试的注释写明了它只挡得住「不存在」（画成空心方框），挡不住「存在但语义不对」。

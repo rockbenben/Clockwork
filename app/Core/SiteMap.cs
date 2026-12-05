@@ -12,8 +12,7 @@ namespace Clockwork.Core;
 // 有的根路径落到 `index.md` 而不是 `README.md`。这些没法在步骤里写死。
 //
 // 所以这张表存在配置文件里（RootConfig.Sites），由本文件读。
-// **它不在 RunVars 里**：那是一次运行内的变量，跑完即焚，而这张表是长期配置、要手改。
-// 混进去就得改掉 RunVars 的作用域定义，那是另一件事（见 RunVars 的注释）。
+// 站点表属于长期配置，不随单次动作的变量上下文销毁。
 
 /// <summary>一条路径改写规则。</summary>
 // `match` 是正则，`replace` 是替换文本（.NET 语法，$1 这种分组引用可用）。
@@ -28,7 +27,17 @@ public sealed class SitePathRule
     // 而 config.json 是手改的，两个意思都得能表达。null = 生效。
     public bool? Enabled { get; set; }
 
-    public bool On => Enabled != false;
+    /// <summary>界面上那个复选框绑的写法：null 与 true 都显示成勾选，勾掉就写 false。</summary>
+    // 不复用 Enabled 直接绑，是因为复选框认 null 为「未勾」——那会让默认生效的规则一开表全是灰的，
+    // 用户第一反应是「这些规则没生效」。
+    // [JsonIgnore]：它只是 Enabled 的另一种写法。两个键都进配置文件的话，读回来时按出现顺序
+    // 先后赋值，谁覆盖谁取决于序列化器那一趟的顺序，而不是用户勾了什么。
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool On
+    {
+        get => Enabled != false;
+        set => Enabled = value ? (bool?)null : false;
+    }
 }
 
 /// <summary>一个站点：域名 + 本地源码根 + 路径改写规则。</summary>
@@ -58,10 +67,12 @@ public enum SiteMapError
     NoMatchingSite,   // 域名没配
     BadSourceRoot,    // 配了但 sourceRoot 不存在
     NotFound,         // 映射算出来了，但文件不在
+    InvalidRule,
+    InvalidPath,
 }
 
 /// <summary>网址 → 本地路径的映射结果。</summary>
-public sealed record SiteMapResult(SiteMapError Error, string Path, string SiteName)
+public sealed record SiteMapResult(SiteMapError Error, string Path, string SiteName, int RuleIndex = 0)
 {
     public bool Ok => Error == SiteMapError.None;
 }
@@ -102,9 +113,11 @@ public static class SiteMap
         return null;
     }
 
-    /// <summary>把一个网址映射成本地文件路径。失败时 Error 说明原因，Path 为空。</summary>
-    public static SiteMapResult Resolve(IEnumerable<SiteEntry>? sites, string url)
+    /// <summary>把网址映射成本地路径；缺文件时仍保留算出的路径供错误定位。</summary>
+    public static SiteMapResult Resolve(IEnumerable<SiteEntry>? sites, string url, Func<bool>? cancelled = null)
     {
+        void Check() { if (cancelled?.Invoke() == true) throw new OperationCanceledException(); }
+        Check();
         if (!Uri.TryCreate((url ?? "").Trim(), UriKind.Absolute, out var uri))
             return new(SiteMapError.NotAbsoluteUrl, "", "");
 
@@ -122,11 +135,21 @@ public static class SiteMap
         if (string.IsNullOrWhiteSpace(site.SourceRoot))
             return new(SiteMapError.BadSourceRoot, "", site.Name ?? "");
 
-        var root = site.SourceRoot.Trim().TrimEnd('\\', '/');
+        string root;
+        try { root = Path.GetFullPath(site.SourceRoot.Trim()); }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { return new(SiteMapError.BadSourceRoot, "", site.Name ?? ""); }
         if (!Directory.Exists(root)) return new(SiteMapError.BadSourceRoot, "", site.Name ?? "");
-
-        var full = Path.Combine(root, RelativePath(uri, site));
-        if (!File.Exists(full) && !Directory.Exists(full))
+        Check(); string full;
+        try { full = Path.GetFullPath(Path.Combine(root, RelativePath(uri, site, cancelled))); }
+        catch (RuleFailure error) { return new(SiteMapError.InvalidRule, "", site.Name ?? "", error.Index); }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { return new(SiteMapError.InvalidPath, "", site.Name ?? ""); }
+        string boundary = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+        if (!string.Equals(full, root, StringComparison.OrdinalIgnoreCase) && !full.StartsWith(boundary, StringComparison.OrdinalIgnoreCase))
+            return new(SiteMapError.InvalidPath, "", site.Name ?? "");
+        Check();
+        bool exists = File.Exists(full) || Directory.Exists(full);
+        Check();
+        if (!exists)
             return new(SiteMapError.NotFound, full, site.Name ?? "");
 
         return new(SiteMapError.None, full, site.Name ?? "");
@@ -142,7 +165,11 @@ public static class SiteMap
     ///   3. 剥 .html/.htm/.md 再补 .md（静态站的产物是 .html，源文件是 .md）。
     ///   4. pathRules —— 放最后，因为它可能要匹配前面几步的产物（比如 ^posts/ 只在去域名后成立）。
     /// </summary>
-    internal static string RelativePath(Uri uri, SiteEntry site)
+    private sealed class RuleFailure(int index, Exception inner) : Exception(inner.Message, inner)
+    {
+        internal int Index => index;
+    }
+    internal static string RelativePath(Uri uri, SiteEntry site, Func<bool>? cancelled = null)
     {
         var rel = Uri.UnescapeDataString(uri.AbsolutePath).TrimStart('/');
 
@@ -157,18 +184,19 @@ public static class SiteMap
             rel = Regex.Replace(rel, @"\.(html?|md)$", "", RegexOptions.IgnoreCase) + ".md";
         }
 
-        foreach (var rule in site.PathRules)
+        var rules = site.PathRules ?? [];
+        for (int ruleIndex = 0; ruleIndex < rules.Count; ruleIndex++)
         {
+            if (cancelled?.Invoke() == true) throw new OperationCanceledException();
+            var rule = rules[ruleIndex];
             if (rule == null || !rule.On || string.IsNullOrEmpty(rule.Match)) continue;
             try
             {
-                rel = Regex.Replace(rel, rule.Match, rule.Replace ?? "");
+                rel = Regex.Replace(rel, rule.Match, rule.Replace ?? "", RegexOptions.None, TimeSpan.FromSeconds(1));
             }
-            catch (ArgumentException)
+            catch (Exception error) when (error is ArgumentException or RegexMatchTimeoutException)
             {
-                // 规则里的正则写错了就跳过这一条，不让整条规则把这一步拖死——
-                // 用户要的是「打开这一页」，不是「因为第 3 条规则少个括号所以什么也不发生」。
-                // 真正的问题是这条规则没生效，而下一步文件找不到会如实报出来。
+                throw new RuleFailure(ruleIndex + 1, error);
             }
         }
 

@@ -1,11 +1,13 @@
 using System.Collections.Concurrent;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Clockwork.Core;
 // UseWindowsForms 把 WinForms 也加进了隐式全局 using，这些名字两边都有。
 using Brush = System.Windows.Media.Brush;
+using Button = System.Windows.Controls.Button;
 using Color = System.Windows.Media.Color;
 using FontFamily = System.Windows.Media.FontFamily;
 using Image = System.Windows.Controls.Image;
@@ -30,7 +32,12 @@ public static class IconVisual
         // 装在一个壳里：位图是后台取的，取到之前先画字形，到货了再把壳里的内容换掉。
         // IconLoader 一秒都不能等（它跑在 UI 线程上，而那也是低级鼠标钩子的泵，见其注释），
         // 所以「先字形、后换图」不是为了好看，是唯一不会冻住程序的画法。
-        var shell = new ContentControl { Focusable = false };
+        var shell = new ContentControl
+        {
+            Focusable = false,
+            HorizontalContentAlignment = System.Windows.HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
         void Paint()
         {
             var brand = Brand(spec, size, foreground);
@@ -45,11 +52,57 @@ public static class IconVisual
             }
             shell.Content = Glyph(spec, size, foreground);
         }
-        // 回调只在「壳还挂在界面上」时才重画：面板早就关掉了还去动它没有意义，
-        // 而那时 shell 已经没人引用，重画只会把它自己留住。
-        void Repaint() { if (PresentationSource.FromVisual(shell) != null) Paint(); }
+        // 图标可能在首次布局前就取到。等元素挂上界面再读缓存，避免预览一直停留在替代字形。
+        void Repaint()
+        {
+            if (PresentationSource.FromVisual(shell) != null) Paint();
+            else shell.Loaded += PaintWhenLoaded;
+        }
+        void PaintWhenLoaded(object sender, RoutedEventArgs e)
+        {
+            shell.Loaded -= PaintWhenLoaded;
+            Paint();
+        }
         Paint();
         return shell;
+    }
+
+    internal static FrameworkElement MakePanelIcon(PanelIconSpec spec, PanelTileMetrics metrics, Brush foreground)
+    {
+        var icon = Make(spec, metrics.IconSize, foreground);
+        icon.Width = icon.Height = metrics.IconSize;
+        icon.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
+        icon.VerticalAlignment = VerticalAlignment.Center;
+        return icon;
+    }
+
+    internal static (StackPanel Content, Grid IconBox) MakePanelTileContent(
+        PanelIconSpec spec, string title, PanelTileMetrics metrics, Brush foreground)
+    {
+        var iconBox = new Grid { Height = metrics.IconSize };
+        iconBox.Children.Add(MakePanelIcon(spec, metrics, foreground));
+        var stack = new StackPanel { Margin = new Thickness(4, 0, 4, 0), IsHitTestVisible = false };
+        stack.Children.Add(iconBox);
+        if (metrics.LabelFont > 0)
+        {
+            var label = new TextBlock
+            {
+                Text = PanelLayout.SingleLineLabel(title),
+                FlowDirection = System.Windows.FlowDirection.LeftToRight,
+                FontSize = metrics.LabelFont,
+                Height = metrics.LabelHeight,
+                Margin = new Thickness(0, 4, 0, 0),
+                TextWrapping = TextWrapping.NoWrap,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                TextAlignment = System.Windows.TextAlignment.Center,
+            };
+            label.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Button.Foreground))
+            {
+                RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1),
+            });
+            stack.Children.Add(label);
+        }
+        return (stack, iconBox);
     }
 
     private static uint ToHex(Color c) => ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;

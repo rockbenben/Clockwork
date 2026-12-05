@@ -46,18 +46,31 @@ public class ReminderDisplayTests
         => Assert.Equal("每次登录", ReminderDisplay.PeriodLabel(new Reminder { Trigger = "startup", RecurType = "monthly", MonthlyDay = 5 }));
 
     [Fact]
-    public void Text_silent_task_shows_group_name()
+    public void Text_unnamed_reference_shows_the_current_action_name()
     {
-        var groups = new List<ActionGroup> { new() { Id = "g1", Name = "专注·开始工作" } };
-        var r = new Reminder { SilentGroupId = "g1", Message = "" };
-        Assert.Equal("运行动作：专注·开始工作", ReminderDisplay.TextSummary(r, groups));
+        var actions = new ActionLibraryDocument { Actions = [new() { Id = "a1", Name = "专注·开始工作" }] };
+        var r = new Reminder { LibraryAction = new() { ActionId = "a1" } };
+        Assert.Equal("专注·开始工作", ReminderDisplay.TextSummary(r, actions));
+        actions.Actions[0].Name = "休息";
+        Assert.Equal("休息", ReminderDisplay.TextSummary(r, actions));
+        r.Message = "我的提醒";
+        Assert.Equal("我的提醒", ReminderDisplay.TextSummary(r, actions));
     }
 
     [Fact]
-    public void Text_silent_task_with_missing_group_says_none()
+    public void Text_missing_reference_identifies_the_missing_action()
     {
-        var r = new Reminder { SilentGroupId = "gone", Message = "" };
-        Assert.Equal("运行动作：（未指定）", ReminderDisplay.TextSummary(r, new List<ActionGroup>()));
+        var r = new Reminder { LibraryAction = new() { ActionId = "gone" } };
+        Assert.Equal(Clockwork.I18n.Strings.Lf("Flow_ActionMissing", "gone"), ReminderDisplay.TextSummary(r, new()));
+    }
+
+    [Fact]
+    public void Text_private_snapshot_owns_its_name_instead_of_resolving_another_action()
+    {
+        var snapshot = new ActionDefinition { Id = "a1", Name = "私有\n动作" };
+        var r = new Reminder { LibraryAction = new() { Snapshot = snapshot } };
+        var actions = new ActionLibraryDocument { Actions = [new() { Id = "a1", Name = "共享动作" }] };
+        Assert.Equal("私有 动作", ReminderDisplay.TextSummary(r, actions));
     }
 
     [Fact]

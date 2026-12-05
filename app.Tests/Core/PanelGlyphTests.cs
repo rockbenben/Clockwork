@@ -5,12 +5,13 @@ using Xunit;
 // 「这个码位画出来是不是键盘」字体表说了不算，得靠 --shots 看截图（见 PanelGlyph 的注释）。
 public class PanelGlyphTests
 {
+    internal static readonly string[] Kinds = ["app", "keys", "mouse", "text", "volume", "window", "system", "schedule", "group", "builtin", "template", "url", "path", "siteMap", "browserUrl", "urlDecode", "regex", "replace", "waitKey", "splitLines", "math", "skip", "each", "list", "join", "copySelection", "waitClipboard", "prompt", "choice", "delay", "message"];
     // 每一种步骤类型都必须有图标：漏一种，那一格在一片有图标的格子里只剩文字，看着像坏了。
-    // 用 StepDisplay.StepKinds 而不是手抄一份清单——新增步骤类型时这条会自动跟着覆盖到。
+    // 用 Kinds 而不是手抄一份清单——新增步骤类型时这条会自动跟着覆盖到。
     [Fact]
     public void Every_step_kind_has_a_glyph()
     {
-        Assert.All(StepDisplay.StepKinds, k =>
+        Assert.All(Kinds, k =>
             Assert.False(string.IsNullOrWhiteSpace(PanelGlyph.ForKind(k)), $"步骤类型 {k} 没有图标"));
     }
 
@@ -28,7 +29,7 @@ public class PanelGlyphTests
     [Fact]
     public void Distinct_kinds_get_distinct_glyphs()
     {
-        var kinds = System.Array.FindAll(StepDisplay.StepKinds, k => k != "group");
+        var kinds = System.Array.FindAll(Kinds, k => k != "group");
         var glyphs = System.Array.ConvertAll(kinds, PanelGlyph.ForKind);
         Assert.Equal(glyphs.Length, new System.Collections.Generic.HashSet<string>(glyphs).Count);
     }
@@ -41,7 +42,7 @@ public class PanelGlyphTests
     [Fact]
     public void Script_glyphs_dont_collide_with_kind_glyphs()
     {
-        var kinds = StepDisplay.StepKinds.Select(PanelGlyph.ForKind).ToHashSet();
+        var kinds = Kinds.Select(PanelGlyph.ForKind).ToHashSet();
         Assert.NotEmpty(kinds);
         Assert.DoesNotContain(PanelGlyph.Console, kinds);
         Assert.DoesNotContain(PanelGlyph.Code, kinds);
@@ -65,7 +66,7 @@ public class PanelGlyphTests
     [Fact]
     public void Glyphs_are_single_characters()
     {
-        Assert.All(StepDisplay.StepKinds, k => Assert.Equal(1, PanelGlyph.ForKind(k).Length));
+        Assert.All(Kinds, k => Assert.Equal(1, PanelGlyph.ForKind(k).Length));
         Assert.Equal(1, PanelGlyph.Group.Length);
         Assert.Equal(1, PanelGlyph.Fallback.Length);
         Assert.Equal(1, PanelGlyph.Console.Length);

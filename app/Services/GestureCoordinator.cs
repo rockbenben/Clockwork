@@ -6,10 +6,7 @@ using Clockwork.Native;
 namespace Clockwork.Services;
 
 // 鼠标钩子与手势：中键长按/右键笔画的装、卸、自愈、重钩，笔迹覆盖窗，光标巡检与 UI 卡顿仪表。
-// 自 App 拆出（纯结构重构，线程模型一字未改）。对面板域的三处依赖由 App 接线：
-// OnTogglePanel（中键到点唤出面板）、DismissPanel（手势起笔/开管理器前先收面板）、
-// RunGestureStep（命中后走单步执行的手势档——`RunStep(step, by: StepTrigger.Gesture` 那行
-// 留在 App 的接线上，GestureReceiptTests 按它钉「手势必须走 Gesture 档」）。
+// App 装配面板唤出、收起以及动作库派发；钩子只消费会话开始时发布的路由快照。
 // OffUiThread / TrailGhosting / UiStallWatch / HookSuspects 四组按源码文本钉住的纪律
 // （不在 UI 线程等安装、幽灵化先于建窗、仪表先于建窗、摘钩前抄账）全部跟着本文件走。
 internal sealed class GestureCoordinator
@@ -26,8 +23,48 @@ internal sealed class GestureCoordinator
     // App 装配的出站接线（面板窗与主窗在 BuildShell 之后才存在）。
     public Action? OnTogglePanel;
     public Action? DismissPanel;
-    public Action<LaunchStep, IntPtr>? RunGestureStep;
-    public Func<Window?>? DialogOwner;      // 主窗可见时作对话框 Owner，否则 null
+    public Action? ShowGestureManager;
+    public Func<ActionLibraryDocument?>? ActionCatalog;
+    public Action<ActionGestureSelection, GestureOrigin>? RunLibraryGesture;
+    private Func<string, string?, GestureMatch?> _gestureResolver = (_, _) => null;
+    private ActionGestureRouter? _libraryRoutes;
+    private bool _hasGestureRoutes;
+    internal Func<string, string?, GestureMatch?> CaptureRoutes() => Volatile.Read(ref _gestureResolver);
+    internal bool WantsGestures => _config.Settings.GesturesEnabled && _hasGestureRoutes;
+
+    internal async Task WaitForTrailHiddenAsync(Func<bool> cancelled)
+    {
+        // Finish publishes an empty frame before hiding; bypassing that delay can revive the old bitmap.
+        while (_trail?.IsBusy == true && !cancelled()) await Task.Delay(20);
+    }
+
+    internal void RefreshRoutes()
+    {
+        var document = ActionCatalog?.Invoke() ?? new();
+        var library = new ActionGestureRouter(document);
+        var actions = new Dictionary<string, GestureMatch>();
+        GestureMatch? Resolve(string path, string? process)
+        {
+            if (library.Resolve(path, process) is { } selected)
+            {
+                if (selected.Rule.Blocked) return null;
+                // Match objects are created on publication, never in the low-level hook callback.
+                return actions[selected.Rule.Id];
+            }
+            return null;
+        }
+        foreach (var rule in document.GestureRules.Where(rule => !rule.Blocked))
+        {
+            var path = document.GestureShapes.Single(shape => shape.Id == rule.ShapeId).Path;
+            var process = rule.SceneId.Length == 0 ? "" : document.Scenes.Single(scene => scene.Id == rule.SceneId).Process;
+            var selection = library.Resolve(path, process)!;
+            actions[rule.Id] = new(selection.Action!.Name, origin =>
+                { DismissPanel?.Invoke(); RunLibraryGesture?.Invoke(selection, origin); });
+        }
+        _libraryRoutes = library;
+        _hasGestureRoutes = library.HasRunnable;
+        Volatile.Write(ref _gestureResolver, Resolve);
+    }
 
     private static System.Windows.Threading.Dispatcher Disp => System.Windows.Application.Current.Dispatcher;
     private RootConfig _config => _cfg();
@@ -42,6 +79,8 @@ internal sealed class GestureCoordinator
     //（2026-10-06：点了退出，右键还是一路卡）。托管根也还活着：HandOff 那个闭包替系统保着 _proc。
     public void DisposeOnExit()
     {
+        ApplyCursorWatch(false);
+        _hookInstallToken++;
         _mouseHook?.DisposeForExit();
         _mouseHook = null;
         // 探针排在钩子**之后**收：钩子还可能再回调一次（HandOff 兜底那一路），
@@ -64,11 +103,13 @@ internal sealed class GestureCoordinator
     // 当前中键拖拽容差（物理像素）。按主屏 DPI 换算，缩放变了要跟着重装，理由同 _mouseHookMinLeg。
     private int _mouseHookTolerance;
     // 画手势时屏幕上那条看得见的线。只在监听右键期间存在——没配手势的人不该多出一扇窗。
-    private Views.GestureTrailWindow? _trail;
+    private Views.GestureTrailHost? _trail;
     private bool _mouseHookFailed;     // 装失败已经报过一次：别在每次保存配置时反复弹同一条
     // 每次起一次安装就 +1，用来丢弃「已经在飞的那次」的结果（见 OnHookInstalled）。
     // 只增不减、不做回绕——它是比较相等的号，不是计数器，int 溢出要 21 亿次重装。
     private int _hookInstallToken;
+    private Task<string?> _healTeardown = Task.FromResult<string?>(null);
+    private Task _yieldLog = Task.CompletedTask;
 
     /// <summary>右键监听此刻是什么状态。手势管理器把它显示出来。</summary>
     //
@@ -181,6 +222,13 @@ internal sealed class GestureCoordinator
     private uint _prevCallbackMax;
     // 回调那段耗时的两个分量（链 vs 我们自己的注入），与上一格成对，见 MouseHook.Attribution。
     private uint _prevChainMax;
+    // **回调总时长里「我们自己那一半」的峰值**（减去 CallNextHookEx 里等别人的那部分）。
+    //
+    // 为什么必须与 callbackMax 并排：那一格回答「离被摘还有多远」，这一格回答「**是谁**吃掉了它」。
+    // ours≈0 = 慢的全在链上，是别人的钩子堵的，我们自己的路径没问题；
+    // ours 大 = 是我们自己把自己搞死（该查我们的路径，而不是去关别人的软件）。
+    // 这两种病在只看 callbackMax 时长得一模一样（都是「回调慢了」），而修法相反。
+    private uint _prevOursMax;
     // 补发线程那三格读数（见 MouseHook.ReplayMaxMs）：注入移出回调之后接替 `injectMax=` 的正是它们。
     private int _prevReplayMax, _prevReplayQueued, _prevReplayDropped;
     // 拖拽救援被限深闸挡下的次数（见 MouseHook.RescueDragDown）：那一簇嵌套回调的最直接自证。
@@ -220,7 +268,9 @@ internal sealed class GestureCoordinator
     // 上一次采样的时刻（TickCount64）。量的是「本采样区间实测有多长」，
     // 与心跳年龄同一条时间轴——同区间对齐判据的一半，见 CursorWatchTick。
     private long _lastSampleAt;
+    private const int CursorSampleMs = 500;
     private System.Windows.Threading.DispatcherTimer? _cursorWatch;
+    private bool _cursorSamplePending;
 
     /// <summary>按「此刻装没装鼠标钩子」开关那个每半秒采样光标的计时器（手势与中键面板任一在听就要开）。</summary>
     //
@@ -231,7 +281,7 @@ internal sealed class GestureCoordinator
         {
             if (_cursorWatch != null) return;
             _cursorWatch = new System.Windows.Threading.DispatcherTimer
-            { Interval = TimeSpan.FromMilliseconds(500) };
+            { Interval = TimeSpan.FromMilliseconds(CursorSampleMs) };
             _cursorWatch.Tick += (_, _) => CursorWatchTick();
             _cursorWatch.Start();
             _lastSampleAt = 0;    // 刚开的这一轮不带上一轮的旧账
@@ -263,11 +313,13 @@ internal sealed class GestureCoordinator
             if (_stallWatch != null) return;
             // 基线先定下来，否则第一次卡顿报出来的是「从开机到现在的全部 GC / 全部分配」，
             // 那串数字很大、看着很像元凶，其实跟这一次卡顿没有关系。
-            _stallGc2 = GC.CollectionCount(2);
-            _stallAllocMb = GC.GetTotalAllocatedBytes(precise: false) / (1024 * 1024);
+            // **两张快照都定成当前值**：第一拍的差值因此是 0，而不是「从开机到现在」。
+            _stallGc2Prev = _stallGc2Now = GC.CollectionCount(2);
+            _stallAllocBytesPrev = _stallAllocBytesNow = GC.GetTotalAllocatedBytes(precise: false);
+            _trailUpPrev = false;
             Core.UiStallWatch.Start(AppendErrorLog, Environment.TickCount64,
                                     Environment.CurrentManagedThreadId,
-                                    context: StallContext);
+                                    context: StallContext, tick: SnapshotStall);
             _stallWatch = new System.Windows.Threading.DispatcherTimer
             { Interval = TimeSpan.FromMilliseconds(StallTickMs) };
             _stallWatch.Tick += (_, _) => Core.UiStallWatch.Tick(Environment.TickCount64, StallTickMs);
@@ -279,17 +331,33 @@ internal sealed class GestureCoordinator
         Core.UiStallWatch.Stop();
     }
 
-    private int _stallGc2;
-    private long _stallAllocMb;
-
-    // 「自上一行卡顿以来，笔迹窗有没有亮过」——**锁存，不是现读**。
+    // **卡顿窗口的快照**（每拍采一次，见 SnapshotStall）。
     //
-    // 为什么不能现读：卡顿行是在**解卡之后**才落笔的，而一笔手势只有几百毫秒、一次卡顿却有
-    // 4.6 秒（2026-09-18 那行就是），解卡那一刻窗早被 HideSoon 藏掉了，现读 IsVisible 必然
-    // 得到 hidden。于是**恰恰在「整屏覆盖窗就是元凶」的那种复现里，这一格会报成 hidden**，
-    // 把人往「与覆盖层无关」上引——一个只在关键场合说谎的字段比没有这个字段更糟。
-    // 锁存之后它答的是「这段时间里覆盖窗在不在屏幕上」，那才是要问的问题。
-    private bool _trailUpSinceStall;
+    // 为什么是「上一拍」与「这一拍」两张：卡住期间计时器不走，于是解卡后第一拍与上一拍之间
+    // **就是**那一次卡顿的窗口。此前这两格是在**写卡顿行时**才采的，差值跨的是「距上一次写行」
+    // ——那可能是一小时，于是那一行报出来的 `alloc=+605MB` 其实是这一小时里的分配，
+    // 看着像「这次卡顿烧了 605MB」，其实与它毫无关系（2026-11-01 16:15:28 那行就是）。
+    private int _stallGc2Prev, _stallGc2Now;
+    private long _stallAllocBytesPrev, _stallAllocBytesNow;
+    // 「上一拍里笔迹窗亮过吗」。与上面两张快照同一个窗口。
+    private bool _trailUpPrev;
+
+    /// <summary>每拍采一次快照，让卡顿行报的是「这一拍窗口内」的增量。</summary>
+    //
+    // **为什么每拍都要采**：卡住期间计时器不走，于是解卡后第一拍与上一拍之间**就是**那一次
+    // 卡顿的窗口（外加至多一拍的名义间隔）。只在写行时采，量到的就是「距上一次写行」——
+    // 那可能是一小时，于是那一行最关键的两个数字指向的是一段毫不相干的历史。
+    //
+    // 这两个 API 都是常数级读取（见 UiStallWatch.Start 的 tick 钩子），250ms 一次不心疼。
+    private void SnapshotStall()
+    {
+        _stallGc2Prev = _stallGc2Now;
+        _stallGc2Now = GC.CollectionCount(2);
+        _stallAllocBytesPrev = _stallAllocBytesNow;
+        _stallAllocBytesNow = GC.GetTotalAllocatedBytes(precise: false);
+        // Read the overlay's visibility history without calling its dispatcher.
+        _trailUpPrev = _trail?.TakeWasVisible() == true;
+    }
 
     /// <summary>卡顿那一行尾巴上的补充事实：这一段时间里整机在干什么。</summary>
     //
@@ -309,12 +377,13 @@ internal sealed class GestureCoordinator
     // 这两个 API 都是常数级读取，不会给「刚解卡」的 UI 线程再添负担。
     private string StallContext()
     {
-        int gc2 = GC.CollectionCount(2);
-        long allocMb = GC.GetTotalAllocatedBytes(precise: false) / (1024 * 1024);
-        int dGc2 = gc2 - _stallGc2;
-        long dAllocMb = allocMb - _stallAllocMb;
-        _stallGc2 = gc2;
-        _stallAllocMb = allocMb;
+        // **差值只跨这一拍窗口**（上一拍 → 这一拍），不是「距上一次写行」。
+        // 这一点是承重的：卡顿行唯一的用途是回答「**这一次**卡顿里发生了什么」，
+        // 而此前基线在写行时才重置，于是第一次卡顿（隔了很久才有下一次）报出来的是
+        // 「从上次写行到现在」的累计——2026-11-01 16:15:28 那行 `alloc=+605MB gc2=+2`
+        // 就是这么来的：它量的是那之前一整段，而那一段与这次 2.6 秒的停顿毫无关系。
+        int dGc2 = _stallGc2Now - _stallGc2Prev;
+        long dAllocMb = (_stallAllocBytesNow - _stallAllocBytesPrev) / (1024 * 1024);
         long beat = _mouseHook?.SinceBeatMs ?? -1;
         // 上游延迟与 sinceBeat 必须**同时**出现在这一行：单看任何一个都分不出
         // 「链被排在前面的工具堵住」和「我们自己的钩子被系统摘掉」——而这台机器上
@@ -338,18 +407,18 @@ internal sealed class GestureCoordinator
         // 它**不描述卡顿本身**，而是回答「那段时间里钩子链是不是正在堵」——
         // 2026-10-14 06:42–06:49 那批嵌套回调 ours=0ms chain=Nms 就是这个形状。
         int rescueSkipped = _mouseHook?.RescueSkipped ?? 0;
-        // trailUp 用**锁存值**（见 _trailUpSinceStall）：问的是「这段时间里覆盖窗在不在屏幕上」，
+        // trailUp 用**锁存值**（见 SnapshotStall）：问的是「这段时间里覆盖窗在不在屏幕上」，
         // 不是「此刻在不在」——解卡那一刻它必然已经藏了，现读只会给出一个误导的 hidden。
         // 名字从 trail= 改成 trailUp= 是承重的：语义变了，沿用旧名字会让读过旧日志的人
         // 以为两者可比（旧的那一半几乎恒为 hidden）。
-        string trail = _trail == null ? "none" : (_trailUpSinceStall ? "up" : "never");
-        _trailUpSinceStall = false;   // 这一份账只用一次，同 _stallGc2 / _stallAllocMb
+        // 报的是**上一拍**的锁存（见 SnapshotStall）：窗口与 gc2/alloc 严格对齐。
+        string trail = _trail == null ? "none" : (_trailUpPrev ? "up" : "never");
         return $"gc2=+{dGc2} alloc=+{dAllocMb}MB sinceBeat={(beat < 0 ? "-" : beat == long.MaxValue ? "never" : beat + "ms")} "
              + $"upstreamMax={(_mouseHook == null ? "-" : upstream + "ms")} "
              + $"callbackMax={(_mouseHook == null ? "-" : cbMax + "ms")} "
              + $"chainMax={(_mouseHook == null ? "-" : chainMax + "ms")} "
              + $"replayMax={(_mouseHook == null ? "-" : replayMax + "ms")} "
-             + $"replayQueued={replayQueued} replayDropped={replayDropped} rescueSkipped={rescueSkipped} trailUp={trail}";
+             + $"replayQueued={replayQueued} replayDropped={replayDropped} rescueSkipped={rescueSkipped} hookTotals=generation trailUp={trail}";
     }
 
     /// <summary>每半秒看一眼光标。装了钩子（手势或中键面板）期间跑。</summary>
@@ -370,48 +439,74 @@ internal sealed class GestureCoordinator
     // 两样都关的人一次都不会跑到这儿。
     private void CursorWatchTick()
     {
-        // 包一圈计时：这个 tick 里跑着自愈（摘钩 + 重装），而摘钩要 Join 钩子线程——
-        // **这是 UI 线程上唯一一条能卡满 2 秒、之前又完全没计时的路**。
-        // 2026-09-18 那次复现只留下 `ui thread stalled 4594ms`，没有名字；两种成因都落在这一带，
-        // 而 Probe 行是唯一能把它们分开的东西（见 Core.UiStallWatch 的注释）。
+        // Congestion handling must continue even when Windows is slow to return
+        // a cursor position. Only one sample may be in flight across restarts.
         long t0 = Core.UiStallWatch.Begin();
-        try { CursorWatchTickCore(); }
-        finally { Core.UiStallWatch.End("cursor-watch", t0); }
+        try { UpdateGestureYield(Environment.TickCount64); }
+        finally { Core.UiStallWatch.End("cursor-watch-dispatch", t0); }
+        if (_cursorSamplePending || _mouseHook is not { } hook || _cursorWatch is not { } watch) return;
+        _cursorSamplePending = true;
+        _ = SampleCursorAsync(hook, watch, _probe);
     }
 
-    private void CursorWatchTickCore()
+    private async Task SampleCursorAsync(Native.MouseHook hook,
+                                         System.Windows.Threading.DispatcherTimer watch, Native.HookProbe? probe)
     {
-        // 时刻先取、只取这一次：区间长度和心跳年龄都得站在同一个瞬间上，否则又造出一扇错位的窗。
-        long nowMs = Environment.TickCount64;
-        // 顺带让后台探针重算一次「当前窗口送不送得进去」。OpenProcess 在探针自己的线程上跑
-        // （见 HookProbe 类头），这里只投一次请求、立即返回——**这一句必须是纯投递**，
-        // 它跑在 UI 线程上，而 UI 线程慢 5 秒会在全屏笔迹窗上招来一块点得中的幽灵窗。
-        //
-        // 半秒一拍足够新鲜：人从切换窗口到按右键远不止半秒，而答「快照不是给这个窗口算的」
-        // 的代价只是那一笔不接管成手势（见 MouseHook.CallbackCore 里那段闸门）。
-        _probe?.Refresh();
-        var pos = Native.Win32.CursorPos();
-        // **第一次采样只用来定基线，不构成区间。**
-        // _lastCursor 的初值是 (0,0)，而真实光标几乎不可能正好在那儿——不特判的话，
-        // 开启监视后的第一跳必然「不等于上次」，于是即使用户根本没碰鼠标也会被记成刚动过。
-        if (!_cursorSeen) { _cursorSeen = true; _lastCursor = pos; _lastSampleAt = nowMs; return; }
-        bool moved = pos != _lastCursor;
-        long intervalMs = nowMs - _lastSampleAt;   // 实测长度：计时器迟到时它自己变长，新鲜度的界跟着长
-        _lastCursor = pos;
-        _lastSampleAt = nowMs;
-        // 先读这一窗的拥堵峰值再决定让路/自愈：先自愈会换掉钩子，把窗口清零，等于把证据丢掉。
-        UpdateGestureYield(nowMs);
-        HealMouseHookIfDead(moved, intervalMs);
+        try
+        {
+            var sample = await Task.Run(() =>
+            {
+                long t0 = Core.UiStallWatch.Begin();
+                try { probe?.Refresh(); }
+                finally { Core.UiStallWatch.End("cursor-probe-refresh", t0); }
+
+                t0 = Core.UiStallWatch.Begin();
+                try
+                {
+                    var ok = Win32.TryCursorPosition(out int x, out int y);
+                    return (Ok: ok, Position: (x, y), At: Environment.TickCount64);
+                }
+                finally { Core.UiStallWatch.End("cursor-position", t0); }
+            });
+            if (!ReferenceEquals(watch, _cursorWatch) || !ReferenceEquals(hook, _mouseHook)) return;
+            if (!sample.Ok || Environment.TickCount64 - sample.At > CursorSampleMs)
+            {
+                _cursorSeen = false;
+                return;
+            }
+            // A failed or stale sample cannot invent movement from a fallback
+            // coordinate. The first successful sample establishes the baseline.
+            bool hasBaseline = _cursorSeen;
+            bool moved = hasBaseline && sample.Position != _lastCursor;
+            long intervalMs = sample.At - _lastSampleAt;
+            _lastCursor = sample.Position;
+            _lastSampleAt = sample.At;
+            _cursorSeen = true;
+            if (hasBaseline) HealMouseHookIfDead(moved, intervalMs);
+        }
+        catch (Exception ex)
+        {
+            _cursorSeen = false;
+            AppendErrorLog($"cursor watch failed: {ex}");
+        }
+        finally { _cursorSamplePending = false; }
     }
 
     // movedInSample / intervalMs 是**同一个** 500ms 采样区间的两面（见 CursorWatchTick）：
     // 区间里光标确实动了、同一区间的心跳却老于区间长度，才是「移动发生了、回调没来」。
     /// <summary>摘掉鼠标钩子，并给这次等待计时。<paramref name="why"/> 进日志名（heal / manual / off / reapply）。</summary>
+    ///
+    /// <paramref name="accountLineFollows"/>：这一次摘钩**后面会不会跟一条带账的重装行**。
+    /// 跟了 → 摘钩那一行不写（它已被那一行完全覆盖，见下面的长注释）；不跟 → 照写。
+    ///
+    // 为什么值得单独封一层：`MouseHook.Dispose()` 在 UI 线程上**等钩子线程退出**，
+    // 而它是在 UI 线程上被调的（自愈那条路就跑在 500ms 的光标看门狗里）。
     //
-    // 为什么值得单独封一层：`MouseHook.Dispose()` 内部有**两次 `Join(1000)`**（等钩子线程退出），
-    // 而它是在 UI 线程上被调的。钩子线程正卡在回调里时（上游钩子链被堵住、或一次阻塞式 GC
-    // 停掉了所有线程），这两次 Join 会**双双等满 = UI 线程卡 2 秒**——而这恰恰发生在用户
-    // 已经在出问题的时候（自愈就是被钩子沉默触发的），于是「有点卡」被放大成「点不动」。
+    // **这一段的预算是 200ms，不是 2 秒。** 旧写法是两次 `Join(1000)`，双双等满就是 UI 线程
+    // 卡 2 秒——2026-10-03 实测 `hook-dispose:heal 2015ms`，而那恰恰发生在用户已经在出问题
+    // 的时候（自愈就是被钩子沉默触发的），于是「有点卡」被放大成「点不动」。
+    // 现在 UI 线程只等 200ms（`MouseHook.UiJoinBudgetMs`），等不满就把钩子线程交给后台去收
+    // （`hook-join-background`，30 秒预算，不占 UI 线程）。**改这个预算时先看 MouseHook 那边的注释。**
     //
     // 此前这里一个计时都没有，所以 2026-09-18 的日志里只有一句没有名字的
     // `ui thread stalled 4594ms`。名字是承重的：它和 `hook-install-wait`（在后台线程上）
@@ -422,7 +517,7 @@ internal sealed class GestureCoordinator
         => $"mouse hook detached: source={why} gestures={gestures} panel={panel} "
          + $"minLeg={minLeg} middleTolerance={middleTolerance} stranded={stranded}";
 
-    private void DisposeMouseHook(string why)
+    private void DisposeMouseHook(string why, bool accountLineFollows = false)
     {
         if (_mouseHook == null) return;
         // **拆钩要留一行，哪怕一切正常。** 从前只有「重装」才记（`_prevBeat == null` 就 return），
@@ -430,51 +525,69 @@ internal sealed class GestureCoordinator
         // gesturesEnabled 改成 false，之后卡顿照旧，而日志从 19:06 起一个字没写——「开关到底生效
         // 没有」判不出来，而「右键被吞」的两种解释恰恰要靠这一格分开。
         // 两个开关的当前读数一并写出去：off / reapply / heal / manual 每条路都经过这里。
-        AppendErrorLog(HookDetachLine(why, _mouseHookGesture, _mouseHookMs > 0, _mouseHookMinLeg,
-                                     _mouseHookTolerance, Clockwork.Native.MouseHook.StrandedTeardowns));
+        //
+        // **但后面会跟一条带账的重装行时，这一行不写。**
+        //
+        // 理由是它已经被那一行完全覆盖：2026-11-01 那份日志里 29 次自愈各带一行，而 29 行
+        // **逐字节完全一样**（`source=heal gestures=True panel=True minLeg=57 middleTolerance=9 stranded=0`）
+        // ——零信息量，却占掉 15.5% 的日志体积。而重装行（`mouse hook reinstalled: source=heal …`）
+        // 带的是同一任钩子的账，连 `gestures` / `middleTolerance` 都有，只多两格 `minLeg` 与 `stranded`。
+        //
+        // **而 `stranded` 那一格在这条路上恒为 0，是-tautology 不是事实**：它在摘钩**之前**读，
+        // 而正是这次摘钩（Join 等不满 → HandOff）才把 stranded 加一（见 MouseHook.DisposeCore）。
+        // 自愈那条路更是在进到这里之前就要求 stranded==0（否则走「mouse heal deferred」那档）。
+        //
+        // 于是结论很干净：**这一行只在「后面没有带账的重装行」时才写**——off / reapply 两条路。
+        // 那两条路正是它当初被加进来要留痕的（「用户把手势关了」在日志里完全沉默）。
+        if (!accountLineFollows)
+            AppendErrorLog(HookDetachLine(why, _mouseHookGesture, _mouseHookMs > 0, _mouseHookMinLeg,
+                                         _mouseHookTolerance, Clockwork.Native.MouseHook.StrandedTeardowns));
         // 让路状态属于这一代钩子：摘掉就结束。新钩子从干净状态开始；
         // 判据还在的话下一次 tick 会自动再进——**除非用户压过它**
         // （「立即恢复手势」或 30 秒上限：压制住在 GestureYield 里，换钩子碰不到它，
         // 要等判据自己消失才作废，见 GestureYield.Tick）。
         ClearGestureYield(why);
-        long t0 = Core.UiStallWatch.Begin();
-        try { _mouseHook.Dispose(); }
-        finally { Core.UiStallWatch.End("hook-dispose:" + why, t0); }
+        var hook = _mouseHook;
         _mouseHook = null;
+        _hookInstallToken++;
+        _trail?.Finish();
+        if (why == "heal")
+        {
+            _healTeardown = Task.Run<string?>(() =>
+            {
+                string suspects;
+                long t0 = Core.UiStallWatch.Begin();
+                try { suspects = HookSuspects.Describe(HookSuspects.RunningProcessNames()); }
+                finally { Core.UiStallWatch.End("hook-suspects", t0); }
+
+                t0 = Core.UiStallWatch.Begin();
+                try { hook.Dispose(); }
+                finally { Core.UiStallWatch.End("hook-dispose:heal", t0); }
+                return suspects;
+            });
+            return;
+        }
+
+        long start = Core.UiStallWatch.Begin();
+        try { hook.Dispose(); }
+        finally { Core.UiStallWatch.End("hook-dispose:" + why, start); }
     }
 
-    /// <summary>笔迹采样点到达（UI 线程，由钩子线程经 Dispatcher 派来）。包一圈计时。</summary>
-    //
-    // 为什么这两个也要计时：笔迹窗是 `AllowsTransparency=true` 的分层窗，而 WPF 对分层窗
-    // **走软件渲染**——每重画一帧要重新合成整块屏（2560×1440 ≈ 14MB）。所以「UI 线程被自己的
-    // 渲染按住」是一条完全有可能的路，而它此前和「自愈时 Join 钩子线程」一样，是**没有名字**的。
-    //
-    // **但「钩子每个采样点都会让它重画一次、一笔能来几百个点」是错的，别再照着估。**
-    // 采样点在 `MouseHook.ScheduleTrail` 里已经**合帧**（`Interlocked.Exchange(ref _trailQueued, 1)`，
-    // 至多排一个 drain），所以一笔的点数 ≈ 这一笔跨了多少个 UI 帧，而不是钩子收到多少个鼠标事件：
-    // 500ms 的一笔在 60Hz 上约 30 个点。14MB/帧 × 30 帧 ≈ 420MB/笔，摊到每帧约 1.4ms
-    //（按 10GB/s 的拷贝带宽），**够不上「把 UI 线程按住数秒」的量级**——渲染压力真有那么大时，
-    // 证据在卡顿行的 alloc= 增量里，不在这条注释里。
-    private void TrailPoint(int x, int y, bool armed, LaunchStep? hit)
+    private void LogGestureYield(string message, bool includeSuspects = true)
     {
-        // **先锁存再干活**：卡顿可能就发生在下面那句调用里面，而卡顿行是解卡之后才写的
-        //（见 _trailUpSinceStall）。放在前面，这一笔开头那一下就已经把「窗亮着」记下了。
-        _trailUpSinceStall |= _trail?.IsVisible == true;
-        long t0 = Core.UiStallWatch.Begin();
-        try { _trail?.Point(x, y, armed, hit); }
-        finally { Core.UiStallWatch.End("trail-point", t0); }
-        // 再锁一次：第一个采样点不显窗（第 2 个才 Show），所以「本句把它点亮」也要算进来。
-        _trailUpSinceStall |= _trail?.IsVisible == true;
-    }
-
-    private void TrailEnd()
-    {
-        // 收笔这一刻窗还亮着（Finish 走的是推迟藏，见 GestureTrailWindow.HideSoon）——
-        // 这是「一笔确实把覆盖窗摆上过屏」最便宜的取证点。
-        _trailUpSinceStall |= _trail?.IsVisible == true;
-        long t0 = Core.UiStallWatch.Begin();
-        try { _trail?.Finish(); }
-        finally { Core.UiStallWatch.End("trail-finish", t0); }
+        // Preserve transition order even if enumerating processes takes longer
+        // than the yield itself. The transition and its UI feedback are immediate.
+        var previous = _yieldLog;
+        _yieldLog = Task.Run(async () =>
+        {
+            await previous.ConfigureAwait(false);
+            if (!includeSuspects) { AppendErrorLog(message); return; }
+            long t0 = Core.UiStallWatch.Begin();
+            string suspects;
+            try { suspects = HookSuspects.Describe(HookSuspects.RunningProcessNames()); }
+            finally { Core.UiStallWatch.End("hook-suspects", t0); }
+            AppendErrorLog($"{message} suspects={_diag.StickyCell(suspects)}");
+        });
     }
 
     // 让路的唯一采样点（UI 线程，500ms 一拍）。判据用的是**读后清零**的窗口峰值：
@@ -482,9 +595,9 @@ internal sealed class GestureCoordinator
     private void UpdateGestureYield(long nowMs)
     {
         if (_mouseHook == null || !_mouseHookGesture) { ClearGestureYield("no-gestures"); return; }
-        var (callbackMax, replayMax) = _mouseHook.TakeCongestionPeaks();
+        var (callbackMax, oursMax, replayMax) = _mouseHook.TakeCongestionPeaks();
         bool trigger = GestureYieldRules.ShouldTrigger(
-            Native.MouseHook.StrandedTeardowns > 0, _healDeferred, callbackMax, replayMax, HookBudgetMs);
+            Native.MouseHook.StrandedTeardowns > 0, _healDeferred, callbackMax, oursMax, replayMax, HookBudgetMs);
         // 压制（用户点过「立即恢复手势」/30 秒上限解除过）在 GestureYield 里面：
         // 判据还在就不进，判据消失才作废——见 GestureYield.Tick。
         var change = _yield.Tick(nowMs, trigger);
@@ -498,9 +611,9 @@ internal sealed class GestureCoordinator
             {
                 _yieldLoggedAtMs = nowMs;
                 _yieldLoggedPair = true;
-                AppendErrorLog($"gesture yield: entered callbackMax={callbackMax}ms replayMax={replayMax}ms "
+                LogGestureYield($"gesture yield: entered callbackMax={callbackMax}ms oursMax={oursMax}ms replayMax={replayMax}ms "
                                + $"stranded={Native.MouseHook.StrandedTeardowns} healsDeferred={_healDeferred} "
-                               + $"threshold={HookBudgetMs}ms suspects={HookSuspects.Describe(HookSuspects.RunningProcessNames())}");
+                               + $"threshold={HookBudgetMs}ms");
             }
             else _yieldLoggedPair = false;
             OnYieldChanged?.Invoke();
@@ -511,10 +624,10 @@ internal sealed class GestureCoordinator
             // 30 秒强制解除是一次真正的恢复，不是下一拍又进——压制由 GestureYield 自己落
             // （见 GestureYield.Tick 的 ForcedExit 那一档），换钩子碰不到它。
             if (_yieldLoggedPair)
-                AppendErrorLog($"gesture yield: exited reason={(change == GestureYieldChange.ForcedExit ? "forced" : "timeout")} "
-                               + $"held={nowMs - _yield.SinceMs}ms callbackMax={callbackMax}ms replayMax={replayMax}ms "
+                LogGestureYield($"gesture yield: exited reason={(change == GestureYieldChange.ForcedExit ? "forced" : "timeout")} "
+                               + $"held={nowMs - _yield.SinceMs}ms callbackMax={callbackMax}ms oursMax={oursMax}ms replayMax={replayMax}ms "
                                + $"stranded={Native.MouseHook.StrandedTeardowns} healsDeferred={_healDeferred} "
-                               + $"threshold={HookBudgetMs}ms suspects={HookSuspects.Describe(HookSuspects.RunningProcessNames())}");
+                               + $"threshold={HookBudgetMs}ms");
             _yieldLoggedPair = false;
             OnYieldChanged?.Invoke();
         }
@@ -537,8 +650,7 @@ internal sealed class GestureCoordinator
         _yield.Suppress();
         _yield.End();
         try { _mouseHook?.SetYielding(false); } catch { }
-        AppendErrorLog($"gesture yield: exited reason=manual held={held}ms threshold={HookBudgetMs}ms "
-                       + $"suspects={HookSuspects.Describe(HookSuspects.RunningProcessNames())}");
+        LogGestureYield($"gesture yield: exited reason=manual held={held}ms threshold={HookBudgetMs}ms");
         OnYieldChanged?.Invoke();
     }
 
@@ -580,7 +692,7 @@ internal sealed class GestureCoordinator
         // 而文档里写的正是「在链真正疏通之前，它不会再自动让路」。
         if (!_yield.End()) return;
         long held = Environment.TickCount64 - _yield.SinceMs;
-        AppendErrorLog($"gesture yield: exited reason={reason} held={held}ms");
+        LogGestureYield($"gesture yield: exited reason={reason} held={held}ms", includeSuspects: false);
         OnYieldChanged?.Invoke();
     }
 
@@ -604,6 +716,17 @@ internal sealed class GestureCoordinator
         // 于是判据从「试三次再放弃」改成「根本不试」：少了三次无谓的装卸，日志里那 3 行一簇没了，
         // 而真正的自愈（收到过输入、后来停了）一次都没少——那一档 EverBeat 恒为真。
         if (!_mouseHook.EverBeat) return;
+        // **让路中不摘钩。**
+        //
+        // 让路是「链堵了、我们退一步别抢右键」的降级状态；而摘钩重装是**更重**的动作：
+        // 它在链正堵的时候换掉钩子，留下一截输入空窗，新钩子又排在链首、面对的是同一条堵着的链
+        // ——于是它多半再死一次。2026-11-01 16:14:54→16:14:58 那两行就是这个形状：
+        // 让路刚进（16:14:56）就被一次自愈摘钩顶掉（`gesture yield: exited reason=heal`）。
+        //
+        // **这不是把修复丢掉**：让路最多 30 秒自己解除（见 GestureYield.MaxDurationMs），
+        // 那时心跳仍旧老着，下一拍看门狗照样会摘。钩子死了这一阵右键本来就直通系统
+        //（事件到不了我们），让路替用户保住的那一次右键并不因此少掉。
+        if (_yield.Active) return;
         // **心跳新就是链通了，退避立刻复位。** 下面那格的增长只针对「装了又哑、哑了又装」那个循环；
         // 一次性的真掉钩（回调自己超了 300ms 被系统摘掉）隔几小时再来一次，还是该 3 秒内接回来。
         if (_mouseHook.SinceBeatMs <= intervalMs + HealBeatSkewMs)
@@ -654,6 +777,7 @@ internal sealed class GestureCoordinator
         // 与上一格成对：那个量别人堵了我们多久，这个量我们自己离被摘还有多远（见 _prevCallbackMax）。
         _prevCallbackMax = _mouseHook.CallbackMaxMs;
         _prevChainMax = _mouseHook.ChainMaxMs;
+        _prevOursMax = _mouseHook.OursMaxMs;   // 与上面两格并排：是我们自己慢，还是链在堵
         // 注入已经不在回调里了，`injectMax=` 那格跟着退役（留着一部永远答 0 的仪表比没有更坏，
         // 因为它看起来像在读数）。耗时没消失，它换了地方，所以名字也换。
         _prevReplayMax = _mouseHook.ReplayMaxMs;
@@ -662,16 +786,13 @@ internal sealed class GestureCoordinator
         // 拖拽救援的限深退让（见 MouseHook.RescueDragDown）：非零 = 那段时间链在堵，
         // 而我们是主动不再往里叠注入。它与 replayDropped 分得开「主动退」与「投不进去」。
         _prevRescueSkipped = _mouseHook.RescueSkipped;
-        // 顺手采一次在场名单（见 _prevSuspects）。放在**摘钩之前**与上面那几格同一理由：
-        // 这一格记的是「出事那一刻谁在跑」，而不是「我们查日志那一刻谁在跑」——
-        // 用户关掉某个工具之后再来看日志，两者就不是一回事了。
-        _prevSuspects = HookSuspects.Describe(HookSuspects.RunningProcessNames());
+        _prevSuspects = null; // The teardown worker captures the census before unhooking.
         var wasGesture = _mouseHookGesture;
         _lastHealAt = Environment.TickCount64;   // 记在真动手之前：万一重装又失败，下限仍得拦住立刻再摘一次
         // 这一跳之后要是输入回来了，下面那格复位会把它抹掉；没回来就是「装了又哑」，下一跳等双倍。
         _healGapMs = HookWatch.NextHealGap(_healGapMs, HealMinGapMs, HealMaxGapMs);
         _healDeferred = 0;                       // 真的动手了，连续推迟的计数归零
-        DisposeMouseHook("heal");
+        DisposeMouseHook("heal", accountLineFollows: true);   // 后面会跟一条带账的重装行，摘钩那行不重复写
         _mouseHookMs = -1;                 // 逼 ApplyMouseHook 走完整的重装，别被那句「已经是想要的状态」挡回去
         _mouseHookGesture = !wasGesture;
         ApplyMouseHook();
@@ -708,6 +829,7 @@ internal sealed class GestureCoordinator
             _prevUpstream = _mouseHook.UpstreamMaxMs;
             _prevCallbackMax = _mouseHook.CallbackMaxMs;   // 同上：与上一格成对
             _prevChainMax = _mouseHook.ChainMaxMs;
+            _prevOursMax = _mouseHook.OursMaxMs;   // 同上：是我们自己慢，还是链在堵
             _prevReplayMax = _mouseHook.ReplayMaxMs;
             _prevReplayQueued = _mouseHook.ReplayQueued;
             _prevReplayDropped = _mouseHook.ReplayDropped;
@@ -722,7 +844,7 @@ internal sealed class GestureCoordinator
         // 用户机器上的 clockwork.error.log 里，7 次开机重装全是
         // 「detached: source=manual」配「reinstalled: source=boot」——同一件事，两种说法。
         // 读日志的人于是以为用户在反复手动点「重新挂钩」，去查一个不存在的故障。
-        DisposeMouseHook(source);
+        DisposeMouseHook(source, accountLineFollows: true);   // 手动/开机重挂同理：后面跟着带账的重装行
         _mouseHookMs = -1;               // 逼 ApplyMouseHook 走完整重装，别被「已经是想要的状态」挡回去
         _lastHealAt = Environment.TickCount64;  // 手动摘钩也算摘钩：否则紧接着的真故障会立刻再摘一次
         _healGapMs = HealMinGapMs;              // 人按的那一下是意图，不是循环：退避从头算
@@ -751,12 +873,7 @@ internal sealed class GestureCoordinator
     public void OpenGestureManager()
     {
         DismissPanel?.Invoke();
-        var owner = DialogOwner?.Invoke();
-        var w = new Views.GestureManagerWindow(_config, _saveConfig) { Owner = owner };
-        // 没有 Owner 时（主窗口还在托盘里）自己置顶，否则这扇窗会开在所有窗口后面——
-        // 同 OpenPanelManager 那条，理由一模一样。
-        if (owner == null) { w.WindowStartupLocation = WindowStartupLocation.CenterScreen; w.Topmost = true; }
-        w.ShowDialog();
+        ShowGestureManager?.Invoke();
     }
 
     // 按当前设置装 / 卸中键长按的钩子。启动时与每次保存配置后都会调，故必须是幂等的。
@@ -772,16 +889,14 @@ internal sealed class GestureCoordinator
         // 而 SaveConfig 有若干调用点（跑完动作、提醒到点自行停用），并不都在 UI 线程上。
         // 与其逐个去审那些调用点、并指望以后加的每一个也记得，不如在入口处一次夹住。
         if (!Disp.CheckAccess()) { Disp.Invoke(ApplyMouseHook); return; }
+        RefreshRoutes();
 
         // 面板总开关是**前置条件**：关了就没有「长按中键唤出面板」这件事可谈，
         // 那半个钩子（以及它必须先吞掉每一次中键按下的那套机制）也就不该装。
         bool wantPress = LongPressGate.ShouldWatch(_config.Settings.PanelEnabled, _config.Settings.PanelMiddleLongPress);
-        // 有任何启用的组绑了手势就要监听右键。gate 每次都对着**当前**配置现查（闭包捕获 _config），
-        // 所以改手势串不用重装钩子——只有「要不要装 / 中键阈值」这两件事变了才重装。
-        // 总开关关掉就完全不监听右键，哪怕底下还留着一堆启用中的手势——
-        // 「临时让右键恢复原样」正是这个开关存在的理由，逐条取消勾选再逐条勾回来不是办法。
-        // 判据在 GestureGate.ShouldWatch（纯函数、有测试）：这儿碰 Win32，断言够不着。
-        bool wantGesture = GestureGate.ShouldWatch(_config.Settings.GesturesEnabled, _config.Gestures);
+        // Publishing changes the next stroke without changing a pending stroke's resolver.
+        // The master switch still prevents right-button capture, including when rules exist.
+        bool wantGesture = WantsGestures;
         // 夹在这里而不是只夹在设置页：这个值能从手改 / 导入的 json 直接进来，
         // 而太小的阀值会让每一次普通中键点击都开面板、中键从此全系统失效（见 ClampLongPressMs）。
         int ms = wantPress ? StepHelpers.ClampLongPressMs(_config.Settings.PanelLongPressMs) : 0;   // 0 = 钩子里不管中键
@@ -819,16 +934,12 @@ internal sealed class GestureCoordinator
         int middleTolerance = wantPress
             ? Math.Max(6, (int)Math.Round(6 * Win32.PrimaryScale()))
             : 0;
-        if (wantGesture && _trail != null)
-        {
-            _trail.ApplyLook(_config.Settings.GestureTrailWidth,
-                             _config.Settings.GestureTrailStyle,
-                             _config.Settings.GestureTrailFade);
-            // 笔迹旁那句「这将是哪件事」是**另一件事**（可关），与笔迹本身分开管。
-            _trail.ShowActionLabel(_config.Settings.GestureShowActionLabel);
-        }
         if (_mouseHook != null && _mouseHookMs == ms && _mouseHookGesture == wantGesture
-            && _mouseHookMinLeg == minLeg && _mouseHookTolerance == middleTolerance) return;   // 已经是想要的状态
+            && _mouseHookMinLeg == minLeg && _mouseHookTolerance == middleTolerance)
+        {
+            UpdateTrailLook();
+            return;
+        }
         DisposeMouseHook("reapply");
         var gesture = wantGesture
             // liveEveryPoints: 8 —— LiveMatch 只为笔迹变色服务，按新采样点节流（判据与理由见
@@ -837,31 +948,19 @@ internal sealed class GestureCoordinator
             // 用**解析版**构造器（返回命中的那一步，而不是一个 bool）：笔迹旁要报「这将是哪件事」，
             // 而手势是分应用的——同一个 ↑ 在浏览器里是「搜索」、在编辑器里是「复制」，
             // 于是「亮了」本身是有歧义的，只答一个 bool 就把那点信息丢掉了。
-            ? new GestureGate((p, proc) => GestureGate.Match(_config.Gestures, p, proc), minLeg, liveEveryPoints: 8)
+            ? new GestureGate(CaptureRoutes, minLeg, liveEveryPoints: 8)
             : null;
         // 覆盖窗跟着 gate 走：装了手势才建，卸了就关——没配手势的人不该多出一扇窗，哪怕它是隐藏的。
         if (wantGesture)
         {
-            // **建这扇窗之前，先关掉本进程的窗口幽灵化。**
-            // 它铺满整块屏、又置顶：UI 线程一旦卡顿超过 5 秒被系统判成「未响应」，DWM 就会在它
-            // 上面盖一块自己的幽灵窗，而那块窗**点得中**——于是整个桌面点不动，唯一的解法是去杀
-            // dwm.exe（用户报的正是这个症状，来龙去脉见 Win32.DisableWindowGhosting 那段）。
-            // 放在这里而不是启动处：只有真会摆出全屏覆盖窗的人需要付那份代价（UI 线程真卡住时
-            // 不再有「未响应」的壳可拖可关），没开手势的人一点没变。不可逆，所以它自己保证只发一次。
-            Win32.DisableWindowGhosting();
-            // 卡顿仪表与覆盖窗同时开、同时关（见 ApplyStallWatch）：从这一刻起，UI 线程卡顿
-            // 才可能变成「整个桌面点不动」，也就从这一刻起值得记下卡了多久。
+            // Collect diagnostics before starting the overlay dispatcher.
             ApplyStallWatch(true);
-            _trail ??= new Views.GestureTrailWindow();
-            _trail.ApplyLook(_config.Settings.GestureTrailWidth,
-                             _config.Settings.GestureTrailStyle,
-                             _config.Settings.GestureTrailFade);
-            _trail.ShowActionLabel(_config.Settings.GestureShowActionLabel);
+            _trail ??= new Views.GestureTrailHost(AppendErrorLog);
+            UpdateTrailLook();
             // 探针跟钩子同起同收。**起在钩子装上之前**：钩子一装上就可能收到右键，
             // 而那一刻它要问的两句答案得有人在算。
             _probe ??= new Native.HookProbe();
             _probe.Start();   // 幂等；不在构造函数里起线程（与 MouseHook 同一条纪律）
-            _probe.Refresh(); // 立刻算一次，免得第一笔手势撞上「还没算过」
         }
         else
         {
@@ -876,14 +975,25 @@ internal sealed class GestureCoordinator
         // WPF 调度器的锁。钩子线程在回调里等这把锁 = 回调超过 LowLevelHooksTimeout = 系统静默摘钩
         // = 收不到抬起 = 屏幕上那条线没人收（正是用户报的「轨迹卡住」）。不包这一格，
         // 这条路在日志里与「上游钩子链被别人堵住」长得一模一样。
+        int token = ++_hookInstallToken;
         _mouseHook = new Native.MouseHook(ms, () => OnTogglePanel?.Invoke(), a =>
         {
             long t0 = Core.UiStallWatch.Begin();
             try { Disp.BeginInvoke(a); }
             finally { Core.UiStallWatch.End("ui-post", t0); }
-        }, gesture, RunByGesture,
-            trailPoint: TrailPoint, trailEnd: TrailEnd,
-            unmatched: GestureUnmatched, moveTolerancePhysical: middleTolerance,
+        }, gesture, null,
+            trailPoint: (x, y, armed, hit) =>
+            {
+                if (token == _hookInstallToken) _trail?.Point(x, y, armed, hit);
+            },
+            trailEnd: () =>
+            {
+                if (token == _hookInstallToken) _trail?.Finish();
+            },
+            unmatched: path =>
+            {
+                if (token == _hookInstallToken) GestureUnmatched(path);
+            }, moveTolerancePhysical: middleTolerance,
             probe: _probe,
             // 「这个程序里不接管手势」的名单：命中时整笔右键原样放行，
             // 那个程序自己管右键（远程桌面、虚拟机、游戏、3D 视口…）。
@@ -922,13 +1032,22 @@ internal sealed class GestureCoordinator
         //（线程池被占满时其他 Task 会排队），而安装本来就是个低频动作，一条专属线程最省事。
         // 同 MouseHook 的钩子线程、ReminderActions 的播报线程：都是「一条线程只为一件慢事」。
         var hook = _mouseHook;
-        int token = ++_hookInstallToken;
+        _cursorSeen = false;
+        CursorWatchTick();
+        var teardown = _healTeardown;
         new System.Threading.Thread(() =>
         {
             bool ok;
-            try { ok = hook.Install(); } catch { ok = false; }
+            string? suspects = null;
+            try
+            {
+                suspects = teardown.GetAwaiter().GetResult();
+                if (token != Volatile.Read(ref _hookInstallToken)) return;
+                ok = hook.Install();
+            }
+            catch { ok = false; }
             // 调度器正在关闭时 BeginInvoke 会抛：那是退出路径，本来也不需要这份结果。
-            try { Disp.BeginInvoke(() => OnHookInstalled(hook, token, ok)); } catch { }
+            try { Disp.BeginInvoke(() => OnHookInstalled(hook, token, ok, suspects)); } catch { }
         })
         { IsBackground = true, Name = "Clockwork.HookInstall" }.Start();
     }
@@ -939,11 +1058,12 @@ internal sealed class GestureCoordinator
     // 号是主判据（每一次改动 `_mouseHook` 的路都会动它）；引用那格是兜底——
     // 号只增不减、又是 int，万一哪天有人加了条改 `_mouseHook` 的路却忘了动号，
     // 这一格还能拦住「结果落在一个已经不存在的对象上」。两格都便宜，没必要只留一个。
-    private void OnHookInstalled(Native.MouseHook hook, int token, bool ok)
+    private void OnHookInstalled(Native.MouseHook hook, int token, bool ok, string? suspects)
     {
         if (token != _hookInstallToken || !ReferenceEquals(hook, _mouseHook)) return;
         if (ok)
         {
+            if (_prevSource == "heal") _prevSuspects = suspects;
             _mouseHookFailed = false;
             _healDeferred = 0;
             // **只在有「前任的账」时记一行，也就是只在自愈、手动「重新挂钩」、开机后抢链首之后。**
@@ -983,6 +1103,10 @@ internal sealed class GestureCoordinator
                            // 离被摘还有多远（LowLevelHooksTimeout 是回调的预算，本机实测 300ms）。
                            // 这一格非零且接近 300，就说明「钩子被摘」是我们自己造成的，别再去查上游。
                            + $"callbackMax={_prevCallbackMax}ms "
+                           // **oursMax 与 callbackMax 成对**：那一格量离被摘还有多远，这一格量**是谁**吃掉了它。
+                           // ours≈0 = 慢的全在链上（别人的钩子堵的）；ours 大 = 我们自己把自己搞死。
+                           // 只看 callbackMax 时这两种病长得一模一样，而修法相反（见 MouseHook._oursWindowMax）。
+                           + $"oursMax={_prevOursMax}ms "
                            // callbackMax 那一格再往下劈两半：链（别人的）与注入（我们自己的 SendInput）。
                            // 缺这两格时 `ours=0ms` 只能证明「不在我们自己的计算里」，
                            // 证不了「不是我们的注入堵的」——而那两种病修法相反（见 MouseHook._injectMs 处）。
@@ -993,7 +1117,7 @@ internal sealed class GestureCoordinator
                            // 链被堵时唯一拿得到的人证：那一刻谁在场（见 _prevSuspects）。
                            // 只有 `upstreamMax` 大才有意义——那时是别人堵的，这一格是唯一的线索；
                            // 而它只是候选，不是判决，所以写 `suspects=` 而不是 `culprit=`。
-                           + $"suspects={_prevSuspects ?? "-"}");
+                           + $"suspects={_diag.StickyCell(_prevSuspects)}");
             _prevBeat = _prevRight = _prevMiddle = _prevSource = null;   // 这份账只用一次，别让它污染下一条非自愈的记录
             _prevSuspects = null;
             return;
@@ -1015,6 +1139,7 @@ internal sealed class GestureCoordinator
         // 就立即返回，于是那个计时器永远转着、每半秒一次 GetCursorPos，什么也不做。
         hook.Dispose();
         _mouseHook = null;
+        _hookInstallToken++;
         CloseTrail();
         ApplyCursorWatch(false);
         if (!_mouseHookFailed)
@@ -1046,7 +1171,7 @@ internal sealed class GestureCoordinator
             AppendErrorLog($"mouse hook self-recover failed: middleHoldMs={_mouseHookMs} gestures={_mouseHookGesture} "
                            + $"prevEverFired={(a.EverBeat ? "yes" : "no")} prevRightButton={prevRight} "
                            + $"silentFor={silent} callbackMax={a.CallbackMaxMs}ms chainMax={a.ChainMaxMs}ms "
-                           + $"replayMax={a.ReplayMaxMs}ms suspects={HookSuspects.Describe(HookSuspects.RunningProcessNames())}");
+                           + $"replayMax={a.ReplayMaxMs}ms suspects={_diag.StickyCell(HookSuspects.Describe(HookSuspects.RunningProcessNames()))}");
             OnYieldChanged?.Invoke();
             return;
         }
@@ -1056,11 +1181,18 @@ internal sealed class GestureCoordinator
                        + $"middleTolerance={_mouseHookTolerance} gestures={_mouseHookGesture} "
                        + $"prevEverFired={(a.EverBeat ? "yes" : "no")} prevRightButton={prevRight} prev{prevMiddle} "
                        + $"silentFor={silent} injectRejected={a.InjectRejected} upstreamMax={a.UpstreamMaxMs}ms "
-                       + $"callbackMax={a.CallbackMaxMs}ms chainMax={a.ChainMaxMs}ms "
+                       // oursMax 与 callbackMax 成对：ours≈0 = 慢的全在链上（别人的钩子），ours 大 = 我们自己慢。
+                       + $"callbackMax={a.CallbackMaxMs}ms oursMax={a.OursMaxMs}ms chainMax={a.ChainMaxMs}ms "
                        + $"replayMax={a.ReplayMaxMs}ms replayQueued={a.ReplayQueued} replayDropped={a.ReplayDropped} "
                        + $"rescueSkipped={a.RescueSkipped} "
-                       + $"suspects={HookSuspects.Describe(HookSuspects.RunningProcessNames())}");
+                       + $"suspects={_diag.StickyCell(HookSuspects.Describe(HookSuspects.RunningProcessNames()))}");
     }
+
+    private void UpdateTrailLook() =>
+        _trail?.ApplyLook(_config.Settings.GestureTrailWidth,
+                          _config.Settings.GestureTrailStyle,
+                          _config.Settings.GestureTrailFade,
+                          _config.Settings.GestureShowActionLabel);
 
     private void CloseTrail()
     {
@@ -1068,17 +1200,10 @@ internal sealed class GestureCoordinator
         // 但收尾这条路有多个入口（关手势、装钩失败、退出），漏关一格就会留下一个空转的计时器。
         ApplyStallWatch(false);
         if (_trail == null) return;
-        _trail.Finish();
-        _trail.Close();
+        _trail.Dispose();
         _trail = null;
     }
 
-    // 手势命中：按方向串找**步骤**来跑。串是 Fire 时刻从 gate 拿的快照，
-    // 这里再查一遍配置——手势可能刚被改掉，查空就算了。
-    //
-    // group 类型单拎出来走 ToggleGroupByHotkey 而不是 RunStepAsync：整组运行有「再触发即停」的语义，
-    // 热键那边就是这么做的，18 种语言的说明也都是这么写的。走单步执行会丢掉这个停法，
-    // 而一个跑了一半停不下来的组，正是急停键存在的理由——不该让手势制造这种局面。
     // 画出来了却没绑任何东西：说一句，别沉默地吞掉。
     //
     // 沉默把三件完全不同的事混成一件——「手势总开关关着」「这条笔画没绑动作」「动作跑失败了」，
@@ -1096,25 +1221,11 @@ internal sealed class GestureCoordinator
         // 「↑↓ 没绑动作」与「↑↓ 只在 Chrome 里」在用户眼里是同一种沉默：按了没反应。
         // 而这两件事的补救完全不同——前者要去绑，后者要换个程序画。
         // 分应用绑定一多，这两件事在界面上就再也分不开了，于是药丸得说出是哪一个程序。
-        var apps = Core.GestureGate.BoundApps(_config.Gestures, path);
+        var apps = _libraryRoutes?.BoundApps(path) ?? [];
         _trail?.Note(apps.Count > 0
             ? Strings.Lf("Gesture_BoundElsewhere", Core.GestureGate.Arrows(path), string.Join(", ", apps))
             : Core.GestureGate.Arrows(path));
     }
 
-    private void RunByGesture(string path, IntPtr origin)
-    {
-        var proc = Win32.ProcessNameForWindow(origin);
-        var step = GestureGate.Match(_config.Gestures, path, proc);
-        if (step == null) return;
-        // 面板若还开着，先关掉。中键面板是靠 ForceForeground 抢过前台的，而右键手势的按下被钩子吞掉、
-        // 不会激活光标下的窗口——于是面板会一直占着前台，动作里凡读前台的（「当前窗口」、发键、发文本）
-        // 全都落到 Clockwork 自己头上，被自家进程守卫拒掉，看起来就是「手势丢了焦点、没反应」。
-        // 每个面板格子在跑之前也是先 Dismiss()（见 QuickPanelWindow），手势这条路得照做——经 App 接出的 DismissPanel。
-        DismissPanel?.Invoke();
-        // origin 是起笔点所在的窗口（MouseHook 在按下那一刻解析）：窗口管理类「当前窗口」打它，
-        // 而不是前台窗——在后台窗口上起笔时这两者不是同一个（见 Win32.WindowAtPoint）。
-        // 手势这一档：成功不弹回执、也不设防连点闸（两条理由都在 RunStepAsync 的 by 参数上）。
-        RunGestureStep!(step, origin);
-    }
+
 }

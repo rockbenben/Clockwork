@@ -39,7 +39,7 @@ public class StringKeyReferenceTests
         new(@"\{loc:Loc\s+([A-Za-z_][A-Za-z0-9_]*)\s*\}", RegexOptions.Compiled),
         // 字面量后面必须紧跟 ) 或 ,——把 Strings.Get("Sys_" + id) 这种**拼出来的**键名排除在外：
         // 那里的 "Sys_" 只是前缀，不是键，当成键查必然查不到（而它其实一直是对的）。
-        // 拼接出来的键查不了，只能靠各自那张表自己的测试（如 SystemCommandShortLabelTests）盯着。
+        // 拼接出来的键查不了，只能靠各自那张表自己的测试（如 ComposedKeyTests）盯着。
         new(@"Strings\.(?:Get|Lf)\(\s*""([A-Za-z_][A-Za-z0-9_]*)""\s*[,)]", RegexOptions.Compiled),
     };
 

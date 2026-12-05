@@ -8,35 +8,37 @@ public enum QuickOpenKind { Url, Path, Magnet, Registry }
 
 public sealed record QuickOpenTarget(QuickOpenKind Kind, string Target);
 
-// 「选中文字是什么、该打开什么」的纯判定。RunAny 式一键直达的大脑：
-// 不碰剪贴板、不碰进程——喂文字、出目标，副作用全在调用方（SystemCommands / RegJump）。
-// 抽成纯函数也是为了把下面这张判定表整张钉进单元测试：这功能的质量全在边界识别上。
+// Classification does not launch anything. Environment expansion and path existence are
+// explicit probes so editor suffix handling can be tested without touching arbitrary paths.
 public static class SmartOpen
 {
     private static readonly Regex MagnetRegex =
-        new(@"^magnet:\?.+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        new(@"^magnet:\?.+", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     private static readonly Regex FilePathRegex =
-        new(@"^([a-zA-Z]:[\\/]|\\\\)", RegexOptions.Compiled);
+        new(@"^([a-zA-Z]:[\\/]|\\\\)", RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     private static readonly Regex LineColRegex =
-        new(@":\d+(?::\d+)?$", RegexOptions.Compiled);
+        new(@":\d+(?::\d+)?$", RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     private static readonly Regex SchemeUrlRegex =
-        new(@"^[a-z][a-z0-9+.-]*://", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        new(@"^[a-z][a-z0-9+.-]*://", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     private static readonly Regex LocalhostRegex =
-        new(@"^localhost(?::\d+)?(?:[/?#].*)?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        new(@"^localhost(?::\d+)?(?:[/?#].*)?$", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     private static readonly Regex RegistryPrefixRegex =
-        new(@"^(?:computer|my computer|计算机|此电脑|電腦|我的電腦)\s*[\\/]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        new(@"^(?:computer|my computer|计算机|此电脑|電腦|我的電腦)\s*[\\/]+", RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     private static readonly Regex RegistryRootRegex =
-        new(@"^(?<root>[A-Za-z_]+)(?<rest>[\\/].*)?$", RegexOptions.Compiled);
+        new(@"^(?<root>[A-Za-z_]+)(?<rest>[\\/].*)?$", RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     // 判定入口。识别不了返回 null——调用方据此如实说一句，绝不猜一个打开。
     public static QuickOpenTarget? Classify(string? selection)
+        => Classify(selection, Environment.ExpandEnvironmentVariables, PathExists);
+    internal static QuickOpenTarget? Classify(string? selection, Func<string, string> expand, Func<string, bool> exists)
     {
+        if (selection?.Length > 262144) return null;
         var t = Clean(selection);
         if (t.Length == 0) return null;
 
@@ -52,17 +54,14 @@ public static class SmartOpen
         // 实测 .NET 会把 C:\x 这类盘符路径一律强转成 file URI，而且 LocalPath 把 :行号 后缀原样保留，
         // 排在它后面的话剥后缀逻辑永远轮不到。file:///D:/x 这种正斜杠 URL 形态过不了下面的形态正则，
         // 会自然落到第 4 步 URI 分支，两路不冲突。先展开 %VAR% 环境变量再判形态。
-        var expandedPath = Environment.ExpandEnvironmentVariables(t);
+        var expandedPath = expand(t);
         if (FilePathRegex.IsMatch(expandedPath))
         {
             var p = expandedPath;
             // 编辑器/日志复制常带「:行」「:行:列」后缀（C:\a\b.cs:42:10）。存在性先问原文：
             // 原文在（备用数据流等真实冒号场景）就别剥；原文不在再剥（剥完形态仍是根路径才认）。
-            if (!PathExists(p))
-            {
-                var stripped = LineColRegex.Replace(p, "");
-                if (stripped != p && FilePathRegex.IsMatch(stripped)) p = stripped;
-            }
+            var stripped = LineColRegex.Replace(p, "");
+            if (stripped != p && FilePathRegex.IsMatch(stripped) && !exists(p)) p = stripped;
             return new QuickOpenTarget(QuickOpenKind.Path, p);
         }
 
@@ -76,9 +75,10 @@ public static class SmartOpen
                 case "http": case "https": case "ftp":
                     return new QuickOpenTarget(QuickOpenKind.Url, t);
                 case "file":
-                    var local = Uri.UnescapeDataString(uri.LocalPath);
+                    // LocalPath is already unescaped; decoding twice changes literal percent filenames.
+                    var local = uri.LocalPath;
                     if (!string.IsNullOrWhiteSpace(local))
-                        return new QuickOpenTarget(QuickOpenKind.Path, local.TrimStart('/'));
+                        return new QuickOpenTarget(QuickOpenKind.Path, local);
                     break;
                 default:
                     // mailto: 这类无 // 的也放行（TryCreate 已确认形态合法）；未知协议由系统报错。
@@ -88,15 +88,20 @@ public static class SmartOpen
             }
         }
 
-        // 5) 裸域名：example.com / www.example.com/path。形态之外还要求末段是认识的 TLD——
+        return BareWebAddress(t) is { } url ? new QuickOpenTarget(QuickOpenKind.Url, url) : null;
+    }
+
+    internal static string? BareWebAddress(string t)
+    {
+        // 裸域名：example.com / www.example.com/path。形态之外还要求末段是认识的 TLD——
         // 否则 Clockwork.exe、archive.tar 这种「名字里有点」的普通文件名都会被误当网站打开。
         // localhost 没有点、过不了下面的域名正则，但开发时选中 localhost:8080 是常事。
         if (LocalhostRegex.IsMatch(t))
-            return new QuickOpenTarget(QuickOpenKind.Url, "https://" + t);
+            return "https://" + t;
 
         var dm = DomainRegex.Match(t);
         if (dm.Success && Tlds.Contains(dm.Groups["tld"].Value))
-            return new QuickOpenTarget(QuickOpenKind.Url, "https://" + t);
+            return "https://" + t;
 
         return null;
     }
@@ -108,11 +113,12 @@ public static class SmartOpen
     private static string Clean(string? selection)
     {
         if (selection == null) return "";
-        var line = "";
-        foreach (var raw in selection.Split('\n'))
-        {
-            var l = raw.Trim().Trim('\r');
-            if (l.Length > 0) { line = l; break; }
+        ReadOnlySpan<char> remaining = selection.AsSpan(), line = [];
+        while (!remaining.IsEmpty) {
+            int end = remaining.IndexOf('\n');
+            line = (end < 0 ? remaining : remaining[..end]).Trim();
+            if (!line.IsEmpty || end < 0) break;
+            remaining = remaining[(end + 1)..];
         }
         // 成对包裹符：按「首=开口、尾=对应收口」逐对剥，剥完重新 Trim（引号外可能还有空白）。
         var pairs = new (char Open, char Close)[]
@@ -137,8 +143,7 @@ public static class SmartOpen
         }
         // 尾部「贴在句子里」的标点。斜杠不剥（网址路径可能以 / 结尾），冒号不剥（盘根），
         // 括号也不在这儿单剥——wiki/Foo_(film) 这类合法 URL 以 ) 结尾，单剥会废 URL；包裹括号走上面成对剥。
-        line = line.TrimEnd('.', ',', ';', '。', '，', '；', '、', '！', '!', '？', '?');
-        return line;
+        return line.TrimEnd(".,;。，；、！!？?".AsSpan()).ToString();
     }
 
     // 注册表根：缩写 ↔ 长名（regedit 两种写法都认，落 LastKey 统一长名）。
@@ -179,7 +184,7 @@ public static class SmartOpen
     // 不许空白与反斜杠；用户名式的 x@y.com 不拦（@ 不在正则内 → 不匹配，宁可漏判不误开）。
     private static readonly Regex DomainRegex =
         new(@"^(?<host>(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?<tld>[a-z]{2,}))(?::\d+)?(?:[/?#].*)?$",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.NonBacktracking);
 
     // 紧凑常用 TLD 表：宁可漏（用户补 https:// 即可）不可错——错的代价是把普通文件名当网站打开。
     private static readonly HashSet<string> Tlds = new(StringComparer.OrdinalIgnoreCase)

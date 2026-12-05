@@ -75,6 +75,8 @@ public sealed class MouseHook : IDisposable
     private readonly LongPressGate? _gate;
     private readonly GestureGate? _gesture;
     private readonly Action<string> _unmatched;
+    private readonly Func<int, int, IntPtr> _windowAtPoint;
+    private readonly Func<IntPtr, uint> _windowPid;
     private long _beat;        // 回调最后一次被叫到的时刻（Environment.TickCount64）
     // 右键的按下与抬起**分开记**。这不是记账癖：只收到抬起、从没收到按下，是「有人排在我们
     // 前面把按下吞了」的确凿指纹——手势类工具正是这么干的（吞掉按下去判断是不是手势，
@@ -112,6 +114,18 @@ public sealed class MouseHook : IDisposable
     // 与上面那格同样的读数，但只覆盖「最近一个让路采样窗口」：让路判据要的是一个**可复位**的
     // 峰值，否则一次 313ms 会让状态永久锁在让路中。lifetime 那格继续供重装日志读。
     private uint _callbackWindowMax;
+    // **「我们自己那一半」的窗口峰值**：回调总时长减去 CallNextHookEx 里等别人的那部分。
+    //
+    // 为什么单独记一格：回调总时长里有两件完全不同的事——**我们自己的计算**（gate、进程名、
+    // 窗口命中、补发投递）与**等下游钩子返回**（CallNextHookEx，见 ChainedMs）。让路能缩短的
+    // 只有前一半：让路期间右键那条路整段不走（见 CallbackCore 里的让路分支）。
+    // 于是「这次慢里有多少是我们的」决定了两件事：
+    //   · 让路值不值——ours≈0 时让路缩短不了回调，它只是在替用户保住右键；
+    //   · 病根在哪——ours 大 = 是我们自己把自己搞死（该查我们的路径），ours≈0 = 链堵（查别人）。
+    // 这两件事在日志里长得一模一样（都是「回调慢了」），所以必须分两格记。
+    private uint _oursWindowMax;
+    // lifetime 版 ours：供重装/自愈那一行读（那一行问的是「上一任钩子是自己慢还是链慢」）。
+    private uint _oursMax;
     // 面板到点唤出过几次（闹钟与回调内追赶轮询共用，见 PollFireAndPost）。
     private int _middleFired;
     // 长按被改判成「中键拖拽」的次数：按住后位移超出容差就归还按下、撤防闹钟、面板不再弹。
@@ -128,11 +142,12 @@ public sealed class MouseHook : IDisposable
     // 不是 GetForegroundWindow——按下被本钩子吞掉、系统不会激活光标下的窗，在后台窗口上起笔时
     // 前台仍是另一个窗（见 Win32.WindowAtPoint 的注释）。一笔手势串行，单字段即可。
     private IntPtr _gestureOrigin;
+    private ActionMousePoint _gestureStartPoint;
     // 这一笔手势起笔时的**前台窗口 pid**（纯 user32 查的，不碰别的进程）。
     // 单独留一格是因为进程名在按下那一刻多半还没算出来，抬起前要按同一个 pid 再问一次
     // （见 CallbackCore 里那段「抬起那一刻再问一次」）。
     private uint _gesturePid;
-    private readonly Action<int, int, bool, LaunchStep?> _trailPoint;
+    private readonly Action<int, int, bool, GestureMatch?> _trailPoint;
     // 第三个参数：画到此刻已经命中了吗（笔迹据此变色）；第四个：命中的是**哪一条**（笔迹据此报「这将是哪件事」）。
     // 第四个只在用了解析版构造器时非空——只答「匹不匹配」的那一档本来就知道不了是哪一条，如实答 null。
     private readonly Action _trailEnd;
@@ -162,7 +177,7 @@ public sealed class MouseHook : IDisposable
     private bool _trailArmed;
     // 命中的是哪一条。合帧时它跟着坐标一起换掉——它是**这一串**的属性：
     // 继续画下去可能换成另一条，笔迹旁那句「这将是哪件事」也得跟着换。
-    private LaunchStep? _trailHit;
+    private GestureMatch? _trailHit;
     private int _trailQueued;
 
     // 委托必须由本对象持有：SetWindowsHookEx 只存了个裸函数指针，GC 不知道它被引用着。
@@ -183,7 +198,7 @@ public sealed class MouseHook : IDisposable
     public readonly record struct HookAccount(
         bool EverBeat, bool RightDown, bool RightUp, bool MiddleDown, bool MiddleUp,
         int MiddleFired, int DragEscapes, long SilentForMs, int InjectRejected,
-        uint UpstreamMaxMs, uint CallbackMaxMs, uint ChainMaxMs,
+        uint UpstreamMaxMs, uint CallbackMaxMs, uint ChainMaxMs, uint OursMaxMs,
         int ReplayMaxMs, int ReplayQueued, int ReplayDropped, int RescueSkipped);
 
     public readonly record struct HookRecoveryReport(bool Ok, HookAccount Previous);
@@ -213,8 +228,9 @@ public sealed class MouseHook : IDisposable
     private readonly int _holdMs;
 
     private readonly object _replayLock = new();
-    private System.Collections.Concurrent.BlockingCollection<ReplayItem>? _replay;
+    private ReplayBuffer _replay;
     private Thread? _replayThread;
+    private readonly int _hookBudgetMs;
     // 补发间隔与「注入绝不在回调里」是同一条决定的两半，见 ReplayClick / ReplayLoop。
     //
     // **不能是 0，而同一批 SendInput 里的 down+up 就是 0**：两条事件的时间戳完全相同，
@@ -354,8 +370,7 @@ public sealed class MouseHook : IDisposable
     /// 同样经 post——低级钩子回调里有 LowLevelHooksTimeout 的预算，绝不在这里碰 UI。
     /// 命中与否在回调线程上算完（GestureGate.LiveMatch，纯计算、微秒级）再把结论捎过去：
     /// 把 gate 的内部状态交给 UI 线程去读，会撞上「钩子线程正往里加采样点」的竞态。
-    /// 第四个参数是那一条**步骤**，不是它的文案：文案要查 i18n 资源，而首次加载卫星程序集
-    /// 可能要几毫秒——那几毫秒落在钩子回调里，是 300ms 预算上最不该花的那笔。</param>
+    /// 第四个参数是发布时准备好的匹配快照；钩子只传递它，不查 i18n 资源或加载卫星程序集。</param>
     /// <param name="trailEnd">笔迹收笔（抬起、或钩子卸载）。</param>
     /// <param name="unmatched">画出来了却没绑任何东西时报一声，参数是画出来的方向串。</param>
     /// <param name="modifierHeld">修饰键按住判定（单测注入用，生产留空查物理键态）。</param>
@@ -371,7 +386,7 @@ public sealed class MouseHook : IDisposable
     /// 命中名单时整笔放行：右键完全交给程序自己，一个字节都不碰。</param>
     public MouseHook(int holdMs, Action fire, Action<Action> post,
                      GestureGate? gesture = null, Action<string, IntPtr>? fireGesture = null,
-                     Action<int, int, bool, LaunchStep?>? trailPoint = null, Action? trailEnd = null,
+                     Action<int, int, bool, GestureMatch?>? trailPoint = null, Action? trailEnd = null,
                      Action<string>? unmatched = null, Func<bool>? modifierHeld = null,
                      int moveTolerancePhysical = 0, Func<bool>? canInject = null,
                      HookProbe? probe = null,
@@ -379,16 +394,21 @@ public sealed class MouseHook : IDisposable
                      Func<string, bool>? ignoredApp = null,
                      Action<MouseHook, HookRecoveryReport>? selfRecovered = null,
                      Action<string>? diag = null,
-                     Func<MouseUpButton, bool>? sendUp = null)
+                     Func<MouseUpButton, bool>? sendUp = null,
+                     Func<int, int, IntPtr>? windowAtPoint = null, Func<IntPtr, uint>? windowPid = null)
     {
         _selfRecovered = selfRecovered;
+        _windowAtPoint = windowAtPoint ?? Win32.WindowAtPoint;
+        _windowPid = windowPid ?? Win32.WindowPid;
         _sendUp = sendUp;
         // 诊断通道**绝不许把异常抛出去**：它会被看门狗的 catch 调用，也会被拆卸路径调用——
         // 一个抛出去的异常会终止线程池上的那条线程（进程当场没了），
         // 或者打断拆卸（钩子摘不掉 = 机器上留一条全局鼠标钩子）。
         // 生产那条 AppendErrorLog 自己包了 catch，但这一层不能指望每个调用方都这么小心。
         _diag = diag == null ? (_ => { }) : s => { try { diag(s); } catch { } };
-        _recoveryThresholdMs = HookWatch.RecoveryThresholdMs(Win32.LowLevelHooksTimeoutMs());
+        int? configuredHookTimeout = Win32.LowLevelHooksTimeoutMs();
+        _hookBudgetMs = HookWatch.EffectiveHookTimeoutMs(configuredHookTimeout);
+        _recoveryThresholdMs = HookWatch.RecoveryThresholdMs(configuredHookTimeout);
         _trailPoint = trailPoint ?? ((_, _, _, _) => { });
         _ignoredApp = ignoredApp ?? (_ => false);
         _trailEnd = trailEnd ?? (() => { });
@@ -418,7 +438,7 @@ public sealed class MouseHook : IDisposable
         // 补发点击的队列在这里建，**消费者线程要等 Install 才起**（构造函数不许偷开线程，
         // 与钩子线程同一条纪律，见 MouseHookThreadTests.Constructor_does_not_start_any_thread）。
         // 没 Install 时队列只进不出，测试因此可以驱动补发路径而不往开发机桌面上注入真按键。
-        _replay = new System.Collections.Concurrent.BlockingCollection<ReplayItem>(ReplayQueueCapacity);
+        _replay = new ReplayBuffer();
         // **补发前那道「送得进去吗」也必须走探针的快照** —— 它同样要 OpenProcess + 读 token，
         // 而 `ReplayClick` 是被 `CallbackCore` **同步**调的，也就是每一次右键抬起都在回调里做一遍。
         // 漏掉它的话，这一条与 `mayEngage`／进程名那两句是同一个病，只是频率更高（每次点击都做）。
@@ -485,8 +505,8 @@ public sealed class MouseHook : IDisposable
     // 而不是一个泛泛的「一笔右键抬起」。
     private bool EnqueueReplay(ReplayKind kind, long token = 0)
     {
-        var q = ReplayQueue;
-        if (q == null || q.IsAddingCompleted || !q.TryAdd(new ReplayItem(kind, token), 0))
+        var q = CurrentReplay.Items;
+        if (q.IsAddingCompleted || !q.TryAdd(new ReplayItem(kind, token), 0))
         {
             Interlocked.Increment(ref _replayDropped);
             return false;
@@ -610,7 +630,8 @@ public sealed class MouseHook : IDisposable
         try
         {
             if (_sendUp != null) ok = _sendUp(unit.Button);
-            else ok = SendTimed(() => unit.Button == MouseUpButton.Right
+            else ok = SendTimed(unit.Button == MouseUpButton.Right ? "phase=right-up" : "phase=middle-up",
+                () => unit.Button == MouseUpButton.Right
                     ? Win32.SendRightUpTagged()
                     : Win32.SendMiddleUpTagged());
         }
@@ -667,6 +688,12 @@ public sealed class MouseHook : IDisposable
     /// 它要还的是**那一笔**欠账，不是「随便一笔右键抬起」。</summary>
     private readonly record struct ReplayItem(ReplayKind Kind, long Token);
 
+    private sealed class ReplayBuffer
+    {
+        public readonly System.Collections.Concurrent.BlockingCollection<ReplayItem> Items = new(ReplayQueueCapacity);
+        public long BusySinceMs = -1;
+    }
+
     // 补发队列。**不是 readonly**：拆过之后同一个对象再装一次时必须换一条队列——
     // 老队列在 Teardown 里被 CompleteAdding 收掉了，不再接受新件；
     // 只换线程不换队列的话，新件会永远排队（那条线程起来也只是空转）。
@@ -674,20 +701,29 @@ public sealed class MouseHook : IDisposable
     // 换队列与读队列用同一把锁。换的动作只在 Install 那一路（不与钩子线程并发）；
     // 真会并发的是钩子线程上的 EnqueueReplay——它读到老队列的那一档，
     // 后果是这一件补发投不进去、调用方放行真事件：用户照样拿到那次点击。
-    private System.Collections.Concurrent.BlockingCollection<ReplayItem>? ReplayQueue
+    private ReplayBuffer CurrentReplay
     {
         get { lock (_replayLock) return _replay; }
     }
+
+    private bool ReplayIsStalled()
+    {
+        // A blocked SendInput has no completed timing sample yet. Stop adopting
+        // new presses while existing clicks are still waiting to reach Windows.
+        var replay = CurrentReplay;
+        long since = Volatile.Read(ref replay.BusySinceMs);
+        return since >= 0 && Environment.TickCount64 - since >= _hookBudgetMs;
+    }
+
     // 补发线程本体：一条一件，按下 → 隔 ClickGapMs → 抬起，全在同一条线程上，**顺序天然串行**。
     // 从前这件事靠一个跨线程欠账槽保证（闹钟、Dispose、下一次补发前的清账三方抢同一格），
     // 队列把它替掉了；现在「欠着的抬起」记在账本上，由看门狗与结清那两条路还（见 _upLedger）。
     //
     // 为什么还留着 15ms 而不是学 NextGestures 把 down+up 收进同一次 `SendInput`：同批两条事件
     // 时间戳完全相同，等于一次「零长度点击」，会被下游当噪声丢掉（见 ClickGapMs 那段本地实测口径）。
-    private void ReplayLoop()
+    private void ReplayLoop(ReplayBuffer replay)
     {
-        var q = ReplayQueue;
-        if (q == null) return;
+        var q = replay.Items;
         // **这一件自己有没有占着配对窗**。配对窗是全局共享的引用计数，而这条线程可能被换掉
         // （拆过又装回来时新旧两条同时在跑），所以 catch 里不能无条件放掉它：
         // 异常若落在 ReservePairing **之前**，那一放就放掉了**别的线程**占着的窗——
@@ -698,11 +734,13 @@ public sealed class MouseHook : IDisposable
         {
             foreach (var item in q.GetConsumingEnumerable())
             {
+                if (replay.BusySinceMs < 0)
+                    Volatile.Write(ref replay.BusySinceMs, Environment.TickCount64);
                 pairingHeld = false;   // 每一件自己算自己的
                 switch (item.Kind)
                 {
                     case ReplayKind.RightClick:   // 一次完整的右键点击（抬起被改判成普通点击）
-                        if (SendTimed(() => Win32.SendRightDownTagged()))
+                        if (SendTimed("phase=replay-right-down", () => Win32.SendRightDownTagged()))
                         {
                             // 按下已经送出去了，抬起从这里起就是欠着的——**先记账再睡觉**：
                             // 这 15ms 里看门狗要是正好跑到（另一条路刚把上一笔的抬起重试完），
@@ -726,7 +764,7 @@ public sealed class MouseHook : IDisposable
                         }
                         break;
                     case ReplayKind.MiddleClick:   // 一次完整的中键点击（短按）
-                        if (SendTimed(() => Win32.SendMiddleDownTagged()))
+                        if (SendTimed("phase=replay-middle-down", () => Win32.SendMiddleDownTagged()))
                         {
                             long now = Environment.TickCount64;
                             _upLedger.ReservePairing(now, MouseUpLedger.PairingGuardMs);
@@ -746,6 +784,8 @@ public sealed class MouseHook : IDisposable
                             ScheduleUpRetry(Environment.TickCount64);
                         break;
                 }
+                // Keep passing new presses through until the queued items drain.
+                if (q.Count == 0) Volatile.Write(ref replay.BusySinceMs, -1);
             }
         }
         catch (Exception ex)
@@ -765,6 +805,7 @@ public sealed class MouseHook : IDisposable
             if (pairingHeld) _upLedger.ReleasePairing();
             _diag($"replay loop ended: {ex}");
         }
+        finally { Volatile.Write(ref replay.BusySinceMs, -1); }
     }
 
     // 看门狗：把欠着的抬起按退避重试还上。
@@ -878,7 +919,7 @@ public sealed class MouseHook : IDisposable
     // 一次注入：耗时记进 `_replayMaxMs`，被 UIPI 丢掉就计 `_injectRejected`。
     // 跑在补发线程、看门狗与结清路径上——它们都不在钩子回调里，所以这里怎么慢都越不过
     // LowLevelHooksTimeout。返回「送出去了没有」——按下被丢时不该再补一次无配对的抬起（见上面的台账）。
-    private bool SendTimed(Func<uint> send)
+    private bool SendTimed(string detail, Func<uint> send)
     {
         if (RefusedInTestHost()) return false;
         long t = Environment.TickCount64;
@@ -886,7 +927,9 @@ public sealed class MouseHook : IDisposable
         try { sent = send(); }
         finally
         {
-            RecordReplayMs(Environment.TickCount64 - t);
+            long elapsed = Environment.TickCount64 - t;
+            RecordReplayMs(elapsed);
+            Core.UiStallWatch.End("mouse-inject", t, detail);
         }
         if (sent == 0) { Interlocked.Increment(ref _injectRejected); return false; }
         return true;
@@ -917,14 +960,15 @@ public sealed class MouseHook : IDisposable
         Volatile.Write(ref _upWatchdogGen, Interlocked.Increment(ref _upWatchdogSeq));
         // 线程死了（拆过之后）要**连队列一起换**：老队列在 Teardown 里被 CompleteAdding
         // 收掉了，不再接受新件——只换线程的话新件会永远排队，那条线程起来也只是空转。
+        ReplayBuffer buffer;
         lock (_replayLock)
         {
-            if (_replay == null || _replay.IsAddingCompleted)
-                _replay = new System.Collections.Concurrent.BlockingCollection<ReplayItem>(ReplayQueueCapacity);
+            if (_replay.Items.IsAddingCompleted) _replay = new ReplayBuffer();
+            buffer = _replay;
         }
         // **发布**：看门狗会在别的线程上读它（退休判据里要看它是不是还活着），
         // 而读到的若是旧值（null），它就会以为补发线程已经收工而先走。
-        var replay = new Thread(ReplayLoop) { Name = "Clockwork.Replay", IsBackground = true };
+        var replay = new Thread(() => ReplayLoop(buffer)) { Name = "Clockwork.Replay", IsBackground = true };
         Volatile.Write(ref _replayThread, replay);
         replay.Start();
         // 抬起账的看门狗与补发线程同起同收（见 UpWatchdogTick）。放在这里而不是构造函数：
@@ -1100,7 +1144,7 @@ public sealed class MouseHook : IDisposable
         // 抬起先到了的那一档，这里 Pending 已经是 false —— 此时按下从没进过系统，
         // 再补一个按下就是**没有配对抬起**的按下：那个键会卡在全系统按下态，
         // 直到有人替它补一个抬起（而那一下又会多出一次右键）。
-        if (_gesture?.Pending == true && SendTimed(() => Win32.SendRightDownTagged()))
+        if (_gesture?.Pending == true && SendTimed("phase=yield-right-down", () => Win32.SendRightDownTagged()))
             _upLedger.MarkHandedDown(Environment.TickCount64);
         _gesture?.Reset();
         _owedRightClick = false;
@@ -1110,28 +1154,38 @@ public sealed class MouseHook : IDisposable
     private HookAccount SnapshotAccount()
         => new(EverBeat, EverRightDown, EverRightUp, EverMiddleDown, EverMiddleUp,
                MiddleFireCount, MiddleDragEscapeCount, SinceBeatMs, InjectRejected,
-               UpstreamMaxMs, CallbackMaxMs, ChainMaxMs, ReplayMaxMs, ReplayQueued,
+               UpstreamMaxMs, CallbackMaxMs, ChainMaxMs, OursMaxMs, ReplayMaxMs, ReplayQueued,
                ReplayDropped, RescueSkipped);
 
     // 自救重装 = 新的一代钩子：lifetime 读数必须跟着新钩子归零，否则下一次日志会把
     // 上一代的峰值当成这一代的账。只由钩子线程调用（或拆钩后不再有回调的路径）。
     private void ResetGenerationMetrics()
     {
-        Interlocked.Exchange(ref _beat, 0);
-        Interlocked.Exchange(ref _beatRDown, 0);
-        Interlocked.Exchange(ref _beatRUp, 0);
-        Interlocked.Exchange(ref _beatMDown, 0);
-        Interlocked.Exchange(ref _beatMUp, 0);
+        // **心跳时间戳不归零**（_beat / _beatRDown / _beatRUp / _beatMDown / _beatMUp）。
+        //
+        // 归零的动机是「lifetime 峰值要跟着新钩子归零，否则下一条日志会把上一代的账算到这一代头上」。
+        // 而心跳**不是峰值**：它是「上一次听到鼠标说话是什么时候」，是一次性的存活读数，
+        // 跨代际照样成立——旧钩子被摘掉、新钩子装上，中间那截空窗里我们确实没收到过任何事件，
+        // 但「上一次收到」这个事实不会因为换了钩子而消失。
+        //
+        // 清掉它的代价很具体（2026-11-01 的日志里就有）：
+        //   · `EverBeat` 变假 → **看门狗自己瞎了**（HealMouseHookIfDead 第一行就挡掉这一代），
+        //     而这一代恰恰是刚从超时里救回来的、最需要有人接着看的那一个；
+        //   · `SinceBeatMs` 变成 never → 状态行报 **Deaf**（「装上了，却一次输入都没收到过」），
+        //     而那一档的文案是「重装治不了，去查权限/组策略」——而真实成因只是一次瞬时链堵；
+        //   · 日志里 `sinceBeat=never` 也就不再说明任何事。
+        // 所以这里**只归零峰值与计数器**，心跳一律留着。
         Volatile.Write(ref _upstreamMax, 0u);
         Volatile.Write(ref _callbackMax, 0u);
+        Volatile.Write(ref _oursMax, 0u);
         Volatile.Write(ref _chainMax, 0u);
         _chainMs = 0;
         Interlocked.Exchange(ref _middleFired, 0);
         Interlocked.Exchange(ref _dragEscapes, 0);
         Interlocked.Exchange(ref _injectRejected, 0);
         Interlocked.Exchange(ref _replayMaxMs, 0);
-        // **不重置 _callbackWindowMax / _replayWindowMax**：自救正是由一次超预算回调触发的，
-        // 这两个窗口峰值是让路判据要读的证据；在这里清掉，下一拍就看不到「刚刚超时过」。
+        // **不重置 _callbackWindowMax / _oursWindowMax / _replayWindowMax**：自救正是由一次超预算回调触发的，
+        // 这几个窗口峰值是让路判据要读的证据；在这里清掉，下一拍就看不到「刚刚超时过」。
         // lifetime 峰值归零供新的重装账；窗口峰值由 TakeCongestionPeaks 每拍读后清零。
         Interlocked.Exchange(ref _replayQueued, 0);
         Interlocked.Exchange(ref _replayDropped, 0);
@@ -1141,6 +1195,7 @@ public sealed class MouseHook : IDisposable
         // 在这里清零就等于宣告它已经还了——而系统那边那个键还按着。
         _gesturePid = 0;
         _gestureOrigin = IntPtr.Zero;
+        _gestureStartPoint = default;
     }
 
     private void RecordReplayMs(long ms)
@@ -1209,7 +1264,7 @@ public sealed class MouseHook : IDisposable
     private void Arm(bool on) => Set(_alarm, on ? _holdMs : System.Threading.Timeout.Infinite);
 
     // 笔迹采样点合帧（见字段处注释）。Callback（钩子线程）调用，只更新最新值、至多排一个 drain。
-    private void ScheduleTrail(int x, int y, bool armed, LaunchStep? hit)
+    private void ScheduleTrail(int x, int y, bool armed, GestureMatch? hit)
     {
         lock (_trailLock) { _trailX = x; _trailY = y; _trailArmed = armed; _trailHit = hit; }
         if (Interlocked.Exchange(ref _trailQueued, 1) == 0)
@@ -1226,7 +1281,7 @@ public sealed class MouseHook : IDisposable
         Volatile.Write(ref _trailQueued, 0);
         int x, y;
         bool armed;
-        LaunchStep? hit;
+        GestureMatch? hit;
         lock (_trailLock) { x = _trailX; y = _trailY; armed = _trailArmed; hit = _trailHit; }
         _trailPoint(x, y, armed, hit);
     }
@@ -1243,6 +1298,9 @@ public sealed class MouseHook : IDisposable
     //   一次都没有  → 装的那一刻就不对（最常见的是装在了没有消息泵的线程上：
     //                 低级钩子的回调是投递到装它那个线程的消息队列上的，句柄却照样有效）。
     //   有过、停了  → 装对了，是事后被 Windows 摘掉的（LowLevelHooksTimeout）。
+    //
+    // **它跨代际**：自救重装换的是钩子句柄，不是这个对象，所以「这个钩子有没有工作过」
+    // 不会因为换了一次句柄而变成「没有」（见 ResetGenerationMetrics 里为什么不归零心跳）。
     public bool EverBeat => Volatile.Read(ref _beat) != 0;
 
     /// <summary>这个钩子有没有收到过**右键**消息（区别于「收到过任何鼠标消息」）。</summary>
@@ -1345,8 +1403,10 @@ public sealed class MouseHook : IDisposable
 
     public bool Install()
     {
-        // **这两处 `Wait(5000)` 是 UI 线程上最可疑的阻塞点，所以各包了一圈计时
-        //（见 Core.UiStallWatch；调用方 GestureCoordinator.ApplyMouseHook 被 Dispatcher.Invoke 钉在 UI 线程上）。**
+        // **这两处 `Wait(5000)` 是装钩路上最可疑的阻塞点，所以各包了一圈计时
+        //（见 Core.UiStallWatch）。** **它已经不在 UI 线程上了**：钩子自带专用线程装钩
+        //（见类头第 1 条），调用方 GestureCoordinator 把 Install 派到那条 `Clockwork.HookInstall`
+        // 线程上才调本方法，所以日志里这一格是 `thread=bg`，不是 `thread=ui`。
         //
         // 设计气味在**这个数本身**：5000ms 与系统默认的 `HungWindowTimeout` 一模一样。
         // 也就是说「我们自己的超时」正好落在「系统判你未响应」那条线上——一旦真的等满，
@@ -1355,7 +1415,7 @@ public sealed class MouseHook : IDisposable
         // 钩子线程一返回 SetWindowsHookEx 就发信号，所以常态下这里几乎立刻返回；
         // 但全局 WH_MOUSE_LL 的 SetWindowsHookEx 恰恰是安全软件 / 组策略会拖住的那一个
         //（本类 LastError 的注释就列了「被安全软件拦」这一档），而那条线程还要先付整条手势
-        // 路径的首次 JIT。日志里 `ui thread slow: hook-install-wait took ...ms (thread=ui)`
+        // 路径的首次 JIT。日志里 `ui thread slow: hook-install-wait took ...ms (thread=bg)`
         // 就是它真等过 5 秒的指纹。
         //
         // 幂等：线程已经起来了就等它的安装报告，别起第二个泵抢同一套状态。
@@ -1578,7 +1638,7 @@ public sealed class MouseHook : IDisposable
                 // **注入失败就不能记下那笔按下**：系统那边根本没收到这个按下，
                 // 记了它就等于记了一笔不存在的外债——后来的「补一个抬起」会变成野抬起
                 //（没有配对按下的抬起，DefWindowProc 凭它合成一个莫名菜单）。
-                if (SendTimed(() => Win32.SendRightDownTagged()))
+                if (SendTimed("phase=teardown-right-down", () => Win32.SendRightDownTagged()))
                     _upLedger.MarkHandedDown(Environment.TickCount64);
             }
             // 中键只在 Pending 时还，**`_fired` 那一档故意不还**，与右键不对称是有理由的：
@@ -1599,7 +1659,7 @@ public sealed class MouseHook : IDisposable
             // 没有配对按下的抬起，而少发的那一个是中键卡在全系统按下态（中键拖拽永远在拖）。
             // 顺带把它收进 SendTimed：送不进去要计 `_injectRejected`、耗时要进 `_replayMaxMs`，
             // 否则这一句在仪表上是完全隐形的。
-            if (_gate?.Pending == true && SendTimed(() => Win32.SendMiddleDownTagged()))
+            if (_gate?.Pending == true && SendTimed("phase=teardown-middle-down", () => Win32.SendMiddleDownTagged()))
                 _upLedger.Owe(MouseUpButton.Middle, Environment.TickCount64, Win32.ForegroundWindow().ToInt64());
         }
         finally { Core.UiStallWatch.End("hook-teardown-inject", inj0); }
@@ -1618,7 +1678,7 @@ public sealed class MouseHook : IDisposable
         SettleOwedKeys();
         // 补发队列到这里就收： CompleteAdding 让那条线程把手上排着的补发跑完自己退，
         // 不再接受新的。它不必被 Join——线程是后台的，而欠着的键由上面 SettleOwedKeys 结清。
-        try { ReplayQueue?.CompleteAdding(); } catch { }
+        try { CurrentReplay.Items.CompleteAdding(); } catch { }
         // **看门狗只在欠账清零时才收工**：欠着的抬起是系统里真按下去的那个键，
         // 丢了它就是整台机器的左键失效（2026-10-28 17:50 那次整机左键失效就是这个）。
         // 欠着就让它继续按退避重试（Timer 跑在后台，不挡进程退出；而它持有 this，
@@ -1703,10 +1763,16 @@ public sealed class MouseHook : IDisposable
     /// <summary>欠着的抬起账本（internal：测试要读它的状态；生产只经由本类那三条路动它）。</summary>
     internal MouseUpLedger UpLedger => _upLedger;
 
-    /// <summary>读走「本让路窗口」的回调/注入峰值，并把它们清零。lifetime 峰值不受影响。</summary>
-    public (int CallbackMaxMs, int ReplayMaxMs) TakeCongestionPeaks()
+    /// <summary>读走「本让路窗口」的回调/我们自己的/注入峰值，并把它们清零。lifetime 峰值不受影响。</summary>
+    // 三个数分开的理由见 _oursWindowMax 的注释：回调总时长里有「我们的」与「等别人的」两半，
+    // 而让路缩短的只有前一半。少记那一半，两种病在日志里就长得一模一样。
+    public (int CallbackMaxMs, int OursMaxMs, int ReplayMaxMs) TakeCongestionPeaks()
         => ((int)Interlocked.Exchange(ref _callbackWindowMax, 0),
+            (int)Interlocked.Exchange(ref _oursWindowMax, 0),
             Interlocked.Exchange(ref _replayWindowMax, 0));
+
+    /// <summary>这一任钩子里「我们自己那一半」的峰值（毫秒）。0 = 慢的全在链上，不在我们。</summary>
+    public uint OursMaxMs => Volatile.Read(ref _oursMax);
 
     /// <summary>手势是否正在让路（只影响右键，中键面板照常）。</summary>
     public bool Yielding => Volatile.Read(ref _yielding) != 0;
@@ -1744,7 +1810,13 @@ public sealed class MouseHook : IDisposable
     // 纯函数，为了这一句能被断言钉住（日志归因写错方向比没有归因更糟）。
     // TickCount64 是毫秒粒度，取整会让 chain 略大于 total，ours 兜到 0，不代表算错。
     internal static string Attribution(long totalMs, long chainMs)
-        => $"chain={chainMs}ms ours={Math.Max(0, totalMs - chainMs)}ms";
+        => $"chain={chainMs}ms ours={OursMs(totalMs, chainMs)}ms";
+
+    /// <summary>回调总时长里「我们自己那一半」是多少毫秒（链里等别人的不算）。</summary>
+    // 单独一个函数，是为了让日志那一行与峰值那一格**用的是同一个数**：
+    // 两处各写一遍公式，早晚会在某一次改动里走岔，而那一格是用来分「是我们慢」与「是链慢」的。
+    internal static uint OursMs(long totalMs, long chainMs)
+        => (uint)Math.Max(0, totalMs - chainMs);
 
     private IntPtr Callback(int code, IntPtr wParam, IntPtr lParam)
     {
@@ -1760,6 +1832,14 @@ public sealed class MouseHook : IDisposable
             uint ms = (uint)(Environment.TickCount64 - t0);
             MaxInto(ref _callbackMax, ms);
             MaxInto(ref _callbackWindowMax, ms);
+            // **我们自己那一半**：总时长减去等别人的那部分（见 _oursWindowMax 的注释）。
+            // 只在最外层记：内层那段时间已经在祖先的链里，算两遍会把它记成两笔。
+            uint ours = OursMs(ms, _chainMs);
+            if (outermost)
+            {
+                MaxInto(ref _oursMax, ours);
+                MaxInto(ref _oursWindowMax, ours);
+            }
             // 回调已经越过了系统预算：Windows 多半已经把钩子静默摘掉了。给泵线程投一条
             // 自救消息，让它在回调**外面**重装；这里绝不能再做任何慢事。
             if (outermost && HookWatch.ShouldSelfRecover((int)ms, _recoveryThresholdMs, depth: 1,
@@ -1771,9 +1851,8 @@ public sealed class MouseHook : IDisposable
             if (outermost)
             {
                 if (_chainMs > _chainMax) Volatile.Write(ref _chainMax, (uint)_chainMs);
+                Core.UiStallWatch.End("hook-callback", t0, Attribution(ms, _chainMs));
             }
-            Core.UiStallWatch.End("hook-callback", t0,
-                outermost ? Attribution(ms, _chainMs) : null);
         }
     }
 
@@ -1951,6 +2030,18 @@ public sealed class MouseHook : IDisposable
                     }
                     return Chain(code, wParam, lParam);
                 }
+                if (msg == WM_RBUTTONDOWN && ReplayIsStalled())
+                {
+                    // Discard state from a missed release so this new press's
+                    // release also passes, even if replay recovers meanwhile.
+                    if (_gesture.Pending)
+                    {
+                        _gesture.Reset();
+                        try { _post(_trailEnd); } catch { }
+                    }
+                    _owedRightClick = false;
+                    return Chain(code, wParam, lParam);
+                }
                 // 修饰键（Ctrl/Shift/Alt/Win）按着的右键是**别人的组合手势**——WindowShuffle 的
                 // Ctrl+右键拖窗、Explorer 的 Shift+右键扩展菜单那一类。按下这一刻就整笔放行：
                 // 低级钩子后装先调、return 1 截断整条链，扣下这个按下，排在后面的工具连按下都收不到，
@@ -1974,8 +2065,7 @@ public sealed class MouseHook : IDisposable
                 // 而这正是他报的「右键经常被吞」。判据由 HookProbe 在后台线程算好（见该类类头：
                 // 这句话本身要 OpenProcess，在回调里会卡住整条鼠标链）。
                 //
-                // 问的是**前台窗口**而不是起笔窗口：被吞掉的右键要补发到前台去，用户看见的菜单
-                // 也开在前台上。起笔窗口是后台时两者不同，那一档仍然整笔放行——宁可这一下没手势。
+                // Foreground injection permission remains a separate guard; it does not select the scene.
                 //
                 // 代价：刚切过去的窗口、快照还没算出来的那一瞬不接管（MayEngage 对 pid 不符答 false）。
                 // 这是刻意选的错：一次没画成手势 vs 一次右键凭空消失。
@@ -1989,6 +2079,7 @@ public sealed class MouseHook : IDisposable
                 // **只在按下这一侧问**（原样）：抬起时不问前台是谁——那一句在回调路径上没有价值。
                 if (msg == WM_RBUTTONDOWN)
                 {
+                    _gestureStartPoint = new(data.X, data.Y);
                     long pfg = Core.UiStallWatch.Begin();
                     uint fgPid;
                     try { fgPid = Win32.ForegroundPid(); }
@@ -2004,8 +2095,7 @@ public sealed class MouseHook : IDisposable
                 // 名单是用户自己列的（远程桌面、虚拟机、游戏、3D 视口……那些地方程序自己就管右键）。
                 // 判据是纯函数（GestureGate.IsIgnoredApp），这里只负责把进程名问出来。
                 //
-                // 问的是**前台窗口**的进程名，与分应用手势绑定（ForProcess）同一口径：
-                // 「我现在在哪个程序里」这一个问题，全应用只问一次、只答一次。
+                // The blacklist and scene both use the starting window's cached process name.
                 //
                 // 读缓存（探针后台算好的），不做跨进程查询——那一句在回调里能到秒级（见类头）。
                 // **认不出名字时按「不在名单里」处理**：反过来会让手势在每一个刚切过去的窗口里
@@ -2013,10 +2103,13 @@ public sealed class MouseHook : IDisposable
                 string? downProc = null;
                 if (msg == WM_RBUTTONDOWN)
                 {
-                    // 同一句前台 pid 查询，这里是第二处调用点——也包一圈计时（同一个名字）。
+                    long w0 = Core.UiStallWatch.Begin();
+                    _gestureOrigin = _windowAtPoint(data.X, data.Y);
+                    Core.UiStallWatch.End("hook-window-at", w0);
+                    // The scene belongs to the window under the starting point, including a background window.
                     long pfg2 = Core.UiStallWatch.Begin();
-                    try { _gesturePid = Win32.ForegroundPid(); }
-                    finally { Core.UiStallWatch.End("hook-foreground-pid", pfg2); }
+                    try { _gesturePid = _windowPid(_gestureOrigin); }
+                    finally { Core.UiStallWatch.End("hook-origin-pid", pfg2); }
                     // 进程名这一句要 OpenProcess，而它在回调路径上实测能到秒级（见 HookProbe 类头）。
                     // 读的是探针的缓存（冷缓存时排一次后台解析，这一格第一次真可能慢），
                     // 所以它仍带着自己的计时格：哪一次真的慢了，日志里得有个名字。
@@ -2037,12 +2130,6 @@ public sealed class MouseHook : IDisposable
                 // 「微秒级」这句此前是断言、没量过；而日志里有一条 `hook-callback took 6469ms
                 // chain=0ms ours=6469ms`——chain 排除了 CallNextHookEx 与注入，那么秒级就只可能落在
                 // 这两句跨进程查询或 Disp.BeginInvoke 上，所以三处各包一格计时，让它下次自己报名。
-                if (msg == WM_RBUTTONDOWN)
-                {
-                    long w0 = Core.UiStallWatch.Begin();
-                    _gestureOrigin = Win32.WindowAtPoint(data.X, data.Y);
-                    Core.UiStallWatch.End("hook-window-at", w0);
-                }
                 // 抬起那一刻**在判定之前**再问一次进程名。按下的那一次多半还没算出来（缓存未命中），
                 // 而一笔真手势要画几百毫秒——这段时间足够后台线程把 OpenProcess 做完。
                 // 不补这一句的后果很具体：某个窗口里的**第一次**右键，绑定了该程序的手势一律
@@ -2080,7 +2167,7 @@ public sealed class MouseHook : IDisposable
                     if (!ReplayClick(ReplayKind.RightClick)) return Chain(code, wParam, lParam);
                     return 1;
                 }
-                var gv = msg == WM_RBUTTONDOWN ? _gesture.OnRightDown(data.X, data.Y) : _gesture.OnRightUp();
+                var gv = msg == WM_RBUTTONDOWN ? _gesture.OnRightDown(data.X, data.Y) : _gesture.OnRightUp(data.X, data.Y);
                 if (msg == WM_RBUTTONDOWN)
                 {
                     // 进程名在上面问过一次了（downProc），这里直接用——**不再问一遍**。
@@ -2154,8 +2241,9 @@ public sealed class MouseHook : IDisposable
                         return 1;
                     case PressVerdict.Fire:
                         var path = _gesture.Path;
-                        var origin = _gestureOrigin;   // 快照进闭包：下一笔按下会覆写这个字段
-                        _post(() => _fireGesture(path, origin));   // 绝不在回调里跑动作（见类头注释第 2 条）
+                        var origin = new GestureOrigin(_gestureOrigin, _gestureStartPoint);
+                        var match = _gesture.FinalMatch;
+                        _post(() => { if (match?.Run is { } run) run(origin); else _fireGesture(path, origin.Window); });
                         return 1;
                 }
                 return Chain(code, wParam, lParam);
@@ -2208,10 +2296,17 @@ public sealed class MouseHook : IDisposable
                     // 命中的是**哪一条**也一起捎过去：笔迹旁那句「这将是哪件事」要靠它。
                     // 捎的是**步骤**而不是文案——文案要查 i18n 资源，那件事留给 UI 线程做
                     // （见构造器 trailPoint 的注释）。
-                    ScheduleTrail(data.X, data.Y, armed, armed ? _gesture.LiveStep : null);
+                    ScheduleTrail(data.X, data.Y, armed, armed ? _gesture.LiveMatchInfo : null);
                 }
             }
             if (_gate == null) return Chain(code, wParam, lParam);
+
+            if (msg == WM_MBUTTONDOWN && ReplayIsStalled())
+            {
+                _gate.Reset();
+                Arm(false);
+                return Chain(code, wParam, lParam);
+            }
 
             // 中键长按同一条规矩：修饰键按着的中键是别人的组合（浏览器 Ctrl/Shift+中键开标签、
             // 别的工具拿中键做的手势）。按下这一刻整笔放行——gate 不起笔、闹钟不上弦，

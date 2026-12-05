@@ -1,0 +1,165 @@
+{
+  "key": "sys:writeClipboard",
+  "inputs": [
+    {
+      "key": "type",
+      "name": "类型",
+      "type": "Enum",
+      "description": "操作类型",
+      "defaultValue": "auto",
+      "required": true,
+      "variableMode": "Input",
+      "isControlField": true
+    },
+    {
+      "key": "customFormat",
+      "name": "格式名",
+      "type": "Text",
+      "description": "自定义的剪贴板格式名",
+      "validForList": [
+        "custom"
+      ],
+      "condition": "仅：custom",
+      "defaultValue": "",
+      "required": true,
+      "variableMode": "Input"
+    },
+    {
+      "key": "input",
+      "name": "输入",
+      "type": "Any",
+      "description": "要写入剪贴板的数据",
+      "validForList": [
+        "auto"
+      ],
+      "condition": "仅：auto",
+      "defaultValue": "",
+      "required": true,
+      "variableMode": "UseVar"
+    },
+    {
+      "key": "html",
+      "name": "HTML内容",
+      "type": "Text",
+      "description": "HTML代码片段",
+      "validForList": [
+        "html"
+      ],
+      "condition": "仅：html",
+      "defaultValue": "",
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "text",
+      "name": "文本内容",
+      "type": "Text",
+      "description": "纯文本格式内容。",
+      "validForList": [
+        "html",
+        "text",
+        "rtf",
+        "csv",
+        "custom"
+      ],
+      "condition": "仅：html, text, rtf, csv, custom",
+      "defaultValue": "",
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "imageVar",
+      "name": "图片(变量)",
+      "type": "Image",
+      "description": "要写入剪贴板的图片内容",
+      "validForList": [
+        "image"
+      ],
+      "condition": "仅：image",
+      "defaultValue": "",
+      "variableMode": "UseVar"
+    },
+    {
+      "key": "fastMode",
+      "name": "快速模式",
+      "type": "Boolean",
+      "description": "不需要处理图片中的透明通道时选择",
+      "validForList": [
+        "image"
+      ],
+      "condition": "仅：image",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "successMsg",
+      "name": "成功后提示",
+      "type": "Text",
+      "description": "可选。写入成功后提示消息，如\"XXX已写入剪贴板\"。",
+      "defaultValue": "",
+      "required": true,
+      "variableMode": "Input"
+    },
+    {
+      "key": "stopIfFail",
+      "name": "失败后停止",
+      "type": "Boolean",
+      "description": "失败后是否停止动作",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "是否成功",
+      "type": "Boolean",
+      "description": "操作是否成功"
+    }
+  ],
+  "selections": {
+    "type": {
+      "name": "类型",
+      "items": [
+        {
+          "value": "auto",
+          "name": "自动（纯文本或图片）"
+        },
+        {
+          "value": "html",
+          "name": "HTML片段"
+        },
+        {
+          "value": "text",
+          "name": "纯文本"
+        },
+        {
+          "value": "image",
+          "name": "图片"
+        },
+        {
+          "value": "rtf",
+          "name": "Rtf"
+        },
+        {
+          "value": "csv",
+          "name": "Csv"
+        },
+        {
+          "value": "custom",
+          "name": "自定义格式"
+        },
+        {
+          "value": "clear",
+          "name": "清空当前剪贴板"
+        },
+        {
+          "value": "clearHistory",
+          "name": "清空剪贴板历史(Win10+)"
+        }
+      ]
+    }
+  }
+}

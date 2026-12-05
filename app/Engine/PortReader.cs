@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Clockwork.Native;
+using Clockwork.I18n;
 
 namespace Clockwork.Engine;
 
@@ -9,11 +10,13 @@ namespace Clockwork.Engine;
 public sealed class PortOwner
 {
     public int Pid { get; set; }
+    public long? StartTimeUtcTicks { get; set; }
     public string ProcessName { get; set; } = "";
 
     // 命令行与当前工作目录，都来自同一次 PEB 读取（见 Native.ProcessInfo）。
     public string CommandLine { get; set; } = "";
     public string WorkingDir { get; set; } = "";
+    public bool? IsProject { get; set; }
 
     // 名字取不到（受保护进程）时退回 PID：确认框里总得留个能指认它的东西。
     public string Display => ProcessName.Length > 0 ? $"{ProcessName} ({Pid})" : $"PID {Pid}";
@@ -178,15 +181,35 @@ public static class PortReader
         var entries = Merge(TcpTable.Listeners());
         var names = ProcessNames();
         var info = new Dictionary<int, (string Cmd, string Cwd)>();
+        var started = new Dictionary<int, long?>();
         foreach (var e in entries)
             foreach (var o in e.Owners)
             {
                 o.ProcessName = names.GetValueOrDefault(o.Pid, "");
+                if (!started.TryGetValue(o.Pid, out var ticks))
+                {
+                    try { using var process = Process.GetProcessById(o.Pid); ticks = process.StartTime.ToUniversalTime().Ticks; }
+                    catch { ticks = null; }
+                    started[o.Pid] = ticks;
+                }
+                o.StartTimeUtcTicks = ticks;
                 if (!info.TryGetValue(o.Pid, out var v)) info[o.Pid] = v = ProcessInfo.Read(o.Pid);
                 o.CommandLine = v.Cmd;
                 o.WorkingDir = v.Cwd;
             }
+        ClassifyProjects(entries, LooksLikeProject);
         return entries;
+    }
+
+    internal static void ClassifyProjects(IEnumerable<PortEntry> entries, Func<string, bool> probe)
+    {
+        var directories = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var owner in entries.SelectMany(e => e.Owners))
+        {
+            if (!directories.TryGetValue(owner.WorkingDir, out var project))
+                directories[owner.WorkingDir] = project = probe(owner.WorkingDir);
+            owner.IsProject = project;
+        }
     }
 
     // 按端口归并。同一个端口下的多来源会合并到一行：
@@ -219,7 +242,7 @@ public static class PortReader
 
     // 同一个目录反复查没意义（一个进程占八个端口就要查八次）。目录中途新增/删除 .git
     // 不会被看到，但那件事在一次运行里几乎不发生，重启即可。
-    private static readonly Dictionary<string, bool> ProjectDirCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> ProjectDirCache = new(StringComparer.OrdinalIgnoreCase);
 
     // 工作目录（或其上方几层）里有项目标记吗。往上最多找 6 层：
     // 够覆盖 monorepo 的 packages/foo/ 这种，又不至于一路爬到盘符根把整个 D: 当成项目。
@@ -251,7 +274,7 @@ public static class PortReader
     //     只靠主判据会把那种情况下的 dev server 一并藏掉。
     // 有意不卡 1024 门槛：本地 nginx / caddy 起在 80 上是常事。
     public static bool IsDevService(PortEntry e)
-        => e.Owners.Any(o => o.Pid > 4 && (LooksLikeProject(o.WorkingDir) || DevRuntimes.Contains(o.ProcessName)));
+        => e.Owners.Any(o => o.Pid > 4 && ((o.IsProject ?? LooksLikeProject(o.WorkingDir)) || DevRuntimes.Contains(o.ProcessName)));
 
     // 一次快照拿全部 PID→进程名，而不是逐行 GetProcessById：后者每行开一个句柄，
     // 几十行下来要么忘了 Dispose 漏句柄，要么写一圈 using 把代码撑开。
@@ -274,28 +297,57 @@ public static class PortReader
         var errors = new List<string>();
         foreach (var o in entry.Owners.Where(o => o.Pid > 4))
         {
-            var err = Kill(o.Pid);
+            var err = ReleaseOwner(o, entry.Port, Process.GetProcessById,
+                (pid, port) => TcpTable.Listeners(requireComplete: true).Any(row => row.Pid == pid && row.Port == port),
+                process => process.Kill(entireProcessTree: true), process => process.WaitForExit(2000));
             if (err != "") errors.Add($"{o.Display}: {err}");
+        }
+        if (errors.Count == 0)
+        {
+            try
+            {
+                if (TcpTable.Listeners(requireComplete: true).Any(row => row.Port == entry.Port))
+                    errors.Add(Strings.Get("Ports_OwnerChanged"));
+            }
+            catch (Exception ex) { errors.Add(ex.Message); }
         }
         return string.Join("; ", errors);
     }
 
-    // entireProcessTree：dev server 常自己 spawn 子进程（esbuild service、concurrently 的
-    // 兄弟进程），只杀监听的那个会把它们留成孤儿。
+    // 固定原进程句柄后再核对身份与监听关系，避免 PID 被复用时结束另一个进程。
+    internal static string ReleaseOwner(PortOwner owner, int port, Func<int, Process> openProcess,
+        Func<int, int, bool> isListening, Action<Process> terminate, Func<Process, bool> waitForExit)
+    {
+        if (owner.StartTimeUtcTicks == null) return Strings.Get("Ports_IdentityUnavailable");
+        Process process;
+        try { process = openProcess(owner.Pid); }
+        catch (ArgumentException) { return ""; } // 扫描后原进程已退出
+        catch (Exception ex) { return ex.Message; }
+        using (process)
+        {
+            try
+            {
+                _ = process.SafeHandle;
+                if (process.HasExited) return "";
+                if (process.StartTime.ToUniversalTime().Ticks != owner.StartTimeUtcTicks)
+                    return Strings.Get("Ports_OwnerChanged");
+                if (!isListening(owner.Pid, port)) return "";
+                terminate(process);
+                return waitForExit(process) ? "" : Strings.Get("Ports_ExitTimeout");
+            }
+            catch (Exception ex) { return ex.Message; }
+        }
+    }
+
     public static string Kill(int pid)
     {
         try
         {
-            using var p = Process.GetProcessById(pid);
-            p.Kill(entireProcessTree: true);
-            p.WaitForExit(2000);
-            return "";
+            using var process = Process.GetProcessById(pid);
+            process.Kill(entireProcessTree: true);
+            return process.WaitForExit(2000) ? "" : Strings.Get("Ports_ExitTimeout");
         }
-        // 进程在「扫描快照」与「点下菜单」之间已经退出（终端里刚 Ctrl+C 掉）——
-        // 目标状态已达成，报错反而莫名其妙。刷新后那一行自会消失。
         catch (ArgumentException) { return ""; }
-        catch (InvalidOperationException) { return ""; }
-        // 主要是提权进程的拒绝访问，以及 entireProcessTree 部分子进程杀不掉时的 AggregateException。
         catch (Exception ex) { return ex.Message; }
     }
 }

@@ -8,14 +8,15 @@ public sealed class RunBudget
     public const int MaxRunSteps = 5000;
     private readonly Action? _onExhausted;
     private int _left = MaxRunSteps;
-    public bool Exhausted { get; private set; }
+    private int _exhausted;
+    public bool Exhausted => Volatile.Read(ref _exhausted) != 0;
 
     public RunBudget(Action? onExhausted = null) => _onExhausted = onExhausted;
 
     public bool TryConsume()
     {
-        if (_left > 0) { _left--; return true; }
-        if (!Exhausted) { Exhausted = true; _onExhausted?.Invoke(); }
+        if (Interlocked.Decrement(ref _left) >= 0) return true;
+        if (Interlocked.Exchange(ref _exhausted, 1) == 0) _onExhausted?.Invoke();
         return false;
     }
 }

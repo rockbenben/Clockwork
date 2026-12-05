@@ -8,6 +8,16 @@ using Xunit;
 public class UpdateCheckTests
 {
     [Fact]
+    public void Selects_the_matching_architecture_and_rejects_unknown_architectures()
+    {
+        var assets = new[] { "Other-v3.2.0-win-arm64.zip", "Clockwork-v3.2.0-win-x64.zip",
+            "Clockwork-v3.2.0-win-arm64-needs-dotnet10.zip", "Clockwork-v3.2.0-win-arm64.zip" };
+        Assert.Equal("Clockwork-v3.2.0-win-arm64.zip",
+            UpdateCheck.SelectSelfContainedAsset(assets, System.Runtime.InteropServices.Architecture.Arm64));
+        Assert.Null(UpdateCheck.SelectSelfContainedAsset(assets, System.Runtime.InteropServices.Architecture.X86));
+    }
+
+    [Fact]
     public void The_self_contained_zip_is_picked_and_not_the_framework_dependent_one()
     {
         // 一次发布带两份 zip：依赖运行时的那份要机器上先装 .NET 10，挑错了用户拿到的 exe 起不来。
@@ -18,7 +28,8 @@ public class UpdateCheckTests
             "Clockwork.exe",
             "SHA256SUMS.txt",
         ];
-        Assert.Equal("Clockwork-v3.2.0-win-x64.zip", UpdateCheck.SelectSelfContainedAsset(assets));
+        Assert.Equal("Clockwork-v3.2.0-win-x64.zip",
+            UpdateCheck.SelectSelfContainedAsset(assets, System.Runtime.InteropServices.Architecture.X64));
     }
 
     [Fact]

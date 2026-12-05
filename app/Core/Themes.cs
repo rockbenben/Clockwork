@@ -1,11 +1,6 @@
 namespace Clockwork.Core;
 
-// 主题：深色 / 浅色 / 跟随系统。
-//
-// 换主题换的只是一张颜色表（Palette.Dark.xaml / Palette.Light.xaml）——
-// Theme.xaml 里的画笔用 DynamicResource 指过去，所以替换那份字典就是换主题，**不必重启**。
-// 这一点和语言不同：换语言要重启，是因为一屋子控件的文案在构造时就取好了；
-// 颜色不一样，画笔是共享实例，改它的 Color 全窗口跟着变。
+// Each palette includes the matching WPF UI theme and the semantic colors for shared brushes.
 public static class Themes
 {
     /// <summary>合法取值。顺序即设置页下拉的顺序。</summary>

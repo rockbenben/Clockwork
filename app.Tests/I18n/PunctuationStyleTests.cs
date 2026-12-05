@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -82,19 +82,28 @@ public class PunctuationStyleTests
             + string.Join("\n", bad));
     }
 
+    // A leading underscore sequence can belong to a literal identifier; emphasis needs a closing delimiter.
+    private static readonly Regex MarkdownUnderscore = new(@"(?<!\w)__(?=\S).+?(?<=\S)__(?!\w)");
+
+    [Theory]
+    [InlineData("__bold__", true)] [InlineData("text __bold words__.", true)]
+    [InlineData("__cw_", false)] [InlineData("my__identifier", false)] [InlineData("a__b__c", false)]
+    public void Underscore_emphasis_is_distinct_from_literal_identifiers(string text, bool emphasis)
+        => Assert.Equal(emphasis, MarkdownUnderscore.IsMatch(text));
+
     [Fact]
     public void No_markdown_emphasis_survives_into_a_ui_string()
     {
         // WPF 不解析 markdown：星号会原样印在界面上。它出现在串里只有一个来源——
         // 从设计稿或提交信息里抄过来时忘了剥。
-        // 单个星号包起来的 *词* 也算：en/Ed_IconHint 就这么带着 *Launch App* 上过线。
+        // 单个星号包起来的 *词* 也算：旧版 en/Ed_IconHint 曾带着 *Launch App* 上过线。
         // 通配符不算（*.exe 的星号后面是点），所以正则要求星号两侧都是字母。
         var bad = new List<string>();
         foreach (var code in Languages.All.Select(l => l.Code))
         {
             var values = code == "zh-CN" ? Entries(null) : Entries(code);
             foreach (var kv in values)
-                if (kv.Value != null && (kv.Value.Contains("**") || kv.Value.Contains("__")
+                if (kv.Value != null && (kv.Value.Contains("**") || MarkdownUnderscore.IsMatch(kv.Value)
                                          || MarkdownStar.IsMatch(kv.Value)))
                     bad.Add($"{code}/{kv.Key}: {kv.Value}");
         }

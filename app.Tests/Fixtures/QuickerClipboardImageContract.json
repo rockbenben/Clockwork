@@ -1,0 +1,34 @@
+{
+  "key": "sys:getClipboardImage",
+  "inputs": [
+    {
+      "key": "stopIfFail",
+      "name": "失败后中止动作",
+      "type": "Boolean",
+      "description": "获取失败后，是否停止后续动作的执行。",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "是否成功",
+      "type": "Boolean",
+      "description": "是否成功获得剪贴板图片"
+    },
+    {
+      "key": "output",
+      "name": "结果图片",
+      "type": "Image",
+      "description": "将获得的图片写入到变量"
+    },
+    {
+      "key": "elapsedMs",
+      "name": "已更新时间",
+      "type": "Integer",
+      "description": "剪贴板最后更新是在多少毫秒以前"
+    }
+  ]
+}

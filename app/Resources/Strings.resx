@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -12,11 +12,8 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="App_Subtitle" xml:space="preserve">
-    <value>开机助手 · 定时提醒 · 一键动作</value>
-  </data>
   <data name="Tab_Launch" xml:space="preserve">
-    <value>我的启动清单</value>
+    <value>启动清单</value>
   </data>
   <data name="Tab_Reminder" xml:space="preserve">
     <value>定时任务</value>
@@ -24,25 +21,19 @@
   <data name="Tab_Group" xml:space="preserve">
     <value>动作</value>
   </data>
+  <data name="Tab_ActionLibrary" xml:space="preserve">
+    <value>动作库</value>
+  </data>
   <data name="Tab_System" xml:space="preserve">
     <value>系统启动项</value>
   </data>
   <data name="Tab_Ports" xml:space="preserve">
     <value>端口</value>
   </data>
-  <data name="Launch_Hint" xml:space="preserve">
-    <value>只在登录时跑一次，从上到下依次执行 · 拖动行可调顺序。要按时间或事件触发 → 「定时任务」；要随时一键触发 → 「动作」。</value>
-  </data>
   <data name="Reminder_Hint" xml:space="preserve">
-    <value>到点、登录、解锁或插拔电源等事件时，弹提醒或静默跑一个动作。只想开机开软件 → 「我的启动清单」；想随手一键触发 → 「动作」。</value>
-  </data>
-  <data name="Group_Hint" xml:space="preserve">
-    <value>把一串操作打包成一个动作，可通过热键或托盘随时一键触发，也可被启动清单和定时任务引用。只在开机跑一次的，直接写进「我的启动清单」更省事。</value>
+    <value>到点、登录、解锁或插拔电源等事件时，弹提醒或静默跑一个动作。只想开机开软件 → 「启动清单」；想随手一键触发 → 「动作」。</value>
   </data>
 
-  <data name="Group_Empty" xml:space="preserve">
-    <value>（空）</value>
-  </data>
   <data name="System_Footer" xml:space="preserve">
     <value>勾选或取消即时生效（仅切换启用状态，可随时恢复）。</value>
   </data>
@@ -124,9 +115,6 @@
   <data name="Col_Name" xml:space="preserve">
     <value>名称</value>
   </data>
-  <data name="Col_Steps" xml:space="preserve">
-    <value>步骤</value>
-  </data>
   <data name="Col_Command" xml:space="preserve">
     <value>命令</value>
   </data>
@@ -178,20 +166,11 @@
   <data name="Gesture_ReleaseStuck" xml:space="preserve">
     <value>松开卡住的鼠标键</value>
   </data>
-  <data name="Gesture_Hint" xml:space="preserve">
-    <value>按住右键画一条轨迹，就运行对应的动作。没有匹配的手势时，右键原样交给当前程序。</value>
-  </data>
-  <data name="Gesture_Track" xml:space="preserve">
-    <value>轨迹</value>
-  </data>
   <data name="Settings_GestureManage" xml:space="preserve">
     <value>管理手势…</value>
   </data>
   <data name="Settings_PanelManage" xml:space="preserve">
     <value>管理面板…</value>
-  </data>
-  <data name="Gesture_None" xml:space="preserve">
-    <value>还没有手势。点「新增」挑一个动作，再在右边画一条轨迹。</value>
   </data>
   <data name="Ed_GestureDrawHere" xml:space="preserve">
     <value>按住左键在此画</value>
@@ -223,9 +202,6 @@
   <data name="Btn_Edit" xml:space="preserve">
     <value>编辑</value>
   </data>
-  <data name="Btn_Rename" xml:space="preserve">
-    <value>重命名</value>
-  </data>
   <data name="Btn_Delete" xml:space="preserve">
     <value>删除</value>
   </data>
@@ -241,20 +217,11 @@
   <data name="Btn_RunStep" xml:space="preserve">
     <value>▶ 运行这一步</value>
   </data>
-  <data name="Btn_RunGroup" xml:space="preserve">
-    <value>▶ 运行整个动作</value>
-  </data>
-  <data name="Btn_StopRun" xml:space="preserve">
-    <value>■ 停止</value>
-  </data>
   <data name="Btn_Run" xml:space="preserve">
     <value>▶ 运行</value>
   </data>
   <data name="Btn_Copy" xml:space="preserve">
     <value>复制</value>
-  </data>
-  <data name="Side_SelectedRow" xml:space="preserve">
-    <value>选中项</value>
   </data>
   <data name="Settings_StartupDelay" xml:space="preserve">
     <value>开机延迟（秒）</value>
@@ -271,8 +238,20 @@
   <data name="Settings_LangRestart" xml:space="preserve">
     <value>切换语言会立即重启 Clockwork。</value>
   </data>
+  <data name="Autostart_Mode" xml:space="preserve"><value>登录自启</value></data>
+  <data name="Autostart_Plain" xml:space="preserve"><value>普通自启</value></data>
+  <data name="Autostart_Apply" xml:space="preserve"><value>应用</value></data>
+  <data name="Autostart_Repair" xml:space="preserve"><value>修复自启</value></data>
+  <data name="Autostart_Applying" xml:space="preserve"><value>正在应用自启设置…</value></data>
+  <data name="Autostart_NeedsRepair" xml:space="preserve"><value>当前自启项需要修复。</value></data>
+  <data name="Autostart_Account" xml:space="preserve"><value>更改管理员自启需要当前管理员账户授权。</value></data>
+  <data name="Autostart_Unconfirmed" xml:space="preserve"><value>无法确认自启状态。请点击「刷新」重新检查。日志：{0}</value></data>
+  <data name="Autostart_ChangeFailed" xml:space="preserve"><value>无法更改自启设置。日志：{0}</value></data>
+  <data name="Autostart_AccessDenied" xml:space="preserve"><value>Windows 拒绝访问自启项。日志：{0}</value></data>
+  <data name="Autostart_Conflict" xml:space="preserve"><value>其他启动项已占用 Clockwork 的名称。日志：{0}</value></data>
+  <data name="Autostart_RollbackIncomplete" xml:space="preserve"><value>无法确认旧自启设置已恢复。请点击「刷新」检查当前状态。日志：{0}</value></data>
   <data name="Autostart_Label" xml:space="preserve">
-    <value>开机自启</value>
+    <value>管理员自启</value>
   </data>
   <data name="Tray_Show" xml:space="preserve">
     <value>显示主窗</value>
@@ -305,16 +284,10 @@
     <value>启动程序</value>
   </data>
   <data name="Kind_keys" xml:space="preserve">
-    <value>发送按键</value>
-  </data>
-  <data name="Kind_volume" xml:space="preserve">
-    <value>音量</value>
-  </data>
-  <data name="Kind_window" xml:space="preserve">
-    <value>窗口动作</value>
+    <value>发送快捷键</value>
   </data>
   <data name="Kind_system" xml:space="preserve">
-    <value>系统命令</value>
+    <value>系统指令</value>
   </data>
   <data name="Kind_url" xml:space="preserve">
     <value>打开网址</value>
@@ -331,78 +304,23 @@
   <data name="Kind_choice" xml:space="preserve">
     <value>用户选择</value>
   </data>
-  <data name="Sum_OpenUrl" xml:space="preserve">
-    <value>打开 {0}</value>
-  </data>
-  <data name="Sum_WaitClipboard" xml:space="preserve">
-    <value>等剪贴板变化（最多 {0} 秒）</value>
-  </data>
-  <data name="Warn_WaitClipboard" xml:space="preserve">
-    <value>等了 {0} 秒剪贴板没有变化，继续往下走</value>
-  </data>
   <data name="Warn_AskNoUi" xml:space="preserve">
     <value>这一步要问你一句，而这条路上没有可以问的人（这次运行没有人在看着），已跳过</value>
-  </data>
-  <data name="Warn_DestructiveNoUi" xml:space="preserve">
-    <value>这一步会不可逆地删掉东西，需要你先确认，而这条路上没有可以问的人（这次运行没有人在看着），已跳过</value>
-  </data>
-  <data name="Warn_ChoiceNoOptions" xml:space="preserve">
-    <value>这一步一个选项都没配，没有可挑的，已跳过</value>
   </data>
   <data name="Ed_Url" xml:space="preserve">
     <value>网址</value>
   </data>
-  <data name="Ed_UrlHint" xml:space="preserve">
-    <value>支持 {clipboard}：运行时换成剪贴板里的文字（自动转义）。配合「获取选中的文字」就是「选中什么搜什么」。</value>
-  </data>
-  <data name="Ed_WaitSeconds" xml:space="preserve">
-    <value>最多等（秒）</value>
-  </data>
-  <data name="Ed_CopySelectionHint" xml:space="preserve">
-    <value>替你按一次复制键，把选中的文字取到剪贴板。后面的步骤用 {clipboard} 取用。</value>
-  </data>
-  <data name="Ed_AskText" xml:space="preserve">
-    <value>提示语</value>
-  </data>
   <data name="Ed_AskDefault" xml:space="preserve">
     <value>默认值</value>
   </data>
-  <data name="Ed_Options" xml:space="preserve">
-    <value>选项</value>
-  </data>
-  <data name="Ed_OptionsHint" xml:space="preserve">
-    <value>一行一个。运行到这一步时列出来让你挑一个。</value>
-  </data>
   <data name="Ed_OutputVar" xml:space="preserve">
     <value>输出到变量</value>
-  </data>
-  <data name="Ed_OutputVarHint" xml:space="preserve">
-    <value>后面的步骤用 {0} 引用它。留空 = 这一步不产出值。</value>
-  </data>
-  <data name="Ed_OutputVarSample" xml:space="preserve">
-    <value>名字</value>
-  </data>
-  <data name="Mig_PageMoved" xml:space="preserve">
-    <value>面板页「{0}」已从动作列表搬到「面板页」（{1} 个格子）</value>
-  </data>
-  <data name="Mig_PageAndAction" xml:space="preserve">
-    <value>「{0}」既是面板页又被热键/引用当动作用：动作保留，面板页改为放一个指向它的格子</value>
-  </data>
-  <data name="Mig_PageTrayDropped" xml:space="preserve">
-    <value>面板页「{0}」不再出现在托盘菜单里（页不是可运行的动作）</value>
-  </data>
-  <data name="Mig_Title" xml:space="preserve">配置已升级</data>
-  <data name="Kind_group" xml:space="preserve">
-    <value>运行动作</value>
-  </data>
-  <data name="Kind_message" xml:space="preserve">
-    <value>消息</value>
   </data>
   <data name="Kind_delay" xml:space="preserve">
     <value>延时</value>
   </data>
   <data name="Kind_text" xml:space="preserve">
-    <value>发送文本</value>
+    <value>模拟打字输入</value>
   </data>
   <data name="Sys_showDesktop" xml:space="preserve">
     <value>显示桌面</value>
@@ -449,9 +367,6 @@
   <data name="Vol_unmute" xml:space="preserve">
     <value>取消静音</value>
   </data>
-  <data name="Vol_set" xml:space="preserve">
-    <value>设音量 {0}%</value>
-  </data>
   <data name="Win_close" xml:space="preserve">
     <value>关闭窗口</value>
   </data>
@@ -461,71 +376,11 @@
   <data name="Win_maximize" xml:space="preserve">
     <value>最大化窗口</value>
   </data>
-  <data name="Cmd_playPause" xml:space="preserve">
-    <value>播放、暂停</value>
-  </data>
-  <data name="Cmd_prevTrack" xml:space="preserve">
-    <value>上一曲</value>
-  </data>
-  <data name="Cmd_nextTrack" xml:space="preserve">
-    <value>下一曲</value>
-  </data>
-  <data name="Cmd_volUp" xml:space="preserve">
-    <value>音量调高</value>
-  </data>
-  <data name="Cmd_volDown" xml:space="preserve">
-    <value>音量调低</value>
-  </data>
   <data name="Win_topmost" xml:space="preserve">
     <value>切换窗口置顶</value>
   </data>
-  <data name="Win_topmostFg" xml:space="preserve">
-    <value>切换当前窗口置顶</value>
-  </data>
-  <data name="Ed_TopmostHint" xml:space="preserve">
-    <value>按窗口分别记：要在某个窗口上取消置顶，先让那个窗口回到前台。</value>
-  </data>
-  <data name="Win_activate" xml:space="preserve">
-    <value>带到最前面</value>
-  </data>
-  <data name="Win_sendkey" xml:space="preserve">
-    <value>置前并发送按键</value>
-  </data>
-  <data name="Win_restore" xml:space="preserve">
-    <value>回到刚才那个窗口</value>
-  </data>
-  <data name="Sum_SendKeys" xml:space="preserve">
-    <value>发送 {0}</value>
-  </data>
-  <data name="Sum_Delay_Sec" xml:space="preserve">
-    <value>延时 {0} 秒</value>
-  </data>
-  <data name="Sum_Delay_Ms" xml:space="preserve">
-    <value>延时 {0} 毫秒</value>
-  </data>
-  <data name="Sum_RunGroup" xml:space="preserve">
-    <value>运行动作：{0}</value>
-  </data>
   <data name="Sum_Unset" xml:space="preserve">
     <value>（未指定）</value>
-  </data>
-  <data name="Sum_Text" xml:space="preserve">
-    <value>输入 {0}</value>
-  </data>
-  <data name="Sum_Ask" xml:space="preserve">
-    <value>问：{0}</value>
-  </data>
-  <data name="Sum_ToVar" xml:space="preserve">
-    <value> → {0}</value>
-  </data>
-  <data name="Sum_MsgCard" xml:space="preserve">
-    <value>卡片提示：{0}</value>
-  </data>
-  <data name="Sum_Before" xml:space="preserve">
-    <value>（仅{0}前）</value>
-  </data>
-  <data name="Sum_DaysSuffix" xml:space="preserve">
-    <value>（{0}）</value>
   </data>
   <data name="Days_EveryDay" xml:space="preserve">
     <value>每天</value>
@@ -611,15 +466,6 @@
   <data name="Ed_Cancel" xml:space="preserve">
     <value>取消</value>
   </data>
-  <data name="Ed_Title_Step" xml:space="preserve">
-    <value>编辑步骤</value>
-  </data>
-  <data name="Ed_Type" xml:space="preserve">
-    <value>类型</value>
-  </data>
-  <data name="Ed_Label" xml:space="preserve">
-    <value>标签</value>
-  </data>
   <data name="Ed_Target" xml:space="preserve">
     <value>目标</value>
   </data>
@@ -632,29 +478,8 @@
   <data name="Ed_Elevated" xml:space="preserve">
     <value>以管理员运行</value>
   </data>
-  <data name="Ed_AppHint" xml:space="preserve">
-    <value>目标可填：程序（完整路径或文件名）、快捷方式、脚本、文件夹、网址、文档或 ms-settings: 等协议。</value>
-  </data>
-  <data name="Ed_Combo" xml:space="preserve">
-    <value>组合键</value>
-  </data>
   <data name="Ed_KeysHint" xml:space="preserve">
     <value>例：Win+D / Alt+K / Ctrl+Enter / F5。发给当前焦点窗口，请先确保目标在最前。被 Windows 占用的组合（Win+D、Win+6）录不到，双击本框可手动输入。带修饰键的鼠标动作也在这里：在框里滚一下即录（Ctrl 滚＝缩放、Shift 滚＝横向滚）。单纯滚动或点击用「鼠标」步骤更省事。</value>
-  </data>
-  <data name="Ed_MouseHint" xml:space="preserve">
-    <value>滚动发给鼠标指针下的窗口；点击落在鼠标当前位置（本程序不移动指针），因此点击类动作建议先用「窗口动作 → 带到最前面」就位，或仅用于后退、前进等与位置无关的操作。若需点击多次或滚动多格，可调大下方的「重复次数」，并用「执行后延时」控制节奏。</value>
-  </data>
-  <data name="Wheel_down" xml:space="preserve">
-    <value>向下滚</value>
-  </data>
-  <data name="Wheel_right" xml:space="preserve">
-    <value>向右滚</value>
-  </data>
-  <data name="Mouse_forward" xml:space="preserve">
-    <value>前进（侧键）</value>
-  </data>
-  <data name="Mouse_back" xml:space="preserve">
-    <value>后退（侧键）</value>
   </data>
   <data name="Mouse_middleClick" xml:space="preserve">
     <value>中键单击</value>
@@ -668,56 +493,17 @@
   <data name="Mouse_leftClick" xml:space="preserve">
     <value>左键单击</value>
   </data>
-  <data name="Wheel_left" xml:space="preserve">
-    <value>向左滚</value>
-  </data>
-  <data name="Wheel_up" xml:space="preserve">
-    <value>向上滚</value>
-  </data>
   <data name="Kind_mouse" xml:space="preserve">
     <value>鼠标</value>
   </data>
   <data name="Ed_Action" xml:space="preserve">
     <value>动作</value>
   </data>
-  <data name="Ed_Level" xml:space="preserve">
-    <value>音量（0-100）</value>
-  </data>
   <data name="Ed_Process" xml:space="preserve">
     <value>进程名</value>
   </data>
-  <data name="Ed_SendKey" xml:space="preserve">
-    <value>发送按键</value>
-  </data>
-  <data name="Ed_WaitWin" xml:space="preserve">
-    <value>等窗口（秒）</value>
-  </data>
-  <data name="Ed_PostDelay" xml:space="preserve">
-    <value>出现后等（秒）</value>
-  </data>
-  <data name="Ed_WindowHint" xml:space="preserve">
-    <value>进程名不含 .exe（如 Weixin、msedge）。置前窗口与发送按键需获取前台焦点，开机自启时可能受限。</value>
-  </data>
-  <data name="Ed_RestoreHint" xml:space="preserve">
-    <value>回到你触发这条动作那一刻正在用的那个窗口。这一档不用选目标。</value>
-  </data>
-  <data name="Ed_Command" xml:space="preserve">
-    <value>命令</value>
-  </data>
   <data name="Ed_Text" xml:space="preserve">
     <value>文本</value>
-  </data>
-  <data name="Ed_TextProcess" xml:space="preserve">
-    <value>目标进程</value>
-  </data>
-  <data name="Ed_TextHint" xml:space="preserve">
-    <value>逐字输入（换行=回车）。目标进程留空=发给当前焦点窗口（最稳）。</value>
-  </data>
-  <data name="Ed_Message" xml:space="preserve">
-    <value>消息</value>
-  </data>
-  <data name="Ed_Speak" xml:space="preserve">
-    <value>语音播报</value>
   </data>
   <data name="Snd_Both" xml:space="preserve">
     <value>提示音 + 语音播报</value>
@@ -734,86 +520,17 @@
   <data name="Ed_SoundMode" xml:space="preserve">
     <value>声音</value>
   </data>
-  <data name="Ed_Confirm" xml:space="preserve">
-    <value>是/否确认（是=继续，否=中止这个动作）</value>
-  </data>
   <data name="Ed_OnYes" xml:space="preserve">
     <value>点「是」后</value>
-  </data>
-  <data name="Ed_Present" xml:space="preserve">
-    <value>呈现方式</value>
-  </data>
-  <data name="Present_Dialog" xml:space="preserve">
-    <value>对话框（等你回应）</value>
-  </data>
-  <data name="Present_Card" xml:space="preserve">
-    <value>卡片（不打断）</value>
-  </data>
-  <data name="Ed_Group" xml:space="preserve">
-    <value>动作</value>
-  </data>
-  <data name="Ed_DelayMs" xml:space="preserve">
-    <value>执行后延时（毫秒）</value>
-  </data>
-  <data name="Ed_Repeat" xml:space="preserve">
-    <value>重复次数</value>
   </data>
   <data name="Ed_Note" xml:space="preserve">
     <value>用途说明</value>
   </data>
-  <data name="Ed_DaysHeader" xml:space="preserve">
-    <value>仅这些星期执行（都不勾=每天）</value>
-  </data>
-  <data name="Ed_OnlyBefore" xml:space="preserve">
-    <value>仅</value>
-  </data>
-  <data name="Ed_HourBefore" xml:space="preserve">
-    <value>前执行</value>
-  </data>
-  <data name="Ed_BeforeTimeHint" xml:space="preserve">
-    <value>格式 时:分，如 08:30；只填小时（如 8）也可，默认 08:00</value>
-  </data>
-  <data name="Ed_Vol_Set" xml:space="preserve">
-    <value>设为音量</value>
-  </data>
   <data name="Ed_OnYes_None" xml:space="preserve">
     <value>无</value>
   </data>
-  <data name="Ed_OnYes_Run" xml:space="preserve">
-    <value>运行、打开文件</value>
-  </data>
-  <data name="Ed_OnYes_Url" xml:space="preserve">
-    <value>打开网址</value>
-  </data>
-  <data name="Ed_Group_None" xml:space="preserve">
-    <value>（无）</value>
-  </data>
-  <data name="Ed_GroupMissing" xml:space="preserve">
-    <value>（目标已删除）</value>
-  </data>
-  <data name="Warn_SendKeyFail" xml:space="preserve">
-    <value>未能向「{0}」发送按键：窗口没出现，或找到了却无法把它带到最前（后台/开机自启触发时常见）</value>
-  </data>
-  <data name="Warn_WindowNotFound" xml:space="preserve">
-    <value>没有找到「{0}」的窗口（进程未运行或尚未就绪？），{1} 未生效</value>
-  </data>
-  <data name="Warn_WindowActionFailed" xml:space="preserve">
-    <value>找到了「{0}」的窗口，但 {1} 没有生效（前台被锁定、窗口拒绝关闭，或它以管理员身份运行）</value>
-  </data>
   <data name="Warn_RestoreFailed" xml:space="preserve">
     <value>没能回到刚才那个窗口（前台被锁定，或那个窗口已经关了）</value>
-  </data>
-  <data name="Warn_UnknownWindowAction" xml:space="preserve">
-    <value>未知窗口操作：{0}</value>
-  </data>
-  <data name="Warn_NotForCurrentWindow" xml:space="preserve">
-    <value>「当前窗口」不开放这个动作（{0}）：置前对它没有意义，发送按键要走「发送按键」步骤。已跳过</value>
-  </data>
-  <data name="Warn_UnknownVolume" xml:space="preserve">
-    <value>未知音量操作：{0}</value>
-  </data>
-  <data name="Warn_UnknownKind" xml:space="preserve">
-    <value>未知步骤类型：{0}</value>
   </data>
   <data name="Warn_SelfSkip" xml:space="preserve">
     <value>跳过「{0}」：目标是 Clockwork 自身，避免开机自启动循环</value>
@@ -821,20 +538,11 @@
   <data name="Warn_LaunchFail" xml:space="preserve">
     <value>启动失败：{0} —— {1}</value>
   </data>
-  <data name="Warn_QuickExit" xml:space="preserve">
-    <value>「{0}」启动后 0.5 秒内退出（退出码 {1}），疑似启动失败</value>
-  </data>
   <data name="Warn_ConfigUnreadable" xml:space="preserve">
-    <value>配置文件读不出来（多半是 JSON 写坏了），本次以默认配置启动。原文件已备份为 {0}，修好后重启即可恢复。</value>
+    <value>配置文件读不出来（多半是 JSON 写坏了），本次以默认配置启动。原文件已备份为 {0}，修好后重启即可恢复。本次修改仅在内存中生效；请修复原文件或导入有效配置后重启。</value>
   </data>
   <data name="Err_ScriptMissing" xml:space="preserve">
     <value>找不到脚本文件（请填完整路径）</value>
-  </data>
-  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
-    <value>脚本没跑起来：Windows 自带的 PowerShell 读不懂这种编码。把脚本另存为「带 BOM 的 UTF-8」，或改用 PowerShell 7。</value>
-  </data>
-  <data name="Mark_Unverified" xml:space="preserve">
-    <value>~ 已发送（未校验）</value>
   </data>
   <data name="Mark_Exception" xml:space="preserve">
     <value>异常：{0}</value>
@@ -850,13 +558,6 @@
   </data>
   <data name="Note_ActiveSetup" xml:space="preserve">
     <value>Active Setup</value>
-  </data>
-  <data name="Ed_Title_Group" xml:space="preserve">
-    <value>编辑动作</value>
-  </data>
-
-  <data name="Val_GroupName" xml:space="preserve">
-    <value>请填写动作名称。</value>
   </data>
   <data name="Ed_Title_Reminder" xml:space="preserve">
     <value>编辑定时任务</value>
@@ -930,12 +631,6 @@
   <data name="Ed_ActSilent" xml:space="preserve">
     <value>静默运行动作</value>
   </data>
-  <data name="Ed_SilentGroup" xml:space="preserve">
-    <value>运行动作</value>
-  </data>
-  <data name="Ed_OnYes_Group" xml:space="preserve">
-    <value>运行动作</value>
-  </data>
   <data name="Ed_AutoDismiss" xml:space="preserve">
     <value>自动关闭（秒）</value>
   </data>
@@ -987,9 +682,6 @@
   <data name="Ed_TrigDelay" xml:space="preserve">
     <value>触发后延迟</value>
   </data>
-  <data name="Ed_DelaySecPlus" xml:space="preserve">
-    <value>秒，再随机加 0~</value>
-  </data>
   <data name="Ed_Sec" xml:space="preserve">
     <value>秒</value>
   </data>
@@ -1026,9 +718,6 @@
   <data name="Val_OnceDatePast" xml:space="preserve">
     <value>该日期已过，此任务保存后不会触发（改日期并重新勾选即可再用）</value>
   </data>
-  <data name="Val_SilentNoGroup" xml:space="preserve">
-    <value>选择了「静默运行动作」但还没选具体的动作</value>
-  </data>
   <data name="Confirm_Title" xml:space="preserve">
     <value>Clockwork · 确认</value>
   </data>
@@ -1039,7 +728,7 @@
     <value>确定要执行「{0}」吗？</value>
   </data>
   <data name="Confirm_RerunLaunchList" xml:space="preserve">
-    <value>确定要重新运行启动清单吗？下面这些会再做一遍：</value>
+    <value>重新运行启动清单？下面列出已启用的动作，实际运行仍按各项的星期和时段判断。</value>
   </data>
   <data name="Confirm_RerunLaunchListMore" xml:space="preserve">
     <value>…另有 {0} 项</value>
@@ -1054,17 +743,14 @@
 
 日志：{1}</value>
   </data>
-  <data name="Run_Title" xml:space="preserve">
-    <value>Clockwork · 运行</value>
-  </data>
   <data name="Tray_ReminderTitle" xml:space="preserve">
     <value>定时任务</value>
   </data>
   <data name="Tray_LaunchStopped" xml:space="preserve">
-    <value>启动清单已手动停止：已执行 {0} 步，其余未执行</value>
+    <value>启动清单已停止，已处理 {0} 个动作。</value>
   </data>
   <data name="Tray_LaunchWarn" xml:space="preserve">
-    <value>启动清单执行完成：{0} 步，{1} 步有警告（右键托盘→查看上次启动日志）</value>
+    <value>启动清单处理了 {0} 个动作，其中 {1} 个失败。请查看日志。</value>
   </data>
   <data name="Hotkey_Unrecognized" xml:space="preserve">
     <value>急停快捷键「{0}」无法识别，请在主窗改一个；托盘右键「停止」仍可用。</value>
@@ -1098,6 +784,15 @@
   </data>
   <data name="Settings_CheckUpdatesTip" xml:space="preserve">
     <value>开启后每次启动联网访问 GitHub 一次，看看有没有新版本——这是本程序唯一的联网操作，其余功能始终离线。</value>
+  </data>
+  <data name="Update_SetupAvailable" xml:space="preserve">
+    <value>版本 {0} 已发布。请退出 Clockwork，再运行发布页提供的 Setup 安装包进行升级。</value>
+  </data>
+  <data name="Update_SetupUnavailable" xml:space="preserve">
+    <value>版本 {0} 已发布，暂未提供 Setup 安装包。</value>
+  </data>
+  <data name="Update_OpenRelease" xml:space="preserve">
+    <value>打开发行页</value>
   </data>
   <data name="Update_Ready" xml:space="preserve">
     <value>新版本 {0} 已下载，新程序在 {1}。请先退出正在运行的程序，再把新程序复制过去完成更新。</value>
@@ -1135,12 +830,6 @@
   <data name="Confirm_Keep" xml:space="preserve">
     <value>留着</value>
   </data>
-  <data name="Confirm_DeletePage" xml:space="preserve">
-    <value>删除页「{0}」？上面的 {1} 个格子会一起没了。指向动作的格子删掉的只是那个引用，动作本身还在。</value>
-  </data>
-  <data name="Confirm_DeleteCategory" xml:space="preserve">
-    <value>删除分类「{0}」？里面的 {1} 张页不会被删掉，会回到「{2}」。</value>
-  </data>
   <data name="Confirm_DeleteSysItem" xml:space="preserve">
     <value>确定要从系统中彻底删除启动项「{0}」吗？此操作无法撤销（若只想阻止它开机启动，取消勾选即可）。</value>
   </data>
@@ -1157,13 +846,7 @@
     <value>「{0}」删除失败：{1}</value>
   </data>
   <data name="Config_ExportSamePath" xml:space="preserve">
-    <value>导出目标不能是配置文件本身，请换一个文件名或位置。</value>
-  </data>
-  <data name="Val_SendKeys" xml:space="preserve">
-    <value>发送按键内容不是有效的按键序列：请检查花括号是否闭合、键名是否正确（如 {ENTER}；字面 { 写作 {{}、字面 } 写作 {}}）。</value>
-  </data>
-  <data name="Val_SearchUrl" xml:space="preserve">
-    <value>搜索地址里必须有 {0}——那是被搜的词该出现的位置。没有它，这一步每次都只会打开同一个页面。</value>
+    <value>导出不能覆盖正在使用的数据文件或恢复副本，请选择其他名称或位置。</value>
   </data>
   <data name="Ed_CatchUp" xml:space="preserve">
     <value>错过必补（休眠/关机也补弹）</value>
@@ -1192,44 +875,8 @@
   <data name="Warn_SaveConfigFail" xml:space="preserve">
     <value>配置保存失败：{0}（改动暂存内存，重启后会丢失）</value>
   </data>
-  <data name="Warn_SilentGroupMissing" xml:space="preserve">
-    <value>提醒「{0}」引用的动作不存在，本次未执行任何动作</value>
-  </data>
-  <data name="Warn_SilentGroupDisabled" xml:space="preserve">
-    <value>提醒「{0}」引用的动作已禁用，本次未执行任何动作</value>
-  </data>
-  <data name="Skip_GroupNotFound" xml:space="preserve">
-    <value>找不到动作</value>
-  </data>
-  <data name="Skip_GroupDisabled" xml:space="preserve">
-    <value>动作「{0}」已禁用，跳过</value>
-  </data>
-  <data name="Skip_GroupReentrant" xml:space="preserve">
-    <value>动作重入（环引用或已在运行），已跳过</value>
-  </data>
-  <data name="Toast_GroupStepSkipped" xml:space="preserve">
-    <value>{0}，{1}</value>
-  </data>
-  <data name="Toast_GroupCancelled" xml:space="preserve">
-    <value>已请求取消动作「{0}」。</value>
-  </data>
-  <data name="Toast_GroupStarted" xml:space="preserve">
-    <value>已启动动作「{0}」。</value>
-  </data>
-  <data name="Toast_GroupBusy" xml:space="preserve">
-    <value>动作「{0}」正在运行中（由别处触发），这个键停不了它，请用急停键。</value>
-  </data>
   <data name="Warn_RunBudget" xml:space="preserve">
     <value>单次运行已达 5000 步上限，剩余步骤未执行（检查是否有过大的循环次数）</value>
-  </data>
-  <data name="Warn_OnYesGroupMissing" xml:space="preserve">
-    <value>「点是后」要运行的动作不存在，已跳过</value>
-  </data>
-  <data name="Warn_OnYesGroupDisabled" xml:space="preserve">
-    <value>「点是后」要运行的动作已禁用，已跳过</value>
-  </data>
-  <data name="Warn_OnYesFailed" xml:space="preserve">
-    <value>「点是后」没能执行：{0}</value>
   </data>
   <data name="Warn_TakeoverUnsupported" xml:space="preserve">
     <value>这一项接管不了：目前只能接管注册表 Run 键和启动文件夹里的项。</value>
@@ -1259,10 +906,7 @@
     <value>时间：{0}</value>
   </data>
   <data name="Log_Summary" xml:space="preserve">
-    <value>共 {0} 步：{1} 步失败/警告、{2} 步已发送但无法校验、其余成功</value>
-  </data>
-  <data name="Log_UnverNote" xml:space="preserve">
-    <value>（~ 表示按键/热键类动作已注入，但目标是否响应无法确认）</value>
+    <value>已处理 {0} 个启动动作，其中 {1} 个失败</value>
   </data>
   <data name="Log_ReadyGate" xml:space="preserve">
     <value>就绪门控：等待 {0}s（Shell={1} 网络={2}）</value>
@@ -1275,24 +919,6 @@
   </data>
   <data name="Log_BudgetHit" xml:space="preserve">
     <value>本次运行已达 {0} 步上限，剩余步骤未执行</value>
-  </data>
-  <data name="Log_Nth" xml:space="preserve">
-    <value>（第 {0}/{1} 次）</value>
-  </data>
-  <data name="Log_GroupBusy" xml:space="preserve">
-    <value>动作「{0}」已在运行（由别处触发），本次跳过</value>
-  </data>
-  <data name="Log_GroupMissing" xml:space="preserve">
-    <value>找不到动作</value>
-  </data>
-  <data name="Log_GroupDisabled" xml:space="preserve">
-    <value>动作「{0}」已禁用，跳过</value>
-  </data>
-  <data name="Log_GroupCycle" xml:space="preserve">
-    <value>环引用，已跳过</value>
-  </data>
-  <data name="Log_RunGroup" xml:space="preserve">
-    <value>运行动作：{0}</value>
   </data>
   <data name="Log_Stopped" xml:space="preserve">
     <value>已手动停止，后续步骤未执行</value>
@@ -1375,26 +1001,11 @@
   <data name="Tpl_SearchAsk" xml:space="preserve">
     <value>搜什么？</value>
   </data>
-  <data name="Tpl_SearchVar" xml:space="preserve">
-    <value>关键词</value>
-  </data>
   <data name="Tpl_SedentaryMsg" xml:space="preserve">
     <value>起来动一动，走两步</value>
   </data>
   <data name="Smp_Mute" xml:space="preserve">
     <value>开机先静音（示例·避免开机后网页自动外放）</value>
-  </data>
-  <data name="Smp_OpenApp" xml:space="preserve">
-    <value>打开浏览器（示例·换成你常用的软件）</value>
-  </data>
-  <data name="Smp_OpenSite" xml:space="preserve">
-    <value>打开常用网站（示例·仅工作日，换成你的邮箱、待办）</value>
-  </data>
-  <data name="Smp_OpenChat" xml:space="preserve">
-    <value>打开聊天软件（示例·最小化挂后台，换成你自己的）</value>
-  </data>
-  <data name="Smp_ShowDesktop" xml:space="preserve">
-    <value>回到桌面 Win+D（示例·发送组合键）</value>
   </data>
   <data name="Smp_RemWater" xml:space="preserve">
     <value>起来活动一下、喝口水~（示例）</value>
@@ -1410,9 +1021,6 @@
   </data>
   <data name="Confirm_RelaunchAdmin" xml:space="preserve">
     <value>此操作需要管理员权限。是否以管理员身份重新打开 Clockwork？</value>
-  </data>
-  <data name="Confirm_DeleteGroupRefs" xml:space="preserve">
-    <value>动作「{0}」正被 {1} 条提醒、{2} 个步骤引用。删除后这些引用将一并清除（提醒改为仅弹窗、引用它的步骤移除）。仍要删除吗？</value>
   </data>
   <data name="Btn_Browse" xml:space="preserve">
     <value>浏览…</value>
@@ -1447,14 +1055,8 @@
   <data name="Ed_ActivateIfRunning" xml:space="preserve">
     <value>已在运行则激活窗口（不重复启动）</value>
   </data>
-  <data name="Ed_ActivateProcess" xml:space="preserve">
-    <value>激活进程</value>
-  </data>
   <data name="Ed_AltTargets" xml:space="preserve">
     <value>备用路径</value>
-  </data>
-  <data name="Ed_AltTargetsHint" xml:space="preserve">
-    <value>每行一条完整路径；「目标」不存在时按顺序用第一个存在的（多设备路径不一致时用）</value>
   </data>
   <data name="Picker_Process" xml:space="preserve">
     <value>选择进程</value>
@@ -1468,10 +1070,6 @@
   <data name="Capture_Key" xml:space="preserve">
     <value>捕获按键</value>
   </data>
-  <data name="Ed_GroupHotkey" xml:space="preserve">
-    <value>全局热键</value>
-  </data>
-
   <data name="Hotkey_GroupRegisterFail" xml:space="preserve">
     <value>动作「{0}」的热键 {1} 注册失败：可能已被其他程序或热键占用</value>
   </data>
@@ -1481,17 +1079,8 @@
   <data name="Hotkey_Reserved" xml:space="preserve">
     <value>{0} 是系统保留组合（注册会劫走系统按键），不能用作热键</value>
   </data>
-  <data name="Ed_GroupRepeat" xml:space="preserve">
-    <value>整个动作重复次数</value>
-  </data>
   <data name="Ed_GroupShowInTray" xml:space="preserve">
     <value>在托盘菜单显示</value>
-  </data>
-  <data name="Ed_GroupRepeatDelay" xml:space="preserve">
-    <value>每轮间隔（毫秒）</value>
-  </data>
-  <data name="Val_GroupCycle" xml:space="preserve">
-    <value>动作存在环引用（{0}），请先解开引用链再保存</value>
   </data>
   <data name="Btn_ExportConfig" xml:space="preserve">
     <value>导出配置</value>
@@ -1509,10 +1098,10 @@
     <value>导入失败：{0}</value>
   </data>
   <data name="Config_ImportConfirm" xml:space="preserve">
-    <value>导入将覆盖当前所有配置（启动清单 / 提醒 / 动作 / 设置）。确定继续？</value>
+    <value>导入将替换提醒、设置、站点表、动作及其所有入口，并重启。确定继续？</value>
   </data>
   <data name="Config_Filter" xml:space="preserve">
-    <value>Clockwork 配置|*.json|所有文件|*.*</value>
+    <value>Clockwork 备份|*.json|所有文件|*.*</value>
   </data>
   <data name="Config_ExportFail" xml:space="preserve">
     <value>导出失败：{0}</value>
@@ -1523,44 +1112,11 @@
   <data name="Relaunch_Fail" xml:space="preserve">
     <value>无法自动重启，请手动重新打开 Clockwork（{0}）。</value>
   </data>
-  <data name="Vol_micMute" xml:space="preserve">
-    <value>麦克风静音</value>
-  </data>
-  <data name="Vol_micUnmute" xml:space="preserve">
-    <value>麦克风取消静音</value>
-  </data>
   <data name="Sys_setClipboard" xml:space="preserve">
     <value>设置剪贴板文本</value>
   </data>
-  <data name="Menu_SecCommon" xml:space="preserve">
-    <value>常用</value>
-  </data>
-  <data name="Cmd_copy" xml:space="preserve">
-    <value>复制</value>
-  </data>
-  <data name="Cmd_paste" xml:space="preserve">
-    <value>粘贴</value>
-  </data>
-  <data name="Cmd_back" xml:space="preserve">
-    <value>后退</value>
-  </data>
-  <data name="Cmd_forward" xml:space="preserve">
-    <value>前进</value>
-  </data>
-  <data name="Cmd_toBottom" xml:space="preserve">
-    <value>到最底部</value>
-  </data>
   <data name="Win_current" xml:space="preserve">
     <value>当前窗口</value>
-  </data>
-  <data name="Win_minimizeFg" xml:space="preserve">
-    <value>最小化当前窗口</value>
-  </data>
-  <data name="Win_maximizeFg" xml:space="preserve">
-    <value>最大化当前窗口</value>
-  </data>
-  <data name="Win_closeFg" xml:space="preserve">
-    <value>关闭当前窗口</value>
   </data>
   <data name="Sys_searchSelection" xml:space="preserve">
     <value>搜索选中的文字</value>
@@ -1568,32 +1124,11 @@
   <data name="Sys_playSound" xml:space="preserve">
     <value>播放声音（提示音或 .wav 文件）</value>
   </data>
-  <data name="Ed_SearchUrl" xml:space="preserve">
-    <value>搜索地址</value>
-  </data>
-  <data name="Ed_SearchEngine" xml:space="preserve">
-    <value>搜索引擎</value>
-  </data>
-  <data name="Ed_SearchCustom" xml:space="preserve">
-    <value>自定义…</value>
-  </data>
   <data name="Err_NoSelection" xml:space="preserve">
     <value>没有选中文字。先选中要搜的内容，再运行这一步。</value>
   </data>
   <data name="Warn_NoForegroundWindow" xml:space="preserve">
     <value>当前没有可操作的窗口（前台是 Clockwork 自己，或是桌面）</value>
-  </data>
-  <data name="Ed_ProcessHint" xml:space="preserve">
-    <value>填 * 表示当前窗口——画手势、点面板之前你正在用的那个。留空则这一步什么都不做。</value>
-  </data>
-  <data name="Ed_SearchUrlHint" xml:space="preserve">
-    <value>{0} 是被搜的词，会自动转义。</value>
-  </data>
-  <data name="Ed_SoundFile" xml:space="preserve">
-    <value>声音文件</value>
-  </data>
-  <data name="Ed_SoundHint" xml:space="preserve">
-    <value>留空 = 系统提示音。也可以填一个 .wav 文件的完整路径。</value>
   </data>
   <data name="Sys_brightness" xml:space="preserve">
     <value>屏幕亮度</value>
@@ -1621,72 +1156,6 @@
   </data>
   <data name="Err_PowerStateUnavailable" xml:space="preserve">
     <value>这台机器不支持或已禁用该电源状态（可在命令行运行 powercfg /a 查看）</value>
-  </data>
-  <data name="Sum_SysArg" xml:space="preserve">
-    <value>{0}：{1}</value>
-  </data>
-  <data name="Ed_ClipText" xml:space="preserve">
-    <value>剪贴板文本</value>
-  </data>
-  <data name="Ed_Brightness" xml:space="preserve">
-    <value>亮度（0-100）</value>
-  </data>
-  <data name="Ed_BrightnessHint" xml:space="preserve">
-    <value>仅笔记本内屏等系统可调的显示器有效，外接显示器无效</value>
-  </data>
-  <data name="Ed_OnlyAfter" xml:space="preserve">
-    <value>仅</value>
-  </data>
-  <data name="Ed_HourAfter" xml:space="preserve">
-    <value>后执行</value>
-  </data>
-  <data name="Ed_AfterTimeHint" xml:space="preserve">
-    <value>格式 时:分，如 18:30；只填小时（如 18）也可，默认 18:00</value>
-  </data>
-  <data name="Ed_Cond_Any" xml:space="preserve">
-    <value>不限</value>
-  </data>
-  <data name="Ed_IfProcess" xml:space="preserve">
-    <value>进程条件</value>
-  </data>
-  <data name="Ed_IfProc_Running" xml:space="preserve">
-    <value>进程在运行</value>
-  </data>
-  <data name="Ed_IfProc_Not" xml:space="preserve">
-    <value>进程没运行</value>
-  </data>
-  <data name="Ed_IfPower" xml:space="preserve">
-    <value>电源条件</value>
-  </data>
-  <data name="Ed_IfPower_Ac" xml:space="preserve">
-    <value>仅接电源时</value>
-  </data>
-  <data name="Ed_IfPower_Battery" xml:space="preserve">
-    <value>仅用电池时</value>
-  </data>
-  <data name="Ed_IfPath" xml:space="preserve">
-    <value>路径存在</value>
-  </data>
-  <data name="Ed_IfPathHint" xml:space="preserve">
-    <value>填了则仅当该文件 / 文件夹存在时才执行；留空 = 不限</value>
-  </data>
-  <data name="Sum_After" xml:space="preserve">
-    <value>（仅{0}后）</value>
-  </data>
-  <data name="Sum_IfProcRunning" xml:space="preserve">
-    <value>（{0} 在运行）</value>
-  </data>
-  <data name="Sum_IfProcNot" xml:space="preserve">
-    <value>（{0} 没运行）</value>
-  </data>
-  <data name="Sum_IfAc" xml:space="preserve">
-    <value>（接电源）</value>
-  </data>
-  <data name="Sum_IfBattery" xml:space="preserve">
-    <value>（用电池）</value>
-  </data>
-  <data name="Sum_IfPath" xml:space="preserve">
-    <value>（存在 {0}）</value>
   </data>
   <data name="Ed_Trig_Idle" xml:space="preserve">
     <value>空闲时</value>
@@ -1722,7 +1191,7 @@
     <value>用电池且跌破这个百分比时触发一次；充回去或插上电源才会再次触发</value>
   </data>
   <data name="Ed_EventHint" xml:space="preserve">
-    <value>事件发生时立即触发。可用下面的星期限制生效日；「宽限 / 错过必补」对事件无意义，已隐藏。</value>
+    <value>事件在所选星期发生后，任务会按设定的延时运行。</value>
   </data>
   <data name="Period_OnEvent" xml:space="preserve">
     <value>每次发生</value>
@@ -1754,9 +1223,6 @@
   <data name="Tpl_Restore" xml:space="preserve">
     <value>恢复正常</value>
   </data>
-  <data name="Settings_Boot" xml:space="preserve">
-    <value>开机与启动</value>
-  </data>
   <data name="Settings_Backup" xml:space="preserve">
     <value>配置备份</value>
   </data>
@@ -1764,7 +1230,7 @@
     <value>导出为单个 json 文件；导入会覆盖当前全部配置。</value>
   </data>
   <data name="Settings_StartupDelayTip" xml:space="preserve">
-    <value>0–600 秒，仅开机自启时生效：登录后先等这么久再跑清单，避开登录风暴。手动重跑不受影响。</value>
+    <value>0–600 秒。两种自启模式都会在运行启动清单前等待这段时间。手动重跑会跳过等待。</value>
   </data>
   <data name="Settings_WaitReady" xml:space="preserve">
     <value>等系统就绪再跑（桌面、网络）</value>
@@ -1776,16 +1242,7 @@
 
 
   <data name="Ed_LoginSilentHint" xml:space="preserve">
-    <value>开机开软件、要顺序和延迟 → 「我的启动清单」更顺手；要「仅开机 N 分钟内」「仅上午」这类门控 → 留在这里是对的。</value>
-  </data>
-  <data name="Ed_NoGroupsHint" xml:space="preserve">
-    <value>还没有动作：先到「动作」页新建一个，再回这里引用。</value>
-  </data>
-  <data name="Ed_CondHeader" xml:space="preserve">
-    <value>条件与重复：{0}</value>
-  </data>
-  <data name="Ed_CondAlways" xml:space="preserve">
-    <value>总是执行</value>
+    <value>开机开软件、要顺序和延迟 → 「启动清单」更顺手；要「仅开机 N 分钟内」「仅上午」这类门控 → 留在这里是对的。</value>
   </data>
   <data name="Ed_AdvHeader" xml:space="preserve">
     <value>进阶：{0}</value>
@@ -1850,12 +1307,6 @@
   <data name="Warn_StartupSkippedShift" xml:space="preserve">
     <value>启动清单已跳过：启动时按住了 Shift。仅本次有效，下次开机照常运行。</value>
   </data>
-  <data name="Warn_GroupNotFound" xml:space="preserve">
-    <value>找不到动作「{0}」，未运行</value>
-  </data>
-  <data name="Warn_GroupDisabled" xml:space="preserve">
-    <value>动作「{0}」已停用，未运行</value>
-  </data>
   <data name="Unit_Ms" xml:space="preserve">
     <value>毫秒</value>
   </data>
@@ -1879,18 +1330,6 @@
   </data>
   <data name="Settings_UsePanelTip" xml:space="preserve">
     <value>关掉后热键让给别的程序、中键钩子不再装、托盘菜单里那一项也收起来。面板页的内容不动，仍可从「管理面板…」整理。</value>
-  </data>
-  <data name="Settings_UseGestures" xml:space="preserve">
-    <value>使用鼠标手势</value>
-  </data>
-  <data name="Settings_UseGesturesTip" xml:space="preserve">
-    <value>关掉后完全不监听右键，右键恢复原样。手势本身在「动作」页侧栏的手势管理器里画。</value>
-  </data>
-  <data name="Settings_PanelLayout" xml:space="preserve">
-    <value>版面</value>
-  </data>
-  <data name="Settings_PanelLayoutTip" xml:space="preserve">
-    <value>列数 × 每屏行数，决定一屏装得下几格、面板多宽；上带行数是分带的位置（等于每屏行数即单条带）。行数是上限，屏幕不够时面板会少显示几行，往下滚看得到。</value>
   </data>
   <data name="Settings_PanelColumns" xml:space="preserve">
     <value>每行格子数</value>
@@ -1916,19 +1355,13 @@
   <data name="Settings_PanelIconOnlyTip" xml:space="preserve">
     <value>名字仍在悬停提示里，一屏能放下的动作更多。</value>
   </data>
-  <data name="Ed_GroupPanelForProcess" xml:space="preserve">
-    <value>仅在此程序上显示</value>
-  </data>
   <data name="Settings_PanelTopRows" xml:space="preserve">
-    <value>上带行数</value>
+    <value>全局区最多显示行数</value>
   </data>
   <data name="Settings_PanelRowsPerScreen" xml:space="preserve">
     <value>每屏行数</value>
   </data>
   <data name="Ed_Icon" xml:space="preserve">图标</data>
-  <data name="Ed_IconHint" xml:space="preserve">
-    <value>留空即自动：「启动程序」用目标自己的图标，其余按类型用线描图标。</value>
-  </data>
   <data name="Btn_Close" xml:space="preserve">
     <value>关闭</value>
   </data>
@@ -1936,53 +1369,16 @@
     <value>管理面板</value>
   </data>
   <data name="Panel_Global" xml:space="preserve">
-    <value>任何程序</value>
-  </data>
-  <data name="Panel_AddPage" xml:space="preserve">
-    <value>添加面板页</value>
-  </data>
-  <data name="Panel_NewPage" xml:space="preserve">
-    <value>新页面</value>
-  </data>
-  <data name="Panel_BelowFold" xml:space="preserve">
-    <value>↓ 还有 {0} 格 · 面板里往下滚才看得到</value>
-  </data>
-  <data name="Panel_ScreenRows" xml:space="preserve">
-    <value>这块屏放得下 {0} 行，设置里是 {1} 行 —— 面板按屏幕的实际高度显示，往下滚看得到。</value>
-  </data>
-  <data name="Panel_NoPages" xml:space="preserve">
-    <value>还没有页。用页签栏末尾那颗 + 新建一页，再往里放动作。</value>
+    <value>全局固定</value>
   </data>
   <data name="Panel_Uncategorized" xml:space="preserve">
     <value>未分类</value>
   </data>
-  <data name="Panel_NewCategory" xml:space="preserve">
-    <value>新建分类</value>
-  </data>
-  <data name="Panel_NewCategoryTip" xml:space="preserve">
-    <value>新建分类：在新的一类里放一张空页</value>
-  </data>
-  <data name="Panel_Category" xml:space="preserve">
-    <value>分类</value>
-  </data>
-  <data name="Panel_Pages" xml:space="preserve">
-    <value>页</value>
-  </data>
-  <data name="Panel_CategoryHint" xml:space="preserve">
-    <value>这一页归哪一类。顶栏一格一类，点了只列这一类里的页。</value>
-  </data>
-  <data name="Panel_ManagerHint" xml:space="preserve">上边点分类，左边点页，中间是当前这一页，右边改外观（当场见效）。格子拖到左栏的页签上就搬进那一页；点卡片标题可就地改名，右键左栏那一行有改名、删除。</data>
   <data name="Panel_ShowLeftTabs" xml:space="preserve">
-    <value>显示左侧页签</value>
+    <value>显示分组切换菜单</value>
   </data>
   <data name="Panel_ShowTopTabs" xml:space="preserve">
-    <value>显示分类栏</value>
-  </data>
-  <data name="Panel_BarsHint" xml:space="preserve">
-    <value>上边选分类，左边列这一类里的页。只有一类时不画分类栏，一类里只有一页时不画页签栏——这两个勾是用来在有好几个时也强制隐藏。管理器的分类栏一直都在，那颗「+」是新建分类的入口。</value>
-  </data>
-  <data name="Panel_SceneHint" xml:space="preserve">
-    <value>留空 = 任何时候都在。填了进程名，则只在呼出面板那一刻前台是它时才出现。</value>
+    <value>显示范围页签</value>
   </data>
   <data name="Icon_Pick" xml:space="preserve">
     <value>选择图标</value>
@@ -2033,32 +1429,14 @@
     <value>跟随系统</value>
   </data>
   <data name="Settings_ThemeTip" xml:space="preserve">
-    <value>Clockwork 立即重启以应用新主题。「跟随系统」读的是 Windows 的应用模式。</value>
+    <value>「跟随系统」会立即应用 Windows 的应用模式变化。</value>
   </data>
-  <!-- ===== 3.0.1: quick open / path step / gesture sensitivity & trail / variable picker sections ===== -->
-  <data name="Btn_InsertVar" xml:space="preserve">
-    <value>插入变量</value>
-  </data>
-  <data name="Ed_Path" xml:space="preserve">
-    <value>路径</value>
-  </data>
-  <data name="Ed_PathHint" xml:space="preserve">
-    <value>支持 %环境变量%（如 %APPDATA%）：运行时自动展开。点右侧 { } 可插入常用文件夹。</value>
-  </data>
+
   <data name="Kind_path" xml:space="preserve">
     <value>打开文件或文件夹</value>
   </data>
-  <data name="Sum_OpenPath" xml:space="preserve">
-    <value>打开 {0}</value>
-  </data>
   <data name="Sys_quickOpen" xml:space="preserve">
     <value>一键直达（选中文字自动识别网址、路径、磁力链接或注册表项）</value>
-  </data>
-  <data name="Err_QuickOpenUnrecognized" xml:space="preserve">
-    <value>无法识别选中的内容：{0}</value>
-  </data>
-  <data name="Err_RegEditBusy" xml:space="preserve">
-    <value>注册表编辑器已在运行且无法自动关闭，已把它的窗口带到最前面。请先手动关闭它，再试一次。</value>
   </data>
   <data name="Settings_QuickOpenHotkey" xml:space="preserve">
     <value>一键直达键</value>
@@ -2093,140 +1471,35 @@
   <data name="Gesture_Trail_Thick" xml:space="preserve">
     <value>粗</value>
   </data>
-  <data name="Gesture_App" xml:space="preserve">
-    <value>选择应用</value>
-  </data>
-  <data name="Gesture_AppHint" xml:space="preserve">
-    <value>手势只在该程序位于前台时触发；留空则在所有程序中生效。</value>
-  </data>
-  <data name="Var_SecFolders" xml:space="preserve">
-    <value>常用文件夹</value>
-  </data>
-  <data name="Var_SecEnv" xml:space="preserve">
-    <value>系统环境变量</value>
-  </data>
-  <data name="Kind_step" xml:space="preserve">
-    <value>运行启动项</value>
-  </data>
-  <data name="Sum_RunRef" xml:space="preserve">
-    <value>运行启动项：{0}</value>
-  </data>
-  <data name="Ed_RefTarget" xml:space="preserve">
-    <value>启动项</value>
-  </data>
-  <data name="Ed_RefMissing" xml:space="preserve">
-    <value>（目标已删除）</value>
-  </data>
-  <data name="Skip_RefNotFound" xml:space="preserve">
-    <value>找不到启动项</value>
-  </data>
-  <data name="Skip_RefDisabled" xml:space="preserve">
-    <value>启动项「{0}」已禁用，跳过</value>
-  </data>
-  <data name="Ed_NoRefsHint" xml:space="preserve">
-    <value>启动清单还是空的：先到「启动清单」页建一条，再回来引用它。</value>
-  </data>
-  <data name="Confirm_DeleteStepRefs" xml:space="preserve">
-    <value>「{0}」正被 {1} 个面板格子引用；删除会把这些格子一并移除。仍要删除？</value>
-  </data>
   <data name="Kind_browserUrl" xml:space="preserve">读浏览器地址</data>
-  <data name="Kind_siteMap" xml:space="preserve">打开站点源文件</data>
+  <data name="Kind_siteMap" xml:space="preserve">
+    <value>按网址定位本地文件</value>
+  </data>
   <data name="Kind_regex" xml:space="preserve">正则提取</data>
   <data name="Kind_replace" xml:space="preserve">替换文本</data>
-  <data name="Kind_urlDecode" xml:space="preserve">URL 解码</data>
-  <data name="Menu_SecText" xml:space="preserve">文本处理</data>
-  <data name="Sum_OpenSource" xml:space="preserve">打开源文件：{0}</data>
-  <data name="Sum_LocateSource" xml:space="preserve">定位源文件：{0}</data>
-  <data name="Sum_CurrentUrl" xml:space="preserve">当前网址</data>
-  <data name="Sum_UrlDecode" xml:space="preserve">解码：{0}</data>
-  <data name="Sum_Regex" xml:space="preserve">从「{0}」中提取 {1}</data>
-  <data name="Sum_Replace" xml:space="preserve">把 {0} 换成 {1}</data>
-  <data name="Warn_BrowserUrlNone" xml:space="preserve">没读到浏览器地址。请确认 Chrome 或 Edge 正打开着一个网页（Firefox 暂不支持）。</data>
   <data name="Warn_SiteMapBadUrl" xml:space="preserve">这不像一个网址：{0}</data>
   <data name="Warn_SiteMapNoMatch" xml:space="preserve">这个网址的域名不在站点配置里。请在「打开站点源文件」步骤的站点表里加一条。</data>
   <data name="Warn_SiteMapBadRoot" xml:space="preserve">站点「{0}」的本地目录不存在，请检查它的 sourceRoot。</data>
   <data name="Warn_SiteMapNotFound" xml:space="preserve">映射到了这个路径，但本地没有这个文件：{0}</data>
   <data name="Warn_SiteMapOpenFail" xml:space="preserve">找到了文件，却打不开：{0}</data>
   <data name="Warn_RegexNoPattern" xml:space="preserve">这一步还没填正则表达式。</data>
-  <data name="Warn_RegexBadPattern" xml:space="preserve">正则表达式有误：{0}</data>
   <data name="Warn_RegexNoMatch" xml:space="preserve">内容里没有匹配到正则。</data>
-  <data name="Warn_RegexNoGroup" xml:space="preserve">这个匹配里没有第 {0} 个捕获组（最多到第 {1} 组）。</data>
-  <data name="Warn_UrlDecodeBad" xml:space="preserve">无法解码这段内容：{0}</data>
-  <data name="Ed_BrowserUrlHint" xml:space="preserve">读当前浏览器的地址栏，产出一个网址给后面的步骤用。支持 Chrome / Edge 等 Chromium 系浏览器，暂不支持 Firefox。</data>
   <data name="Ed_SiteMapAction" xml:space="preserve">打开方式</data>
-  <data name="Ed_SiteMapUrlHint" xml:space="preserve">要填一个网址（可以写 {名字} 占位）。想让网址跟着当前页面走，先加一步「读浏览器地址」把地址写进变量，再在这里填 {那个变量}。</data>
   <data name="Ed_RegexPattern" xml:space="preserve">正则表达式</data>
-  <data name="Ed_RegexGroup" xml:space="preserve">取第几组</data>
-  <data name="Ed_RegexHint" xml:space="preserve">0 = 整个匹配，1 起 = 第几个括号里的内容。正则采用 .NET 语法。</data>
   <data name="Ed_ReplaceWith" xml:space="preserve">替换为</data>
   <data name="Val_SiteMapOpen" xml:space="preserve">打开文件</data>
   <data name="Val_SiteMapReveal" xml:space="preserve">在资源管理器中定位</data>
   <data name="Val_SiteMapNone" xml:space="preserve">只输出路径，不打开</data>
-  <data name="Sum_SourcePath" xml:space="preserve">只输出路径：{0}</data>
-  <data name="Kind_waitKey" xml:space="preserve">等待按键</data>
-  <data name="Kind_splitLines" xml:space="preserve">拆分为多行</data>
-  <data name="Kind_math" xml:space="preserve">算一步</data>
-  <data name="Kind_skip" xml:space="preserve">跳出</data>
-  <data name="Kind_each" xml:space="preserve">每个（循环）</data>
-  <data name="Sum_WaitKey" xml:space="preserve">等按键：{0}</data>
-  <data name="Sum_SplitLines" xml:space="preserve">拆行：{0}</data>
-  <data name="Sum_Math" xml:space="preserve">计算：{0}</data>
-  <data name="Sum_SkipBlock" xml:space="preserve">跳出本块剩余步骤</data>
-  <data name="Sum_SkipRun" xml:space="preserve">中止整个动作</data>
-  <data name="Sum_Each" xml:space="preserve">每个：{0}</data>
-  <data name="Ed_WaitKeys" xml:space="preserve">等这些键（逗号分隔）</data>
-  <data name="Ed_WaitKeyHint" xml:space="preserve">留下的秒数 = 最多等多久；填 0 = 一直等。输出的键名是「Insert」「Escape」这样的名字，可以直接写在下一步的条件里。</data>
-  <data name="Ed_SplitHint" xml:space="preserve">把多行文字拆成一个列表，供「每个」循环遍历。空行会保留——往终端里逐行敲命令时，空行常常就是要发出去的那一条。</data>
-  <data name="Ed_Expr" xml:space="preserve">表达式</data>
-  <data name="Ed_MathHint" xml:space="preserve">写成「左边 运算符 右边」，支持 + - * ÷。两侧都可以放 {变量}，替换之后再算——比如 {index}+1。</data>
-  <data name="Ed_SkipMode" xml:space="preserve">跳到哪里</data>
-  <data name="Ed_SkipHint" xml:space="preserve">「跳出本块剩余」= 这一块里后面那几步不跑了，外层继续往下走（在循环里就是进入下一次迭代）。「中止整个动作」= 这次动作到此为止，后面所有步骤都不跑。</data>
-  <data name="Ed_EachList" xml:space="preserve">遍历这个列表</data>
-  <data name="Ed_EachItem" xml:space="preserve">当前项变量名</data>
-  <data name="Ed_EachIndex" xml:space="preserve">序号变量名</data>
-  <data name="Ed_EachHint" xml:space="preserve">列表名来自上一步的「输出到变量」（「列表」与「拆分为多行」都会产出列表）。两个变量名留空则分别是 item 与 index。下面缩进的那几步就是循环体。</data>
-  <data name="Val_SkipBlock" xml:space="preserve">跳出本块剩余步骤</data>
-  <data name="Val_SkipRun" xml:space="preserve">中止整个动作</data>
+  <data name="Kind_each" xml:space="preserve">
+    <value>循环遍历</value>
+  </data>
   <data name="Confirm_DeleteBlockWithSteps" xml:space="preserve">「{0}」里有 {1} 步。一并删掉吗？</data>
-  <data name="Skip_EachNoList" xml:space="preserve">「每个」要的列表 {0} 不是列表变量——先跑产出它的那一步（目前只有「拆分为多行」会产出列表）。</data>
-  <data name="Warn_NoKeysAccepted" xml:space="preserve">这一步没有可等的键：{0}</data>
-  <data name="Warn_WaitKeyTimeout" xml:space="preserve">等了 {0} 秒，没有等到那个键。</data>
-  <data name="Warn_SplitNoText" xml:space="preserve">没有可拆的文本（文本框是空的，且没有引用到任何变量）。</data>
-  <data name="Warn_MathBad" xml:space="preserve">算不了：{0}</data>
-  <data name="Kind_list" xml:space="preserve">列表（多行输入）</data>
-  <data name="Kind_join" xml:space="preserve">合（列表转文本）</data>
-  <data name="Sum_Join" xml:space="preserve">合起来：{0}</data>
-  <data name="Ed_ListDefault" xml:space="preserve">预填内容</data>
-  <data name="Ed_ListHint" xml:space="preserve">弹一个框让你填多行，回车换行，Ctrl+Enter 确定。按行拆成列表存进变量，空行也保留。</data>
-  <data name="Ed_JoinList" xml:space="preserve">这个列表</data>
   <data name="Ed_Separator" xml:space="preserve">用什么分隔</data>
-  <data name="Ed_JoinHint" xml:space="preserve">把列表里的各项用这个分隔符接成一段文字，存进变量。留空 = 紧挨着接，不插任何东西。</data>
-  <data name="Warn_JoinNoName" xml:space="preserve">这一步还没填是哪个列表。</data>
-  <data name="Warn_JoinNoList" xml:space="preserve">＂{0}＂不是列表变量。先跑产出列表的那一步（＂列表＂或＂拆分为多行＂）。</data>
   <data name="Tpl_TypeLines" xml:space="preserve">逐行输入</data>
   <data name="Tpl_TypeLinesAsk" xml:space="preserve">把要逐行输入的内容填在这里，一行一条。按 Insert 送下一行，按 Esc 结束。</data>
-  <data name="Tpl_LinesVar" xml:space="preserve">行</data>
-  <data name="Tpl_KeyVar" xml:space="preserve">按键</data>
   <data name="Tpl_SiteSource" xml:space="preserve">打开本地源文件</data>
 
-  <data name="Menu_SecCtrl" xml:space="preserve">流程控制</data>
-  <data name="Menu_SecUI" xml:space="preserve">界面交互</data>
-  <data name="Menu_SecClip" xml:space="preserve">剪贴板</data>
-  <data name="Menu_SecFile" xml:space="preserve">文件与路径</data>
-  <data name="Menu_SecSys" xml:space="preserve">系统</data>
-  <data name="Menu_SecCalc" xml:space="preserve">计算</data>
-  <data name="Menu_SecPreset" xml:space="preserve">预置动作</data>
   <data name="Warn_SiteMapNoUrl" xml:space="preserve">这一步没有网址。请在上面填一个网址；想让网址跟着当前页面走，先加一步「读取浏览器地址栏」，把它写进变量，再在这里填 {变量名}。</data>
-  <data name="Tpl_UrlVar" xml:space="preserve">地址</data>
-  <data name="Tbx_Title" xml:space="preserve">模块工具箱</data>
-  <data name="Tbx_Search" xml:space="preserve">搜索步骤…</data>
-  <data name="Tbx_SearchTip" xml:space="preserve">输入步骤名或类型，工具箱当场过滤。双击或按回车添加。</data>
-  <data name="Tbx_Section" xml:space="preserve">分类</data>
-  <data name="Tbx_All" xml:space="preserve">全部</data>
-  <data name="Tbx_Empty" xml:space="preserve">没有匹配的步骤</data>
-  <data name="Ed_Vars" xml:space="preserve">变量</data>
-  <data name="Ed_VarsEmpty" xml:space="preserve">这一组还没有变量。给任意一步设「输出到变量」，它就会出现在这里。双击可复制 {名字}。</data>
-  <data name="Ed_Appearance" xml:space="preserve">外观</data>
   <data name="Site_Title" xml:space="preserve">站点映射表</data>
   <data name="Site_Hint" xml:space="preserve">「网址 → 本地源文件」步骤按这张表来查。加一个站点，填上域名和本地源码根就能用了。</data>
   <data name="Site_Add" xml:space="preserve">添加站点</data>
@@ -2248,11 +1521,10 @@
   <data name="Site_Match" xml:space="preserve">匹配（正则）</data>
   <data name="Site_Replace" xml:space="preserve">替换</data>
   <data name="Site_Empty" xml:space="preserve">还没有站点。点「添加站点」，填上域名和本地源码根。</data>
-  <data name="Site_SettingsRow" xml:space="preserve">域名 → 本地路径</data>
   <data name="Site_Open" xml:space="preserve">打开站点表…</data>
   <data name="Site_SettingsTip" xml:space="preserve">「网址 → 本地源文件」步骤用的那张表。</data>
-  <data name="TplMgr_Title" xml:space="preserve">动作组模板</data>
-  <data name="TplMgr_Hint" xml:space="preserve">模板是一份现成的动作。改过的模板会保存下来，以后添加都用你改的那份；「恢复默认」把它退回内置的那份。</data>
+  <data name="TplMgr_Title" xml:space="preserve">动作模板</data>
+  <data name="TplMgr_Hint" xml:space="preserve"><value>保存后，引用此模板的入口会使用最新设置。「添加为新动作」会创建独立副本。</value></data>
   <data name="TplMgr_Add" xml:space="preserve">添加为新动作</data>
   <data name="TplMgr_Edit" xml:space="preserve">修改模板</data>
   <data name="TplMgr_Reset" xml:space="preserve">恢复默认</data>
@@ -2260,24 +1532,17 @@
   <data name="TplMgr_Detail" xml:space="preserve">{0} 个步骤</data>
   <data name="TplMgr_DetailCustomized" xml:space="preserve">{0} 个步骤 · 已修改</data>
   <data name="TplMgr_Empty" xml:space="preserve">没有模板</data>
-  <data name="Ed_StepsEmpty" xml:space="preserve">这一组还没有步骤。从左边的模块工具箱里挑一个加进来。</data>
-
-
-
-
-
-
   <data name="Btn_Combine" xml:space="preserve">组合为一个动作</data>
-  <data name="Btn_CombineTip" xml:space="preserve">选中两个以上的动作，把它们按列表顺序串成一个新的复杂动作。原动作改动会跟着变。</data>
+  <data name="Btn_CombineTip" xml:space="preserve"><value>勾选至少两个动作，再调整执行顺序。以后修改原动作时，组合也会使用新内容。</value></data>
+  <data name="Combine_Order" xml:space="preserve"><value>执行顺序（{0}）</value></data>
+  <data name="Combine_Uncheck" xml:space="preserve"><value>取消勾选</value></data>
   <data name="Group_CombinedName" xml:space="preserve">{0} 个动作组合</data>
-  <data name="Panel_NewCompound" xml:space="preserve">新建复杂动作…</data>
   <data name="Gesture_IgnoreApps" xml:space="preserve">不接管手势的程序…</data>
   <data name="Gesture_IgnoreAppsN" xml:space="preserve">不接管手势的程序（{0}）</data>
   <data name="Gesture_IgnoreHint" xml:space="preserve">在这些程序里完全不接管手势：右键原样交给程序自己。</data>
   <data name="Gesture_IgnoreTitle" xml:space="preserve">不接管手势的程序</data>
   <data name="Gesture_IgnoreMessage" xml:space="preserve">一行一个进程名（例如 mstsc、vmware）。在这些程序里，Clockwork 完全不碰右键，右键原样交给程序自己。</data>
   <data name="Gesture_ShowActionLabel" xml:space="preserve">认出轨迹时在旁边显示这一步要做的事</data>
-  <data name="Mig_StepParams" xml:space="preserve">把 {0} 条步骤里共用的动作与数值拆到了各自的类型里（每一步做什么没有变）</data>
 
   <data name="Gesture_Style" xml:space="preserve">样式</data>
   <data name="Gesture_Style_Classic" xml:space="preserve">流光</data>
@@ -2292,6 +1557,1911 @@
   <data name="Gesture_IgnoreAdd" xml:space="preserve">加一个程序…</data>
   <data name="Gesture_IgnoreCurrent" xml:space="preserve">这些程序里不接管手势：</data>
   <data name="Gesture_IgnoreEmpty" xml:space="preserve">（还没加）</data>
-  <data name="Gesture_SearchNone" xml:space="preserve">没有匹配的手势。换个词试试。</data>
-  <data name="Ed_MoreOptions" xml:space="preserve">更多设置</data>
+  <data name="Picker_ProgramTitle" xml:space="preserve">选一个程序</data>
+  <data name="Picker_Scanning" xml:space="preserve">正在扫描已安装的程序…</data>
+  <data name="Scn_Title" xml:space="preserve">场景模板</data>
+  <data name="Scn_Button" xml:space="preserve">场景模板…</data>
+  <data name="Scn_Hint" xml:space="preserve">选一个场景：步骤和时间一次建好，接着就能改。</data>
+  <data name="Scn_RunCommand" xml:space="preserve">到点跑一条命令</data>
+  <data name="Scn_RunCommand_Desc" xml:space="preserve">到点自动执行一条命令，比如跑一次构建。</data>
+  <data name="Scn_OpenThenRun" xml:space="preserve">到点打开软件并跑命令</data>
+  <data name="Scn_OpenThenRun_Desc" xml:space="preserve">先把程序叫到前面来，再执行一条命令。</data>
+  <data name="Scn_OpenSite" xml:space="preserve">到点打开某个网址</data>
+  <data name="Scn_OpenSite_Desc" xml:space="preserve">到点打开一个网页，比如每天早上的看板。</data>
+  <data name="Scn_MeetingMode" xml:space="preserve">到点进入会议模式</data>
+  <data name="Scn_MeetingMode_Desc" xml:space="preserve">到点自动静音通知、清空桌面、把音量调好。</data>
+  <data name="Scn_ProgPlaceholder" xml:space="preserve">要打开的程序</data>
+  <data name="Scn_CmdPlaceholder" xml:space="preserve">要跑的命令</data>
+  <data name="Tray_NewReminder" xml:space="preserve">新建定时任务…</data>
+  <data name="Ed_ScheduleHead" xml:space="preserve">
+    <value>计划时间</value>
+  </data>
+  <data name="Ed_Until" xml:space="preserve">
+    <value>设置到期日期</value>
+  </data>
+  <data name="Ed_UntilHint" xml:space="preserve">
+    <value>到期后自动停用这条任务，不再产生新的触发（到期当天仍算）</value>
+  </data>
+  <data name="Val_UntilDate" xml:space="preserve">
+    <value>到期日期格式应为 yyyy-MM-dd（或留空）</value>
+  </data>
+  <data name="Toast_ReminderExpired" xml:space="preserve">
+    <value>已到期，自动停用：{0}</value>
+  </data>
+  <data name="Ed_Hhmm" xml:space="preserve">
+    <value>HH:mm</value>
+  </data>
+  <data name="Update_ErrNoAsset" xml:space="preserve">这次发布里没有自包含的 win-x64 压缩包</data>
+  <data name="Update_ErrNoSums" xml:space="preserve">这次发布里没有 {0}</data>
+  <data name="Update_ErrSumsNoEntry" xml:space="preserve">{0} 里没有这个包的条目</data>
+  <data name="Update_ErrNoExe" xml:space="preserve">下载到的压缩包里没有可执行文件</data>
+  <data name="Toast_ReminderOncePassed" xml:space="preserve">日期已过，自动停用：{0}</data>
+  <data name="Sec_System" xml:space="preserve">
+    <value>窗口与系统</value>
+  </data>
+  <data name="Sec_Interact" xml:space="preserve">
+    <value>剪贴板与交互</value>
+  </data>
+  <data name="Sec_Text" xml:space="preserve">
+    <value>文本处理</value>
+  </data>
+  <data name="Sec_Logic" xml:space="preserve">
+    <value>流程与数据</value>
+  </data>
+  <data name="Menu_NewAction" xml:space="preserve">新建动作…</data>
+  <data name="Ports_OwnerChanged" xml:space="preserve">
+    <value>进程身份已变化或端口仍被占用，请刷新后重试。</value>
+  </data>
+  <data name="Ports_IdentityUnavailable" xml:space="preserve">
+    <value>无法核实原进程身份，请刷新后重试。</value>
+  </data>
+  <data name="Ports_ExitTimeout" xml:space="preserve">
+    <value>等待进程退出超时，请刷新检查端口。</value>
+  </data>
+  <data name="Warn_ConfigBackupFailed" xml:space="preserve">
+    <value>配置无法读取，且备份失败。原文件 {0} 已保留，修改仅在内存中生效；请修复文件或导入有效配置后重启。备份错误：{1}</value>
+  </data>
+  <data name="Warn_TakeoverRollback" xml:space="preserve">
+    <value>清单回滚保存失败。请刷新检查系统启动项和启动清单，避免重复启动。</value>
+  </data>
+  <data name="Warn_TakeoverSaveFailed" xml:space="preserve">
+    <value>启动清单无法保存，原系统启动项已保留。</value>
+  </data>
+  <data name="Scn_Shutdown" xml:space="preserve"><value>定时关机</value></data>
+  <data name="Scn_Restart" xml:space="preserve"><value>定时重启</value></data>
+  <data name="Scn_Sleep" xml:space="preserve"><value>定时睡眠</value></data>
+  <data name="Scn_LockScreen" xml:space="preserve"><value>定时锁屏</value></data>
+  <data name="Scn_Power_Desc" xml:space="preserve"><value>到点自动执行，无需再次确认。请先保存文件；默认仅一次。</value></data>
+  <data name="Scn_OneOff_Desc" xml:space="preserve"><value>只需选择时间，默认仅执行一次；也可设置重复。</value></data>
+  <data name="Ed_AllowUnattended" xml:space="preserve"><value>允许无人值守执行（无需确认）</value></data>
+  <data name="Scn_Hibernate" xml:space="preserve"><value>定时休眠</value></data>
+  <data name="Scn_Hibernate_Desc" xml:space="preserve"><value>保存当前会话后进入休眠；系统需已启用休眠。默认仅一次。</value></data>
+  <data name="Scn_MonitorOff" xml:space="preserve"><value>定时息屏</value></data>
+  <data name="Scn_MonitorOff_Desc" xml:space="preserve"><value>只关闭显示器，电脑继续运行；默认仅一次。</value></data>
+  <data name="Scn_Mute" xml:space="preserve"><value>定时静音</value></data>
+  <data name="Scn_Mute_Desc" xml:space="preserve"><value>关闭电脑的播放声音，不影响麦克风；默认仅一次。</value></data>
+  <data name="Scn_Unmute" xml:space="preserve"><value>定时取消静音</value></data>
+  <data name="Scn_Unmute_Desc" xml:space="preserve"><value>取消播放声音的静音，保留原音量；默认仅一次。</value></data>
+  <data name="Scn_OpenProgram" xml:space="preserve"><value>定时打开软件</value></data>
+  <data name="Scn_OpenProgram_Desc" xml:space="preserve"><value>选择要打开的软件或文件，再设置时间；无需编写命令。</value></data>
+  <data name="Scn_CloseProgram" xml:space="preserve"><value>定时关闭软件</value></data>
+  <data name="Scn_CloseProgram_Desc" xml:space="preserve"><value>选择要关闭的软件，再设置时间；不会强制结束，未保存内容可能阻止关闭。</value></data>
+  <data name="Scn_Search" xml:space="preserve"><value>查找动作</value></data>
+  <data name="Scn_SearchNone" xml:space="preserve"><value>没有匹配的动作，换个关键词试试。</value></data>
+  <data name="Delay_Invalid" xml:space="preserve"><value>请输入 1–10080 的整数分钟数。</value></data>
+  <data name="Panel_After" xml:space="preserve"><value>多久后</value></data>
+  <data name="Panel_At" xml:space="preserve"><value>指定时刻</value></data>
+  <data name="Panel_Minutes" xml:space="preserve"><value>分钟后</value></data>
+  <data name="Panel_Scheduled" xml:space="preserve"><value>{0}已安排在{1}执行，可在定时任务列表改期或取消。</value></data>
+  <data name="Panel_Future" xml:space="preserve"><value>请选择未来的日期和时间。</value></data>
+  <data name="Panel_Schedule" xml:space="preserve"><value>定时执行…</value></data>
+  <data name="Run_Completed" xml:space="preserve"><value>已完成</value></data>
+  <data name="Run_Cancelled" xml:space="preserve"><value>已取消</value></data>
+  <data name="Schedule_Invalid" xml:space="preserve"><value>请检查预约时间、子步骤和输入变量。</value></data>
+  <data name="Schedule_UnifiedHint" xml:space="preserve"><value>确认后，这条安排会出现在定时任务列表中。</value></data>
+  <data name="Schedule_SaveTask" xml:space="preserve"><value>保存任务</value></data>
+  <data name="Input_Fixed" xml:space="preserve"><value>固定值</value></data>
+  <data name="Input_Invalid" xml:space="preserve"><value>参数无效，或来源步骤尚未产生结果。</value></data>
+  <data name="ActionLibrary_SaveFailed" xml:space="preserve"><value>动作保存失败。</value></data>
+  <data name="Flow_Title" xml:space="preserve"><value>组合动作</value></data>
+  <data name="Flow_AddSearch" xml:space="preserve"><value>搜索选区…</value></data>
+  <data name="Flow_Steps" xml:space="preserve"><value>步骤</value></data>
+  <data name="Flow_Variables" xml:space="preserve"><value>变量</value></data>
+  <data name="Flow_Type" xml:space="preserve"><value>类型</value></data>
+  <data name="Flow_Text" xml:space="preserve"><value>文本</value></data>
+  <data name="Flow_Boolean" xml:space="preserve"><value>布尔</value></data>
+  <data name="Flow_Number" xml:space="preserve"><value>数字</value></data>
+  <data name="Flow_IfElse" xml:space="preserve"><value>如果/否则</value></data>
+  <data name="Flow_Condition" xml:space="preserve"><value>条件</value></data>
+  <data name="Flow_Then" xml:space="preserve"><value>如果</value></data>
+  <data name="Flow_Else" xml:space="preserve"><value>否则</value></data>
+  <data name="Flow_WaitMs" xml:space="preserve"><value>等待剪贴板（毫秒）</value></data>
+  <data name="Flow_Trim" xml:space="preserve"><value>去除前后空白</value></data>
+  <data name="Flow_StopIfFail" xml:space="preserve"><value>失败后中止动作</value></data>
+  <data name="Flow_Success" xml:space="preserve"><value>是否成功</value></data>
+  <data name="Flow_Encoded" xml:space="preserve"><value>URL 编码的内容</value></data>
+  <data name="Flow_BindingHint" xml:space="preserve"><value>直接填写一个值，也可以选择变量，把上一步的结果用在这里。用 $$ 把变量填进文本，例如 $$你好，{name}。用 $= 做计算，例如 $= {count} + 1。</value></data>
+  <data name="Flow_BindingShortcuts" xml:space="preserve"><value>F1：原始值 → $$ 插值 → $= 表达式。Ctrl+Shift+C：复制完整输入文本（包含前缀）。</value></data>
+  <data name="Flow_SelectionFailed" xml:space="preserve"><value>无法读取选区，请确认目标窗口有焦点且支持复制。</value></data>
+  <data name="Flow_Repeat" xml:space="preserve"><value>重复</value></data>
+  <data name="Flow_Count" xml:space="preserve"><value>次数（-1 表示无限）</value></data>
+  <data name="Flow_StartIndex" xml:space="preserve"><value>计数开始值</value></data>
+  <data name="Flow_StopCondition" xml:space="preserve"><value>中止条件（可留空）</value></data>
+  <data name="Flow_Interval" xml:space="preserve"><value>循环间隔（毫秒）</value></data>
+  <data name="Flow_Index" xml:space="preserve"><value>计数</value></data>
+  <data name="Flow_List" xml:space="preserve"><value>列表</value></data>
+  <data name="Flow_Item" xml:space="preserve"><value>当前项</value></data>
+  <data name="Flow_Break" xml:space="preserve"><value>跳出循环</value></data>
+  <data name="Flow_Continue" xml:space="preserve"><value>继续下一轮</value></data>
+  <data name="Flow_Stop" xml:space="preserve"><value>停止并返回</value></data>
+  <data name="Flow_StopMethod" xml:space="preserve"><value>操作类型（default / forcestop）</value></data>
+  <data name="Flow_IsError" xml:space="preserve"><value>标记为出错</value></data>
+  <data name="Flow_Return" xml:space="preserve"><value>返回值</value></data>
+  <data name="Flow_Message" xml:space="preserve"><value>提示消息</value></data>
+  <data name="Flow_Any" xml:space="preserve"><value>任意值</value></data>
+  <data name="Flow_Body" xml:space="preserve"><value>循环体</value></data>
+  <data name="Flow_ExpressionError" xml:space="preserve"><value>{0} — {1}（第 {2} 行，第 {3} 列）
+{4}
+{5}</value></data>
+  <data name="Flow_ExpressionParse" xml:space="preserve"><value>解析错误</value></data>
+  <data name="Flow_ExpressionCompile" xml:space="preserve"><value>编译错误</value></data>
+  <data name="Flow_ExpressionRuntime" xml:space="preserve"><value>执行错误</value></data>
+  <data name="Flow_ExpressionConversion" xml:space="preserve"><value>类型转换错误</value></data>
+  <data name="Flow_Subprogram" xml:space="preserve"><value>运行子程序</value></data>
+  <data name="Flow_Subprograms" xml:space="preserve"><value>动作内子程序</value></data>
+  <data name="Flow_SubprogramInput" xml:space="preserve"><value>输入</value></data>
+  <data name="Flow_SubprogramOutput" xml:space="preserve"><value>输出</value></data>
+  <data name="Flow_CallDepth" xml:space="preserve"><value>子程序调用层数超出限制。</value></data>
+  <data name="Flow_RunAction" xml:space="preserve"><value>运行或停止动作</value></data>
+  <data name="Flow_ActionTarget" xml:space="preserve"><value>目标动作（ID 或完整名称）</value></data>
+  <data name="Flow_ActionParameter" xml:space="preserve"><value>命令参数</value></data>
+  <data name="Flow_WaitForAction" xml:space="preserve"><value>等待运行结束</value></data>
+  <data name="Flow_HideStopMessage" xml:space="preserve"><value>不显示提示消息</value></data>
+  <data name="Flow_ActionOutput" xml:space="preserve"><value>动作输出</value></data>
+  <data name="Flow_RunningCount" xml:space="preserve"><value>运行个数</value></data>
+  <data name="Flow_StartCurrentAction" xml:space="preserve"><value>运行当前动作</value></data>
+  <data name="Flow_StopAction" xml:space="preserve"><value>停止动作</value></data>
+  <data name="Flow_StopOtherInstances" xml:space="preserve"><value>停止当前动作的其他实例</value></data>
+  <data name="Flow_CountActionRuns" xml:space="preserve"><value>获取动作运行个数</value></data>
+  <data name="Flow_ActionMissing" xml:space="preserve"><value>找不到动作：{0}。</value></data>
+  <data name="Flow_ActionAmbiguous" xml:space="preserve"><value>动作名称不唯一：{0}。</value></data>
+  <data name="Flow_ActionCallDepth" xml:space="preserve"><value>动作调用层数超出限制。</value></data>
+  <data name="Flow_ActionHostMissing" xml:space="preserve"><value>当前宿主未提供动作库。</value></data>
+  <data name="Flow_ActionStopped" xml:space="preserve"><value>已请求停止动作：{0}。</value></data>
+  <data name="Flow_StartAction" xml:space="preserve"><value>运行动作</value></data>
+  <data name="Flow_PublicSubprograms" xml:space="preserve"><value>公共子程序</value></data>
+  <data name="Flow_References" xml:space="preserve"><value>查看引用</value></data>
+  <data name="Flow_PromotePublic" xml:space="preserve"><value>转为公共子程序</value></data>
+  <data name="Flow_CopyToLocal" xml:space="preserve"><value>复制为动作内</value></data>
+  <data name="Flow_LocalDependency" xml:space="preserve"><value>请先将依赖的动作内子程序转为公共定义。</value></data>
+  <data name="Flow_ReferencedCannotDelete" xml:space="preserve"><value>此项仍有确定引用，请先移除相应入口或调用。</value></data>
+  <data name="Flow_DynamicReferences" xml:space="preserve"><value>存在动态或歧义目标，无法静态确认全部引用；查询不会执行表达式。</value></data>
+  <data name="Flow_NoReferences" xml:space="preserve"><value>未找到引用。</value></data>
+  <data name="Flow_ReferenceDynamic" xml:space="preserve"><value>运行时确定</value></data>
+  <data name="Flow_ReferenceAmbiguous" xml:space="preserve"><value>名称有歧义</value></data>
+  <data name="Flow_ReferenceConfirmed" xml:space="preserve"><value>确定引用</value></data>
+  <data name="Flow_ReferenceIndirect" xml:space="preserve"><value>间接引用</value></data>
+  <data name="Flow_UseActionParam" xml:space="preserve"><value>有参数时优先使用动作参数</value></data>
+  <data name="Flow_StartupActions" xml:space="preserve"><value>启动动作</value></data>
+  <data name="Flow_StartupHint" xml:space="preserve"><value>登录或手动重跑时，按顺序执行已启用的启动项。应用自启动可在设置中开启。</value></data>
+  <data name="Flow_StartupDelay" xml:space="preserve"><value>执行前延时（毫秒）</value></data>
+  <data name="Startup_BeforeDelayValue" xml:space="preserve"><value>执行前 {0} {1}</value></data>
+  <data name="Startup_AfterDelayValue" xml:space="preserve"><value>执行后 {0} {1}</value></data>
+  <data name="Flow_StartupTarget" xml:space="preserve"><value>选择动作</value></data>
+  <data name="Flow_GestureRules" xml:space="preserve"><value>手势规则</value></data>
+  <data name="Flow_GestureShapes" xml:space="preserve"><value>手势图形</value></data>
+  <data name="Flow_GestureScenes" xml:space="preserve"><value>程序场景</value></data>
+  <data name="Flow_GestureGlobal" xml:space="preserve"><value>全局</value></data>
+  <data name="Flow_GestureBlocked" xml:space="preserve"><value>禁用此场景中的手势，阻止继承</value></data>
+  <data name="Flow_GestureHint" xml:space="preserve"><value>图形在场景间共用。删除程序规则恢复全局规则；禁用规则阻止继承。规则在保存后生效。</value></data>
+  <data name="Flow_GesturePath" xml:space="preserve"><value>方向串（L/U/R/D/7/9/1/3，或箭头）</value></data>
+  <data name="Flow_GestureProcess" xml:space="preserve"><value>程序名（例如 notepad.exe）</value></data>
+  <data name="Flow_ReminderAction" xml:space="preserve"><value>运行动作</value></data>
+  <data name="Flow_ScheduleAction" xml:space="preserve"><value>预约动作（Clockwork）</value></data>
+  <data name="Flow_ScheduleMode" xml:space="preserve"><value>时间方式</value></data>
+  <data name="Flow_ScheduleAfter" xml:space="preserve"><value>多久后（分钟）</value></data>
+  <data name="Flow_ScheduleAt" xml:space="preserve"><value>本地时刻（yyyy-MM-dd HH:mm[:ss]）</value></data>
+  <data name="Flow_FreezeAction" xml:space="preserve"><value>保存独立正文副本</value></data>
+  <data name="Flow_AppointmentId" xml:space="preserve"><value>预约 ID</value></data>
+  <data name="Flow_Snapshot" xml:space="preserve"><value>动作正文副本</value></data>
+  <data name="Flow_EditSnapshot" xml:space="preserve"><value>编辑正文副本</value></data>
+  <data name="Flow_Delay" xml:space="preserve"><value>等待时间</value></data>
+  <data name="Flow_DelayMs" xml:space="preserve"><value>等待毫秒数</value></data>
+  <data name="Flow_ScheduleUnavailable" xml:space="preserve"><value>当前宿主不支持保存预约。</value></data>
+  <data name="Flow_PanelLocations" xml:space="preserve"><value>面板位置</value></data>
+  <data name="Flow_PanelGroups" xml:space="preserve"><value>面板分组</value></data>
+  <data name="Flow_DefaultPanelGroup" xml:space="preserve"><value>未分组</value></data>
+  <data name="Flow_PositionLastUsed" xml:space="preserve"><value>上次点击：{0}</value></data>
+  <data name="Flow_DeletePanelGroup" xml:space="preserve"><value>删除分组「{0}」及其 {1} 个位置？动作定义和其他位置会保留。</value></data>
+  <data name="Flow_PanelLabel" xml:space="preserve"><value>位置标题（留空跟随动作）</value></data>
+  <data name="Flow_ScheduleSteps" xml:space="preserve"><value>预约步骤（Clockwork）</value></data>
+  <data name="Flow_CaptureVariables" xml:space="preserve"><value>保存变量名（列表）</value></data>
+  <data name="Flow_ScheduleStepsHint" xml:space="preserve"><value>块内正文到期独立执行。只保存列出的变量，其余变量到期重新初始化；公共依赖仍使用到期定义。</value></data>
+  <data name="Flow_CapturedInputs" xml:space="preserve"><value>已保存的输入：{0}</value></data>
+  <data name="Flow_ClearCaptured" xml:space="preserve"><value>清除已保存的输入</value></data>
+  <data name="Flow_ClearCapturedTip" xml:space="preserve"><value>清除后使用副本变量的默认值；在当前任务保存后生效。</value></data>
+  <data name="Flow_ScheduleRule" xml:space="preserve"><value>时间、周期与事件规则</value></data>
+  <data name="Flow_ScheduleAsk" xml:space="preserve"><value>每次运行时选择时间</value></data>
+  <data name="Flow_EditTiming" xml:space="preserve"><value>设置时间规则…</value></data>
+  <data name="Flow_ScheduleNoInteraction" xml:space="preserve"><value>此调用不允许交互，无法询问预约时间。</value></data>
+  <data name="Flow_SplitText" xml:space="preserve"><value>拆分文本为列表</value></data>
+  <data name="Flow_JoinText" xml:space="preserve"><value>列表合并成文本</value></data>
+  <data name="Flow_TextResult" xml:space="preserve"><value>结果</value></data>
+  <data name="Flow_EscapeSeparator" xml:space="preserve"><value>转义分隔符</value></data>
+  <data name="Flow_MultiSeparator" xml:space="preserve"><value>多个分隔符（每行一个）</value></data>
+  <data name="Flow_RemoveEmpty" xml:space="preserve"><value>滤除空值</value></data>
+  <data name="Flow_FindText" xml:space="preserve"><value>查找内容</value></data>
+  <data name="Flow_BatchReplacements" xml:space="preserve"><value>查找和替换内容</value></data>
+  <data name="Flow_ReplaceSingle" xml:space="preserve"><value>普通（替换一种内容）</value></data>
+  <data name="Flow_ReplaceBatch" xml:space="preserve"><value>批量（替换多种内容）</value></data>
+  <data name="Flow_EscapeFind" xml:space="preserve"><value>转义查找内容</value></data>
+  <data name="Flow_EscapeReplacement" xml:space="preserve"><value>转义替换内容</value></data>
+  <data name="Flow_UseRegex" xml:space="preserve"><value>使用正则替换</value></data>
+  <data name="Flow_IgnoreCase" xml:space="preserve"><value>忽略大小写</value></data>
+  <data name="Flow_SingleLine" xml:space="preserve"><value>正则单行模式</value></data>
+  <data name="Flow_MultiLine" xml:space="preserve"><value>正则多行模式</value></data>
+  <data name="Flow_RightToLeft" xml:space="preserve"><value>从右向左</value></data>
+  <data name="Flow_RegexMode" xml:space="preserve"><value>提取方式</value></data>
+  <data name="Flow_RegexValues" xml:space="preserve"><value>各匹配项的值</value></data>
+  <data name="Flow_RegexFirstGroups" xml:space="preserve"><value>第一个匹配项的组</value></data>
+  <data name="Flow_RegexAllGroups" xml:space="preserve"><value>各匹配项的组</value></data>
+  <data name="Flow_RegexMatches" xml:space="preserve"><value>所有匹配列表</value></data>
+  <data name="Flow_RegexMatch" xml:space="preserve"><value>匹配{0}</value></data>
+  <data name="Flow_RegexMatchObject" xml:space="preserve"><value>Match 对象</value></data>
+  <data name="Flow_RegexCollection" xml:space="preserve"><value>MatchCollection 集合</value></data>
+  <data name="Flow_StringProcess" xml:space="preserve"><value>文本处理</value></data>
+  <data name="Flow_StringMethod" xml:space="preserve"><value>处理</value></data>
+  <data name="Flow_SourceEncoding" xml:space="preserve"><value>编码</value></data>
+  <data name="Flow_TargetEncoding" xml:space="preserve"><value>目标编码</value></data>
+  <data name="Flow_TextStart" xml:space="preserve"><value>开始位置（从 0 计，可为负数）</value></data>
+  <data name="Flow_TextLength" xml:space="preserve"><value>长度（截取时 0 到末尾，负数留出末尾）</value></data>
+  <data name="Flow_TextWidth" xml:space="preserve"><value>总宽度</value></data>
+  <data name="Flow_PaddingChar" xml:space="preserve"><value>填充字符</value></data>
+  <data name="Flow_Str_toUpper" xml:space="preserve"><value>英文转大写</value></data>
+  <data name="Flow_Str_toLower" xml:space="preserve"><value>英文转小写</value></data>
+  <data name="Flow_Str_reverse" xml:space="preserve"><value>前后反转</value></data>
+  <data name="Flow_Str_substring" xml:space="preserve"><value>截取</value></data>
+  <data name="Flow_Str_trimStart" xml:space="preserve"><value>去除前面空白字符</value></data>
+  <data name="Flow_Str_trimEnd" xml:space="preserve"><value>去除后面空白字符</value></data>
+  <data name="Flow_Str_trim" xml:space="preserve"><value>去除前后空白字符</value></data>
+  <data name="Flow_Str_urlEncode" xml:space="preserve"><value>URL 编码</value></data>
+  <data name="Flow_Str_urlDecode" xml:space="preserve"><value>URL 解码（+ 为空格）</value></data>
+  <data name="Flow_Str_urlDataDecode" xml:space="preserve"><value>URL 数据解码（保留 +）</value></data>
+  <data name="Flow_Str_htmlEncode" xml:space="preserve"><value>HTML 编码</value></data>
+  <data name="Flow_Str_htmlDecode" xml:space="preserve"><value>HTML 解码</value></data>
+  <data name="Flow_Str_intercappedToSentence" xml:space="preserve"><value>拆分驼峰组合词</value></data>
+  <data name="Flow_Str_base64Encode" xml:space="preserve"><value>Base64 编码</value></data>
+  <data name="Flow_Str_base64Decode" xml:space="preserve"><value>Base64 解码</value></data>
+  <data name="Flow_Str_removeEmptyLine" xml:space="preserve"><value>去除空行</value></data>
+  <data name="Flow_Str_mergeEmptyLine" xml:space="preserve"><value>合并多个空行</value></data>
+  <data name="Flow_Str_sortLinesAsc" xml:space="preserve"><value>多行升序排序</value></data>
+  <data name="Flow_Str_sortLinesDesc" xml:space="preserve"><value>多行降序排序</value></data>
+  <data name="Flow_Str_reverseLines" xml:space="preserve"><value>翻转多行顺序</value></data>
+  <data name="Flow_Str_toTitleCase" xml:space="preserve"><value>首字母大写</value></data>
+  <data name="Flow_Str_formatJson" xml:space="preserve"><value>格式化 JSON</value></data>
+  <data name="Flow_Str_md5" xml:space="preserve"><value>计算 MD5</value></data>
+  <data name="Flow_Str_sha256Hash" xml:space="preserve"><value>计算 SHA256</value></data>
+  <data name="Flow_Str_sha1Hash" xml:space="preserve"><value>计算 SHA1</value></data>
+  <data name="Flow_Str_escapeJson" xml:space="preserve"><value>转义为 JSON 字符串值</value></data>
+  <data name="Flow_Str_DecodeUnicode" xml:space="preserve"><value>解码 Unicode 字串</value></data>
+  <data name="Flow_Str_convertEncoding" xml:space="preserve"><value>转换编码</value></data>
+  <data name="Flow_Str_toCnNum" xml:space="preserve"><value>金额数字转换为大写</value></data>
+  <data name="Flow_Str_cn2num" xml:space="preserve"><value>中文转数字</value></data>
+  <data name="Flow_Str_num2cn" xml:space="preserve"><value>数字转中文</value></data>
+  <data name="Flow_Str_ExpandEnvironmentVariables" xml:space="preserve"><value>替换环境变量</value></data>
+  <data name="Flow_Str_padLeft" xml:space="preserve"><value>从左侧补齐</value></data>
+  <data name="Flow_Str_padRight" xml:space="preserve"><value>从右侧补齐</value></data>
+  <data name="Flow_Str_insert" xml:space="preserve"><value>插入内容</value></data>
+  <data name="Flow_Str_append" xml:space="preserve"><value>追加内容</value></data>
+  <data name="Flow_Str_remove" xml:space="preserve"><value>移除内容</value></data>
+  <data name="Flow_Str_removeZeroWidthChars" xml:space="preserve"><value>移除零宽字符</value></data>
+  <data name="Flow_Str_html2text" xml:space="preserve"><value>HTML 转纯文本</value></data>
+  <data name="Flow_Integer" xml:space="preserve"><value>整数</value></data>
+  <data name="Flow_DateTime" xml:space="preserve"><value>日期时间</value></data>
+  <data name="Flow_FormatText" xml:space="preserve"><value>组合成文本</value></data>
+  <data name="Flow_FormatTemplate" xml:space="preserve"><value>格式化字符串</value></data>
+  <data name="Flow_FormatParameter" xml:space="preserve"><value>参数{0}</value></data>
+  <data name="Flow_TextCounter" xml:space="preserve"><value>字数统计</value></data>
+  <data name="Flow_LineCount" xml:space="preserve"><value>行数</value></data>
+  <data name="Flow_CharCount" xml:space="preserve"><value>字符数</value></data>
+  <data name="Flow_VisibleCount" xml:space="preserve"><value>可见字符数</value></data>
+  <data name="Flow_HanCount" xml:space="preserve"><value>汉字数</value></data>
+  <data name="Flow_JsonExtract" xml:space="preserve"><value>提取 JSON 内容</value></data>
+  <data name="Flow_JsonPath" xml:space="preserve"><value>提取路径{0}</value></data>
+  <data name="Flow_JsonValue" xml:space="preserve"><value>值{0}</value></data>
+  <data name="Flow_JsonRoot" xml:space="preserve"><value>根对象（JToken）</value></data>
+  <data name="Flow_JsonDateText" xml:space="preserve"><value>日期时间按文本处理</value></data>
+  <data name="Flow_Dictionary" xml:space="preserve">
+    <value>词典</value>
+  </data>
+  <data name="Flow_DictOperations" xml:space="preserve">
+    <value>词典操作</value>
+  </data>
+  <data name="Flow_QueryString" xml:space="preserve">
+    <value>查询字符串</value>
+  </data>
+  <data name="Flow_DictKey" xml:space="preserve">
+    <value>键</value>
+  </data>
+  <data name="Flow_DictValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="Flow_DictMissingEmpty" xml:space="preserve">
+    <value>键不存在时返回空值</value>
+  </data>
+  <data name="Flow_Dict_get" xml:space="preserve">
+    <value>取值</value>
+  </data>
+  <data name="Flow_Dict_set" xml:space="preserve">
+    <value>设置文本值</value>
+  </data>
+  <data name="Flow_Dict_setOriginValue" xml:space="preserve">
+    <value>设置原类型值</value>
+  </data>
+  <data name="Flow_Dict_remove" xml:space="preserve">
+    <value>删除一项</value>
+  </data>
+  <data name="Flow_Dict_clear" xml:space="preserve">
+    <value>清空</value>
+  </data>
+  <data name="Flow_Dict_keyList" xml:space="preserve">
+    <value>获取键列表</value>
+  </data>
+  <data name="Flow_Dict_valueList" xml:space="preserve">
+    <value>获取文本值列表</value>
+  </data>
+  <data name="Flow_Dict_reverse" xml:space="preserve">
+    <value>翻转键值</value>
+  </data>
+  <data name="Flow_Dict_queryStringToDict" xml:space="preserve">
+    <value>查询字符串转词典</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryString" xml:space="preserve">
+    <value>词典转查询字符串</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryStringNoEncode" xml:space="preserve">
+    <value>词典转查询字符串（不编码）</value>
+  </data>
+  <data name="Flow_Assign" xml:space="preserve">
+    <value>赋值</value>
+  </data>
+  <data name="Flow_ReadClipboard" xml:space="preserve">
+    <value>获取剪贴板文本</value>
+  </data>
+  <data name="Flow_ClipboardFormat" xml:space="preserve">
+    <value>文本数据格式</value>
+  </data>
+  <data name="Flow_ClipboardCustom" xml:space="preserve">
+    <value>自定义格式名称</value>
+  </data>
+  <data name="Flow_ClipboardEncoding" xml:space="preserve">
+    <value>文本编码</value>
+  </data>
+  <data name="Flow_ClipboardRetry" xml:space="preserve">
+    <value>重试时间（毫秒）</value>
+  </data>
+  <data name="Flow_ClipboardFullText" xml:space="preserve">
+    <value>完整结果内容</value>
+  </data>
+  <data name="Flow_ClipboardFragment" xml:space="preserve">
+    <value>主要 HTML 片段</value>
+  </data>
+  <data name="Flow_ClipboardDocument" xml:space="preserve">
+    <value>完整 HTML 文档</value>
+  </data>
+  <data name="Flow_ClipboardSourceUrl" xml:space="preserve">
+    <value>来源网址</value>
+  </data>
+  <data name="Flow_ClipboardAge" xml:space="preserve">
+    <value>距观测更新毫秒数（未知 -1）</value>
+  </data>
+  <data name="Flow_ClipboardMissing" xml:space="preserve">
+    <value>剪贴板中没有所选文本格式</value>
+  </data>
+  <data name="Flow_ClipboardUnavailable" xml:space="preserve">
+    <value>剪贴板读取宿主不可用</value>
+  </data>
+  <data name="Flow_ClipboardSystemEncoding" xml:space="preserve">
+    <value>系统默认代码页</value>
+  </data>
+  <data name="Flow_ClipFormat_UnicodeText" xml:space="preserve">
+    <value>Unicode 纯文本</value>
+  </data>
+  <data name="Flow_ClipFormat_Custom" xml:space="preserve">
+    <value>自定义格式</value>
+  </data>
+  <data name="Flow_ClipFormat_Rtf" xml:space="preserve">
+    <value>RTF</value>
+  </data>
+  <data name="Flow_ClipFormat_Html" xml:space="preserve">
+    <value>HTML</value>
+  </data>
+  <data name="Flow_ClipFormat_CommaSeparatedValue" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_8" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16" xml:space="preserve">
+    <value>UTF-16 LE</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16BE" xml:space="preserve">
+    <value>UTF-16 BE</value>
+  </data>
+  <data name="Flow_ClipEncoding_us_ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_7" xml:space="preserve">
+    <value>UTF-7</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_32" xml:space="preserve">
+    <value>UTF-32</value>
+  </data>
+  <data name="Flow_WaitWindow" xml:space="preserve">
+    <value>显示等待窗口</value>
+  </data>
+  <data name="Flow_WaitMode" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Flow_WaitTitle" xml:space="preserve">
+    <value>窗口标题</value>
+  </data>
+  <data name="Flow_WaitPrompt" xml:space="preserve">
+    <value>提示文字</value>
+  </data>
+  <data name="Flow_WaitButton" xml:space="preserve">
+    <value>默认按钮文字</value>
+  </data>
+  <data name="Flow_WaitLocation" xml:space="preserve">
+    <value>窗口位置</value>
+  </data>
+  <data name="Flow_WaitProgress" xml:space="preserve">
+    <value>进度（当前值/最大值，负号为倒数）</value>
+  </data>
+  <data name="Flow_WaitOperations" xml:space="preserve">
+    <value>附加按钮（每行：显示文字或显示文字|返回值）</value>
+  </data>
+  <data name="Flow_WaitIconSize" xml:space="preserve">
+    <value>图标大小（DIP）</value>
+  </data>
+  <data name="Flow_WaitFontSize" xml:space="preserve">
+    <value>按钮文字大小（DIP）</value>
+  </data>
+  <data name="Flow_WaitStopClose" xml:space="preserve">
+    <value>点 × 确认后停止当前动作</value>
+  </data>
+  <data name="Flow_WaitAutoClose" xml:space="preserve">
+    <value>自动关闭秒数（0 表示不自动关闭）</value>
+  </data>
+  <data name="Flow_WaitActivate" xml:space="preserve">
+    <value>激活模式</value>
+  </data>
+  <data name="Flow_WaitHelp" xml:space="preserve">
+    <value>帮助内容（基础 Markdown）</value>
+  </data>
+  <data name="Flow_WaitIsClosed" xml:space="preserve">
+    <value>是否已关闭</value>
+  </data>
+  <data name="Flow_WaitSelected" xml:space="preserve">
+    <value>选择的按钮值</value>
+  </data>
+  <data name="Flow_WaitClipboard" xml:space="preserve">
+    <value>等待剪贴板内容改变</value>
+  </data>
+  <data name="Flow_WaitSeconds" xml:space="preserve">
+    <value>最长等待秒数</value>
+  </data>
+  <data name="Flow_RecentChange" xml:space="preserve">
+    <value>包含此前的改变（毫秒）</value>
+  </data>
+  <data name="Flow_MonitorWait" xml:space="preserve">
+    <value>等待窗口关闭时取消</value>
+  </data>
+  <data name="Flow_ClipboardChanged" xml:space="preserve">
+    <value>是否改变</value>
+  </data>
+  <data name="Flow_WaitUnavailable" xml:space="preserve">
+    <value>等待窗口服务不可用。</value>
+  </data>
+  <data name="Flow_WaitNoInteraction" xml:space="preserve">
+    <value>当前入口不允许显示等待窗口。</value>
+  </data>
+  <data name="Flow_WaitClosed" xml:space="preserve">
+    <value>等待窗口已关闭。</value>
+  </data>
+  <data name="Flow_WaitTimeout" xml:space="preserve">
+    <value>等待剪贴板改变超时。</value>
+  </data>
+  <data name="Flow_WaitStopQuestion" xml:space="preserve">
+    <value>停止当前动作？选择「否」将保留等待窗口。</value>
+  </data>
+  <data name="Flow_Wait_show" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="Flow_Wait_update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Flow_Wait_check" xml:space="preserve">
+    <value>检查是否关闭</value>
+  </data>
+  <data name="Flow_Wait_close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Flow_Wait_waitClose" xml:space="preserve">
+    <value>等待关闭</value>
+  </data>
+  <data name="Flow_Wait_showAndWaitClose" xml:space="preserve">
+    <value>显示并等待关闭</value>
+  </data>
+  <data name="Flow_Wait_NotActivatable" xml:space="preserve">
+    <value>不支持激活（仅鼠标）</value>
+  </data>
+  <data name="Flow_Wait_NotActivated" xml:space="preserve">
+    <value>打开不激活，支持点击激活</value>
+  </data>
+  <data name="Flow_Wait_AutoActivate" xml:space="preserve">
+    <value>打开时激活</value>
+  </data>
+  <data name="Flow_Wait_WithMouse1" xml:space="preserve">
+    <value>鼠标周围</value>
+  </data>
+  <data name="Flow_Wait_WithMouse2" xml:space="preserve">
+    <value>鼠标右下方</value>
+  </data>
+  <data name="Flow_Wait_LastPosition" xml:space="preserve">
+    <value>上次位置</value>
+  </data>
+  <data name="Flow_Wait_TopLeft" xml:space="preserve">
+    <value>顶部 · 左侧</value>
+  </data>
+  <data name="Flow_Wait_TopCenter" xml:space="preserve">
+    <value>顶部 · 中间</value>
+  </data>
+  <data name="Flow_Wait_TopRight" xml:space="preserve">
+    <value>顶部 · 右侧</value>
+  </data>
+  <data name="Flow_Wait_LeftCenter" xml:space="preserve">
+    <value>中间 · 左侧</value>
+  </data>
+  <data name="Flow_Wait_RightCenter" xml:space="preserve">
+    <value>中间 · 右侧</value>
+  </data>
+  <data name="Flow_Wait_BottomLeft" xml:space="preserve">
+    <value>底部 · 左侧</value>
+  </data>
+  <data name="Flow_Wait_BottomCenter" xml:space="preserve">
+    <value>底部 · 中间</value>
+  </data>
+  <data name="Flow_Wait_BottomRight" xml:space="preserve">
+    <value>底部 · 右侧</value>
+  </data>
+  <data name="Flow_Wait_CenterScreen" xml:space="preserve">
+    <value>屏幕中央</value>
+  </data>
+  <data name="Flow_WriteClipboard" xml:space="preserve">
+    <value>写入剪贴板</value>
+  </data>
+  <data name="Flow_Image" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="Flow_ImageNoDefault" xml:space="preserve">
+    <value>图片变量不支持默认值。</value>
+  </data>
+  <data name="Flow_ClipboardFastImage" xml:space="preserve">
+    <value>快速模式（忽略透明通道）</value>
+  </data>
+  <data name="Flow_ClipboardSuccessMessage" xml:space="preserve">
+    <value>成功后提示（可选）</value>
+  </data>
+  <data name="Flow_ClipboardWriteUnavailable" xml:space="preserve">
+    <value>剪贴板写入服务不可用。</value>
+  </data>
+  <data name="Flow_ClipboardNotifyUnavailable" xml:space="preserve">
+    <value>提示服务不可用；剪贴板已写入。</value>
+  </data>
+  <data name="Flow_ClipboardHistoryFailed" xml:space="preserve">
+    <value>系统未能清空剪贴板历史。</value>
+  </data>
+  <data name="Flow_ClipboardWrite_auto" xml:space="preserve">
+    <value>自动（纯文本或图片）</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clear" xml:space="preserve">
+    <value>清空当前剪贴板</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clearHistory" xml:space="preserve">
+    <value>清空剪贴板历史（保留固定项目）</value>
+  </data>
+  <data name="Flow_ReadClipboardImage" xml:space="preserve">
+    <value>获取剪贴板图片</value>
+  </data>
+  <data name="Flow_ClipboardNoImage" xml:space="preserve">
+    <value>剪贴板中没有可用图片。</value>
+  </data>
+  <data name="Flow_ClipboardImageHint" xml:space="preserve">
+    <value>绑定「是否成功」后，读取失败不弹提示。要在 If 中处理失败，请关闭「失败后中止动作」。</value>
+  </data>
+  <data name="Flow_WaitKeyboard" xml:space="preserve">
+    <value>等待按键</value>
+  </data>
+  <data name="Flow_KeyOperation" xml:space="preserve">
+    <value>操作类型</value>
+  </data>
+  <data name="Flow_KeyTargets" xml:space="preserve">
+    <value>等待的按键</value>
+  </data>
+  <data name="Flow_KeyModifiers" xml:space="preserve">
+    <value>修饰键</value>
+  </data>
+  <data name="Flow_KeyFilter" xml:space="preserve">
+    <value>拦截原始键盘事件</value>
+  </data>
+  <data name="Flow_KeyRelease" xml:space="preserve">
+    <value>等待按键抬起</value>
+  </data>
+  <data name="Flow_KeyIgnoreSimulated" xml:space="preserve">
+    <value>忽略模拟输入</value>
+  </data>
+  <data name="Flow_KeyHelp" xml:space="preserve">
+    <value>提示信息</value>
+  </data>
+  <data name="Flow_KeyFont" xml:space="preserve">
+    <value>提示字体</value>
+  </data>
+  <data name="Flow_KeyMouseThrough" xml:space="preserve">
+    <value>提示窗口鼠标穿透</value>
+  </data>
+  <data name="Flow_KeyName" xml:space="preserve">
+    <value>键名</value>
+  </data>
+  <data name="Flow_KeyValue" xml:space="preserve">
+    <value>键值</value>
+  </data>
+  <data name="Flow_KeyHold" xml:space="preserve">
+    <value>保持时间（毫秒）</value>
+  </data>
+  <data name="Flow_Key_waitKeyDown" xml:space="preserve">
+    <value>等待按下</value>
+  </data>
+  <data name="Flow_Key_waitAllKeyUp" xml:space="preserve">
+    <value>等待全部键盘键抬起</value>
+  </data>
+  <data name="Flow_KeyUnavailable" xml:space="preserve">
+    <value>按键等待宿主不可用。</value>
+  </data>
+  <data name="Flow_KeyHint" xml:space="preserve">
+    <value>键名或键值以英文逗号分隔；空值只等键盘。鼠标键和 wheel 不拦截。最长等待 0 表示不限时。</value>
+  </data>
+  <data name="Flow_KeyNoInteraction" xml:space="preserve">
+    <value>此入口不允许显示按键提示；清空提示后可等待。</value>
+  </data>
+  <data name="Flow_NativeWindowWait" xml:space="preserve">
+    <value>等待窗口事件</value>
+  </data>
+  <data name="Flow_WindowCondition" xml:space="preserve">
+    <value>等待条件</value>
+  </data>
+  <data name="Flow_WindowTarget" xml:space="preserve">
+    <value>目标类型</value>
+  </data>
+  <data name="Flow_WindowHandle" xml:space="preserve">
+    <value>窗口句柄</value>
+  </data>
+  <data name="Flow_WindowTitleContains" xml:space="preserve">
+    <value>窗口标题包含</value>
+  </data>
+  <data name="Flow_WindowClass" xml:space="preserve">
+    <value>窗口类名</value>
+  </data>
+  <data name="Flow_WindowIncludeHidden" xml:space="preserve">
+    <value>包含隐藏窗口</value>
+  </data>
+  <data name="Flow_WindowOutcome" xml:space="preserve">
+    <value>等待结果</value>
+  </data>
+  <data name="Flow_WindowCount" xml:space="preserve">
+    <value>匹配窗口数</value>
+  </data>
+  <data name="Flow_WindowVisible" xml:space="preserve">
+    <value>窗口可见</value>
+  </data>
+  <data name="Flow_WindowForeground" xml:space="preserve">
+    <value>窗口处于前台</value>
+  </data>
+  <data name="Flow_WindowMinimized" xml:space="preserve">
+    <value>窗口已最小化</value>
+  </data>
+  <data name="Flow_WindowElapsed" xml:space="preserve">
+    <value>等待耗时（毫秒）</value>
+  </data>
+  <data name="Flow_WindowAttempts" xml:space="preserve">
+    <value>状态检查次数</value>
+  </data>
+  <data name="Flow_WindowBadProcess" xml:space="preserve">
+    <value>请输入进程文件名，可含 .exe，不接受路径。</value>
+  </data>
+  <data name="Flow_WindowLost" xml:space="preserve">
+    <value>等待期间目标窗口已失效或被复用。</value>
+  </data>
+  <data name="Flow_WindowInvalid" xml:space="preserve">
+    <value>窗口目标或查询条件无效。</value>
+  </data>
+  <data name="Flow_WindowUnavailable" xml:space="preserve">
+    <value>窗口查询宿主不可用。</value>
+  </data>
+  <data name="Flow_WindowIdentityFailed" xml:space="preserve">
+    <value>无法为目标窗口建立稳定身份。</value>
+  </data>
+  <data name="Flow_WindowQueryFailed" xml:space="preserve">
+    <value>无法可靠读取窗口状态。</value>
+  </data>
+  <data name="Flow_WindowHint" xml:space="preserve">
+    <value>查询条件按 AND 组合；标题包含、类名精确匹配，均忽略大小写。0 秒无限等待；关闭关联等待窗会取消。</value>
+  </data>
+  <data name="Flow_Window_appeared" xml:space="preserve">
+    <value>出现</value>
+  </data>
+  <data name="Flow_Window_disappeared" xml:space="preserve">
+    <value>消失</value>
+  </data>
+  <data name="Flow_Window_foreground" xml:space="preserve">
+    <value>成为前台窗口</value>
+  </data>
+  <data name="Flow_Window_minimized" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Flow_Window_restored" xml:space="preserve">
+    <value>恢复（非最小化）</value>
+  </data>
+  <data name="Flow_Window_query" xml:space="preserve">
+    <value>按条件查找</value>
+  </data>
+  <data name="Flow_Window_handle" xml:space="preserve">
+    <value>指定窗口句柄</value>
+  </data>
+  <data name="Flow_WindowInfo" xml:space="preserve">
+    <value>获取窗口信息/查找窗口</value>
+  </data>
+  <data name="Flow_InfoWhich" xml:space="preserve">
+    <value>目标窗口</value>
+  </data>
+  <data name="Flow_InfoProcessFilter" xml:space="preserve">
+    <value>进程名或 PID</value>
+  </data>
+  <data name="Flow_InfoVisibility" xml:space="preserve">
+    <value>可见性过滤</value>
+  </data>
+  <data name="Flow_InfoRequireTitle" xml:space="preserve">
+    <value>仅标题不为空</value>
+  </data>
+  <data name="Flow_InfoRegex" xml:space="preserve">
+    <value>类名与标题使用正则</value>
+  </data>
+  <data name="Flow_InfoInvisibleBorder" xml:space="preserve">
+    <value>位置包含不可见边框</value>
+  </data>
+  <data name="Flow_InfoPid" xml:space="preserve">
+    <value>进程 ID</value>
+  </data>
+  <data name="Flow_InfoPath" xml:space="preserve">
+    <value>程序路径</value>
+  </data>
+  <data name="Flow_InfoParent" xml:space="preserve">
+    <value>父窗口句柄</value>
+  </data>
+  <data name="Flow_InfoRoot" xml:space="preserve">
+    <value>根窗口句柄</value>
+  </data>
+  <data name="Flow_InfoRootOwner" xml:space="preserve">
+    <value>根所有者句柄</value>
+  </data>
+  <data name="Flow_InfoRect" xml:space="preserve">
+    <value>窗口位置与尺寸</value>
+  </data>
+  <data name="Flow_InfoRectNoSize" xml:space="preserve">
+    <value>窗口位置（四边）</value>
+  </data>
+  <data name="Flow_InfoRectDict" xml:space="preserve">
+    <value>窗口位置词典</value>
+  </data>
+  <data name="Flow_InfoTopmost" xml:space="preserve">
+    <value>是否置顶</value>
+  </data>
+  <data name="Flow_InfoShowState" xml:space="preserve">
+    <value>显示状态</value>
+  </data>
+  <data name="Flow_InfoAlpha" xml:space="preserve">
+    <value>不透明度（0–255）</value>
+  </data>
+  <data name="Flow_InfoBorderColor" xml:space="preserve">
+    <value>动作设置的边框颜色</value>
+  </data>
+  <data name="Flow_InfoAllChildren" xml:space="preserve">
+    <value>所有子窗口</value>
+  </data>
+  <data name="Flow_InfoChildDetails" xml:space="preserve">
+    <value>匹配子窗口详情</value>
+  </data>
+  <data name="Flow_InfoTopWindows" xml:space="preserve">
+    <value>所有顶层窗口</value>
+  </data>
+  <data name="Flow_InfoNoInteraction" xml:space="preserve">
+    <value>此入口不支持运行时点选窗口。</value>
+  </data>
+  <data name="Flow_InfoNoPointer" xml:space="preserve">
+    <value>没有面板打开前的鼠标目标；请选择当前鼠标位置。</value>
+  </data>
+  <data name="Flow_InfoNotFound" xml:space="preserve">
+    <value>未找到有效窗口。</value>
+  </data>
+  <data name="Flow_InfoPickFailed" xml:space="preserve">
+    <value>无法启动或完成窗口点选输入。</value>
+  </data>
+  <data name="Flow_InfoPickHint" xml:space="preserve">
+    <value>单击目标窗口，按 Esc 取消。</value>
+  </data>
+  <data name="Flow_InfoHint" xml:space="preserve">
+    <value>输出随模式变化。句柄空或 0 使用前台；面板前目标仅用于面板调用。</value>
+  </data>
+  <data name="Flow_Info_which_foreground" xml:space="preserve">
+    <value>当前前台窗口</value>
+  </data>
+  <data name="Flow_Info_which_selectWindow" xml:space="preserve">
+    <value>点选一个窗口</value>
+  </data>
+  <data name="Flow_Info_which_pointing" xml:space="preserve">
+    <value>面板打开前鼠标下的窗口</value>
+  </data>
+  <data name="Flow_Info_which_pointing_root" xml:space="preserve">
+    <value>面板打开前鼠标下的根窗口</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now" xml:space="preserve">
+    <value>当前鼠标下的窗口</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now_root" xml:space="preserve">
+    <value>当前鼠标下的根窗口</value>
+  </data>
+  <data name="Flow_Info_which_fromHwnd" xml:space="preserve">
+    <value>指定句柄</value>
+  </data>
+  <data name="Flow_Info_which_findWindow" xml:space="preserve">
+    <value>查找一个顶层窗口</value>
+  </data>
+  <data name="Flow_Info_which_top_windows" xml:space="preserve">
+    <value>列出顶层窗口</value>
+  </data>
+  <data name="Flow_Info_which_findChildWindow" xml:space="preserve">
+    <value>查找一个直接子窗口</value>
+  </data>
+  <data name="Flow_Info_which_child_windows" xml:space="preserve">
+    <value>查找所有匹配后代窗口</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_default" xml:space="preserve">
+    <value>按默认规则</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_1" xml:space="preserve">
+    <value>仅可见</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_0" xml:space="preserve">
+    <value>包含隐藏</value>
+  </data>
+  <data name="Flow_WindowOperations" xml:space="preserve">
+    <value>窗口操作</value>
+  </data>
+  <data name="Flow_OpX" xml:space="preserve">
+    <value>X 坐标</value>
+  </data>
+  <data name="Flow_OpY" xml:space="preserve">
+    <value>Y 坐标</value>
+  </data>
+  <data name="Flow_OpWidth" xml:space="preserve">
+    <value>宽度（负数保持原值）</value>
+  </data>
+  <data name="Flow_OpHeight" xml:space="preserve">
+    <value>高度（负数保持原值）</value>
+  </data>
+  <data name="Flow_OpArea" xml:space="preserve">
+    <value>目标位置（左,上,右,下）</value>
+  </data>
+  <data name="Flow_OpMove" xml:space="preserve">
+    <value>移动窗口</value>
+  </data>
+  <data name="Flow_OpMoveEx" xml:space="preserve">
+    <value>移动窗口（增强）</value>
+  </data>
+  <data name="Flow_OpTop" xml:space="preserve">
+    <value>置顶窗口</value>
+  </data>
+  <data name="Flow_OpUntop" xml:space="preserve">
+    <value>取消窗口置顶</value>
+  </data>
+  <data name="Flow_OpBottom" xml:space="preserve">
+    <value>置底窗口</value>
+  </data>
+  <data name="Flow_OpKill" xml:space="preserve">
+    <value>强制关闭进程</value>
+  </data>
+  <data name="Flow_OpTransparency" xml:space="preserve">
+    <value>设置或更新透明度</value>
+  </data>
+  <data name="Flow_OpHide" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="Flow_OpShow" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="Flow_OpToggleMax" xml:space="preserve">
+    <value>切换最大化/恢复</value>
+  </data>
+  <data name="Flow_OpUnsupported" xml:space="preserve">
+    <value>此窗口操作尚未实现或没有文档定义：</value>
+  </data>
+  <data name="Flow_OpUnavailable" xml:space="preserve">
+    <value>窗口操作宿主不可用。</value>
+  </data>
+  <data name="Flow_OpLost" xml:space="preserve">
+    <value>目标窗口已失效或身份发生变化。</value>
+  </data>
+  <data name="Flow_OpFailed" xml:space="preserve">
+    <value>窗口操作未能生效。</value>
+  </data>
+  <data name="Flow_OpOwnWindow" xml:space="preserve">
+    <value>不能对此进程的窗口执行此操作。</value>
+  </data>
+  <data name="Flow_OpHint" xml:space="preserve">
+    <value>空句柄使用执行时的前台窗口。坐标为像素，百分比相对目标显示器工作区。强制关闭会终止整个进程，可能丢失数据。贴边隐藏在动作结束后继续运行，停用时恢复窗口。</value>
+  </data>
+  <data name="Flow_OpKeepCurrent" xml:space="preserve">
+    <value>保留当前窗口</value>
+  </data>
+  <data name="Flow_OpDirection" xml:space="preserve">
+    <value>切换方向</value>
+  </data>
+  <data name="Flow_OpRequested" xml:space="preserve">
+    <value>已投递关闭请求数</value>
+  </data>
+  <data name="Flow_OpRequestFailed" xml:space="preserve">
+    <value>关闭请求失败数</value>
+  </data>
+  <data name="Flow_OpDenied" xml:space="preserve">
+    <value>权限拒绝数</value>
+  </data>
+  <data name="Flow_OpSkipped" xml:space="preserve">
+    <value>跳过窗口数</value>
+  </data>
+  <data name="Flow_OpAffected" xml:space="preserve">
+    <value>已处理窗口数</value>
+  </data>
+  <data name="Flow_OpFailedCount" xml:space="preserve">
+    <value>操作失败数</value>
+  </data>
+  <data name="Flow_OpSwitchSimilar" xml:space="preserve">
+    <value>切换类似窗口</value>
+  </data>
+  <data name="Flow_OpCloseSimilar" xml:space="preserve">
+    <value>关闭类似窗口</value>
+  </data>
+  <data name="Flow_OpMinimizeSimilar" xml:space="preserve">
+    <value>最小化类似窗口</value>
+  </data>
+  <data name="Flow_OpRestoreSimilar" xml:space="preserve">
+    <value>恢复类似窗口</value>
+  </data>
+  <data name="Flow_OpNext" xml:space="preserve">
+    <value>下一个</value>
+  </data>
+  <data name="Flow_OpPrevious" xml:space="preserve">
+    <value>上一个</value>
+  </data>
+  <data name="Flow_OpIdentity" xml:space="preserve">
+    <value>无法可靠确定窗口的应用身份。</value>
+  </data>
+  <data name="Flow_EdgeAutoHide" xml:space="preserve">
+    <value>贴边隐藏</value>
+  </data>
+  <data name="Flow_EdgeAction" xml:space="preserve">
+    <value>贴边操作</value>
+  </data>
+  <data name="Flow_EdgeSide" xml:space="preserve">
+    <value>边缘</value>
+  </data>
+  <data name="Flow_EdgeReveal" xml:space="preserve">
+    <value>保留宽度（DIP，2–16）</value>
+  </data>
+  <data name="Flow_EdgeDelay" xml:space="preserve">
+    <value>隐藏延迟（毫秒，100–5000）</value>
+  </data>
+  <data name="Flow_EdgeEnabled" xml:space="preserve">
+    <value>是否已启用贴边隐藏</value>
+  </data>
+  <data name="Flow_EdgeToggle" xml:space="preserve">
+    <value>切换</value>
+  </data>
+  <data name="Flow_EdgeDisable" xml:space="preserve">
+    <value>停用并恢复</value>
+  </data>
+  <data name="Flow_EdgeAuto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="Flow_EdgeLeft" xml:space="preserve">
+    <value>左侧</value>
+  </data>
+  <data name="Flow_EdgeTop" xml:space="preserve">
+    <value>顶部</value>
+  </data>
+  <data name="Flow_EdgeRight" xml:space="preserve">
+    <value>右侧</value>
+  </data>
+  <data name="Flow_EdgeBottom" xml:space="preserve">
+    <value>底部</value>
+  </data>
+  <data name="Flow_EdgeUnsupported" xml:space="preserve">
+    <value>目标窗口不支持贴边隐藏。</value>
+  </data>
+  <data name="Flow_EdgeBusy" xml:space="preserve">
+    <value>该窗口已由另一个管理器接管。</value>
+  </data>
+  <data name="Flow_EdgePending" xml:space="preserve">
+    <value>窗口尚未完成恢复或状态切换。</value>
+  </data>
+  <data name="Flow_EdgeRegionRecovery" xml:space="preserve">
+    <value>窗口已恢复可见，但原自定义区域的恢复记录丢失或损坏。</value>
+  </data>
+  <data name="Action_OpenFile" xml:space="preserve">
+    <value>打开文件</value>
+  </data>
+  <data name="Action_OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Flow_OutputText" xml:space="preserve">
+    <value>发送文本到窗口</value>
+  </data>
+  <data name="Flow_OutputMethod" xml:space="preserve">
+    <value>方法</value>
+  </data>
+  <data name="Flow_OutputPaste" xml:space="preserve">
+    <value>粘贴 (Ctrl+V)</value>
+  </data>
+  <data name="Flow_OutputInput" xml:space="preserve">
+    <value>逐字输入</value>
+  </data>
+  <data name="Flow_OutputBefore" xml:space="preserve">
+    <value>粘贴前延时 (ms)</value>
+  </data>
+  <data name="Flow_OutputAfter" xml:space="preserve">
+    <value>粘贴后延时 (ms)</value>
+  </data>
+  <data name="Flow_OutputBetween" xml:space="preserve">
+    <value>字符间延迟 (ms)</value>
+  </data>
+  <data name="Flow_OutputReturn" xml:space="preserve">
+    <value>末尾添加回车</value>
+  </data>
+  <data name="Flow_OutputHistory" xml:space="preserve">
+    <value>从剪贴板历史中隐藏</value>
+  </data>
+  <data name="Flow_OutputTarget" xml:space="preserve">
+    <value>目标窗口已改变、不可用或属于 Clockwork。</value>
+  </data>
+  <data name="Flow_OutputModifiers" xml:space="preserve">
+    <value>请先松开 Ctrl、Shift、Alt 和 Win 键。</value>
+  </data>
+  <data name="Flow_OutputBusy" xml:space="preserve">
+    <value>输入通道忙，未发送。</value>
+  </data>
+  <data name="Flow_OutputFailed" xml:space="preserve">
+    <value>输入未完整发送，或剪贴板已被更改。</value>
+  </data>
+  <data name="Flow_SendKeys" xml:space="preserve">
+    <value>按顺序发送按键</value>
+  </data>
+  <data name="Flow_SendKeysSequence" xml:space="preserve">
+    <value>按键序列</value>
+  </data>
+  <data name="Flow_SendKeysHint" xml:space="preserve"><value>填写按键序列，例如 ^f{ENTER} 会先按 Ctrl+F，再按 Enter。</value></data>
+  <data name="Flow_SendKeysFailed" xml:space="preserve">
+    <value>发送按键出错。</value>
+  </data>
+  <data name="Flow_SendKeysSyntax" xml:space="preserve">
+    <value>按键序列在第 {0} 个字符处无效。</value>
+  </data>
+  <data name="Flow_KeyInput" xml:space="preserve">
+    <value>发送组合键</value>
+  </data>
+  <data name="Flow_KeyInputRepeat" xml:space="preserve">
+    <value>重复次数</value>
+  </data>
+  <data name="Flow_KeyInputInterval" xml:space="preserve">
+    <value>重复间隔 (ms)</value>
+  </data>
+  <data name="Flow_KeyInputHold" xml:space="preserve">
+    <value>保持毫秒数</value>
+  </data>
+  <data name="Flow_KeyInputExample" xml:space="preserve"><value>录下或选好要一起按的键，例如 Ctrl+F。可设置重复次数和按住多久。</value></data>
+  <data name="Flow_KeyInputHint" xml:space="preserve">
+    <value>录制组合固定；数值支持变量和表达式。Esc 取消录制，列表可多选。-1 使用默认保持时间（0 ms）。</value>
+  </data>
+  <data name="Flow_KeyInputHeld" xml:space="preserve">
+    <value>请先松开要模拟的按键。</value>
+  </data>
+  <data name="Flow_KeyInputCleanup" xml:space="preserve">
+    <value>未能完整抬起本次已按下的键。</value>
+  </data>
+  <data name="Flow_KeyInputKeys" xml:space="preserve">
+    <value>按键</value>
+  </data>
+  <data name="Flow_KeyControl" xml:space="preserve">
+    <value>查询或控制单键</value>
+  </data>
+  <data name="Flow_KeyControl_get_key_state" xml:space="preserve">
+    <value>获取按键状态</value>
+  </data>
+  <data name="Flow_KeyControl_key_down" xml:space="preserve">
+    <value>按下按键</value>
+  </data>
+  <data name="Flow_KeyControl_key_up" xml:space="preserve">
+    <value>抬起按键</value>
+  </data>
+  <data name="Flow_KeyControl_key_keydown_v1" xml:space="preserve">
+    <value>按下虚拟键 V1</value>
+  </data>
+  <data name="Flow_KeyControl_key_keyup_v1" xml:space="preserve">
+    <value>抬起虚拟键 V1</value>
+  </data>
+  <data name="Flow_KeyActualState" xml:space="preserve">
+    <value>获取实际状态（远程时可能不可用）</value>
+  </data>
+  <data name="Flow_KeyKeepMs" xml:space="preserve">
+    <value>保持按下时间 (ms)</value>
+  </data>
+  <data name="Flow_KeyIsDown" xml:space="preserve">
+    <value>是否按下</value>
+  </data>
+  <data name="Flow_KeyIsToggled" xml:space="preserve">
+    <value>是否锁定</value>
+  </data>
+  <data name="Flow_KeyVirtualUnavailable" xml:space="preserve">
+    <value>当前宿主尚未接入虚拟键 V1；不会用其他按键替代。</value>
+  </data>
+  <data name="Flow_KeyControlHint" xml:space="preserve">
+    <value>按下与抬起需要配对。默认读逻辑状态；实际状态在远程或安全桌面可能不可用。V1 尚未接入。</value>
+  </data>
+  <data name="Flow_MouseXy" xml:space="preserve"><value>坐标</value></data>
+  <data name="Flow_MouseSlow" xml:space="preserve"><value>逐渐移动到目标</value></data>
+  <data name="Flow_MouseAfter" xml:space="preserve"><value>移动后操作</value></data>
+  <data name="Flow_MouseReturn" xml:space="preserve"><value>成功后恢复步骤前位置</value></data>
+  <data name="Flow_MouseCursor" xml:space="preserve"><value>光标类型</value></data>
+  <data name="Flow_MouseNoOrigin" xml:space="preserve"><value>未记录动作触发位置</value></data>
+  <data name="Flow_MouseClipped" xml:space="preserve"><value>鼠标未到达指定位置</value></data>
+  <data name="Flow_Mouse_restore" xml:space="preserve"><value>还原触发位置</value></data>
+  <data name="Flow_Mouse_move" xml:space="preserve"><value>移动距离</value></data>
+  <data name="Flow_Mouse_moveTo" xml:space="preserve"><value>移动到（X、Y 分别指定）</value></data>
+  <data name="Flow_Mouse_moveToXy" xml:space="preserve"><value>移动到（X,Y 或百分比）</value></data>
+  <data name="Flow_Mouse_getMouseOriginPosition" xml:space="preserve"><value>获取触发位置</value></data>
+  <data name="Flow_Mouse_getMouseCurrentPosition" xml:space="preserve"><value>获取当前位置及光标类型</value></data>
+  <data name="Flow_MouseHint" xml:space="preserve"><value>按钮和修饰键需显式抬起，结束或取消不自动释放。键盘与鼠标步骤间建议加至少10 ms延时。窗口坐标相对外框；空句柄/0使用执行时前台。仅成功后恢复位置；找图和位置提示尚未接入。</value></data>
+  <data name="Flow_MouseX" xml:space="preserve"><value>X</value></data>
+  <data name="Flow_MouseY" xml:space="preserve"><value>Y</value></data>
+  <data name="Flow_MouseButton" xml:space="preserve"><value>按钮</value></data>
+  <data name="Flow_MouseButton_left" xml:space="preserve"><value>左键</value></data>
+  <data name="Flow_MouseButton_right" xml:space="preserve"><value>右键</value></data>
+  <data name="Flow_MouseButton_middle" xml:space="preserve"><value>中键</value></data>
+  <data name="Flow_Mouse_click" xml:space="preserve"><value>单击</value></data>
+  <data name="Flow_Mouse_dbclick" xml:space="preserve"><value>双击</value></data>
+  <data name="Flow_Mouse_down" xml:space="preserve"><value>按下</value></data>
+  <data name="Flow_Mouse_up" xml:space="preserve"><value>抬起</value></data>
+  <data name="Flow_Mouse_scroll" xml:space="preserve"><value>滚动</value></data>
+  <data name="Flow_MouseButton_x1" xml:space="preserve"><value>X1</value></data>
+  <data name="Flow_MouseButton_x2" xml:space="preserve"><value>X2</value></data>
+  <data name="Flow_MouseWindowXy" xml:space="preserve"><value>窗口相对坐标</value></data>
+  <data name="Flow_Mouse_ctrlDown" xml:space="preserve"><value>按下 Ctrl</value></data>
+  <data name="Flow_Mouse_ctrlUp" xml:space="preserve"><value>抬起 Ctrl</value></data>
+  <data name="Flow_Mouse_shiftDown" xml:space="preserve"><value>按下 Shift</value></data>
+  <data name="Flow_Mouse_shiftUp" xml:space="preserve"><value>抬起 Shift</value></data>
+  <data name="Flow_Mouse_toWinTL" xml:space="preserve"><value>移动到窗口左上角 + 偏移</value></data>
+  <data name="Flow_Mouse_toWinTR" xml:space="preserve"><value>移动到窗口右上角 + 偏移</value></data>
+  <data name="Flow_Mouse_toWinBL" xml:space="preserve"><value>移动到窗口左下角 + 偏移</value></data>
+  <data name="Flow_Mouse_toWinBR" xml:space="preserve"><value>移动到窗口右下角 + 偏移</value></data>
+  <data name="Flow_Mouse_toWinCenter" xml:space="preserve"><value>移动到窗口中心 + 偏移</value></data>
+  <data name="Flow_Mouse_moveToWinXy" xml:space="preserve"><value>移动到窗口相对坐标或百分比</value></data>
+  <data name="Flow_StepGroup" xml:space="preserve"><value>步骤组</value></data>
+  <data name="Flow_GroupIgnore" xml:space="preserve"><value>忽略内部错误</value></data>
+  <data name="Flow_GroupSkipDebug" xml:space="preserve"><value>调试时隐藏组内内容</value></data>
+  <data name="Flow_GroupError" xml:space="preserve"><value>错误消息</value></data>
+  <data name="Flow_GroupHint" xml:space="preserve"><value>并行时可等待全部分支，或在任一结束后继续。自动取消为协作式；后台分支结束前实例仍可停止。避免冲突写变量；并行调试记录隐藏。</value></data>
+  <data name="Flow_GroupParallel" xml:space="preserve"><value>并行执行直接子步骤</value></data>
+  <data name="Flow_GroupLoopControl" xml:space="preserve"><value>并行分支不能跳转到父线程的循环。请将循环放在分支内部。</value></data>
+  <data name="Flow_GroupWaitAny" xml:space="preserve"><value>WaitAny：任一分支结束后继续</value></data>
+  <data name="Flow_GroupCancelRemaining" xml:space="preserve"><value>WaitAny 后自动取消剩余分支</value></data>
+  <data name="Flow_EachMode" xml:space="preserve"><value>线程模式</value></data>
+  <data name="Flow_EachSerial" xml:space="preserve"><value>单线程（顺序执行）</value></data>
+  <data name="Flow_EachParallel" xml:space="preserve"><value>多线程（同时执行）</value></data>
+  <data name="Flow_EachThreadDelay" xml:space="preserve"><value>线程启动间隔（毫秒）</value></data>
+  <data name="Flow_EachConcurrency" xml:space="preserve"><value>同时线程数</value></data>
+  <data name="Flow_EachTimeout" xml:space="preserve"><value>全部线程开启后的超时（毫秒，-1 不限）</value></data>
+  <data name="Flow_EachLocalContext" xml:space="preserve"><value>为线程创建独立上下文</value></data>
+  <data name="Flow_EachProgressTitle" xml:space="preserve"><value>进度条标题</value></data>
+  <data name="Flow_EachHint" xml:space="preserve"><value>独立上下文的标量修改不写回父动作，容器仍共享。WaitAny 或超时后，剩余分支仍可停止。</value></data>
+  <data name="Flow_EachTimedOut" xml:space="preserve"><value>等待并行循环超过 {0} 毫秒。</value></data>
+  <data name="Flow_RequiredInput" xml:space="preserve"><value>必须填写参数：{0}</value></data>
+  <data name="Trace_Title" xml:space="preserve"><value>执行记录</value></data>
+  <data name="Trace_ShowHidden" xml:space="preserve"><value>显示略过调试的步骤</value></data>
+  <data name="Trace_Event" xml:space="preserve"><value>事件</value></data>
+  <data name="Trace_State" xml:space="preserve"><value>状态</value></data>
+  <data name="Trace_Duration" xml:space="preserve"><value>耗时（毫秒）</value></data>
+  <data name="Trace_Detail" xml:space="preserve"><value>详情</value></data>
+  <data name="Trace_Action" xml:space="preserve"><value>动作</value></data>
+  <data name="Trace_Start" xml:space="preserve"><value>开始</value></data>
+  <data name="Trace_LinearEnd" xml:space="preserve"><value>主流程返回</value></data>
+  <data name="Trace_End" xml:space="preserve"><value>结束</value></data>
+  <data name="Trace_Skipped" xml:space="preserve"><value>已跳过</value></data>
+  <data name="Trace_Input" xml:space="preserve"><value>输入</value></data>
+  <data name="Trace_Output" xml:space="preserve"><value>输出</value></data>
+  <data name="Trace_Running" xml:space="preserve"><value>运行中</value></data>
+  <data name="Trace_Completed" xml:space="preserve"><value>已完成</value></data>
+  <data name="Trace_Handled" xml:space="preserve"><value>已处理失败</value></data>
+  <data name="Trace_Cancelled" xml:space="preserve"><value>已取消</value></data>
+  <data name="Trace_Stopped" xml:space="preserve"><value>已停止</value></data>
+  <data name="Trace_Failed" xml:space="preserve"><value>失败</value></data>
+  <data name="Trace_Run" xml:space="preserve"><value>记录参数试跑</value></data>
+  <data name="Trace_Last" xml:space="preserve"><value>查看上次记录</value></data>
+  <data name="Trace_Privacy" xml:space="preserve"><value>普通试跑仅记录类型和长度等元数据。「记录参数试跑」会实际执行动作，并在内存中保留参数内容（可能含敏感数据）。记录不会自动保存或导出。</value></data>
+  <data name="Trace_Count" xml:space="preserve"><value>记录 {0} 条；超过上限略去 {1} 条；记录异常 {2} 次。</value></data>
+  <data name="Debug_Title" xml:space="preserve"><value>调试</value></data>
+  <data name="Debug_Start" xml:space="preserve"><value>断点调试</value></data>
+  <data name="Debug_Continue" xml:space="preserve"><value>最小化后继续</value></data>
+  <data name="Debug_Over" xml:space="preserve"><value>单步跳过 F10</value></data>
+  <data name="Debug_Into" xml:space="preserve"><value>单步进入 F11</value></data>
+  <data name="Debug_Out" xml:space="preserve"><value>单步跳出 Shift+F11</value></data>
+  <data name="Debug_Pause" xml:space="preserve"><value>请求暂停</value></data>
+  <data name="Debug_Stop" xml:space="preserve"><value>停止调试</value></data>
+  <data name="Debug_Breakpoint" xml:space="preserve"><value>切换当前编辑会话的断点</value></data>
+  <data name="Debug_Paused" xml:space="preserve"><value>已暂停，尚未执行当前步骤</value></data>
+  <data name="Debug_Stopping" xml:space="preserve"><value>正在停止并等待清理</value></data>
+  <data name="Debug_Ready" xml:space="preserve"><value>在动作库的组合编辑器中启动调试</value></data>
+  <data name="Debug_Degraded" xml:space="preserve"><value>并行或略过调试的区域继续运行，不暂停或单步；变量摘要不表示所有分支同时暂停。</value></data>
+  <data name="Debug_Hint" xml:space="preserve"><value>调试会实际执行动作并在内存中记录参数和变量摘要。开始和继续前会最小化编辑器以释放前台；首次停在可调试的串行步骤前。断点仅保留在当前编辑窗口，不写入动作。</value></data>
+  <data name="Debug_Help" xml:space="preserve"><value>调试说明</value></data>
+  <data name="Flow_DebugAction" xml:space="preserve"><value>调试模式运行（记录参数）</value></data>
+  <data name="ActionMenu_Definition" xml:space="preserve"><value>右键菜单定义</value></data>
+  <data name="ActionMenu_Show" xml:space="preserve"><value>显示动作右键菜单</value></data>
+  <data name="ActionMenu_OnlyCustom" xml:space="preserve"><value>仅显示自定义菜单</value></data>
+  <data name="ActionMenu_InvalidLine" xml:space="preserve"><value>右键菜单第 {0} 行格式无效。</value></data>
+  <data name="ActionMenu_Empty" xml:space="preserve"><value>此动作没有可执行的自定义菜单项。</value></data>
+  <data name="Script_Error" xml:space="preserve"><value>脚本第 {0} 行，第 {1} 列：{2}：{3}</value></data>
+  <data name="Script_Required" xml:space="preserve"><value>「{0}」不能为空。</value></data>
+  <data name="Script_ParameterType" xml:space="preserve"><value>「{0}」的值或类型无效。</value></data>
+  <data name="Script_InvalidEntry" xml:space="preserve"><value>脚本入口无效：需要一个非泛型 Main，最多64个参数；__cw_ 前缀由宿主保留。</value></data>
+  <data name="Script_UnsupportedSyntax" xml:space="preserve"><value>脚本使用了尚不支持的语法。</value></data>
+  <data name="Script_InvalidParameter" xml:space="preserve"><value>脚本声明或参数设置无效。</value></data>
+  <data name="Script_UnsupportedOutput" xml:space="preserve"><value>此返回值不是支持的纯数据类型。</value></data>
+  <data name="Script_LimitExceeded" xml:space="preserve"><value>超过脚本执行或数据限额。</value></data>
+  <data name="Script_CleanupDenied" xml:space="preserve"><value>停止后的清理阶段不允许此操作。</value></data>
+  <data name="Script_Title" xml:space="preserve"><value>脚本动作</value></data>
+  <data name="Script_Edit" xml:space="preserve"><value>编辑脚本</value></data>
+  <data name="Script_New" xml:space="preserve"><value>新建脚本</value></data>
+  <data name="Script_Parameters" xml:space="preserve"><value>动作参数</value></data>
+  <data name="Script_InputHint" xml:space="preserve"><value>数字使用小数点；数组和对象使用 JSON；日期时间建议用 ISO 格式，时长使用 TimeSpan 标准格式。</value></data>
+  <data name="Script_Timeout" xml:space="preserve"><value>超时（秒，0表示不限）</value></data>
+  <data name="Script_Prompt" xml:space="preserve"><value>提示参数</value></data>
+  <data name="Script_Check" xml:space="preserve"><value>检查</value></data>
+  <data name="Script_Code" xml:space="preserve"><value>源码</value></data>
+  <data name="Script_Logs" xml:space="preserve"><value>日志</value></data>
+  <data name="Script_Checked" xml:space="preserve"><value>检查通过，尚未执行脚本。</value></data>
+  <data name="Script_DefaultHint" xml:space="preserve"><value>检查通过。所有参数都有默认值，不会自动弹出表单；可勾选「提示参数」或使用 Ask。</value></data>
+  <data name="Script_Running" xml:space="preserve"><value>正在运行…</value></data>
+  <data name="Script_Stop" xml:space="preserve"><value>停止运行</value></data>
+  <data name="Script_NoReturn" xml:space="preserve"><value>无返回值</value></data>
+  <data name="Script_Unsaved" xml:space="preserve"><value>脚本有未保存的修改。保存后关闭，还是丢弃修改？</value></data>
+  <data name="Script_SaveClose" xml:space="preserve"><value>保存并关闭</value></data>
+  <data name="Script_Discard" xml:space="preserve"><value>丢弃修改</value></data>
+  <data name="Script_ImageDisposed" xml:space="preserve"><value>图片句柄已释放。</value></data>
+  <data name="Script_ImageInvalid" xml:space="preserve"><value>图片句柄不属于本次运行。</value></data>
+  <data name="Script_ImageEncodeFailed" xml:space="preserve"><value>图片编码失败。</value></data>
+  <data name="Script_ContextImageFailed" xml:space="preserve"><value>上下文图片复制失败，未提供图片句柄。</value></data>
+  <data name="Script_SelectionSnapshotSkipped" xml:space="preserve"><value>复制前剪贴板快照不可用，本次读取后不恢复。</value></data>
+  <data name="Script_SelectionRestoreFailed" xml:space="preserve"><value>未能恢复选区读取前的剪贴板内容。</value></data>
+  <data name="Script_SelectionOwnerUnknown" xml:space="preserve"><value>无法确认复制结果归属，未使用或恢复剪贴板内容。</value></data>
+  <data name="Flow_SelectionWithoutClipboard" xml:space="preserve"><value>尝试不通过剪贴板获取</value></data>
+  <data name="Flow_SelectionUiaFailed" xml:space="preserve"><value>无法通过辅助功能接口读取选中文本。</value></data>
+  <data name="Flow_SelectionTooLarge" xml:space="preserve"><value>选中文本或范围数量超出本地读取限额。</value></data>
+  <data name="Flow_SelectedFiles" xml:space="preserve">
+    <value>获取或设置文件选择</value>
+  </data>
+  <data name="Flow_FileSort" xml:space="preserve">
+    <value>排序文件列表</value>
+  </data>
+  <data name="Flow_FileRules" xml:space="preserve">
+    <value>路径或文件名（每行一条，可用 regex: / pinyin:）</value>
+  </data>
+  <data name="Flow_FilePaths" xml:space="preserve">
+    <value>路径列表</value>
+  </data>
+  <data name="Flow_FirstFile" xml:space="preserve">
+    <value>首个路径</value>
+  </data>
+  <data name="Flow_FileNames" xml:space="preserve">
+    <value>文件（夹）名列表</value>
+  </data>
+  <data name="Flow_FirstFileName" xml:space="preserve">
+    <value>首个文件（夹）名</value>
+  </data>
+  <data name="Flow_FileCount" xml:space="preserve">
+    <value>文件个数</value>
+  </data>
+  <data name="Flow_FileSelectionFailed" xml:space="preserve">
+    <value>无法获取或设置文件选择。</value>
+  </data>
+  <data name="Flow_Files_getSelection" xml:space="preserve">
+    <value>获取选择的文件</value>
+  </data>
+  <data name="Flow_Files_setSelection" xml:space="preserve">
+    <value>设置选择的文件</value>
+  </data>
+  <data name="Flow_FileSort_Default" xml:space="preserve">
+    <value>默认（文件名自然排序）</value>
+  </data>
+  <data name="Flow_FileSort_Origin" xml:space="preserve">
+    <value>原始（系统返回顺序）</value>
+  </data>
+  <data name="Flow_FileSort_FileName" xml:space="preserve">
+    <value>文件名（字母顺序）</value>
+  </data>
+  <data name="Flow_FileSort_FileNameNature" xml:space="preserve">
+    <value>文件名（自然顺序）</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeAsc" xml:space="preserve">
+    <value>大小（从小到大）</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeDesc" xml:space="preserve">
+    <value>大小（从大到小）</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeDesc" xml:space="preserve">
+    <value>创建时间（从新到旧）</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeAsc" xml:space="preserve">
+    <value>创建时间（从旧到新）</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeDesc" xml:space="preserve">
+    <value>访问时间（从晚到早）</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeAsc" xml:space="preserve">
+    <value>访问时间（从早到晚）</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeDesc" xml:space="preserve">
+    <value>写入时间（从晚到早）</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeAsc" xml:space="preserve">
+    <value>写入时间（从早到晚）</value>
+  </data>
+  <data name="Flow_ExplorerPaths" xml:space="preserve">
+    <value>资源管理器路径／跳转</value>
+  </data>
+  <data name="Flow_ExplorerTarget" xml:space="preserve">
+    <value>目标文件夹路径</value>
+  </data>
+  <data name="Flow_ExplorerCurrent" xml:space="preserve">
+    <value>当前窗口路径</value>
+  </data>
+  <data name="Flow_ExplorerAll" xml:space="preserve">
+    <value>所有打开的路径</value>
+  </data>
+  <data name="Flow_ExplorerLast" xml:space="preserve">
+    <value>最近访问的路径</value>
+  </data>
+  <data name="Flow_ExplorerFailed" xml:space="preserve">
+    <value>无法读取或切换资源管理器目录。</value>
+  </data>
+  <data name="Flow_Explorer_getPath" xml:space="preserve">
+    <value>获取路径</value>
+  </data>
+  <data name="Flow_Explorer_setPath" xml:space="preserve">
+    <value>设置路径</value>
+  </data>
+  <data name="Flow_ExplorerNotFound" xml:space="preserve">
+    <value>没有找到可操作的资源管理器窗口。</value>
+  </data>
+  <data name="Flow_ExplorerDirectoryMissing" xml:space="preserve">
+    <value>指定的文件夹不存在。</value>
+  </data>
+  <data name="Flow_MsgBox" xml:space="preserve"><value>弹窗提示或确认</value></data>
+  <data name="Flow_MsgTitle" xml:space="preserve"><value>标题</value></data>
+  <data name="Flow_MsgIcon" xml:space="preserve"><value>图标</value></data>
+  <data name="Flow_MsgDefault" xml:space="preserve"><value>默认按钮值</value></data>
+  <data name="Flow_MsgRestore" xml:space="preserve"><value>恢复活动窗口</value></data>
+  <data name="Flow_MsgResult" xml:space="preserve"><value>选择的按钮</value></data>
+  <data name="Flow_MsgConfirmed" xml:space="preserve"><value>是否确认</value></data>
+  <data name="Flow_MsgStandard" xml:space="preserve"><value>标准</value></data>
+  <data name="Flow_MsgCustom" xml:space="preserve"><value>自定义</value></data>
+  <data name="Flow_MsgIcon_None" xml:space="preserve"><value>无</value></data>
+  <data name="Flow_MsgIcon_Information" xml:space="preserve"><value>信息</value></data>
+  <data name="Flow_MsgIcon_Question" xml:space="preserve"><value>疑问</value></data>
+  <data name="Flow_MsgIcon_Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Flow_MsgIcon_Error" xml:space="preserve"><value>错误</value></data>
+  <data name="Flow_MsgButtons_OK" xml:space="preserve"><value>确定</value></data>
+  <data name="Flow_MsgButtons_OKCancel" xml:space="preserve"><value>确定、取消</value></data>
+  <data name="Flow_MsgButtons_YesNo" xml:space="preserve"><value>是、否</value></data>
+  <data name="Flow_UserInput" xml:space="preserve"><value>用户输入</value></data>
+  <data name="Flow_InputTools" xml:space="preserve"><value>文本选择工具</value></data>
+  <data name="Flow_InputExtra" xml:space="preserve"><value>扩展设置</value></data>
+  <data name="Flow_InputPattern" xml:space="preserve"><value>验证表达式</value></data>
+  <data name="Flow_InputRequired" xml:space="preserve"><value>必填</value></data>
+  <data name="Flow_InputDeactivate" xml:space="preserve"><value>失去焦点后关闭</value></data>
+  <data name="Flow_InputReturn" xml:space="preserve"><value>回车提交，Shift+回车换行</value></data>
+  <data name="Flow_InputIme" xml:space="preserve"><value>输入法状态</value></data>
+  <data name="Flow_InputTopMost" xml:space="preserve"><value>置顶显示</value></data>
+  <data name="Flow_InputEmpty" xml:space="preserve"><value>是否为空</value></data>
+  <data name="Flow_InputRequiredError" xml:space="preserve"><value>请输入内容。</value></data>
+  <data name="Flow_InputNumberError" xml:space="preserve"><value>请输入有效的有限数字。</value></data>
+  <data name="Flow_InputDateError" xml:space="preserve"><value>请输入有效的日期时间。</value></data>
+  <data name="Flow_InputPatternError" xml:space="preserve"><value>输入内容不符合验证表达式，或验证超时。</value></data>
+  <data name="Flow_Input_text" xml:space="preserve"><value>单行文本</value></data>
+  <data name="Flow_Input_multiline" xml:space="preserve"><value>多行文本</value></data>
+  <data name="Flow_Input_number" xml:space="preserve"><value>数字</value></data>
+  <data name="Flow_Input_date_time" xml:space="preserve"><value>日期时间</value></data>
+  <data name="Flow_Input_NO_CONTROL" xml:space="preserve"><value>不控制</value></data>
+  <data name="Flow_Input_ON" xml:space="preserve"><value>开启</value></data>
+  <data name="Flow_Input_OFF" xml:space="preserve"><value>关闭</value></data>
+  <data name="Flow_InputSeed" xml:space="preserve"><value>请输入内容</value></data>
+  <data name="Flow_Tool_EditInCodeWindow" xml:space="preserve"><value>在编辑器中修改</value></data>
+  <data name="Flow_Tool_SelectSingleFile" xml:space="preserve"><value>选择一个文件</value></data>
+  <data name="Flow_Tool_SelectMultiFile" xml:space="preserve"><value>选择多个文件</value></data>
+  <data name="Flow_Tool_SelectSingleFolder" xml:space="preserve"><value>选择文件夹</value></data>
+  <data name="Flow_Tool_SelectSavePath" xml:space="preserve"><value>选择保存路径</value></data>
+  <data name="Flow_Tool_ExtraSelectMenu" xml:space="preserve"><value>扩展选择菜单</value></data>
+  <data name="Flow_ToolUnavailable" xml:space="preserve"><value>文本工具尚未接通：{0}</value></data>
+  <data name="Flow_ToolContentChanged" xml:space="preserve"><value>输入内容已改变，未写入过期的工具结果。</value></data>
+  <data name="Flow_Notify" xml:space="preserve"><value>提示消息</value></data>
+  <data name="Flow_NotifyMaxLines" xml:space="preserve"><value>最大行数（0 不限）</value></data>
+  <data name="Flow_NotifyDuration" xml:space="preserve"><value>保持秒数</value></data>
+  <data name="Flow_NotifyTime" xml:space="preserve"><value>显示发出时间</value></data>
+  <data name="Flow_NotifyDuplicate" xml:space="preserve"><value>重复控制</value></data>
+  <data name="Flow_NotifyClick" xml:space="preserve"><value>点击操作</value></data>
+  <data name="Flow_NotifyWindows" xml:space="preserve"><value>Windows 通知</value></data>
+  <data name="Flow_NotifyDefault" xml:space="preserve"><value>默认位置（使用全局设置）</value></data>
+  <data name="Flow_NotifyClose" xml:space="preserve"><value>关闭通知</value></data>
+  <data name="Flow_NotifyFull" xml:space="preserve"><value>当前通知位置已满，请先关闭通知。</value></data>
+  <data name="Flow_NotifyDefaultDuration" xml:space="preserve"><value>默认停留秒数（0 自动）</value></data>
+  <data name="Flow_NotifyDefaultsTip" xml:space="preserve"><value>动作通知的默认位置和时长。0 按文本长度计算，1–30 为固定秒数。</value></data>
+  <data name="Flow_SelectItems" xml:space="preserve"><value>选项</value></data>
+  <data name="Flow_SelectSize" xml:space="preserve"><value>最大尺寸／位置</value></data>
+  <data name="Flow_SelectKeep" xml:space="preserve"><value>使用上次位置</value></data>
+  <data name="Flow_SelectNoKeyboard" xml:space="preserve"><value>不使用焦点</value></data>
+  <data name="Flow_SelectFilter" xml:space="preserve"><value>启用筛选</value></data>
+  <data name="Flow_SelectQuery" xml:space="preserve"><value>筛选内容</value></data>
+  <data name="Flow_SelectEmpty" xml:space="preserve"><value>允许空选确认</value></data>
+  <data name="Flow_SelectQuick" xml:space="preserve"><value>启用快速确认</value></data>
+  <data name="Flow_SelectStop" xml:space="preserve"><value>取消后停止</value></data>
+  <data name="Flow_SelectWindowKey" xml:space="preserve"><value>窗口标识</value></data>
+  <data name="Flow_SelectIndices" xml:space="preserve"><value>索引号列表</value></data>
+  <data name="Flow_SelectValues" xml:space="preserve"><value>选择的项值列表</value></data>
+  <data name="Flow_SelectFull" xml:space="preserve"><value>选择的完整选项</value></data>
+  <data name="Flow_SelectSingle" xml:space="preserve"><value>单选</value></data>
+  <data name="Flow_SelectMulti" xml:space="preserve"><value>多选</value></data>
+  <data name="Flow_SelectManual" xml:space="preserve"><value>自定义位置</value></data>
+  <data name="Flow_SelectSeed" xml:space="preserve"><value>请选择</value></data>
+  <data name="Flow_SelectKeep_0" xml:space="preserve"><value>不保持</value></data>
+  <data name="Flow_SelectKeep_3" xml:space="preserve"><value>本次运行：位置</value></data>
+  <data name="Flow_SelectKeep_1" xml:space="preserve"><value>本次运行：位置和宽度</value></data>
+  <data name="Flow_SelectKeep_5" xml:space="preserve"><value>本次运行：位置和尺寸</value></data>
+  <data name="Flow_SelectKeep_7" xml:space="preserve"><value>本次运行：尺寸</value></data>
+  <data name="Flow_SelectKeep_4" xml:space="preserve"><value>跨运行：位置</value></data>
+  <data name="Flow_SelectKeep_2" xml:space="preserve"><value>跨运行：位置和宽度</value></data>
+  <data name="Flow_SelectKeep_6" xml:space="preserve"><value>跨运行：位置和尺寸</value></data>
+  <data name="Flow_SelectKeep_8" xml:space="preserve"><value>跨运行：尺寸</value></data>
+  <data name="Flow_SelectFilterOff" xml:space="preserve"><value>不启用</value></data>
+  <data name="Flow_SelectFilterOn" xml:space="preserve"><value>启用</value></data>
+  <data name="Flow_SelectFilterAuto" xml:space="preserve"><value>自动（超过10项）</value></data>
+  <data name="Flow_BrowserUrlFailed" xml:space="preserve"><value>无法读取当前浏览器网址，请确认目标浏览器处于前台并支持地址栏复制。</value></data>
+  <data name="Flow_SiteMapPath" xml:space="preserve"><value>本地路径</value></data>
+  <data name="Warn_SiteMapRule" xml:space="preserve"><value>站点「{0}」的第 {1} 条路径规则无效或执行超时。</value></data>
+  <data name="Warn_SiteMapPath" xml:space="preserve"><value>映射得到的路径无效或位于源码根目录之外。</value></data>
+  <data name="Flow_Audio" xml:space="preserve"><value>音频设备</value></data>
+  <data name="Flow_AudioId" xml:space="preserve"><value>设备 ID</value></data>
+  <data name="Flow_AudioVolume" xml:space="preserve"><value>音量（0–1）</value></data>
+  <data name="Flow_AudioAll" xml:space="preserve"><value>包含未就绪设备</value></data>
+  <data name="Flow_AudioName" xml:space="preserve"><value>设备名称</value></data>
+  <data name="Flow_AudioList" xml:space="preserve"><value>设备信息列表</value></data>
+  <data name="Flow_AudioState" xml:space="preserve"><value>设备状态</value></data>
+  <data name="Flow_AudioPlaying" xml:space="preserve"><value>正在播放</value></data>
+  <data name="Flow_AudioPeak" xml:space="preserve"><value>实时峰值（0–1）</value></data>
+  <data name="Flow_AudioObject" xml:space="preserve"><value>原始设备对象</value></data>
+  <data name="Flow_AudioObjects" xml:space="preserve"><value>原始设备对象列表</value></data>
+  <data name="Flow_AudioToggle" xml:space="preserve"><value>切换静音</value></data>
+  <data name="Flow_AudioFailed" xml:space="preserve"><value>无法完成音频设备操作。</value></data>
+  <data name="Flow_AudioDefaultUnavailable" xml:space="preserve"><value>当前 Windows 系统不提供可用的默认音频设备设置接口。</value></data>
+  <data name="Flow_AudioNoDevice" xml:space="preserve"><value>没有可用的默认音频设备。</value></data>
+  <data name="Flow_Audio_GetOutputDeviceList" xml:space="preserve"><value>获取输出设备列表</value></data>
+  <data name="Flow_Audio_GetOutputDefaultDevice" xml:space="preserve"><value>获取默认输出设备</value></data>
+  <data name="Flow_Audio_GetInputDeviceList" xml:space="preserve"><value>获取输入设备列表</value></data>
+  <data name="Flow_Audio_GetInputDefaultDevice" xml:space="preserve"><value>获取默认输入设备</value></data>
+  <data name="Flow_Audio_GetDeviceById" xml:space="preserve"><value>按 ID 获取设备</value></data>
+  <data name="Flow_Audio_SetDefaultDeviceById" xml:space="preserve"><value>设置默认设备</value></data>
+  <data name="Flow_Audio_SetDeviceMute" xml:space="preserve"><value>设置设备静音</value></data>
+  <data name="Flow_Audio_SetDeviceVolume" xml:space="preserve"><value>设置设备音量</value></data>
+  <data name="Flow_Sound" xml:space="preserve"><value>播放声音</value></data>
+  <data name="Flow_SoundLocal" xml:space="preserve"><value>提示音类型</value></data>
+  <data name="Flow_SoundUri" xml:space="preserve"><value>文件路径</value></data>
+  <data name="Flow_SoundGain" xml:space="preserve"><value>音量倍率（0–4）</value></data>
+  <data name="Flow_SoundWait" xml:space="preserve"><value>等待播放完成</value></data>
+  <data name="Flow_SoundFailed" xml:space="preserve"><value>声音播放失败。</value></data>
+  <data name="Flow_SoundOffline" xml:space="preserve"><value>离线模式不播放网络音频。</value></data>
+  <data name="Flow_SoundSpeech" xml:space="preserve"><value>系统语音不可用。</value></data>
+  <data name="Flow_Sound_LOCAL" xml:space="preserve"><value>内置提示音</value></data>
+  <data name="Flow_Sound_EXTERN" xml:space="preserve"><value>本地音频文件</value></data>
+  <data name="Flow_Sound_TTS" xml:space="preserve"><value>朗读文本</value></data>
+  <data name="Flow_Sound_info" xml:space="preserve"><value>信息</value></data>
+  <data name="Flow_Sound_snip" xml:space="preserve"><value>截图</value></data>
+  <data name="Flow_Sound_succeed" xml:space="preserve"><value>成功</value></data>
+  <data name="Flow_Sound_warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Flow_Sound_wrong" xml:space="preserve"><value>错误</value></data>
+  <data name="Flow_Sound_dim" xml:space="preserve"><value>弱提醒</value></data>
+  <data name="Flow_Table" xml:space="preserve"><value>表格</value></data>
+  <data name="Flow_TableColumns" xml:space="preserve"><value>表格设置…</value></data>
+  <data name="Flow_TableNoDefault" xml:space="preserve"><value>表格不支持默认值表达式或数据，请使用列设置。</value></data>
+  <data name="Flow_TableNoAssign" xml:space="preserve"><value>表格不能通过通用赋值整体替换。</value></data>
+  <data name="Flow_TableNoCapture" xml:space="preserve"><value>表格不能直接保存或恢复为预约状态，请先转换为 JSON 文本。</value></data>
+  <data name="Flow_TableColumnHint" xml:space="preserve"><value>整数列可自增；文本长度 0 表示不限。计算公式使用 DataColumn.Expression，存储普通值时留空。</value></data>
+  <data name="Flow_TableNull" xml:space="preserve"><value>允许空值</value></data>
+  <data name="Flow_TableUnique" xml:space="preserve"><value>唯一值</value></data>
+  <data name="Flow_TableAuto" xml:space="preserve"><value>自动递增</value></data>
+  <data name="Flow_TableLength" xml:space="preserve"><value>文本最大长度</value></data>
+  <data name="Flow_TableExpression" xml:space="preserve"><value>计算列公式</value></data>
+  <data name="Flow_Monitor" xml:space="preserve"><value>显示器</value></data>
+  <data name="Flow_MonitorTarget" xml:space="preserve"><value>目标显示器</value></data>
+  <data name="Flow_MonitorId" xml:space="preserve"><value>显示器标识</value></data>
+  <data name="Flow_MonitorBrightness" xml:space="preserve"><value>亮度（0–100）</value></data>
+  <data name="Flow_MonitorStep" xml:space="preserve"><value>调节幅度（百分点）</value></data>
+  <data name="Flow_MonitorOsd" xml:space="preserve"><value>显示亮度 OSD</value></data>
+  <data name="Flow_MonitorResults" xml:space="preserve"><value>各显示器结果</value></data>
+  <data name="Flow_MonitorMissing" xml:space="preserve"><value>未找到目标显示器。</value></data>
+  <data name="Flow_MonitorAmbiguous" xml:space="preserve"><value>无法唯一确定目标与物理显示器的对应关系。</value></data>
+  <data name="Flow_MonitorOsdUnavailable" xml:space="preserve"><value>亮度 OSD 尚未接通。</value></data>
+  <data name="Flow_MonitorUnsupported" xml:space="preserve"><value>此设备的硬件亮度接口不可用。</value></data>
+  <data name="Flow_MonitorFailed" xml:space="preserve"><value>显示器操作失败。</value></data>
+  <data name="Flow_Monitor_get" xml:space="preserve"><value>获取亮度</value></data>
+  <data name="Flow_Monitor_set" xml:space="preserve"><value>设置亮度</value></data>
+  <data name="Flow_Monitor_increase" xml:space="preserve"><value>增加亮度</value></data>
+  <data name="Flow_Monitor_decrease" xml:space="preserve"><value>降低亮度</value></data>
+  <data name="Flow_Monitor_listMonitors" xml:space="preserve"><value>获取显示器列表</value></data>
+  <data name="Flow_Monitor_getMonitor" xml:space="preserve"><value>获取显示器信息</value></data>
+  <data name="Flow_Monitor_showBrightnessOsd" xml:space="preserve"><value>显示亮度 OSD</value></data>
+  <data name="Flow_Monitor_mouse" xml:space="preserve"><value>鼠标所在显示器</value></data>
+  <data name="Flow_Monitor_primary" xml:space="preserve"><value>主显示器</value></data>
+  <data name="Flow_Monitor_specified" xml:space="preserve"><value>指定显示器</value></data>
+  <data name="Flow_Monitor_all" xml:space="preserve"><value>所有显示器</value></data>
+  <data name="Flow_MonitorPick" xml:space="preserve"><value>选择显示器…</value></data>
+  <data name="Flow_ProcessCheck" xml:space="preserve"><value>检查程序已启动／获取进程信息</value></data>
+  <data name="Flow_ProcessQuery" xml:space="preserve"><value>进程名称／PID</value></data>
+  <data name="Flow_ProcessExists" xml:space="preserve"><value>是否运行</value></data>
+  <data name="Flow_ProcessIds" xml:space="preserve"><value>所有进程 ID 列表</value></data>
+  <data name="Flow_ProcessStartTime" xml:space="preserve"><value>启动时间</value></data>
+  <data name="Flow_ProcessActive" xml:space="preserve"><value>获取前台进程信息</value></data>
+  <data name="Flow_ProcessUnavailable" xml:space="preserve"><value>无法读取目标进程，或其身份已改变。</value></data>
+  <data name="Flow_RunOpen" xml:space="preserve"><value>运行或打开</value></data>
+  <data name="Flow_RunWaitIdle" xml:space="preserve"><value>等待启动完成</value></data>
+  <data name="Flow_RunWaitExit" xml:space="preserve"><value>等待进程结束</value></data>
+  <data name="Flow_RunActivateHotkey" xml:space="preserve"><value>激活窗口快捷键</value></data>
+  <data name="Flow_RunUsername" xml:space="preserve"><value>用户名</value></data>
+  <data name="Flow_RunPassword" xml:space="preserve"><value>密码</value></data>
+  <data name="Flow_RunEncoding" xml:space="preserve"><value>控制台输出编码</value></data>
+  <data name="Flow_RunEnvironment" xml:space="preserve"><value>环境变量</value></data>
+  <data name="Flow_RunConsole" xml:space="preserve"><value>控制台输出</value></data>
+  <data name="Flow_RunStdout" xml:space="preserve"><value>stdout 输出</value></data>
+  <data name="Flow_RunStderr" xml:space="preserve"><value>stderr 输出</value></data>
+  <data name="Flow_RunExitCode" xml:space="preserve"><value>退出代码</value></data>
+  <data name="Flow_RunOem" xml:space="preserve"><value>OEM</value></data>
+  <data name="Flow_RunCaptureElevation" xml:space="preserve"><value>捕获控制台输出时无法请求管理员提权；本次不使用提权选项。</value></data>
+  <data name="Flow_RunOptionsUnavailable" xml:space="preserve"><value>当前启动方式不支持所选选项组合。</value></data>
+  <data name="Flow_RunNoProcess" xml:space="preserve"><value>系统未返回可供等待或读取信息的进程。</value></data>
+  <data name="Flow_RunOutputLimit" xml:space="preserve"><value>保留的控制台输出超过本地长度限制。</value></data>
+  <data name="Flow_RunAmbiguous" xml:space="preserve"><value>找到多个匹配进程，无法唯一选择要激活的窗口。</value></data>
+  <data name="Flow_SystemAttempted" xml:space="preserve"><value>已尝试执行</value></data>
+  <data name="Flow_SystemUnattended" xml:space="preserve"><value>注销、重启或关机需要交互确认；无人值守时请明确允许。</value></data>
+  <data name="Flow_SystemCanceled" xml:space="preserve"><value>已取消系统操作。</value></data>
+  <data name="Flow_SystemFailed" xml:space="preserve"><value>系统请求失败。</value></data>
+  <data name="Flow_SystemExitFailed" xml:space="preserve"><value>系统命令返回退出代码 {0}。</value></data>
+  <data name="Flow_SmartOpen" xml:space="preserve"><value>智能打开文本</value></data>
+  <data name="Flow_SmartUnrecognized" xml:space="preserve"><value>无法将文本识别为网址、路径、磁力链接或注册表项。</value></data>
+  <data name="Flow_SmartRegistryInteractive" xml:space="preserve"><value>打开注册表项需要交互运行。</value></data>
+  <data name="Flow_SmartRegistryBusy" xml:space="preserve"><value>注册表编辑器仍在运行，未更新定位位置；请手动关闭后重试。</value></data>
+  <data name="Flow_ActionHotkeys" xml:space="preserve">
+    <value>动作快捷键</value>
+  </data>
+  <data name="Flow_HotkeyReleaseFailed" xml:space="preserve">
+    <value>未能释放快捷键 {0}；该键仍可能被占用，动作已停止派发。</value>
+  </data>
+  <data name="Flow_HotkeyRegisterFailed" xml:space="preserve">
+    <value>快捷键 {0} 注册失败：可能被占用或与功能键冲突。</value>
+  </data>
+  <data name="Flow_EntryChanged" xml:space="preserve"><value>动作或入口已改变或移除。请刷新后重试。</value></data>
+  <data name="Flow_ActionListHint" xml:space="preserve"><value>共享动作的修改会影响所有引用。勾选「在托盘菜单显示」添加入口，取消勾选保留动作本体；删除动作前请检查引用。</value></data>
+  <data name="Flow_GesturePreferencesHint" xml:space="preserve"><value>总开关和手势设置立即生效，取消本窗口不会撤销这些全局设置。</value></data>
+  <data name="Config_ImportRecovery" xml:space="preserve">
+    <value>旧文件恢复失败。应用将关闭；请从 clockwork.before-import.zip 还原数据。</value>
+  </data>
+  <data name="Config_BackupUnavailable" xml:space="preserve">
+    <value>未能完整读取当前数据，无法导出备份。</value>
+  </data>
+  <data name="Flow_Compute" xml:space="preserve">
+    <value>计算</value>
+  </data>
+  <data name="Flow_ComputeExpression" xml:space="preserve">
+    <value>表达式</value>
+  </data>
+  <data name="Flow_ComputeEnhanced" xml:space="preserve">
+    <value>增强模式</value>
+  </data>
+  <data name="Flow_VariableRenameHint" xml:space="preserve"><value>确认名称后更新当前正文的绑定、插值和表达式引用。子程序变量独立，接口改名后需重新绑定；普通文本和运行时生成的名称或公式需自行检查。</value></data>
+  <data name="Flow_SelectReplaceBlocked" xml:space="preserve"><value>无法关闭具有相同标识的选择窗口。</value></data>
+  <data name="Flow_Tool_SelectActionId" xml:space="preserve"><value>选取动作 ID</value></data>
+  <data name="Flow_Tool_SelectActionName" xml:space="preserve"><value>选取动作名称</value></data>
+  <data name="Flow_TextSelectTools" xml:space="preserve"><value>辅助选择工具</value></data>
+  <data name="Flow_ToolSelector" xml:space="preserve"><value>选择器</value></data>
+  <data name="Flow_ToolCurrentValue" xml:space="preserve"><value>当前值</value></data>
+  <data name="Flow_PublicInterfaceImpact" xml:space="preserve"><value>已修改 {0} 个公共子程序的名称或参数，找到 {1} 处引用或可能的调用。</value></data>
+  <data name="Flow_ReviewInterfaceChanges" xml:space="preserve"><value>查看受影响的调用</value></data>
+  <data name="Flow_SingleInstance" xml:space="preserve"><value>禁止同时运行多个实例</value></data>
+  <data name="Flow_ActionAlreadyRunning" xml:space="preserve"><value>动作「{0}」已在运行，未启动新实例。</value></data>
+  <data name="Flow_IgnoreGlobalStop" xml:space="preserve"><value>停止运行中的动作时忽略</value></data>
+  <data name="Script_Entry" xml:space="preserve"><value>运行入口</value></data>
+  <data name="Script_MenuSourceChanged" xml:space="preserve"><value>源码已更新，请重新打开右键菜单。</value></data>
+  <data name="Script_InvalidMenu" xml:space="preserve"><value>菜单声明无效；请检查方法签名和菜单路径。</value></data>
+  <data name="Script_Find" xml:space="preserve"><value>查找</value></data>
+  <data name="Script_ReplaceAll" xml:space="preserve"><value>全部替换</value></data>
+  <data name="Script_MatchCase" xml:space="preserve"><value>区分大小写</value></data>
+  <data name="Script_Complete" xml:space="preserve"><value>补全</value></data>
+  <data name="Flow_StateStorage" xml:space="preserve"><value>状态存取</value></data>
+  <data name="Flow_StateRead" xml:space="preserve"><value>读取动作状态</value></data>
+  <data name="Flow_StateSave" xml:space="preserve"><value>写入动作状态</value></data>
+  <data name="Flow_StateBadge" xml:space="preserve"><value>徽标文字</value></data>
+  <data name="Flow_StateOverlay" xml:space="preserve"><value>徽标图标</value></data>
+  <data name="Flow_StateMenu" xml:space="preserve"><value>附加右键菜单</value></data>
+  <data name="Flow_StateGlobalRead" xml:space="preserve"><value>读取全局状态（谨慎）</value></data>
+  <data name="Flow_StateGlobalSave" xml:space="preserve"><value>写入全局状态（谨慎）</value></data>
+  <data name="Flow_StateBadgeColor" xml:space="preserve"><value>徽标底色</value></data>
+  <data name="Flow_StateBadgeTextColor" xml:space="preserve"><value>徽标文字颜色</value></data>
+  <data name="Flow_StateAskEmpty" xml:space="preserve"><value>为空时请用户输入</value></data>
+  <data name="Flow_StateUsage" xml:space="preserve"><value>作为状态</value></data>
+  <data name="Flow_StateUsageHint" xml:space="preserve"><value>开始时读取 $var:变量名；步骤输出时更新，正常结束后写回。改名不会迁移旧状态。</value></data>
+  <data name="Flow_StateVariableType" xml:space="preserve"><value>状态变量仅支持文本、布尔、数字、整数、日期时间、列表和词典。</value></data>
+  <data name="Flow_StateVariableMarker" xml:space="preserve"><value>状态文本不能等于保留删除标记 {0}。</value></data>
+  <data name="Action_Information" xml:space="preserve"><value>信息</value></data>
+  <data name="Action_Data" xml:space="preserve"><value>动作数据</value></data>
+  <data name="Action_DeleteData" xml:space="preserve"><value>删除动作数据</value></data>
+  <data name="Action_DataHint" xml:space="preserve"><value>当前动作的键值缓存，包括保存为状态的变量；不含全局键或按钮修饰。运行中的动作可能再次写入。</value></data>
+  <data name="Action_DataFileHint" xml:space="preserve"><value>按住 Shift 点击删除，会先冲刷缓存，再打开包含全部动作及全局键的文件。手工修改后请重启。</value></data>
+  <data name="Action_DataEmpty" xml:space="preserve"><value>此动作没有状态数据。</value></data>
+  <data name="Flow_SpecifiedType" xml:space="preserve"><value>指定类型</value></data>
+  <data name="Flow_CSharpType" xml:space="preserve"><value>C# 类型…</value></data>
+  <data name="Flow_CSharpTypePrompt" xml:space="preserve"><value>输入 C# 类型，如 int、System.DateTime 或 List&lt;string&gt;。空默认值使用 default(T)；普通文本默认值仍是字符串。</value></data>
+  <data name="Flow_SpecifiedRequired" xml:space="preserve"><value>请为变量 {0} 填写 C# 类型。</value></data>
+  <data name="Flow_SpecifiedUnsupported" xml:space="preserve"><value>类型 {0} 不能作为运行时变量。</value></data>
+  <data name="Flow_SpecifiedMismatch" xml:space="preserve"><value>变量 {0} 需要 {1}，实际值类型为 {2}。</value></data>
+  <data name="Flow_CSharpTypeHintPrompt" xml:space="preserve"><value>可选：输入用于补全的 C# 类型，如 Newtonsoft.Json.Linq.JToken。留空可清除提示；它不检查或转换运行时的值。</value></data>
+  <data name="Flow_ExpressionCompletionHint" xml:space="preserve"><value>Ctrl+Space 请求本地补全；方向键选择，Tab／回车确认，Esc 关闭。变量名也可按空格确认。</value></data>
+  <data name="Flow_NewVariable" xml:space="preserve"><value>创建变量…</value></data>
+  <data name="Flow_VariableConfirmHint" xml:space="preserve"><value>确认会更新当前程序草稿；保存动作后才写入动作库。取消整个动作编辑会放弃草稿。</value></data>
+  <data name="Script_RunTo" xml:space="preserve"><value>运行到光标 Ctrl+F10</value></data>
+  <data name="Script_RestoreTarget" xml:space="preserve"><value>恢复目标并重试</value></data>
+  <data name="Script_DebugScope" xml:space="preserve"><value>仅显示当前方法在暂停时的只读快照。空心断点尚未绑定；匿名函数、其他动作和线程不暂停。右键设置条件或日志消息。</value></data>
+  <data name="Script_CallStack" xml:space="preserve"><value>调用栈</value></data>
+  <data name="Script_ForegroundBlocked" xml:space="preserve"><value>无法恢复目标窗口。请恢复目标后重试，或停止；脚本仍在等待。</value></data>
+  <data name="Script_ValueUnavailable" xml:space="preserve"><value>不可读取</value></data>
+  <data name="Script_SourcePaused" xml:space="preserve"><value>已暂停。</value></data>
+  <data name="Script_BreakpointCondition" xml:space="preserve"><value>断点条件…</value></data>
+  <data name="Script_BreakpointConditionHint" xml:space="preserve"><value>$= 布尔表达式，例如 $= {index} == 2；留空表示始终命中。</value></data>
+  <data name="Script_BreakpointLog" xml:space="preserve"><value>日志消息…</value></data>
+  <data name="Script_BreakpointLogHint" xml:space="preserve"><value>非空消息命中时只记录，不暂停；留空恢复暂停。文本按字面输出。</value></data>
+  <data name="Script_BreakpointError" xml:space="preserve"><value>断点条件求值失败：{0}</value></data>
+  <data name="Script_BreakpointBoolean" xml:space="preserve"><value>断点条件必须返回布尔值。</value></data>
+  <data name="Script_ProcessTimeout" xml:space="preserve"><value>进程运行等待超时。</value></data>
+  <data name="Script_ProcessNormal" xml:space="preserve"><value>无法取得已验证的普通桌面用户启动上下文。</value></data>
+  <data name="Script_ProcessProtected" xml:space="preserve"><value>不允许结束其他登录会话、Clockwork 自身或辅助进程、资源管理器及关键系统进程。</value></data>
+  <data name="Flow_AudioDefaultInactive" xml:space="preserve"><value>只有当前可用（Active）的音频设备才能设为默认设备。</value></data>
+  <data name="Flow_InputScript" xml:space="preserve"><value>多步骤输入</value></data>
+  <data name="Flow_InputScriptData" xml:space="preserve"><value>步骤脚本</value></data>
+  <data name="Flow_InputScriptPending" xml:space="preserve"><value>正在等待输入结束</value></data>
+  <data name="Builder_New" xml:space="preserve"><value>新建动作</value></data>
+  <data name="Builder_More" xml:space="preserve"><value>更多</value></data>
+  <data name="Builder_LibraryEmpty" xml:space="preserve"><value>还没有动作。点击「新建动作」从空白开始，或从模板添加。</value></data>
+  <data name="Builder_EditSteps" xml:space="preserve"><value>编辑步骤…</value></data>
+  <data name="Builder_Triggers" xml:space="preserve"><value>如何触发这个动作</value></data>
+  <data name="Builder_Advanced" xml:space="preserve"><value>高级设置</value></data>
+  <data name="Builder_StepCount" xml:space="preserve"><value>共 {0} 个主步骤</value></data>
+  <data name="Builder_AddStep" xml:space="preserve"><value>添加步骤</value></data>
+  <data name="Builder_Search" xml:space="preserve"><value>搜索步骤或选项</value></data>
+  <data name="Builder_NoResults" xml:space="preserve"><value>没有匹配的步骤，请换个关键词。</value></data>
+  <data name="Builder_StepsEmpty" xml:space="preserve"><value>从左侧选择一个步骤，点击「添加步骤」开始。</value></data>
+  <data name="Builder_Parameters" xml:space="preserve"><value>步骤参数</value></data>
+  <data name="Builder_All" xml:space="preserve"><value>全部步骤</value></data>
+  <data name="Builder_Common" xml:space="preserve"><value>常用</value></data>
+  <data name="Builder_AdvancedValue" xml:space="preserve"><value>此参数使用变量、表达式或高级类型。展开高级设置查看和编辑。</value></data>
+  <data name="Builder_SelectStep" xml:space="preserve"><value>选择流程中的步骤，在这里编辑参数。</value></data>
+  <data name="Builder_ActionSettings" xml:space="preserve"><value>动作设置</value></data>
+  <data name="Builder_EditStepHint" xml:space="preserve"><value>双击步骤或按 Enter / F2 编辑参数；右侧管理变量和动作设置。</value></data>
+  <data name="Builder_ActionOptions" xml:space="preserve"><value>选项</value></data>
+  <data name="Builder_FinishEditing" xml:space="preserve"><value>完成编辑</value></data>
+  <data name="Builder_DragStepHint" xml:space="preserve"><value>可从左侧拖入新步骤，也可拖动已有步骤排序；拖到正文或分支标题可移入其中。</value></data>
+  <data name="Builder_ClearSearch" xml:space="preserve"><value>清空搜索</value></data>
+  <data name="Trigger_DraftHint" xml:space="preserve"><value>在上一级窗口点击「保存并关闭」应用更改。</value></data>
+  <data name="Trigger_EmptyHint" xml:space="preserve"><value>这里还没有入口。点击「新增」开始；若按钮不可用，请先新建动作。</value></data>
+  <data name="Trigger_ParameterHint" xml:space="preserve"><value>可选。不了解命令参数时，留空即可。</value></data>
+  <data name="Trigger_HotkeyHint" xml:space="preserve"><value>{0} 个入口。按下组合键运行这个动作。</value></data>
+  <data name="Trigger_StartupHint" xml:space="preserve"><value>{0} 个入口。在 Clockwork 启动时自动运行。</value></data>
+  <data name="Trigger_PanelHint" xml:space="preserve"><value>{0} 个入口。在动作面板中点击运行。</value></data>
+  <data name="Trigger_LabelHint" xml:space="preserve"><value>留空会自动使用动作名称。</value></data>
+  <data name="Trigger_DelayHint" xml:space="preserve"><value>1000 毫秒 = 1 秒；填 0 表示不等待。</value></data>
+  <data name="Gesture_AddRule" xml:space="preserve"><value>新增手势</value></data>
+  <data name="Gesture_Copy" xml:space="preserve"><value>复制（Ctrl+C）</value></data>
+  <data name="Gesture_RuleGuide" xml:space="preserve"><value>点击「新增手势」，直接在规则页画出手势，然后选择适用程序和执行的动作。</value></data>
+  <data name="Gesture_ShapeGuide" xml:space="preserve"><value>点击「新增」创建图形，再按住左键在画布中拖动画出手势。</value></data>
+  <data name="Scene_EditGuide" xml:space="preserve"><value>新增后填写名称和程序名，例如 notepad.exe。场景可供手势、快捷键和面板分组共用。</value></data>
+  <data name="Gesture_NoRules" xml:space="preserve"><value>没有匹配的规则，请更换关键词或清空搜索。</value></data>
+  <data name="Trigger_GestureHint" xml:space="preserve"><value>{0} 个入口。画出鼠标手势运行这个动作。</value></data>
+  <data name="Schedule_EmptyHint" xml:space="preserve"><value>还没有定时任务。点击「新增」设置提醒，或从「场景模板」开始。</value></data>
+  <data name="Settings_AutoSaveHint" xml:space="preserve"><value>带「应用」的设置需点击按钮确认。其他设置自动保存，数字可按 Enter 或移开焦点保存。</value></data>
+  <data name="Scan_Failed" xml:space="preserve"><value>扫描失败：{0}。请点击刷新重试。</value></data>
+  <data name="Btn_Help" xml:space="preserve"><value>帮助</value></data>
+  <data name="Flow_StartupAfterDelay" xml:space="preserve"><value>执行后延时（毫秒）</value></data>
+  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
+    <value>脚本没跑起来：Windows 自带的 PowerShell 读不懂这种编码。把脚本另存为「带 BOM 的 UTF-8」，或改用 PowerShell 7。</value>
+  </data>
+  <data name="Flow_StartupDays" xml:space="preserve"><value>启动星期</value></data>
+  <data name="Flow_BasicMicMute" xml:space="preserve"><value>静音麦克风</value></data>
+  <data name="Flow_BasicMicUnmute" xml:space="preserve"><value>取消麦克风静音</value></data>
+  <data name="Flow_BasicWindowReadyDelay" xml:space="preserve"><value>窗口出现后的等待（秒）</value></data>
+  <data name="Flow_BasicWindowReadyDelayMs" xml:space="preserve"><value>窗口出现后的等待（毫秒）</value></data>
+  <data name="ActionList_Overview" xml:space="preserve"><value>总览</value></data>
+  <data name="ActionList_OverviewCount" xml:space="preserve"><value>当前显示 {0} / 共 {1} 个动作</value></data>
+  <data name="ActionList_ViewAll" xml:space="preserve"><value>查看全部</value></data>
+  <data name="ActionList_AllActions" xml:space="preserve"><value>全部动作</value></data>
+  <data name="ActionList_PanelCount" xml:space="preserve"><value>{0}（{1} 条动作）</value></data>
+  <data name="ActionList_OverviewEmpty" xml:space="preserve"><value>总览暂无动作。选择「全部动作」查看完整列表。</value></data>
+  <data name="ActionList_Usage" xml:space="preserve"><value>使用位置</value></data>
+  <data name="ActionList_Tray" xml:space="preserve"><value>托盘</value></data>
+  <data name="ActionList_Unbound" xml:space="preserve"><value>未绑定入口</value></data>
+  <data name="ActionList_NoMatches" xml:space="preserve"><value>没有符合当前搜索和筛选条件的动作。</value></data>
+  <data name="ActionList_FlowCalls" xml:space="preserve"><value>被流程调用</value></data>
+  <data name="ActionList_BackToOverview" xml:space="preserve"><value>返回总览</value></data>
+  <data name="Builder_AdvancedTools" xml:space="preserve"><value>高级工具</value></data>
+  <data name="Builder_AdvancedToolsHint" xml:space="preserve"><value>用变量把一步的结果传给下一步。用子程序复用一组步骤。用调试逐步试跑并检查结果。</value></data>
+  <data name="Startup_Direct" xml:space="preserve"><value>直接设置</value></data>
+  <data name="Startup_Add" xml:space="preserve"><value>从动作库选择…</value></data>
+  <data name="Startup_Empty" xml:space="preserve"><value>启动清单为空。直接设置要执行的操作，或从动作库选择。</value></data>
+  <data name="Startup_EmptyNoActions" xml:space="preserve"><value>启动清单为空。直接设置要执行的操作。</value></data>
+  <data name="Startup_NoRun" xml:space="preserve"><value>没有运行任何启动动作。请检查清单中的启用状态、星期和时段。</value></data>
+  <data name="Builder_BindField" xml:space="preserve"><value>切换变量或表达式绑定</value></data>
+  <data name="Builder_PopoutParams" xml:space="preserve"><value>在独立窗口中编辑</value></data>
+  <data name="Builder_AddToBranch" xml:space="preserve"><value>添加到此分支</value></data>
+  <data name="Builder_OutputVars" xml:space="preserve"><value>输出变量（{0}）</value></data>
+  <data name="Panel_LayoutBar" xml:space="preserve"><value>面板外观</value></data>
+  <data name="Panel_EditAction" xml:space="preserve"><value>编辑动作本体…</value></data>
+  <data name="Panel_NewSharedAction" xml:space="preserve"><value>新建动作…</value></data>
+  <data name="Launch_CommonTargets" xml:space="preserve"><value>常用程序…</value></data>
+  <data name="Task_MoreActions" xml:space="preserve"><value>更多动作…</value></data>
+  <data name="Task_ReplaceAction" xml:space="preserve"><value>更换动作…</value></data>
+  <data name="App_Notepad" xml:space="preserve"><value>记事本</value></data>
+  <data name="App_Calculator" xml:space="preserve"><value>计算器</value></data>
+  <data name="App_FileExplorer" xml:space="preserve"><value>文件资源管理器</value></data>
+  <data name="App_TaskManager" xml:space="preserve"><value>任务管理器</value></data>
+  <data name="App_ControlPanel" xml:space="preserve"><value>控制面板</value></data>
+  <data name="App_CommandPrompt" xml:space="preserve"><value>命令提示符</value></data>
+  <data name="Panel_PickProgram" xml:space="preserve"><value>选择程序…</value></data>
+  <data name="Panel_PickProcess" xml:space="preserve"><value>从窗口选择…</value></data>
+  <data name="Panel_AdvancedLaunch" xml:space="preserve"><value>启动与高级选项</value></data>
+  <data name="ActionList_PreviewSteps" xml:space="preserve"><value>流程步骤预览</value></data>
+  <data name="ActionList_FilterActions" xml:space="preserve"><value>筛选动作…</value></data>
+  <data name="Panel_Common" xml:space="preserve"><value>通用</value></data>
+  <data name="Panel_GlobalImpact" xml:space="preserve"><value>所有面板的上方</value></data>
+  <data name="Panel_CommonImpact" xml:space="preserve"><value>没有程序专属分组时默认显示，也可手动切换</value></data>
+  <data name="Panel_AddProgram" xml:space="preserve"><value>添加程序</value></data>
+  <data name="Panel_AddPage" xml:space="preserve"><value>新建分组</value></data>
+  <data name="Panel_AddTile" xml:space="preserve"><value>添加磁贴</value></data>
+  <data name="Panel_GroupEmpty" xml:space="preserve"><value>此分组还没有磁贴。</value></data>
+  <data name="Panel_ScopeEmpty" xml:space="preserve"><value>此范围还没有分组。</value></data>
+  <data name="Panel_Group" xml:space="preserve"><value>分组</value></data>
+  <data name="Panel_NewGroupName" xml:space="preserve"><value>分组 {0}</value></data>
+  <data name="Tpl_WindowKeys" xml:space="preserve"><value>置前并发送按键</value></data>
+  <data name="Flow_WindowKeysRecordHint" xml:space="preserve"><value>单击录制按键，双击可手动输入，例如 Ctrl+F。</value></data>
+  <data name="Help_CaptureKeys" xml:space="preserve"><value>点一下，再按你要捕获的键，例如 Ctrl+F。按 Esc 取消。</value></data>
+  <data name="Help_WindowHandle" xml:space="preserve"><value>Windows 给每个打开的窗口分配的编号。可以用「获取窗口信息」找到这个编号。</value></data>
+  <data name="Help_ProcessName" xml:space="preserve"><value>程序运行时使用的名字，例如微信是 Weixin。</value></data>
+  <data name="Help_ProcessId" xml:space="preserve"><value>PID 是 Windows 给每个正在运行的程序实例分配的编号。</value></data>
+  <data name="Help_Dictionary" xml:space="preserve"><value>像通讯录一样，按名字查找对应的值，也可以新增或修改。</value></data>
+  <data name="Help_JsonExtract" xml:space="preserve"><value>从 JSON 数据里取出需要的字段，例如从商品信息里取出价格。</value></data>
+  <data name="Help_Regex" xml:space="preserve"><value>按模式查找文字。例如 [0-9]+ 可以找到一串数字。</value></data>
+  <data name="Help_StoreState" xml:space="preserve"><value>保存这次运行的结果，供下次继续使用，例如记住上次处理到哪一项。</value></data>
+  <data name="Help_Assign" xml:space="preserve"><value>把一个值存到变量里，让后面的步骤使用。</value></data>
+  <data name="Help_InputScript" xml:space="preserve"><value>每行写一个指令，可以按键、点击或等待。例如 keypress:Enter 会按一次回车。</value></data>
+  <data name="Help_StartupList" xml:space="preserve"><value>按你排好的顺序，在登录后运行 Clockwork 的动作。</value></data>
+  <data name="Help_WindowsStartup" xml:space="preserve"><value>查看 Windows 已登记的开机启动项，决定哪些软件能自动启动。</value></data>
+  <data name="Help_Ports" xml:space="preserve"><value>查看哪些程序正在使用本机网络端口，例如谁占用了 3000。</value></data>
+  <data name="Gesture_RetryStroke" xml:space="preserve"><value>未识别到有效手势，请重新画一笔。</value></data>
+  <data name="ActionList_CopyRunCommand" xml:space="preserve"><value>复制调用命令</value></data>
+  <data name="Task_ChooseFirstAction" xml:space="preserve"><value>请选择任务要执行的动作。</value></data>
+  <data name="Task_PickActions" xml:space="preserve"><value>选择或组合动作…</value></data>
+  <data name="Task_PickActionsHint" xml:space="preserve"><value>勾选一个动作，或勾选多个并调整执行顺序。任务到点时会使用这些动作的最新内容。</value></data>
+  <data name="Ed_NewTask" xml:space="preserve"><value>新建定时任务</value></data>
+  <data name="Ed_ReminderMessage" xml:space="preserve"><value>提醒内容</value></data>
+  <data name="Ed_MoreTaskOptions" xml:space="preserve"><value>声音、触发条件及更多设置</value></data>
+  <data name="Tpl_ProcessList" xml:space="preserve"><value>进程名（每行一个）</value></data>
+  <data name="Tpl_IntervalMinutes" xml:space="preserve"><value>间隔（分钟）</value></data>
+  <data name="Tpl_SearchEngine" xml:space="preserve"><value>搜索引擎</value></data>
+  <data name="Tpl_PowerNote" xml:space="preserve"><value>任务会到点自动执行。定时关机或重启前，请先保存文件。</value></data>
+  <data name="Tpl_LaunchOrSwitch" xml:space="preserve"><value>启动或切换窗口</value></data>
+  <data name="Flow_FindAppWindow" xml:space="preserve"><value>查找应用窗口</value></data>
+  <data name="Flow_WindowFilterRequired" xml:space="preserve"><value>请填写进程名或窗口标题关键词。</value></data>
+  <data name="Tpl_PreferSelection" xml:space="preserve"><value>优先使用选中文字，无选区时手动输入</value></data>
+  <data name="Tpl_SearchUrlPrefix" xml:space="preserve"><value>自定义搜索网址前缀</value></data>
+  <data name="Assist_Title" xml:space="preserve"><value>热键助手</value></data>
+  <data name="Assist_Caps" xml:space="preserve"><value>CapsLock 编辑层（光标、选区和窗口操作）</value></data>
+  <data name="Assist_Symbols" xml:space="preserve"><value>符号输入（左 Ctrl／左 Win + 反引号、左 Shift + 9）</value></data>
+  <data name="Assist_Release" xml:space="preserve"><value>连按两次 Esc 释放修饰键</value></data>
+  <data name="Assist_Released" xml:space="preserve"><value>已释放 Ctrl、Alt、Shift 和 Win。</value></data>
+  <data name="Assist_Desktop" xml:space="preserve"><value>Ctrl+Alt+D 切到下一桌面，在最后一个桌面时新建</value></data>
+  <data name="Assist_WeChat" xml:space="preserve"><value>F5+W 关闭或唤起微信窗口</value></data>
+  <data name="Assist_KeePass" xml:space="preserve"><value>同时最小化的 KeePass 窗口标题包含（可选）</value></data>
+  <data name="Assist_Folder" xml:space="preserve"><value>F 键快捷方式根目录（内含 F1、F2 等子目录）</value></data>
+  <data name="Assist_Reader" xml:space="preserve"><value>按 Enter 翻到下一篇的阅读器窗口标题包含</value></data>
+  <data name="Assist_Abbreviation" xml:space="preserve"><value>输入后按空格展开的缩写</value></data>
+  <data name="Assist_ExpansionHint" xml:space="preserve"><value>缩写限 1 至 48 个英文字母或数字。请同时填写缩写和展开文本，或同时留空。</value></data>
+  <data name="Tpl_QQGroup" xml:space="preserve"><value>打开 QQ 群</value></data>
+  <data name="Assist_QQGroupId" xml:space="preserve"><value>QQ 群号</value></data>
+  <data name="Assist_QQAccount" xml:space="preserve"><value>发起 QQ 号（可选）</value></data>
+  <data name="Trigger_PickKeys" xml:space="preserve"><value>选择按键…</value></data>
+  <data name="Trigger_HeldPrefix" xml:space="preserve"><value>前缀键（可选）</value></data>
+  <data name="Trigger_PrefixCaptureHint" xml:space="preserve"><value>单击快捷键框，按住 F2 再按 1，松开即可录入 F2+1。也可以用鼠标选择按键。</value></data>
+  <data name="Trigger_FindBinding" xml:space="preserve"><value>查找按键或动作</value></data>
+  <data name="Trigger_ManageHotkeys" xml:space="preserve"><value>管理快捷键</value></data>
+  <data name="Assist_TextExpansion" xml:space="preserve"><value>文本展开</value></data>
+  <data name="Assist_Legacy" xml:space="preserve"><value>以前启用的绑定</value></data>
+  <data name="Trigger_BindHint" xml:space="preserve"><value>选择要执行的操作，再录制快捷键。直接配置的动作只随此绑定保存。</value></data>
+  <data name="Settings_KeyboardInput" xml:space="preserve"><value>键盘与输入</value></data>
+  <data name="Trigger_AddForAction" xml:space="preserve"><value>为「{0}」添加快捷键。</value></data>
+  <data name="Trigger_InvalidShortcut" xml:space="preserve"><value>快捷键格式无效。请录制组合键，或输入 F2+1、Ctrl+J 这样的组合。</value></data>
+  <data name="Trigger_Disabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="Assist_DuplicateAbbreviation" xml:space="preserve"><value>缩写「{0}」已存在。请更换缩写。</value></data>
+  <data name="Trigger_AllPrefixes" xml:space="preserve"><value>全部快捷键</value></data>
+  <data name="Trigger_NoPrefix" xml:space="preserve"><value>无前缀键</value></data>
+  <data name="Trigger_PressKey" xml:space="preserve"><value>按一下键盘上的键</value></data>
+  <data name="Trigger_KeyList" xml:space="preserve"><value>从列表选…</value></data>
+  <data name="Trigger_SaveToLibrary" xml:space="preserve"><value>保存到动作库并关联</value></data>
+  <data name="Template_Link" xml:space="preserve"><value>改用动作模板</value></data>
+  <data name="Builtin_Invoke" xml:space="preserve"><value>调用内置动作</value></data>
+  <data name="Tpl_Use" xml:space="preserve"><value>使用动作模板</value></data>
+  <data name="Tpl_SaveAs" xml:space="preserve"><value>保存为动作模板</value></data>
+  <data name="Builtin_Title" xml:space="preserve"><value>内置动作</value></data>
+  <data name="Catalog_DraftStale" xml:space="preserve"><value>动作库已更新。点「应用」可保存与其他修改不冲突的内容，或放弃本页修改，载入已保存的版本。</value></data>
+  <data name="Builder_LastTrial" xml:space="preserve"><value>上次试跑：{0}</value></data>
+  <data name="Startup_TimeFrom" xml:space="preserve"><value>开始时间（含）</value></data>
+  <data name="Startup_TimeUntil" xml:space="preserve"><value>结束时间（不含）</value></data>
+  <data name="Task_FixedDelay" xml:space="preserve"><value>固定延时（秒）</value></data>
+  <data name="Task_RandomDelay" xml:space="preserve"><value>随机附加延时上限（秒）</value></data>
+  <data name="Task_NonnegativeDelay" xml:space="preserve"><value>延时请输入 0 或更大的整数。</value></data>
+  <data name="Task_CommandAndDelay" xml:space="preserve"><value>命令参数与执行后延时</value></data>
+  <data name="Startup_TimeOrder" xml:space="preserve"><value>结束时刻必须晚于开始时刻。</value></data>
+  <data name="Tpl_Personal" xml:space="preserve"><value>个人模板</value></data>
+  <data name="Tpl_NewPersonal" xml:space="preserve"><value>新建模板…</value></data>
+  <data name="Tpl_UseDefaults" xml:space="preserve"><value>恢复模板默认参数</value></data>
+  <data name="Tpl_SearchBox" xml:space="preserve"><value>查找模板</value></data>
+  <data name="Tpl_ResetConfirm" xml:space="preserve"><value>将「{0}」恢复为内置模板？保存后，引用它的入口会使用恢复后的模板。</value></data>
+  <data name="Ref_Search" xml:space="preserve"><value>查找入口、调用者或参数</value></data>
+  <data name="Ref_SettingsInUse" xml:space="preserve"><value>这些入口仍使用要移除的参数。请打开入口恢复模板默认参数或更换动作。定时任务也可能需要清除已捕获的输入。</value></data>
+  <data name="Ref_ReminderSave" xml:space="preserve"><value>定时任务在其编辑器中单独保存。</value></data>
+  <data name="Ref_DraftSave" xml:space="preserve"><value>入口修改会在保存外层编辑器时生效。</value></data>
+  <data name="Ref_ResetParameters" xml:space="preserve"><value>恢复受影响参数的默认值</value></data>
+  <data name="Ref_ClearInputs" xml:space="preserve"><value>清除受影响的输入</value></data>
+  <data name="Ref_Resolved" xml:space="preserve"><value>受影响的入口已处理完毕。关闭后可继续保存模板。</value></data>
+  <data name="Call_Explain" xml:space="preserve"><value>公共子程序是一组可以让多个动作共用的步骤。比如给文件名加前缀，传入「车票」，就能取回「报销-车票」。</value></data>
+  <data name="Call_Ports" xml:space="preserve"><value>勾选「输入」让动作传入值，勾选「输出」让动作取回这个值。</value></data>
+  <data name="Call_Insert" xml:space="preserve"><value>添加为调用步骤</value></data>
+  <data name="Call_Missing" xml:space="preserve"><value>已失效的参数：{0}</value></data>
+  <data name="Call_RepairHint" xml:space="preserve"><value>这些参数已改名或移除。把原来的绑定转到新参数，或移除不再使用的绑定。</value></data>
+  <data name="Call_Rebind" xml:space="preserve"><value>改绑到…</value></data>
+  <data name="Call_Disconnect" xml:space="preserve"><value>移除绑定</value></data>
+  <data name="Call_OutputHint" xml:space="preserve"><value>把结果存到哪个变量？不需要的结果可以留空。</value></data>
+  <data name="Call_Manage" xml:space="preserve"><value>管理公共子程序</value></data>
+  <data name="Call_Repaired" xml:space="preserve"><value>此步骤的失效绑定已处理。回到编辑器保存后即可试跑。</value></data>
+  <data name="Call_ReviewSource" xml:space="preserve"><value>请到这处引用所属的动作、模板或定时任务中核对调用。</value></data>
+  <data name="Call_DraftHint" xml:space="preserve"><value>这里的修改先保留在草稿中。关闭清单后，回到编辑器确认保存。</value></data>
 </root>

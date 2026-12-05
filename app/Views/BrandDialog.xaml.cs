@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using Clockwork.I18n;
 
 namespace Clockwork.Views;
@@ -18,11 +18,19 @@ public partial class BrandDialog : Window
     private readonly long _shownAt = Environment.TickCount64;
     private bool Guarded => Environment.TickCount64 - _shownAt < GuardMs;
 
+    /// <summary>自查用：脚本第一下落点是否仍落在保护窗内。渲染慢过保护窗时该项无法执行，应记为跳过。</summary>
+    internal bool StillGuarded => Guarded;
+
     public BrandDialog(string? title, string message, bool confirm, ToastLevel level,
                        string? yesLabel = null, string? noLabel = null)
     {
         InitializeComponent();
         WindowSizing.FitToWorkArea(this);   // 崩溃提示的载体：消息长度不可控，小屏上也不能把是/否挤下屏
+        SourceInitialized += (_, _) =>
+        {
+            double workHeight = WindowSizing.WorkAreaHeight(this);
+            if (workHeight > 0) MessageScroll.MaxHeight = Core.MessageAreaSizing.ForWorkArea(workHeight);
+        };
         var t = string.IsNullOrEmpty(title) ? "Clockwork" : title!;
         Title = t;   // 无可见标题栏，仅用于 alt-tab/辅助功能
         Eyebrow.Text = t;
@@ -76,10 +84,11 @@ public partial class BrandDialog : Window
     //
     // 复用「确定/取消」那一档而不是「是/否」：这张卡此刻问的不是一个判断题。
     // 取消**不是**空串——调用方据此中止整组（同 message 答「否」），两者必须分得开。
-    public static string? Ask(Window? owner, string? title, string message, string? initial)
+    public static string? Ask(Window? owner, string? title, string message, string? initial, System.Windows.FlowDirection? inputDirection = null)
     {
         var dlg = Make(owner, title, message);
         dlg.AnswerBox.Text = initial ?? "";
+        if (inputDirection is { } direction) dlg.AnswerBox.FlowDirection = direction;
         dlg.AnswerBox.Visibility = Visibility.Visible;
         System.Windows.Automation.AutomationProperties.SetName(dlg.AnswerBox, message ?? "");
         // 焦点落在输入框而不是「确定」：打开就能直接打字，这是这张卡此刻唯一的用途。
@@ -156,7 +165,7 @@ public partial class BrandDialog : Window
     {
         // **两颗按钮，不是一颗。** 问句形态必须有一个看得见的「取消」——
         // 只留 Esc 的话，一个不请自来（热键 / 手势触发）的框对用户就是「只能答，不能不答」，
-        // 而取消在这里是有意义的一档（它中止整组，见 ActionGroupRunner 那个分支）。
+        // 取消必须与确认空答案分开，否则调用方无法判断是否继续。
         //
         // 借 confirm 那一档的两颗按钮再改文案，而不是把「取消」塞进单按钮那一档：
         // 顺序因此与本程序其余对话框一致（肯定的在前，同步骤编辑器的「确定 / 取消」）。
@@ -185,7 +194,7 @@ public partial class BrandDialog : Window
     // 问句弹框是模态的，而模态窗没有第二条路可以从外面驱动——ShowDialog 一进去就不返回了。
     // 留这个钩子是为了让「打字 → 点确定 → 拿到答案」这条链能**自动**跑一遍：
     // 它是这套东西里唯一测不到的一段（其余都在 app.Tests 里），而它恰恰是用户唯一会碰的那一段。
-    // 同 PanelManagerWindow.BeginRenameForShots：只在自查开关下被赋值，跑完即清。
+    // 与其他开发期排练入口相同：只在自查开关下被赋值，跑完即清。
     internal static Action<BrandDialog>? Rehearse;
 
     private static string? Run(BrandDialog dlg)

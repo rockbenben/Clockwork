@@ -13,7 +13,13 @@ namespace Clockwork.Services;
 internal sealed class AppDiagnostics
 {
     private readonly Func<string> _cfgDir;
-    public AppDiagnostics(Func<string> cfgDir) => _cfgDir = cfgDir;
+    private readonly Action<Exception> _replayError;
+    public AppDiagnostics(Func<string> cfgDir, Action<Exception>? replayError = null)
+    {
+        _cfgDir = cfgDir;
+        _replayError = replayError ?? (error => ShowToast("Clockwork", error.Message, Views.ToastLevel.Warn, log: false));
+    }
+    public Action<ActionNotificationSnapshot>? ReplayActionNotification { get; set; }
 
     private static string Lf(string key, params object[] args) => Strings.Lf(key, args);
 
@@ -74,6 +80,12 @@ internal sealed class AppDiagnostics
     // 不再记一笔留痕（否则回看动作本身会把缓冲刷乱）。
     public void ReplayNotification(NotificationEntry n)
     {
+        if (n.ActionNotification is { } snapshot)
+        {
+            try { (ReplayActionNotification ?? throw new InvalidOperationException(Strings.Get("Flow_OpUnavailable")))(snapshot); }
+            catch (Exception error) { _replayError(error); }
+            return;
+        }
         try
         {
             Views.NotificationToast.Show(n.Title, n.Message,
@@ -91,21 +103,50 @@ internal sealed class AppDiagnostics
     //
     // 这个文件从前是**无上限**的——一句 AppendAllText，写到天荒地老。单看每次只多一两行不像问题，
     // 可它是这个程序唯一的事后线索（今天定位鼠标钩子那次就是靠它），于是不能靠「少记点」来控制体积，
-    // 只能给它一个头。128KB 约合两千多行，够回溯很久，而且永远不会变成用户目录里那种没人敢删的大文件。
+    // 只能保留有限历史。扩大保留空间，让一阵连续卡顿之后还能看到先前的钩子重装和进程启动。
     //
     // 砍前一半而不是清空：清空会在最需要历史的那一刻（刚出过一次故障）把历史一起丢掉。
     // 按行首对齐再截，别把一行从中间劈开——半行时间戳比没有更难读。
-    private const int ErrorLogMaxBytes = 128 * 1024;
+    internal const int ErrorLogMaxBytes = 512 * 1024;
 
     // 时间戳固定按公历、走不变文化。`$"{DateTime.Now:yyyy-MM-dd}"` 用的是 CurrentCulture，
     // 而本程序只设 CurrentUICulture（见 I18n/Strings.cs），CurrentCulture 留给系统区域设置——
     // 于是区域设成泰国的机器上这一行写成 2569-09-02（佛历），设成沙特的写成 1448-03-20（回历），
     // 年月日全变。排障要按时间和事件查看器、别的日志对齐，日志里的时间就不能随机器换历法。
     private static string Stamp()
-        => DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        => DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss.fff zzz", System.Globalization.CultureInfo.InvariantCulture);
 
     // 连续重复的行只记第一条，判据见 Core/LogDedup.cs（那里也解释了为什么要收敛）。
     private readonly LogDedup _dedup = new();
+
+    // 「只在变化时才写全」的一格（见 StickyCell）。
+    private string? _stickyCell;
+
+    /// <summary>一格「值不变就写 same」的字段：返回该写进日志的值，并记住它。</summary>
+    //
+    // 为什么需要：有些字段是**机器的属性**，不是事件的属性——「此刻在场的是哪几家会装低级鼠标钩子的
+    // 程序」只在这台机器启停了某个工具时才变。于是每次事件都抄一遍是白抄：
+    // 2026-11-01 那份日志里这一格（69 个字符）在 50 行里出现，而 19 小时内**一次都没变过**，
+    // 白占掉 13% 的日志体积——而日志满了要砍前一半，砍掉的正是最早那批。
+    //
+    // **它住在日志这一侧，而不是调用方那边**：日志截断时前一半没了，
+    // 那时「same」指的那一行已经不在文件里——**悬空引用比多写几十个字符糟得多**
+    // （一个只在关键场合说谎的字段比没有这个字段更糟）。所以截断时连它一起清账，
+    // 下一行自然写全。
+    //
+    // 已知的一处不完美：截断发生在写盘那一刻，而这一格是在**拼行**那一刻定的，于是
+    // 「截断前拼好、截断后才落盘」的那几行仍会写 same。窗口很小（队列里那几行），
+    // 紧接着的下一行就会写全，认得出来。
+    internal string StickyCell(string? value)
+    {
+        lock (_logLock)
+        {
+            if (string.IsNullOrEmpty(value)) return "-";
+            if (value == _stickyCell) return "same";
+            _stickyCell = value;
+            return value;
+        }
+    }
 
     // **入队侧的内存锁。** 只护两样东西：_dedup 的账本、以及往 _logQueue 里放一行。
     // 从前这把锁护的是「先截断再追加」那一整段文件操作，于是**后台线程在锁里等磁盘 I/O 时，
@@ -156,7 +197,7 @@ internal sealed class AppDiagnostics
             {
                 var write = _dedup.Next(line);
                 if (write == null) return;
-                _logQueue.Enqueue($"[{Stamp()}] {write}\r\n");
+                _logQueue.Enqueue($"[{Stamp()}] pid={Environment.ProcessId} tick={Environment.TickCount64} {write}\r\n");
             }
             _logWork.Release();   // 出锁再放行：写盘线程醒来时这一行已经在队列里了
         }
@@ -201,8 +242,10 @@ internal sealed class AppDiagnostics
             File.WriteAllText(path, cut < 0 ? "" : all[(cut + 1)..]);
             // 前一半被丢掉了，_dedup 记着的「上一行」可能已经不在文件里——
             // 那时再写「同上一行」就是指着一行读者看不到的话。清账，让下一条原样写出去。
+            // **粘性字段也一起清**：它记着的「上一行写的是这个值」同样可能已经不在文件里，
+            // 而「same」若指着一个读者看不到的值，那比写全还糟（见 StickyCell 的注释）。
             // 这里要拿 _logLock（账本归入队侧所有），锁里只有内存操作，不会把入队侧拖住。
-            lock (_logLock) { _dedup.Reset(); }
+            lock (_logLock) { _dedup.Reset(); _stickyCell = null; }
         }
         File.AppendAllText(path, sb.ToString());
     }
@@ -244,7 +287,7 @@ internal sealed class AppDiagnostics
             // 跟它毫无关系的话，而 L 本身一次都没写进去。判据本来就是「隔了别的事件之后
             // 再出现的同一条是新事件」（见 Core/LogDedup.cs）。
             lock (_logLock) { _dedup.Reset(); }
-            try { File.AppendAllText(path, $"[{Stamp()}] {ex}\r\n\r\n"); } catch { }
+            try { File.AppendAllText(path, $"[{Stamp()}] pid={Environment.ProcessId} tick={Environment.TickCount64} {ex}\r\n\r\n"); } catch { }
         }
         catch { }
         finally { if (locked) Monitor.Exit(_logFileLock); }

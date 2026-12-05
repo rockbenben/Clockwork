@@ -11,21 +11,19 @@ namespace Clockwork.Core;
 /// </summary>
 public static class UpdateCheck
 {
-    /// <summary>
-    /// 一次发布里挑出**自包含**的那份 zip，没有就返回 null。
-    /// <para>一次发布带两个 zip：自包含的（.NET 运行时在里面，拿到就能跑）和依赖运行时的
-    /// （机器上得先装 .NET 10）。只有前者能当作「下载下来双击就能用」交给用户，所以依赖运行时的
-    /// 那份永远不挑——挑错了，用户拿到的 exe 会因为缺运行时而起不来。</para>
-    /// </summary>
-    public static string? SelectSelfContainedAsset(IEnumerable<string> assetNames)
+    /// <summary>Select the self-contained portable ZIP for the running executable's architecture.</summary>
+    public static string? SelectSelfContainedAsset(IEnumerable<string> assetNames,
+        System.Runtime.InteropServices.Architecture? architecture = null)
     {
-        foreach (var name in assetNames)
+        var rid = (architecture ?? System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture) switch
         {
-            if (!name.EndsWith("-win-x64.zip", StringComparison.OrdinalIgnoreCase)) continue;
-            if (name.Contains("-needs-dotnet10", StringComparison.OrdinalIgnoreCase)) continue;
-            return name;
-        }
-        return null;
+            System.Runtime.InteropServices.Architecture.X64 => "win-x64",
+            System.Runtime.InteropServices.Architecture.Arm64 => "win-arm64",
+            _ => null,
+        };
+        return rid is null ? null : assetNames.FirstOrDefault(
+            name => name.StartsWith("Clockwork-", StringComparison.OrdinalIgnoreCase) &&
+                name.EndsWith($"-{rid}.zip", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

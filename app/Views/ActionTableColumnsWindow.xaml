@@ -1,0 +1,36 @@
+<Window x:Class="Clockwork.Views.ActionTableColumnsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:loc="clr-namespace:Clockwork.I18n"
+ Title="{loc:Loc Flow_TableColumns}" Width="920" Height="392" MaxHeight="392" MinWidth="640"
+ WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Grid Margin="16">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Text="{loc:Loc Flow_TableColumnHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+  <DataGrid x:Name="ColumnsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="True"
+            CanUserDeleteRows="True" CanUserSortColumns="False" HorizontalScrollBarVisibility="Auto">
+   <DataGrid.Resources>
+    <Style x:Key="TechnicalColumn" TargetType="TextBlock"><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
+    <Style x:Key="TechnicalEdit" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
+   </DataGrid.Resources>
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="{loc:Loc Col_Name}" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="140"
+                        ElementStyle="{StaticResource TechnicalColumn}" EditingElementStyle="{StaticResource TechnicalEdit}"/>
+    <DataGridComboBoxColumn x:Name="ColumnTypePicker" Header="{loc:Loc Flow_Type}" SelectedValueBinding="{Binding Type, UpdateSourceTrigger=PropertyChanged}"
+                           SelectedValuePath="Key" DisplayMemberPath="Label" Width="120"/>
+    <DataGridTextColumn Header="{loc:Loc Flow_MsgTitle}" Binding="{Binding Caption, UpdateSourceTrigger=PropertyChanged}" Width="140"/>
+    <DataGridCheckBoxColumn Header="{loc:Loc Flow_TableNull}" Binding="{Binding AllowNull, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+    <DataGridCheckBoxColumn Header="{loc:Loc Flow_TableUnique}" Binding="{Binding Unique, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+    <DataGridCheckBoxColumn Header="{loc:Loc Flow_TableAuto}" Binding="{Binding AutoIncrement, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+    <DataGridTextColumn Header="{loc:Loc Flow_TableLength}" Binding="{Binding MaxLength, UpdateSourceTrigger=PropertyChanged}" Width="140"/>
+    <DataGridTextColumn Header="{loc:Loc Flow_TableExpression}" Binding="{Binding Expression, UpdateSourceTrigger=PropertyChanged}" Width="220"
+                        ElementStyle="{StaticResource TechnicalColumn}" EditingElementStyle="{StaticResource TechnicalEdit}"/>
+   </DataGrid.Columns>
+  </DataGrid>
+  <ScrollViewer Grid.Row="2" MaxHeight="48" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{StaticResource BrushDanger}"/></ScrollViewer>
+  <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+   <Button Style="{StaticResource DialogPrimaryButton}" x:Name="SaveColumnsButton" Content="{loc:Loc Ed_Ok}" IsDefault="True" Click="SaveColumns" Margin="0,0,8,0"/>
+   <Button Style="{StaticResource DialogButton}" x:Name="CloseColumnsButton" Content="{loc:Loc Ed_Cancel}" IsCancel="True"/>
+  </StackPanel>
+ </Grid>
+</Window>

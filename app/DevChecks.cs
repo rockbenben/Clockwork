@@ -4,21 +4,21 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Clockwork.Core;
+using Clockwork.Engine;
 using Clockwork.I18n;
+using Clockwork.Native;
 using Clockwork.Views;
 
 namespace Clockwork;
 
 // 开发期自查开关，常驻主干（探针类的量完就删，不进这里）：
 //   --smoke        构造并布局每一个 XAML 窗口（并逐个选一遍它的每个 Tab）后退出。
+//                  CW_SMOKE_WINDOWS 可按窗口名前缀筛选，避免局部验证时打开全屏轨迹层。
 //                  XAML 是懒加载的，而 WPF 又只实例化当前选中页——写错的窗口/标签页不打开就不报错，
 //                  能一路带到发版；这个开关在 CI 里替用户把每扇窗、每一页都开一遍。
 //   --selftest     要一扇真窗、因而进不了 app.Tests 的那几条检查（模态弹框那条链：
-//                  问句弹框，以及手动重跑整份清单之前那道确认）。见 DevSelfTest.cs。
-//   --trayshot <png>  把托盘菜单拍成一张 PNG（见 ProbeTrayMenu.cs）。这张菜单是本程序
-//                  最常被看见的一屏，却不是 WPF 窗——--shots 那套离屏渲染罩不住它，
-//                  于是它此前既没被拍过、也没被测过（字形撞车、区段标题不对齐都是这么漏的）。
-//                  走的是屏幕上那一条真路径：屏幕左上角会闪一下菜单。
+//                  问句弹框，以及手动重跑整份清单之前那道确认），另验 App 的隔离完整备份会话。见 DevSelfTest.cs。
+//   --trayshot <png>  把 WinForms 托盘菜单直接渲染为 PNG；--repair 同时渲染修复段。
 //   --shots <目录>  离屏渲染成 PNG 逐张比对：每个窗口的每个 Tab × 3 档宽度 × 5 档工作区高度 × 6 种语言，
 //                  外加一轮浅色主题——量级是**万张**（具体张数随窗口与页签增减，不写死在这里：
 //                  写死的那个数每次加窗口都会过期，而过期的数比没有数更坏）。
@@ -52,7 +52,6 @@ namespace Clockwork;
 public partial class App
 {
     // 截图/冒烟用：本程序占着的功能键清单留空——这些变体只验版面，不验查重。
-    private static readonly (string Key, string Owner)[] NoFunctionHotkeys = System.Array.Empty<(string, string)>();
 
     /// <summary>实现它的窗口**按自己的自然宽度**渲染，不吃截图矩阵的宽度档。</summary>
     // 矩阵对每一扇窗都设 w.Width = ww，而那一类窗的自然宽度正是它要展示的东西：
@@ -241,7 +240,7 @@ public partial class App
     // ── 焦点可见性的成对判据（--smoke 跑，所以 CI 每次构建都过一遍）──────────────
     //
     // 强调色环是**纯样式属性**：谁重做一次 CheckBox 模板、把那个 ring 元素改个名，环就静默消失，
-    // 而唯一受害者是键盘用户——他看不见焦点在哪，只能靠 Tab 数格子。截图矩阵里那七个探针只产出
+    // 而唯一受害者是键盘用户——他看不见焦点在哪，只能靠 Tab 数格子。截图矩阵里的焦点探针只产出
     // 给人看的 PNG，而 CI 不跑 --shots，所以「补了环」这件事原本没有任何东西在守。
     //
     // 判据是**同一扇窗的成对像素差**：一次什么都不做，一次把键盘焦点放到目标控件上，两次的位图
@@ -251,16 +250,14 @@ public partial class App
     // 名字写死在这儿：改了探针名而没改这张表，这里会直接抛，而不是静默少测一类控件。
     private static readonly (string Focused, string Baseline, string Control)[] FocusPairs =
     {
-        ("FocusProbeChk", "GroupEditor", "CheckBox"),
-        ("FocusProbeCombo", "StepEditor", "ComboBox"),
-        ("FocusProbeTab", "MainWindow", "TabItem"),
+        ("FocusProbeChk", "GestureManager", "CheckBox"),
+        ("FocusProbeCombo", "GestureManager", "ComboBox"),
+        ("FocusProbeTab", "GestureManager", "TabItem"),
         ("FocusProbeList", "GestureManager", "ListBoxItem"),
         ("FocusProbeCell", "MainWindow", "DataGridCell"),
-        ("FocusProbeTopTab", "PanelManager", "PanelTopTab"),
-        ("FocusProbePageTab", "PanelManager", "PanelPageTab"),
     };
 
-    // 阈值是量出来的，不是拍的：七类控件统一用 32 像素阈值（其中前五类实测差 128 / 552 / 311 / 1226 / 1972 像素），
+    // 阈值来自同窗成对渲染的像素差：统一用 32 像素区分可见焦点与无变化，
     // 而环坏掉的那一轮实测是**整 0**（不是「小一点」，是一模一样）。线就画在 0 与 128 之间，
     // 取 32：离抗锯齿抖动的量级足够远，又离最小的真环足够近。
     private const int FocusChangedPixelsMin = 32;
@@ -336,7 +333,7 @@ public partial class App
         // 动，唯一的解法是杀掉 dwm.exe（见 Win32.DisableWindowGhosting 那段，以及用户报的原话
         // 「偶尔手势操作会造成无法点击，关闭桌面窗口管理器才正常」）。
         //
-        // 生产路径早就防住了：Services/GestureCoordinator.cs 的 ApplyMouseHook 在建覆盖窗**之前**
+        // 生产路径早就防住了：Views/GestureTrailHost.cs 在建覆盖窗**之前**
         // 就翻了开关。**但开发期这条路不走 ApplyMouseHook**——App.OnStartup 见到
         // --smoke/--shots/--selftest 就 return 了，StartEngines 根本没跑。于是这里幽灵化是开着的，
         // 而它偏偏是唯一一条会把全屏覆盖窗摆到用户面前的路。
@@ -345,34 +342,37 @@ public partial class App
         // 开发期进程来说等于没有代价——而省下的是「整个桌面点不动」。
         Native.Win32.DisableWindowGhosting();
 
-        var groups = new[] { new ActionGroup() };
 
-        // 面板管理器：默认配置只有一页两格，页眉、并排那三件要验的东西
-        // 得靠再添一页格子更多的才拍得全。焦点探针必须与基线用同一份配置，
-        // 否则成对像素差先被窗口尺寸差打断、根本量不到焦点环。
-        PanelManagerWindow MakePanelManagerWithExtraPage()
-        {
-            var cfg = RootConfig.Default();
-            var page = new PanelPage { Name = LongestOf("Tab_") };
-            page.Steps.Add(new LaunchStep { Kind = "app", Label = "notepad", Target = @"C:\Windows\System32\notepad.exe" });
-            page.Steps.Add(new LaunchStep { Kind = "system", Label = LongestOf("Sys_"), Command = "lockScreen" });
-            page.Steps.Add(new LaunchStep { Kind = "volume", Label = LongestOf("Vol_"), VolumeAction = "mute" });
-            cfg.PanelPages.Add(page);
-            return new PanelManagerWindow(cfg, () => { });
-        }
-
-        return new (string, Func<Window>)[]
+        var windows = new (string Name, Func<Window> Make)[]
         {
             ("MainWindow", () =>
             {
                 var cfg = RootConfig.Default();
-                // 必须复刻正常启动的约定：App 在建任何窗口之前会把 Language 的默认值 ""（跟随系统）
-                // 解析成具体 code 落盘。样例配置若留着 ""，MainWindow 语言下拉的初始赋值会被
-                // Lang_Changed 当成「用户切了语言」→ RelaunchForLanguage() 把 Shutdown 排进队列，
-                // 之后第一次泵消息就整个进程静默退出（实测：84 张截图全零、第二轮起建窗即抛
-                // 「应用程序对象正在关闭」，肇事栈是从 ShutdownStarted 里抓出来的）。
+                // Use the language selected for this smoke or screenshot run.
                 cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                return new MainWindow(cfg, () => { });
+                return StartupMainSample(cfg);
+            }),
+            ("MainWindowActionIcons", () =>
+            {
+                var config = new RootConfig();
+                config.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
+                var document = ActionIconSample();
+                return new MainWindow(config, () => { }, startupCatalog: () => document) { AllowClose = true };
+            }),
+            ("MainWindowFirstRun", () =>
+            {
+                var config = RootConfig.Default();
+                config.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
+                var document = new ActionLibraryDocument();
+                return new MainWindow(config, () => { }, startupCatalog: () => document) { AllowClose = true };
+            }),
+            ("MainWindowStartupEmpty", () =>
+            {
+                var config = new RootConfig();
+                config.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
+                var document = StartupActionSample();
+                document.StartupTriggers.Clear();
+                return new MainWindow(config, () => { }, startupCatalog: () => document) { AllowClose = true };
             }),
             // 端口页的空态叠行只在「筛到零行」那一刻出现，而机器上有没有端口拍不到第二次机会——
             // 拿一个永远搜不出结果的词填进搜索，任何一轮真机扫描落回后都是零行、分母不为零，
@@ -381,141 +381,25 @@ public partial class App
             {
                 var cfg = RootConfig.Default();
                 cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                var w = new MainWindow(cfg, () => { });
+                var w = StartupMainSample(cfg);
                 w.Tabs.SelectedItem = w.TabPorts;
                 w.PSearch.Text = "zzz-no-such-port";
                 return w;
             }),
-            ("PanelManager", MakePanelManagerWithExtraPage),
-            // 正好装满一屏（28 格）的样子：**下面那一块不该出现，卡片也不该多出一行**。
-            // 这一档曾经正是那行假空位的现场——补位公式总多补一整行，
-            // 于是「每屏 7 行 / 上带 3 行」写着下带 4，卡片却画着 5 行。
-            ("PanelManagerExactFit", () =>
-            {
-                var cfg = RootConfig.Default();
-                cfg.PanelPages.Clear();
-                var full = new PanelPage { Name = LongestOf("Menu_") };
-                for (int i = 0; i < 28; i++)
-                    full.Steps.Add(new LaunchStep { Kind = "system", Label = LongestOf("Sys_"), Command = "showDesktop" });
-                cfg.PanelPages.Add(full);
-                return new PanelManagerWindow(cfg, () => { });
-            }),
-            // 行数超过这块屏放得下的行数：面板管理器要**把实情说出来**（见 ScreenRowsNote）。
-            // 设 8 + 8 行 = 16 行，任何常见屏幕都放不下，那句话必然出现——
-            // 而这句话此前**一次都没被渲染过**（默认的 3 + 4 大多数屏幕放得下）。
-            ("PanelManagerOverRows", () =>
-            {
-                var cfg = RootConfig.Default();
-                cfg.Settings.PanelTopRows = 8;
-                cfg.Settings.PanelBottomRows = 8;
-                return new PanelManagerWindow(cfg, () => { });
-            }),
-            // 一页装得比第一屏多的样子：预览里的第三块（落在第一屏之外的那些格子）
-            // 与它前面那行「面板里往下滚才看得到」的说明。
-            // **这一块此前一次都没被渲染过**——默认配置的页只有两三格，
-            // 而「一屏之外还有东西」这个状态，只有格子多过一屏才存在。
-            ("PanelManagerFullPage", () =>
-            {
-                var cfg = RootConfig.Default();
-                cfg.PanelPages.Clear();
-                var full = new PanelPage { Name = LongestOf("Menu_") };
-                for (int i = 0; i < 40; i++)
-                    full.Steps.Add(new LaunchStep { Kind = "system", Label = LongestOf("Sys_"), Command = "showDesktop" });
-                cfg.PanelPages.Add(full);
-                return new PanelManagerWindow(cfg, () => { });
-            }),
-            // 面板两条导航栏的焦点探针：它们的模板原先只有悬停，Tab 过去整行像素不动。
-            ("FocusProbeTopTab", () =>
-            {
-                var w = MakePanelManagerWithExtraPage();
-                w.Loaded += (_, _) =>
-                {
-                    var tab = w.TopTabBar.Children.OfType<System.Windows.Controls.Button>().FirstOrDefault()
-                        ?? throw new InvalidOperationException("focus probe: PanelManager 没有分类页签");
-                    FocusOrThrow(tab, "PanelTopTab");
-                };
-                return w;
-            }),
-            ("FocusProbePageTab", () =>
-            {
-                var w = MakePanelManagerWithExtraPage();
-                w.Loaded += (_, _) =>
-                {
-                    var tab = w.PageRail.Children.OfType<System.Windows.Controls.Button>().FirstOrDefault()
-                        ?? throw new InvalidOperationException("focus probe: PanelManager 没有页签");
-                    FocusOrThrow(tab, "PanelPageTab");
-                };
-                return w;
-            }),
-            // 「只显示图标」档：这一档的 LabelFont 是 0，而 WPF 的 FontSize 不接受 0 ——
-            // 曾经在这里当场崩（「"0" 不是属性 "FontSize" 的有效值」）。
-            // 单元测试只能钉住「这一档会给 0」，钉不住「这一档画得出来」，那要靠真渲染一次。
-            ("PanelManagerIconOnly", () =>
-            {
-                var cfg = RootConfig.Default();
-                cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                cfg.Settings.PanelIconOnly = true;
-                return new PanelManagerWindow(cfg, () => { });
-            }),
-            // 有点击统计的管理器：「清空点击统计」按钮与格子右下角的计数角标只在这一刻出现，
-            // 而 2026-09-28 用户实报底部重叠正是这颗按钮和指路文案同列造成的——
-            // 没有这一张，截图矩阵永远截不到那条有数据才现形的路。
-            ("PanelManagerUsed", () =>
-            {
-                var cfg = RootConfig.Default();
-                var usage = new Dictionary<string, PanelUsageStore.TileUsage>();
-                foreach (var s in cfg.PanelPages.SelectMany(p => p.Steps).Take(4))
-                    usage[s.Id] = new PanelUsageStore.TileUsage { Clicks = 17, LastUsedUnixMs = 1 };
-                return new PanelManagerWindow(cfg, () => { }, usage, () => { });
-            }),
-            // 紧凑 + 只显示图标：格子最小的那一档，两行标签的空间彻底没有。
-            ("PanelManagerTiny", () =>
-            {
-                var cfg = RootConfig.Default();
-                cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                cfg.Settings.PanelIconOnly = true;
-                cfg.Settings.PanelTileSize = "compact";
-                return new PanelManagerWindow(cfg, () => { });
-            }),
-            ("StepEditor", () => new StepEditorWindow(new LaunchStep(), groups)),
-            // 最常见的「加一个程序」：高级字段应当收起，只留名称+目标。
-            ("StepEditorAppBasic", () => new StepEditorWindow(
-                new LaunchStep { Kind = "app", Label = "记事本", Target = "notepad.exe" }, groups)),
-            // 配过高级字段的同一型：折叠区应自动展开，已有配置不能被藏没。
-            ("StepEditorAppAdvanced", () => new StepEditorWindow(
-                new LaunchStep { Kind = "app", Label = "记事本", Target = "notepad.exe", Args = "--safe-mode", Elevated = true, Note = "示例" }, groups)),
-            // 「发送按键」步骤：PanKeys 此前在截图矩阵里从未出现过，而它挂着全项目最长、
-            // 拉丁键名最密的提示（Ed_KeysHint）——RTL 下最容易把这种混排打乱，不截等于没见过。
-            ("StepEditorKeys", () => new StepEditorWindow(
-                new LaunchStep { Kind = "keys", SendKey = "Ctrl+Alt+C" }, groups)),
-            // 「运行动作组」步骤：组下拉与它下面那行内容预览只在这一种类型下出现，
-            // 空步骤的编辑器截不到——而这正是「选择现有动作组」这条路的界面。
-            // 「按键」与「路径」两型共用同一个 { } 变量按钮（RTL 下要 FlowDirection=LeftToRight 才不镜像成 } {），
-            // 而 path 面板此前同样不在矩阵里——顺带把条件行（IfPathExists）也拍上。
-            ("StepEditorPath", () => new StepEditorWindow(
-                new LaunchStep { Kind = "path", Target = @"D:\Reports\daily.xlsx", IfPathExists = @"D:\Reports" }, groups)),
-            ("StepEditorGroup", () =>
-            {
-                // 用默认配置里的真实组：harness 那个 groups 是个空名占位，截出来看不出选择器长什么样，
-                // 更看不出下面那行内容预览有没有在工作。
-                var real = RootConfig.Default().ActionGroups;
-                return new StepEditorWindow(new LaunchStep { Kind = "group", GroupId = real[0].Id }, real);
-            }),
-            // 「运行启动项」步骤（面板语境）：目标下拉只在拿到清单时出现，不截一次等于没见过——
-            // 与 StepEditorGroup 同一个理由（2026-09 新功能的界面从未被渲染过）。
-            ("StepEditorRef", () =>
-            {
-                var items = RootConfig.Default().LaunchSteps;
-                return new StepEditorWindow(new LaunchStep { Kind = "step", RefId = items[0].Id, Label = items[0].Label },
-                                            new List<ActionGroup>(), items);
-            }),
-            // 条件区展开、且「仅 N 前」真的勾上：这一行的三个部件（复选框 + 时刻框 + 尾缀标签）
-            // 是拼成句子的，各语言语序不同（中文「仅 [08:00] 前执行」、英文把整句放进复选框、
-            // 韩文尾缀只有「실행」）。收起态与不勾的变体都拍不到这三个字，而它们正是逐语言复核
-            // 改过的地方（ko 的两个复选框原本都只写「단」）。
-            ("StepEditorCondition", () => new StepEditorWindow(
-                new LaunchStep { Kind = "app", Target = "notepad.exe", OnlyBefore8 = true, BeforeHour = 8,
-                                 Days = new List<int> { 1, 2, 3, 4, 5 } }, groups)),
+
+
+
+
+
+
+
+
+            // 「选日期」那扇窗。**它是代码建出来的（Pickers.PickDate），矩阵里原本没有它**——
+            // 于是它切了多少、标题的字被切了多少，整套截图矩阵一次都没见过：
+            // 切掉的那半行日子差 0.67 DIP，截图里几乎看不出来（实测末行下沿 241.3、
+            // 日历下沿 240.7）。加上这一项，它才进了「每月被拍一遍」的范围。
+            // 用 BuildDateDialog 而不是 PickDate：后者是模态的，矩阵要的是一扇能摆出来拍的窗。
+            ("DatePicker", () => Pickers.BuildDateDialog(null!, "2026-11-01")),
             // 画手势时屏幕上那条笔迹。它是**唯一一扇没有任何常规界面**的窗口——
             // 透明、点不着、只有一条线——所以更需要被画出来一次：它的三条硬约束
             //（不抢前台、点得穿、不在钩子里画）都不会以「长得不对」的形式暴露，
@@ -533,7 +417,7 @@ public partial class App
             {
                 var w = new GestureTrailWindow();
                 w.ApplyLook("normal", "classic", false);
-                var hit = new LaunchStep { Kind = "keys", Label = "Copy", Combo = "Ctrl+C" };
+                var hit = new GestureMatch("Copy");
                 foreach (var (x, y) in new[] { (300, 200), (330, 190), (360, 200), (390, 220), (420, 260) })
                     w.Point(x, y, armed: x == 420, hit: x == 420 ? hit : null);
                 return w;
@@ -600,183 +484,36 @@ public partial class App
             // 它是手势管理器里那颗「手势设置…」按钮打开的那一扇——新界面从不出现在
             // 截图矩阵里，就等于没人见过它长什么样。
             ("GestureSettings", () => new GestureSettingsWindow(RootConfig.Default(), () => { })),
-            // 刚「添加面板页」之后的样子：一张**空卡**。这是新用户最先遇到的一屏，
-            // 而它此前从未被画出来过——空页曾经根本不产出（见 PanelLayout.keepEmpty）。
-            ("PanelManagerEmptyPage", () =>
-            {
-                var cfg = RootConfig.Default();
-                cfg.PanelPages.Add(new PanelPage { Id = "blank", Name = "" });
-                return new PanelManagerWindow(cfg, () => { });
-            }),
-            // 就地改名那一态：新建一页之后光标就在标题里。这一态没有任何静态入口能到达，
-            // 不单列变体就永远没被画出来过——而它正是「添加面板页」之后你看到的那一屏。
-            ("PanelManagerRenaming", () =>
-            {
-                var cfg = RootConfig.Default();
-                var w = new PanelManagerWindow(cfg, () => { });
-                w.BeginRenameForShots(cfg.PanelPages.First());
-                return w;
-            }),
-            // 刚按下顶栏那颗「+」之后的样子：新建的那一类在改名框里，
-            // 而**当前这一页已经被挪进去了**（分类是从页上涌现的，一类必须带着一张页
-            // 才站得住——不带着页的那一类在配置里没有容身之处，关掉管理器就没了）。
-            // 这一态此前没有任何一张截图钉着它，而它正是「新建分类」之后你看到的那一屏。
-            ("PanelManagerNewCategory", () =>
-            {
-                var cfg = RootConfig.Default();
-                var w = new PanelManagerWindow(cfg, () => { });
-                // 真的按那颗「+」：改的是这份一次性配置，_save 是空的，什么也落不下去。
-                var plus = w.TopTabBar.Children.OfType<System.Windows.Controls.Button>()
-                    .Last(x => (string?)x.Content == "+");
-                plus.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-                return w;
-            }),
-            // 顶栏有**两个分类**、左栏有**两页**的样子。默认配置全在「未分类」里，
-            // 于是顶栏只画得出那一格加一颗「+」，多分类下的排布永远拍不到。
-            //
-            // 顺带把第一页绑给一个程序：页眉上那颗「只在哪个程序上出现」的按钮
-            // 默认是淡着的「任何程序」，绑上之后才显示进程名——两种样子得各拍一次。
-            // 挑列表里的第一个来绑：管理器不重排（allContexts 下完全跟随列表顺序），
-            // 所以它就是打开时停的那一页，也就是页眉被画出来的那一页。
-            ("PanelManagerTabSides", () =>
-            {
-                var cfg = RootConfig.Default();
-                // 再添一页，好让**每一类里都有两页**：一类只有一页时左栏整条不画，
-                // 那这张截图就只验到了顶栏，而它要验的正是两条栏同时在的样子。
-                var extra = new PanelPage { Name = LongestOf("Tab_") };
-                extra.Steps.Add(new LaunchStep { Kind = "system", Command = "lockScreen" });
-                cfg.PanelPages.Add(extra);
-                cfg.PanelPages.Add(new PanelPage { Name = LongestOf("Sys_") });
-                int i = 0;
-                foreach (var p in cfg.PanelPages) p.Tab = i++ < 2 ? "Tab_Group" : "";
-                cfg.PanelPages[0].ForProcess = "Code.exe";
-                return new PanelManagerWindow(cfg, () => { });
-            }),
-            // 「常用」里那两条会改变编辑器版式的预设。空步骤截不到它们：
-            // 窗口那一节多了一句「留空 = 当前窗口」，系统那一节的文本行标签会随命令换成「搜索地址」
-            // 并多出一行说明——两处都是只在这一种取值下才存在的界面，不单列变体就永远没被画出来过。
-            ("StepEditorWindowCurrent", () => new StepEditorWindow(
-                StepDisplay.MakePreset("window", "minimize"), groups)),
-            ("StepEditorSearch", () => new StepEditorWindow(
-                StepDisplay.MakePreset("system", "searchSelection"), groups)),
-            // 自定义搜索引擎：选了现成引擎时地址框是藏起来的，只有这一档会露出地址 + 那行说明。
-            // 也就是说 StepEditorSearch 那个变体**永远拍不到**这两行，得单列一个。
-            ("StepEditorSearchCustom", () => new StepEditorWindow(
-                new LaunchStep { Kind = "system", Command = "searchSelection", Text = "https://example.com/find?q={0}" }, groups)),
-            // 这一轮新增的三档：打开网址（地址框 + 占位说明）、获取选中的文字（只有一行说明）、
-            // 等剪贴板变化（一个秒数框）。三者的版面互不相同，各拍一张才看得见有没有塌。
-            ("StepEditorUrl", () => new StepEditorWindow(
-                new LaunchStep { Kind = "url", Target = "https://www.bing.com/search?q={clipboard}" }, groups)),
-            ("StepEditorCopySelection", () => new StepEditorWindow(new LaunchStep { Kind = "copySelection" }, groups)),
-            ("StepEditorWaitClipboard", () => new StepEditorWindow(new LaunchStep { Kind = "waitClipboard", WaitSeconds = 5 }, groups)),
-            // 「交互式流程」那批新面板。这几个的面板此前**一次都没被渲染过**，而这一档最容易出问题：
-            // 面板本身就是它那一节的全部版面（没有「主行 + 副行」的层次可借），塌了只会表现为
-            // 编辑器里一小块空白或一行挤在一起的字，而那只有看图才知道——Build 绿、smoke 绿都盖不住，
-            // 因为 smoke 构造的是空步骤（Kind=""），那种情况下任何面板都不画。
-            ("StepEditorList", () => new StepEditorWindow(
-                new LaunchStep { Kind = "list", Message = LongestOf("Ed_"), OutputVar = "行" }, groups)),
-            ("StepEditorJoin", () => new StepEditorWindow(
-                new LaunchStep { Kind = "join", Text = "结果", Separator = ",", OutputVar = "串" }, groups)),
-            // 「每个」是这个编辑器里最高的一档：三个输入框 + 一段说明 + 底下的「输出到变量」行。
-            // 最高的一档恰恰最该拍——它塌了的时候界面看着还不像坏了，只是矮了一截。
-            ("StepEditorEach", () => new StepEditorWindow(
-                new LaunchStep { Kind = "each", Text = "行" }, groups)),
-            ("StepEditorSiteMap", () => new StepEditorWindow(
-                new LaunchStep { Kind = "siteMap", Target = "https://newzone.top/blog.html", SiteMapMode = "reveal" }, groups)),
-            ("StepEditorWaitKey", () => new StepEditorWindow(
-                new LaunchStep { Kind = "waitKey", Text = "Insert,Escape", WaitKeySeconds = 0, OutputVar = "按键" }, groups)),
 
-            // ── 剩下那 9 种类型的编辑器面板，此前**一次都没有被渲染过** ──
-            //
-            // 补它们的理由和上面那批一样，但更硬：**这 9 种每一种在 StepEditorWindow 里都有
-            // 自己的专属面板**（PanMouse / PanText / PanVolume / PanBrowserUrl / PanMessage /
-            // PanReplace / PanUrlDecode / PanSplitLines），而每一种的版式都各不相同——
-            // 一行、两行、带下拉、带开关、带联动行。「没有截图」在这种面板上不是「没验过」，
-            // 是「面板塌了只有看图才知道」：Build 绿、smoke 绿都盖不住，因为 smoke 构造的是
-            // Kind="" 的空步骤，那种情况下任何面板都不画。
-            //
-            // 样例值一律填**有内容的**，不留空：空面板和「这一格该有值却没画出来」在图上一样，
-            // 只有填了值才分得开。占位符（{clipboard}）也照样填——它最容易被编辑器当普通文字吃掉，
-            // 而那正是要拍的东西。
-            //
-            // 逐条说明为什么这一种值得单独占一档：
-            //   mouse   一行：一个下拉 + 一句说明，那句说明是最长的 Ed_ 串之一。
-            //   text    两行：正文 + 目标程序。
-            //   volume  **联动**：音量档那一行只在动作是「设为」时才出现（VolLevelRow），
-            //           是这个编辑器里少见的「一行会凭空多出来」的交互，必须拍。
-            //   browserUrl  **没有自己的字段**：面板里只有一句说明，值全靠「输出到变量」。
-            //           「一个只有说明、没有输入框的面板」塌了就是一片空白，最难自查。
-            //   message 三段 + 联动：提示方式（弹窗/卡片）决定后面两行是否出现，另有朗读、
-            //           自动关闭、确认后做什么三行——这是全编辑器最长的一档。
-            //   replace / urlDecode / splitLines  这一族在 BlockOnlyKinds 里（只在复杂动作里出现），
-            //           所以要传 insideGroup: true——否则拍出来的是「面板语境」的窄下拉，
-            //           与用户实际在复杂动作里看到的不是同一个东西。
-            //   delay   **没有专属面板**：它复用每一步都有的「运行后延时」框，运行期也是靠
-            //           那个统一字段（StepRunner 的 case "delay"）。恰恰因为没有专属面板，
-            //           这一档唯一能拍的就是「它确实没有多出来的东西」。
-            ("StepEditorMouse", () => new StepEditorWindow(
-                new LaunchStep { Kind = "mouse", MouseAction = "rightClick" }, groups)),
-            ("StepEditorText", () => new StepEditorWindow(
-                new LaunchStep { Kind = "text", Text = "看这个：{clipboard}", Process = "notepad" }, groups)),
-            ("StepEditorVolume", () => new StepEditorWindow(
-                new LaunchStep { Kind = "volume", VolumeAction = "set", VolumeLevel = 70 }, groups)),
-            ("StepEditorBrowserUrl", () => new StepEditorWindow(
-                new LaunchStep { Kind = "browserUrl", OutputVar = "网址" }, groups)),
-            // OnYes.Type 的合法值只有 none / run / url（StepEditorWindow 里那张 FillCombo 是唯一出处）。
-            // 这里取 url：一来「点了是之后打开某个地址」是这一族里最常被配的一种，
-            // 二来只有非 none 才会把目标输入框那一行放出来（UpdateMessageRows 判的是 != "none"），
-            // 于是这一档能同时拍到「下拉选中」与「目标框出现」两件事。
-            ("StepEditorMessage", () => new StepEditorWindow(
-                new LaunchStep
-                {
-                    Kind = "message", Message = "这批图导完了吗？", Speak = true, Confirm = true,
-                    PopupSeconds = 8,
-                    OnYes = new OnYes { Type = "url", Target = @"D:\Reports\done.txt" },
-                }, groups)),
-            ("StepEditorReplace", () => new StepEditorWindow(
-                new LaunchStep { Kind = "replace", Text = "{clipboard}", Pattern = @"\s+", Replace = " ", OutputVar = "行" },
-                groups, null, insideGroup: true)),
-            ("StepEditorUrlDecode", () => new StepEditorWindow(
-                new LaunchStep { Kind = "urlDecode", Text = "a%20b%2Bc%3Dd", OutputVar = "解码" },
-                groups, null, insideGroup: true)),
-            ("StepEditorSplitLines", () => new StepEditorWindow(
-                new LaunchStep { Kind = "splitLines", Text = "{clipboard}", OutputVar = "行" },
-                groups, null, insideGroup: true)),
-            ("StepEditorDelay", () => new StepEditorWindow(
-                new LaunchStep { Kind = "delay", DelayMs = 2000 }, groups)),
 
-            ("StepEditorSkip", () => new StepEditorWindow(
-                new LaunchStep { Kind = "skip", SkipMode = "block" }, groups)),
-            ("StepEditorMath", () => new StepEditorWindow(
-                new LaunchStep { Kind = "math", Text = "{index}+1", OutputVar = "n" }, groups)),
-            ("StepEditorRegex", () => new StepEditorWindow(
-                new LaunchStep { Kind = "regex", Text = "{关键词}", Pattern = "^(\\w+)", OutputVar = "词" }, groups)),
-            // 两个问句类型：一个是「提示语 + 默认值」两行，一个是「提示语 + 多行选项 + 说明」三段，
-            // 而两者下面都还挂着共用的「输出到变量」那一行。三段拼起来是这个编辑器里最高的一档面板。
-            ("StepEditorPrompt", () => new StepEditorWindow(
-                new LaunchStep { Kind = "prompt", Message = LongestOf("Ed_"), Text = "默认", OutputVar = "关键词" }, groups)),
-            ("StepEditorChoice", () => new StepEditorWindow(
-                new LaunchStep { Kind = "choice", Message = LongestOf("Ed_"), Text = "上班\n下班\n午休", OutputVar = "去哪儿" }, groups)),
-            // 这一轮的两个 Windows 操作，两处版面都是**减法**，只有截图看得出减对了没有：
-            //   回到刚才那个窗口 —— 进程名、两句说明、等窗口出现四行整片收起，换上它自己那一句。
-            //     一个只剩下拉和一句说明的面板，最容易在某种语言下塌成一条缝。
-            //   播放声音 —— 与「搜索地址」共用同一个输入框，标签换成「声音文件」、
-            //     说明行换成「留空 = 系统提示音」，高度从三行收成一行。
-            ("StepEditorRestore", () => new StepEditorWindow(
-                new LaunchStep { Kind = "window", WindowAction = "restore" }, groups)),
-            ("StepEditorPlaySound", () => new StepEditorWindow(
-                new LaunchStep { Kind = "system", Command = "playSound" }, groups)),
-            // 置顶：这一档比别的窗口动作多一行「它是开关」的说明，只有这一种取值下才存在。
-            ("StepEditorTopmost", () => new StepEditorWindow(
-                StepDisplay.MakePreset("window", "topmost"), groups)),
-            // 目标为空（上一版的「（无）」存的就是这个值）：下拉必须停在「（无）」上，
-            // 而不是落到第一个真实动作组——那会让「打开看一眼再确定」悄悄改掉这一步。
-            ("StepEditorGroupNone", () => new StepEditorWindow(
-                new LaunchStep { Kind = "group", GroupId = "" }, RootConfig.Default().ActionGroups)),
-            // 目标组已被删除：单列一项、不静默改指。这一态没有截图就没人会发现它长什么样。
-            ("StepEditorGroupMissing", () => new StepEditorWindow(
-                new LaunchStep { Kind = "group", GroupId = "已删除的组", Label = "早就删了的组" },
-                RootConfig.Default().ActionGroups)),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             // ── 交互态 ──
             // 到这一轮为止，所有截图拍的都是**静止态**：没有选中行、没有焦点、没有悬停。
             // 而配色一换，最先坏掉的恰恰是这些——实测就在这一轮抓到了：主按钮的悬停色
@@ -790,23 +527,19 @@ public partial class App
             {
                 var cfg = RootConfig.Default();
                 cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                foreach (var st in cfg.LaunchSteps) st.Enabled = true;
                 foreach (var r in cfg.Reminders) r.Enabled = true;
                 // 设置页的开关也一并打开：勾选态在这里才有文字标签作伴，
                 // 和列表里的裸勾选框是两种读法，都得看得见。
                 cfg.Settings.StartMinimized = true;
                 cfg.Settings.StartupWaitForReady = true;
-                cfg.Settings.PanelMiddleLongPress = true;
-                cfg.Settings.PanelIconOnly = true;
-                return new MainWindow(cfg, () => { });
+                return StartupMainSample(cfg);
             }),
-// 设置页的下半截。主窗口高度封顶 720，而设置页有四节加一条页脚——**面板、鼠标手势和「关于」都在首屏以下**，
-            // 裁切和文案溢出在那儿发生了也没人看得见。滚到底再拍，把这块盲区盖上。
+            // Capture the lower part of Settings after the form scrolls to the end.
             ("MainWindowSettingsBottom", () =>
             {
                 var cfg = RootConfig.Default();
                 cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                var w = new MainWindow(cfg, () => { });
+                var w = StartupMainSample(cfg);
                 w.Loaded += (_, _) =>
                 {
                     w.Tabs.SelectedIndex = w.Tabs.Items.Count - 1;   // 设置是最后一页
@@ -822,48 +555,40 @@ public partial class App
             {
                 var cfg = RootConfig.Default();
                 cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                var w = new MainWindow(cfg, () => { });
+                var w = StartupMainSample(cfg);
                 // Loaded 而不是构造里：行是 Show 之后才具现的，构造时选不中。
                 w.Loaded += (_, _) =>
                 {
                     if (w.GridLaunch.Items.Count > 0) w.GridLaunch.SelectedIndex = 0;
+                    if (w.GridGroup.Items.Count > 0) w.GridGroup.SelectedIndex = 0;
                     w.GridLaunch.Focus();
                 };
                 return w;
             }),
-            ("GroupEditorFocused", () =>
-            {
-                var w = new GroupEditorWindow(new ActionGroup(), groups, NoFunctionHotkeys);
-                w.Loaded += (_, _) => System.Windows.Input.Keyboard.Focus(w.NameBox);
-                return w;
-            }),
+
             // ── 焦点探针（取证用）：把键盘焦点分别放到 CheckBox / ComboBox / TabItem /
             // ListBoxItem / DataGridCell 上，与不聚焦的同窗口变体做像素差。差不出来＝键盘用户
             // 看不见焦点在哪儿。每个探针都要求焦点**确实落到了**目标上（FocusOrThrow）——
             // 否则「没变化」可能只是没聚焦，这条负证据就不成立。
             ("FocusProbeChk", () =>
             {
-                var w = new GroupEditorWindow(new ActionGroup(), groups, NoFunctionHotkeys);
-                w.Loaded += (_, _) => FocusOrThrow(w.ShowInTrayChk, "CheckBox");
+                var w = new ActionGesturesWindow(GestureActionSample(), GestureShotHost(new()));
+                w.Loaded += (_, _) => FocusOrThrow((System.Windows.Controls.CheckBox)w.FindName("BlockBox"), "CheckBox");
                 return w;
             }),
             ("FocusProbeCombo", () =>
             {
-                var w = new StepEditorWindow(new LaunchStep(), groups);
-                w.Loaded += (_, _) => FocusOrThrow(w.KindCombo, "ComboBox");
+                var w = new ActionGesturesWindow(GestureActionSample(), GestureShotHost(new()));
+                w.Loaded += (_, _) => FocusOrThrow((System.Windows.Controls.ComboBox)w.FindName("ScenePicker"), "ComboBox");
                 return w;
             }),
             ("FocusProbeTab", () =>
             {
-                var cfg = RootConfig.Default();
-                cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                var w = new MainWindow(cfg, () => { });
+                var w = new ActionGesturesWindow(GestureActionSample(), GestureShotHost(new()));
                 w.Loaded += (_, _) =>
                 {
-                    // 聚焦**当前已选中的**页签：换成别的页签会连带换页，像素差里全是内容变化，
-                    // 量不到「焦点框有没有画」。
-                    if (w.Tabs.ItemContainerGenerator.ContainerFromIndex(w.Tabs.SelectedIndex) is System.Windows.Controls.TabItem ti)
-                        FocusOrThrow(ti, "TabItem");
+                    var tabs = (System.Windows.Controls.TabControl)w.FindName("Tabs");
+                    if (tabs.SelectedItem is System.Windows.Controls.TabItem item) FocusOrThrow(item, "TabItem");
                 };
                 return w;
             }),
@@ -871,17 +596,12 @@ public partial class App
             {
                 var cfg = RootConfig.Default();
                 cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                // 与 GestureManager 变体同一份数据：不一致的话两边列表行数不同、窗口高度不同，
-                // 像素差对不齐。
-                cfg.Gestures.Add(new LaunchStep { Kind = "system", Command = "lockScreen", Gesture = "R3D" });
-                if (cfg.ActionGroups.Count > 0)
-                    cfg.Gestures.Add(new LaunchStep { Kind = "group", GroupId = cfg.ActionGroups[0].Id, Label = cfg.ActionGroups[0].Name, Gesture = "1L7" });
-                var w = new GestureManagerWindow(cfg, () => { });
+                var w = new ActionGesturesWindow(GestureActionSample(), GestureShotHost(cfg));
                 w.Loaded += (_, _) =>
                 {
                     // 只给焦点、不做选中：选中会让右栏换成该条目的编辑器，窗口高度变了，
                     // 像素差就没法和不聚焦的基线对齐了。
-                    if (w.Bound.ItemContainerGenerator.ContainerFromIndex(0) is System.Windows.Controls.ListBoxItem lbi)
+                    if (((System.Windows.Controls.ListBox)w.FindName("RuleList")).ItemContainerGenerator.ContainerFromIndex(0) is System.Windows.Controls.ListBoxItem lbi)
                         FocusOrThrow(lbi, "ListBoxItem");
                 };
                 return w;
@@ -890,7 +610,7 @@ public partial class App
             {
                 var cfg = RootConfig.Default();
                 cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                var w = new MainWindow(cfg, () => { });
+                var w = StartupMainSample(cfg);
                 w.Loaded += (_, _) =>
                 {
                     w.GridLaunch.Focus();
@@ -901,16 +621,66 @@ public partial class App
                 };
                 return w;
             }),
-            ("ReminderEditor", () => new ReminderEditorWindow(new Reminder(), groups)),
+            ("ReminderEditor", () => new ReminderEditorWindow(new Reminder())),
+            ("ReminderPrivateProgram", () => ReminderPrivateSample(ScenarioTemplates.Instantiate(ScenarioTemplates.All().Single(s => s.Key == "closeProgram")).Reminder)),
+            ("ReminderPrivateLaunch", () => ReminderPrivateSample(ScenarioTemplates.Instantiate(ScenarioTemplates.All().Single(s => s.Key == "runCommand")).Reminder)),
+            ("ReminderPrivateUrl", () => ReminderPrivateSample(new() { Message = Strings.Get("Scn_OpenSite"), LibraryAction = new() { Snapshot = new() { Name = Strings.Get("Scn_OpenSite"), Content = new UrlOperation { Url = "https://example.com" } }, RequireConfirmation = true } })),
+            ("ReminderPrivateScript", () => ReminderPrivateSample(new() { Message = Strings.Get("Script_Title"), LibraryAction = new() { Snapshot = new() { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = ActionScriptWindow.InitialSource } } } })),
+            ("ReminderLibrary", () => ReminderLibrarySample()),
+            ("ReminderLibraryConfirmation", () => ReminderLibrarySample(confirm: true)),
             // 新增提醒的起手值：一小时后的“仅一次”，周期行显示 OnceRow 而不是 DaysRow。
-            ("ReminderEditorNew", () => new ReminderEditorWindow(
-                ReminderEditorWindow.NewReminderSeed(new DateTime(2026, 10, 25, 8, 0, 0)), groups)),
+            ("ReminderEditorNew", () => new ReminderEditorWindow(null)),
+            ("ReminderFirstTaskChoices", () =>
+            {
+                var window = new ReminderEditorWindow(null, actions: new());
+                window.ActLibrary.IsChecked = true;
+                return window;
+            }),
+            ("ReminderFirstTaskSteps", () =>
+            {
+                var window = new ReminderEditorWindow(null, actions: new());
+                window.ActLibrary.IsChecked = true;
+                window.NewUrlButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                window.SnapshotUrlBox.Text = "https://example.com/";
+                window.AppendProgramStep.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                return window;
+            }),
+            ("ReminderNewActionChoice", () =>
+            {
+                var window = new ReminderEditorWindow(null, actions: ActionIconSample());
+                window.ActLibrary.IsChecked = true;
+                return window;
+            }),
+            ("ReminderFirstTaskArguments", () =>
+            {
+                var window = new ReminderEditorWindow(null, actions: new());
+                window.ActLibrary.IsChecked = true;
+                window.NewProgramButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                window.SnapshotLaunchEditor.TargetBox.Text = "notepad.exe";
+                window.SnapshotLaunchEditor.ArgumentsBox.Text = "\"meeting notes.txt\"";
+                window.AppendUrlStep.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                return window;
+            }),
+            ("ReminderTaskPicker", () =>
+            {
+                var catalog = ActionIconSample();
+                return ActionCombineWindow.ForTask(catalog, catalog.Actions.Take(2).Select(action => action.Id));
+            }),
+            ("ReminderFirstTaskFileWait", () =>
+            {
+                var window = new ReminderEditorWindow(null, actions: new());
+                window.ActLibrary.IsChecked = true;
+                window.NewFileButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                window.SnapshotLaunchEditor.TargetBox.Text = @"Work\Agenda.pdf";
+                window.AppendWaitStep.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                return window;
+            }),
             // 展开「高级」的提醒编辑器：催促（HH:mm，…）/循环（HH:mm，…）/每 N 天锚点
             // (yyyy-MM-dd；…) 三条带日期的提示全藏在折叠的 Expander 里，收起态的矩阵从未渲染过它们。
             ("ReminderEditorAdv", () =>
             {
                 var w = new ReminderEditorWindow(
-                    new Reminder { RecurType = "everyNDays", RepeatMinutes = 10, IntervalMinutes = 30 }, groups);
+                    new Reminder { RecurType = "everyNDays", RepeatMinutes = 10, IntervalMinutes = 30 });
                 w.Loaded += (_, _) => w.AdvExp.IsExpanded = true;
                 return w;
             }),
@@ -919,25 +689,561 @@ public partial class App
             // 改成本地语言的「仅指定小时前」（最长的法语 32 字），没有这一变体就没人知道
             // 它装不装得下。
             ("ReminderEditorLogin", () => new ReminderEditorWindow(
-                new Reminder { Trigger = "startup", StartupHourMode = "before", StartupWithinMinutes = 30 }, groups)),
-            ("GroupEditor", () => new GroupEditorWindow(new ActionGroup(), groups, NoFunctionHotkeys)),
-            // 三列编辑器里**有东西**的那一态。空组拍不出两件事：
-            //   · 右侧变量面板是空的（它列的是各步骤的 OutputVar，空组一列都没有）；
-            //   · 左侧工具箱与中间步骤表之间看不出层级——缩进、块循环、以及一条
-            //     正在被选中的步骤。工具箱那一列本身在任何一态都在，但「变量/外观」
-            //     与块缩进只有这一档拍得见。
-            ("GroupEditorFilled", () => new GroupEditorWindow(new ActionGroup
+                new Reminder { Trigger = "startup", StartupHourMode = "before", StartupWithinMinutes = 30 })),
+            // 静默动作引用与私有快照使用同一个任务编辑器。
+            ("ReminderEditorDelayed", () =>
             {
-                Name = Strings.Get("Tpl_TypeLines"),
-                // **按稳定 key 取，不是按本地化名。** 原来写的是
-                // `All().First(g => g.Name == Strings.Get("Tpl_TypeLines"))`，于是：
-                //   · Name 是 18 语本地化字符串，拿它当身份迟早对不上；
-                //   · 更要命的是 Templates 是 **static readonly**，名字在类型首次初始化那一刻
-                //     就按当时的文化冻结了，而截图循环每种语言都会切 CurrentUICulture——
-                //     两边的语言一旦对不上，First() 直接抛 InvalidOperationException，
-                //     整轮矩阵中途夭折（实测）。
-                Steps = ActionGroupTemplates.BuiltIn("typeLines")?.Steps ?? new(),
-            }, groups, NoFunctionHotkeys)),
+                var sample = ReminderActionSample();
+                sample.Reminder.Trigger = "unlock";
+                sample.Reminder.DelaySeconds = 10;
+                sample.Reminder.RandomDelaySeconds = 5;
+                var editor = new ReminderEditorWindow(sample.Reminder, actions: sample.Document);
+                editor.SizeChanged += (_, _) => editor.TriggerDelayOptions.BringIntoView();
+                return editor;
+            }),
+            ("ReminderEditorSilent", () => {
+                var action = ActionTemplates.BuiltIn("typeLines");
+                return new ReminderEditorWindow(new() { Message = action.Name, LibraryAction = new() { ActionId = action.Id } },
+                    actions: new() { Actions = [action] });
+            }),
+            // 「到期日期」勾上的那一态：合并后的「周期 + 时刻」一行、到期框与选择按钮、
+            // 以及下面那句说明——这三样在其余任何一档里都是收着的，不新增一就永远没有图。
+            // 阿拉伯语与德语的长译文正是压在这一行上（勾选框 + 110 的日期框 + 按钮）。
+            // 正文取本地化键而不是写死中文：写死的话德语、阿拉伯语那两张里那一格看着像漏译。
+            ("ReminderEditorUntil", () => new ReminderEditorWindow(
+                new Reminder { Trigger = "time", Time = "09:00", RecurType = "daily",
+                               Days = new(), Message = Strings.Get("Smp_RemWater"), UntilDate = "2026-12-31" })),
+
+            ("BuilderEmpty", () => new ActionProgramWindow(new())),
+            ("BuilderFlow", () => new ActionProgramWindow(ActionModules.SearchSelection())),
+            ("BuilderAdvanced", () =>
+            {
+                var editor = new ActionProgramWindow(ActionModules.SearchSelection());
+                editor.AdvancedParameters = true;
+                return editor;
+            }),
+            ("StepParameters", () =>
+            {
+                var editor = new ActionProgramWindow(ActionModules.SearchSelection());
+                var dialog = editor.CreateStepParameterEditor();
+                dialog.Closed += (_, _) => editor.Close();
+                return dialog;
+            }),
+            ("BuilderCommon", () =>
+            {
+                var url = ActionModules.Create("sys:openUrl");
+                url.Inputs["url"].Value = "https://example.com/";
+                var editor = new ActionProgramWindow(new() { Steps = [url, ActionModules.Create("sys:delay")] });
+                ((System.Windows.Controls.ComboBox)editor.FindName("ModuleCategories")).SelectedValue = "common";
+                return editor;
+            }),
+            ("ActionEditorBuiltin", () =>
+            {
+                var definition = new ActionDefinition { Name = Strings.Get("Kind_app"), Content = new BuiltinActionCall { Key = "launch", LiteralLaunchFields = true } };
+                return new ActionLibraryWindow(new ActionLibraryDocument { Actions = [definition] }, (_, _) => { }, _ => { }, _ => null, definition.Id);
+            }),
+            ("ActionEditorWorkflow", () =>
+            {
+                var library = new ActionLibrary(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json"));
+                library.Save(new() { Actions = [new() { Name = Strings.Get("Flow_AddSearch"),
+                    Content = ActionModules.SearchSelection() }] });
+                return new ActionLibraryWindow(library, _ => { }, _ => null);
+            }),
+            ("ActionHotkeySteps", () => new HotkeyStepsWindow(new() { Content = new OpenFileOperation { Target = @"C:\Work\Notes.txt" } })),
+            ("ActionHotkeys", () => new ActionHotkeysWindow(HotkeyActionSample(), _ => null)),
+            ("ActionHotkeyPicker", () => new ActionHotkeyPickerWindow("F1+1")),
+            ("ActionHotkeysFailed", () => new ActionHotkeysWindow(HotkeyActionSample(), _ => null, () => new Dictionary<ActionHotkeyChord, bool> {
+                [ActionHotkeyChord.Parse("Ctrl+Alt+F9")!.Value] = true, [ActionHotkeyChord.Parse("Ctrl+Alt+F8")!.Value] = false })),
+            ("ActionHotkeyChoice", () => new ActionHotkeyChoiceWindow(ActionHotkeyRouter.Resolve(HotkeyActionSample(), "notepad").Single().Value)),
+            ("ActionEditorMenu", () =>
+            {
+                var library = new ActionLibrary(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json"));
+                library.Save(new() { Actions = [MetadataSample(new() { Name = Strings.Get("Flow_AddSearch"), Content = ActionModules.SearchSelection(),
+                    MenuDefinition = "//// menu\n[fa:Light_Cog:#1296db]Modes\n  Search|search\n  Home|home" })] });
+                return new ActionLibraryWindow(library, _ => { }, _ => null);
+            }),
+            ("ActionScriptDebugCode", () => ScriptDebugSample(0)),
+            ("ActionScriptDebugOptions", () => ScriptDebugSample(0, options: true)),
+            ("ActionScriptDebugVariables", () => ScriptDebugSample(1)),
+            ("ActionScriptDebugStack", () => ScriptDebugSample(2)),
+            ("ActionScriptDebugBlocked", () => ScriptDebugSample(0, true)),
+            ("ActionScriptEditor", () =>
+            {
+                var action = MetadataSample(new() { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = ActionScriptWindow.InitialSource + "\n\n[ActionMenu(\"Tools/Inspect\", Description=\"Inspect the action\", Icon=\"fa:Solid_Circle\")]\nvoid Inspect() { qk.Log(qk.Context.Trigger); }" } });
+                var editor = new ActionScriptWindow(action, new() { Actions = [action] });
+                editor.Loaded += (_, _) => ((System.Windows.Controls.ComboBox)editor.FindName("EntryPicker")).SelectedIndex = 1;
+                return editor;
+            }),
+            ("ActionScriptEditorSearch", () =>
+            {
+                var action = MetadataSample(new() { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = ActionScriptWindow.InitialSource + "\n\nstring Preview(string value)\n{\n    return value.Trim();\n}" } });
+                var editor = new ActionScriptWindow(action, new() { Actions = [action] });
+                editor.Loaded += (_, _) => {
+                    System.Windows.Input.ApplicationCommands.Replace.Execute(null, editor);
+                    ((System.Windows.Controls.TextBox)editor.FindName("FindBox")).Text = "Trim";
+                    ((System.Windows.Controls.TextBox)editor.FindName("ReplacementBox")).Text = "TrimEnd";
+                };
+                return editor;
+            }),
+            ("ActionScriptEditorFolded", () =>
+            {
+                var action = MetadataSample(new() { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = ActionScriptWindow.InitialSource + "\n\nstring Preview(string value)\n{\n    return value.Trim();\n}" } });
+                var editor = new ActionScriptWindow(action, new() { Actions = [action] });
+                editor.Loaded += (_, _) => {
+                    var source = (ICSharpCode.AvalonEdit.TextEditor)editor.FindName("SourceBox");
+                    source.TextArea.LeftMargins.OfType<ICSharpCode.AvalonEdit.Folding.FoldingMargin>().Single().FoldingManager.AllFoldings.Last().IsFolded = true;
+                };
+                return editor;
+            }),
+            ("ActionScriptEditorCompletion", () =>
+            {
+                const string source = "void Main()\n{\n    qk.\n}";
+                var action = MetadataSample(new() { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = source } });
+                var editor = new ActionScriptWindow(action, new() { Actions = [action] });
+                editor.Loaded += (_, _) => {
+                    ((ICSharpCode.AvalonEdit.TextEditor)editor.FindName("SourceBox")).CaretOffset = source.IndexOf("qk.", StringComparison.Ordinal) + 3;
+                    ((System.Windows.Controls.Button)editor.FindName("CompleteButton")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                };
+                return editor;
+            }),
+            ("ActionScriptEditorSignature", () =>
+            {
+                const string source = "void Main()\n{\n    qk.Log(\"preview\");\n}";
+                var action = MetadataSample(new() { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = source } });
+                var editor = new ActionScriptWindow(action, new() { Actions = [action] });
+                editor.Loaded += (_, _) => {
+                    ((ICSharpCode.AvalonEdit.TextEditor)editor.FindName("SourceBox")).CaretOffset = source.IndexOf("Log(", StringComparison.Ordinal) + 4;
+                    ((System.Windows.Input.RoutedCommand)editor.InputBindings.OfType<System.Windows.Input.KeyBinding>().Single(binding => binding.Key == System.Windows.Input.Key.Space && binding.Modifiers == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)).Command).Execute(null, editor);
+                };
+                return editor;
+            }),
+            ("ActionScriptEditorNotes", () =>
+            {
+                var action = MetadataSample(new() { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = ActionScriptWindow.InitialSource } });
+                var editor = new ActionScriptWindow(action, new() { Actions = [action] });
+                editor.Loaded += (_, _) => ((System.Windows.Controls.TabControl)editor.FindName("Tabs")).SelectedIndex = 3;
+                return editor;
+            }),
+            ("ActionScriptParameters", () => new ActionScriptParametersWindow(new(ActionScriptCompiler.Analyze(
+                "void Main([ActionParameter(\"Text\", MultiLine=true)] string text, [ActionParameter(\"Mode\", Options=\"Upper|upper\\nLower|lower\")] string mode=\"upper\", int? count=null, bool enabled=true, string[] names=null, DateTimeOffset when=default, TimeSpan duration=default) {}"), null))),
+            ("ActionLaunchProgram", () => LaunchActionEditor(new StartProgramOperation { Target = @"C:\Program Files\Example\tool.exe", Arguments = "\"a b\" --preview", WorkingDirectory = @"C:\Example\work" })),
+            ("ActionLaunchFile", () => LaunchActionEditor(new OpenFileOperation { Target = @"C:\Example\report.txt" })),
+            ("ActionLaunchFolder", () => LaunchActionEditor(new OpenFolderOperation { Target = @"C:\Example\work" })),
+            ("ActionInputScript", () => {
+                var step = ActionModules.Create(ActionInputScript.Key); step.Inputs["data"].Value = "// input sequence\ninput:hello world, 中文🙂\ndelay:200\nhotkey:Ctrl+A";
+                var window = new ActionProgramWindow(new() { Steps = [step] });
+                window.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected = true;
+                return window;
+            }),
+            ("ActionOutputPaste", () => OutputTextEditor("paste")),
+            ("ActionOutputInput", () => OutputTextEditor("input")),
+            ("ActionSendKeys", SendKeysEditor),
+            ("ActionKeyInput", () => KeyInputEditor(false)),
+            ("ActionKeyInputList", () => KeyInputEditor(true)),
+            ("ActionKeyOperationState", () => KeyOperationEditor("get_key_state")),
+            ("ActionKeyOperationDown", () => KeyOperationEditor("key_down")),
+            ("ActionKeyOperationVirtual", () => KeyOperationEditor("key_keydown_v1")),
+            ("ActionMouseRead", () => MouseEditor("getMouseCurrentPosition")),
+            ("ActionMouseMove", () => MouseEditor("moveToXy")),
+            ("ActionMouseButton", () => MouseEditor("up")),
+            ("ActionMouseScroll", () => MouseEditor("scroll")),
+            ("ActionMouseWindow", () => MouseEditor("moveToWinXy")),
+            ("ActionMouseModifier", () => MouseEditor("ctrlUp")),
+            ("AppointmentSnapshotLaunch", () => {
+                var source = new ActionDefinition { Name = Strings.Get("Kind_app"), Content = new StartProgramOperation { Target = @"C:\Example\tool.exe", Arguments = "--preview" } };
+                var document = new ActionLibraryDocument { Actions = [source] };
+                var task = ActionAppointment.Prepare(new(source, "", DateTime.Now.AddHours(1), true), document, DateTime.Now);
+                var editor = new ReminderEditorWindow(task, actions: document);
+                editor.Loaded += (_, _) => ((ActionLaunchEditor)editor.FindName("SnapshotLaunchEditor")).DirectoryBox.BringIntoView();
+                return editor;
+            }),
+            ("ActionStartup", () => new ActionStartupWindow(StartupActionSample(), directAction: new()
+            {
+                Name = "explorer.exe", Content = new StartProgramOperation { Target = @"C:\Windows\explorer.exe" },
+            })),
+            ("ActionStartupConditions", () =>
+            {
+                var document = StartupActionSample();
+                var entry = document.StartupTriggers[0];
+                entry.TimeRule = new() { Days = [1, 3, 5], After = new(9, 0), Before = new(10, 0) };
+                var editor = new ActionStartupWindow(document, entry.Id);
+                editor.SizeChanged += (_, _) => editor.BeforeBox.BringIntoView();
+                return editor;
+            }),
+            ("ActionPanel", () => PanelActionEditor(0, editing: false)),
+            ("ActionPanelEditing", () => PanelActionEditor(0)),
+            ("ActionPanelScenes", () => PanelActionEditor(1)),
+            ("ActionPanelPreferences", () =>
+            {
+                var settings = RootConfig.Default().Settings;
+                var window = new ActionPanelWindow(ActionIconSample(), look: PanelLook.FromSettings(settings),
+                    panelSettings: settings, savePanelSettings: () => { });
+                window.PreferencesTab.IsSelected = true;
+                return window;
+            }),
+            ("ActionGestures", () =>
+            {
+                var editor = new ActionGesturesWindow(GestureActionSample());
+                editor.Loaded += (_, _) => ((System.Windows.Controls.ListBox)editor.FindName("RuleList")).SelectedIndex = 1;
+                return editor;
+            }),
+            ("ActionProgram", () => new ActionProgramWindow(ActionModules.SearchSelection())),
+            ("TableVariables", () => {
+                var window=new ActionProgramWindow(new(){Variables=[new(){Name="table",Type=ActionValueType.Table,TableColumns=[new(){Name="name"}]}]});
+                window.Loaded+=(_,_)=>{((System.Windows.Controls.TabControl)window.FindName("ProgramTabs")).SelectedIndex=1;((System.Windows.Controls.DataGrid)window.FindName("VariablesGrid")).SelectedIndex=0;};return window;
+            }),
+            ("ActionStateVariables", () => {
+                var window = new ActionProgramWindow(new() { Variables = [
+                    new() { Name = "counter", Type = ActionValueType.Integer, DefaultValue = "5", IsState = true },
+                    new() { Name = "settings", Type = ActionValueType.Dictionary, DefaultValue = "json:{\"enabled\":true}", IsState = true },
+                    new() { Name = "temporary", Type = ActionValueType.Text } ] });
+                window.Loaded += (_, _) => ((System.Windows.Controls.TabControl)window.FindName("ProgramTabs")).SelectedIndex = 1;
+                return window;
+            }),
+            ("ActionSpecifiedVariables", () => SpecifiedVariableEditor(false)),
+            ("ActionSpecifiedMissing", () => SpecifiedVariableEditor(true)),
+            ("ActionExpressionHint", () => {
+                var window = new ActionProgramWindow(new() { Variables = [new() { Name = "token", Type = ActionValueType.Any, CSharpType = "Newtonsoft.Json.Linq.JToken" }, new() { Name = "text", Type = ActionValueType.Text }] });
+                window.Loaded += (_, _) => { ((System.Windows.Controls.TabControl)window.FindName("ProgramTabs")).SelectedIndex = 1; ((System.Windows.Controls.DataGrid)window.FindName("VariablesGrid")).SelectedIndex = 0; };
+                return window;
+            }),
+            ("ActionExpressionHintInput", () => {
+                var dialog = new BrandDialog(Strings.Get("Flow_CSharpType"), Strings.Get("Flow_CSharpTypeHintPrompt"), true, ToastLevel.Info);
+                dialog.YesBtn.Content = Strings.Get("Ed_Ok"); dialog.NoBtn.Content = Strings.Get("Ed_Cancel"); dialog.AnswerBox.Visibility = Visibility.Visible;
+                dialog.AnswerBox.Text = "Newtonsoft.Json.Linq.JToken"; dialog.AnswerBox.FlowDirection = System.Windows.FlowDirection.LeftToRight; return dialog;
+            }),
+            ("ActionExpressionMembers", () => ExpressionCandidates(false)),
+            ("ActionExpressionVariables", () => ExpressionCandidates(true)),
+            ("ActionVariableText", () => new ActionVariableWindow(new() { Name = "selectedText", DefaultValue = "hello" })),
+            ("ActionVariableSpecified", () => new ActionVariableWindow(new() { Name = "counter", Type = ActionValueType.Specified, CSharpType = "int", DefaultValue = "$= 5", IsInput = true, IsOutput = true }, true)),
+            ("ActionVariableAny", () => new ActionVariableWindow(new() { Name = "token", Type = ActionValueType.Any, CSharpType = "Newtonsoft.Json.Linq.JToken" })),
+            ("ActionVariableTable", () => new ActionVariableWindow(new() { Name = "table", Type = ActionValueType.Table, TableColumns = [new() { Name = "id", Type = ActionValueType.Integer }, new() { Name = "name" }] })),
+            ("ActionVariableReadonly", () => new ActionVariableWindow(new() { Name = "token", Type = ActionValueType.Any, CSharpType = "Newtonsoft.Json.Linq.JToken" }, true, true)),
+            ("ActionVariableColumnsReadonly", () => new ActionTableColumnsWindow([new() { Name = "id", Type = ActionValueType.Integer }, new() { Name = "name" }], true)),
+            ("ActionVariableLong", () => new ActionVariableWindow(new() { Name = "longDefault", Type = ActionValueType.Specified, CSharpType = "List<string>", DefaultValue = "$= new List<string> {\n" + string.Join(",\n", Enumerable.Repeat("    \"a long value for scrolling\"", 40)) + "\n}" }, true)),
+            ("ActionVariableProgram", () => new ActionProgramWindow(ActionModules.SearchSelection())),
+            ("ActionSpecifiedInput", () => {
+                var dialog = new BrandDialog(Strings.Get("Flow_CSharpType"), Strings.Get("Flow_CSharpTypePrompt"), true, ToastLevel.Info);
+                dialog.YesBtn.Content = Strings.Get("Ed_Ok"); dialog.NoBtn.Content = Strings.Get("Ed_Cancel");
+                dialog.AnswerBox.Text = "System.Collections.Generic.Dictionary<string, List<int>>";
+                dialog.AnswerBox.FlowDirection = System.Windows.FlowDirection.LeftToRight; dialog.AnswerBox.Visibility = Visibility.Visible;
+                return dialog;
+            }),
+            ("TableColumns", () => new ActionTableColumnsWindow([
+                new(){Name="id",Type=ActionValueType.Integer,Unique=true,AutoIncrement=true,AllowNull=false},
+                new(){Name="name",Caption="Display name",MaxLength=100},
+                new(){Name="price",Type=ActionValueType.Number},new(){Name="total",Type=ActionValueType.Number,Expression="price * 2"},
+                new(){Name="active",Type=ActionValueType.Boolean},new(){Name="date",Type=ActionValueType.DateTime}
+            ])),
+            ("ActionProgramSelectedHtml", () => SelectedTextEditor(false)),
+            ("ActionProgramSelectedUia", () => SelectedTextEditor(true)),
+            ("ActionProgramFilesGet", () => SelectedFilesEditor(false)),
+            ("ActionProgramFilesSet", () => SelectedFilesEditor(true)),
+            ("ActionProgramExplorerGet", () => ExplorerPathEditor(false)),
+            ("ActionProgramExplorerSet", () => ExplorerPathEditor(true)),
+            ("ActionMessageStandard", () => MessageBoxSample(false)),
+            ("ActionMessageCustom", () => MessageBoxSample(true)),
+            ("ActionMessageLong", () => MessageBoxSample(true, true)),
+            ("ActionProgramMessageStandard", () => MessageBoxEditor(false)),
+            ("ActionProgramMessageCustom", () => MessageBoxEditor(true)),
+            ("UserInputText", () => UserInputSample("text")),
+            ("UserInputMultiline", () => UserInputSample("multiline")),
+            ("UserInputNumber", () => UserInputSample("number")),
+            ("UserInputDate", () => UserInputSample("date_time")),
+            ("UserInputLong", () => UserInputSample("multiline", true)),
+            ("UserInputRequired", () => UserInputSample("text", false, true)),
+            ("UserInputTools", () => UserInputToolsSample()),
+            ("ActionToolId", () => ActionToolSample("SelectActionId")),
+            ("ActionToolName", () => ActionToolSample("SelectActionName")),
+            ("BrowserUrlEditor", () => {
+                var step=ActionModules.Create(ActionBrowserUrl.Key);step.Outputs=new(){["isSuccess"]="ok",["output"]="url"};
+                var window=new ActionProgramWindow(new(){Variables=[new(){Name="ok",Type=ActionValueType.Boolean},new(){Name="url"}],Steps=[step]});
+                window.Loaded+=(_,_)=>((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected=true;
+                return window;
+            }),
+            ("AudioListEditor", () => AudioEditorSample("GetOutputDeviceList")),
+            ("MonitorListEditor", () => MonitorEditorSample("listMonitors", "all")),
+            ("ProcessCheckEditor", () => ProcessEditorSample(false)),
+            ("ProcessActiveEditor", () => ProcessEditorSample(true)),
+            ("ProcessRunEditor", () => RunEditorSample()),
+            ("ProcessRunPasswordEditor", () => RunEditorSample(password: true)),
+            ("SystemOperationEditor", () => SystemEditorSample()),
+            ("SystemOperationConfirmation", () => ActionSystemConfirmation.Create("shutdown")),
+            ("SmartOpenEditor", () => SmartOpenEditorSample()),
+            ("MonitorTargetEditor", () => MonitorEditorSample("getMonitor", "specified")),
+            ("MonitorBrightnessEditor", () => MonitorEditorSample("set", "specified")),
+            ("MonitorOsdSingle", () => MonitorOsdSample(false)),
+            ("MonitorOsdMultiple", () => MonitorOsdSample(true)),
+            ("SoundLocalEditor", () => SoundEditorSample("LOCAL")),
+            ("SoundFileEditor", () => SoundEditorSample("EXTERN")),
+            ("SoundSpeechEditor", () => SoundEditorSample("TTS")),
+            ("AudioDeviceEditor", () => AudioEditorSample("GetInputDefaultDevice")),
+            ("AudioMuteEditor", () => AudioEditorSample("SetDeviceMute")),
+            ("AudioVolumeEditor", () => AudioEditorSample("SetDeviceVolume")),
+            ("ActionSiteMapEditor", () => {
+                var step=ActionModules.Create(ActionSiteMap.Key);step.Inputs["url"].Value="https://example.com/posts/topic.html";step.Outputs=new(){["isSuccess"]="ok",["path"]="path"};
+                var window=new ActionProgramWindow(new(){Variables=[new(){Name="ok",Type=ActionValueType.Boolean},new(){Name="path"}],Steps=[step]},new(EditSiteMap:_=>{}));
+                window.Loaded+=(_,_)=>((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected=true;
+                return window;
+            }),
+            ("UserSelectSingle", () => UserSelectSample("single")),
+            ("UserSelectMulti", () => UserSelectSample("multi")),
+            ("UserSelectFiltered", () => UserSelectSample("multi", filtered:true)),
+            ("UserSelectLong", () => UserSelectSample("multi", longContent:true)),
+            ("UserSelectNoFocus", () => UserSelectSample("single", noKeyboard:true)),
+            ("UserSelectEditor", () => {
+                var step=ActionModules.Create(ActionSelect.Key);step.Inputs["items"].Value="Alpha|a\nBeta|b";
+                var window=new ActionProgramWindow(new(){Steps=[step]});
+                window.Loaded+=(_,_)=>((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected=true;
+                return window;
+            }),
+            ("ActionNotifyInfo", () => NotificationSample("Info")),
+            ("ActionNotifyError", () => NotificationSample("Error")),
+            ("ActionNotifyCompact", () => NotificationSample("Success", compact: true)),
+            ("ActionNotifyButtons", () => NotificationSample("Warning", buttons: true)),
+            ("ActionNotifyReplay", () => new ActionNotificationWindow(new("Success", Strings.Get("Flow_NotifyDefaultsTip"), Strings.Get("Flow_Notify"), "TopRight", 0, -1,
+                true, "count:sample", ActionNotification.Click("", Strings.Get("Flow_NotifyDefaultsTip"))), _ => { }, 0, new DateTime(2026,11,12,9,42,0), 3)),
+            ("ActionNotifyEditor", () => new ActionProgramWindow(new ActionProgram { Steps = [ActionModules.Create(ActionNotification.Key)] })),
+            ("MainWindowActionNotify", () => {
+                var config = RootConfig.Default();
+                config.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
+                var window = StartupMainSample(config); window.AllowClose = true;
+                void RevealNotificationDuration() => ((System.Windows.Controls.TextBox)window.FindName("NotifyDurationBox")).BringIntoView();
+                window.SizeChanged += (_, _) => RevealNotificationDuration();
+                window.Loaded += (_, _) => {
+                    window.Tabs.SelectedIndex = window.Tabs.Items.Count - 1;
+                    window.Dispatcher.BeginInvoke(RevealNotificationDuration, System.Windows.Threading.DispatcherPriority.Loaded);
+                };
+                return window;
+            }),
+            ("ActionProgramInputText", () => UserInputEditor("text")),
+            ("ActionProgramInputMultiline", () => UserInputEditor("multiline")),
+            ("ActionProgramInputNumber", () => UserInputEditor("number")),
+            ("ActionProgramInputDate", () => UserInputEditor("date_time")),
+            ("ActionStepGroup", () => new ActionProgramWindow(StepGroupSample())),
+            ("ActionStepGroupParallel", () => new ActionProgramWindow(StepGroupSample(true))),
+            ("ActionStepGroupWaitAny", () => new ActionProgramWindow(StepGroupSample(true, true))),
+            ("ActionStepGroupWaitAnyCancel", () => new ActionProgramWindow(StepGroupSample(true, true, true))),
+            ("ActionTrace", () => TraceSample(false)),
+            ("ActionTraceValues", () => TraceSample(true)),
+            ("ActionTraceCall", CallTraceSample),
+            ("ActionTraceScript", () =>
+            {
+                var action = new ActionDefinition { Name = "Main", Content = new ScriptOperation { Source = "object Main()\n{\n return (new int[0])[1];\n}" } };
+                var result = new ActionRuntime().Run(action, new() { OpenUrl = _ => { } });
+                return new ActionTraceWindow(action.Name, result.Trace!);
+            }),
+            ("ActionDebugIdle", () => DebugSample(false)),
+            ("ActionDebugPaused", () => DebugSample(true)),
+            ("ActionDebugParallel", () => DebugSample(true, true)),
+            ("ActionEachSerial", () => new ActionProgramWindow(EachSample("0"))),
+            ("ActionEachParallel", () => new ActionProgramWindow(EachSample("1", true))),
+            ("ActionEachWaitAny", () => new ActionProgramWindow(EachSample("1", true, true))),
+            ("ActionEachProgress", () => new ActionWaitWindowView(EachProgressOptions(Strings.Get("Flow_EachProgressTitle")), () => false, () => { }, placeWindow: false)),
+            ("ActionAppointment", () =>
+            {
+                var sample = AppointmentActionSample();
+                var editor = new ActionProgramWindow((ActionProgram)sample.Caller.Content, new(sample.Document, sample.Caller.Id));
+                editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+                return editor;
+            }),
+            ("ActionAppointmentTiming", () =>
+            {
+                var sample = AppointmentActionSample();
+                var step = ((ActionProgram)sample.Caller.Content).Steps[0]; step.Inputs["mode"].Value = "at";
+                step.Inputs["at"].Value = DateTime.Now.AddHours(1).ToString("yyyy-MM-dd HH:mm:ss");
+                var editor = new ActionProgramWindow((ActionProgram)sample.Caller.Content, new(sample.Document, sample.Caller.Id));
+                void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children
+                    .OfType<System.Windows.Controls.TextBox>().FirstOrDefault(box => Equals(box.Tag, "freezeDefinition"))?.BringIntoView();
+                editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+                editor.SizeChanged += (_, _) => Reveal();
+                return editor;
+            }),
+            ("AppointmentSnapshot", () =>
+            {
+                var sample = ReminderActionSample();
+                var task = ActionAppointment.Prepare(new(sample.Document.Actions[0], "a&b", DateTime.Now.AddHours(1), true), sample.Document, DateTime.Now);
+                var editor = new ReminderEditorWindow(task, actions: sample.Document);
+                editor.SizeChanged += (_, _) => ((FrameworkElement)editor.FindName("LibraryActionRow")).BringIntoView();
+                return editor;
+            }),
+            ("AppointmentSnapshotUrl", () =>
+            {
+                var source = new ActionDefinition { Name = Strings.Get("Ed_Url"), Content = new UrlOperation { Url = "https://example.com" } };
+                var document = new ActionLibraryDocument { Actions = [source] };
+                var task = ActionAppointment.Prepare(new(source, "", DateTime.Now.AddHours(1), true), document, DateTime.Now);
+                var editor = new ReminderEditorWindow(task, actions: document);
+                editor.SizeChanged += (_, _) => ((FrameworkElement)editor.FindName("SnapshotEditor")).BringIntoView();
+                return editor;
+            }),
+            ("ActionScheduledSteps", () =>
+            {
+                var sample = InlineAppointmentSample();
+                var editor = new ActionProgramWindow((ActionProgram)sample.Action.Content);
+                editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[1]).IsSelected = true;
+                return editor;
+            }),
+            ("ActionAppointmentRule", () =>
+            {
+                var sample = AppointmentActionSample(); var step = ((ActionProgram)sample.Caller.Content).Steps[0];
+                step.Inputs["mode"].Value = "rule"; step.Timing = new() { RecurType = "monthly", MonthlyDay = 31, Time = "10:30", IntervalMinutes = 20 };
+                var editor = new ActionProgramWindow((ActionProgram)sample.Caller.Content, new(sample.Document, sample.Caller.Id));
+                editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+                return editor;
+            }),
+            ("ActionTimingOnly", () => ActionAppointmentTimingEditor.Create(new() { RecurType = "monthly", MonthlyDay = 31, Time = "10:30", IntervalMinutes = 20 }, true)),
+            ("ActionTimingEvent", () => ActionAppointmentTimingEditor.Create(new() { Trigger = "lowBattery", BatteryPercent = 30, Days = [1, 2, 3, 4, 5] }, false)),
+            ("ActionTextRegex", () => TextModuleEditor(0, "2", "match5")),
+            ("ActionTextReplace", () => TextModuleEditor(2, "1", "batchReplaceData")),
+            ("ActionTextSplit", () => TextModuleEditor(3, "1", "multiSeparator")),
+            ("ActionStringEncoding", () => StringProcessEditor(0, "srcEncoding")),
+            ("ActionStringSubstring", () => StringProcessEditor(1, "length")),
+            ("ActionStringPadding", () => StringProcessEditor(2, "paddingChar")),
+            ("ActionTypedCounter", () => TypedTextEditor(0, "cnChar")),
+            ("ActionTypedFormat", () => TypedTextEditor(1, "p4")),
+            ("ActionComputeNormal", () => ComputeModuleEditor(false)),
+            ("ActionComputeEnhanced", () => ComputeModuleEditor(true)),
+            ("ActionStateRead", () => StateStorageEditor("readGlobalState")),
+            ("ActionStateWrite", () => StateStorageEditor("saveActionState")),
+            ("ActionStateBadge", () => StateStorageEditor("UpdateActionBadge")),
+            ("ActionStateOverlay", () => StateStorageEditor("UpdateOverlyIcon")),
+            ("ActionStateMenu", () => StateStorageEditor("UpdateContextMenu")),
+            ("ActionData", () => ActionDataSample(false, false)),
+            ("ActionDataEmpty", () => ActionDataSample(true, false)),
+            ("ActionDataLong", () => ActionDataSample(false, true)),
+            ("ActionJsonPaths", () => JsonModuleEditor("p4")),
+            ("ActionJsonOutputs", () => JsonModuleEditor("rootToken")),
+            ("ActionDictionarySet", () => DictionaryEditor(0, "ignoreCase")),
+            ("ActionDictionaryQuery", () => DictionaryEditor(1, "value")),
+            ("ActionAssignInput", () => AssignmentEditor(0, "input")),
+            ("ActionAssignOutputs", () => AssignmentEditor(2, "output")),
+            ("ActionWaitWindow", () => new ActionWaitWindowView(new(
+                new(Strings.Get("Flow_WaitWindow"), string.Join("\n", Enumerable.Repeat(LongestOf("Flow_"), 12)), "[fa:Solid_Heart:#99AAFF]" + Strings.Get("Ed_Ok"), "-10/100",
+                    "[fa:Brands_Github:#AABBCC]" + Strings.Get("Ed_Cancel") + "|cancel\n[fa:Light_Pen:#99AAFF]" + Strings.Get("Flow_WaitStopClose") + "|edit"),
+                "BottomRight", 16, 12, false, 0, "NotActivatable", "# Help"), () => false, () => { }, placeWindow: false)),
+            ("ActionWaitShow", () => WaitEditor("show", "help")),
+            ("ActionWaitCheck", () => WaitEditor("check", "selectedOperation")),
+            ("ActionClipboardWait", () => WaitEditor("clipboard", "isSuccess")),
+            ("ActionClipboardWriteHtml", () => ClipboardWriteEditor("html", "text")),
+            ("ActionClipboardWriteImage", () => ClipboardWriteEditor("image", "fastMode")),
+            ("ActionClipboardWriteAuto", () => ClipboardWriteEditor("auto", "input")),
+            ("ActionClipboardWriteHistory", () => ClipboardWriteEditor("clearHistory", "stopIfFail")),
+            ("ActionClipboardImageInputs", () => ClipboardImageEditor("stopIfFail")),
+            ("ActionClipboardImageOutputs", () => ClipboardImageEditor("elapsedMs")),
+            ("ActionKeyboardInputs", () => KeyboardEditor(false, "waitingKeys")),
+            ("ActionKeyboardOutputs", () => KeyboardEditor(false, "holdTimeMs")),
+            ("ActionKeyboardAllUp", () => KeyboardEditor(true, "operation")),
+            ("ActionWindowQuery", () => NativeWindowEditor("query", "titleContains", input: true)),
+            ("ActionWindowHandle", () => NativeWindowEditor("handle", "hWnd", input: true)),
+            ("ActionWindowOutputs", () => NativeWindowEditor("query", "message")),
+            ("ActionWindowEdgeInput", () => WindowOperationEditor("edgeAutoHide", "edgeAutoHideDelayMs")),
+            ("ActionWindowEdgeOutput", () => WindowOperationEditor("edgeAutoHide", "isEdgeAutoHideEnabled")),
+            ("ActionWindowSimilarClose", () => WindowOperationEditor("closeSimilar", "permissionDeniedCount")),
+            ("ActionWindowSimilarSwitch", () => WindowOperationEditor("switchSimilar", "switchSimilarDirection")),
+            ("ActionWindowOperationMove", () => WindowOperationEditor("move_ex", "area")),
+            ("ActionWindowOperationAlpha", () => WindowOperationEditor("set_trans", "alpha")),
+            ("ActionWindowOperationTop", () => WindowOperationEditor("toggleTopMost", "isTopmost")),
+            ("ActionWindowInfoFind", () => WindowInformationEditor("findWindow", "procIdOrName", input: true)),
+            ("ActionWindowInfoSingle", () => WindowInformationEditor("fromHwnd", "borderColor")),
+            ("ActionWindowInfoChildren", () => WindowInformationEditor("child_windows", "childWindowDetails")),
+            ("ActionWindowPicker", () => new ActionWindowPicker(() => false)),
+            ("ActionKeyboardPrompt", () => new ActionKeyboardPrompt(new("waitKeyDown", new HashSet<int>(), 0, 0, true, false, false,
+                string.Join("\n", Enumerable.Repeat(Strings.Get("Flow_KeyHint"), 12)), "Segoe UI, Arial", "TopCenter", true), place: false)),
+            ("ActionClipboardCustom", () => ClipboardEditor("Custom", "encoding")),
+            ("ActionClipboardHtml", () => ClipboardEditor("Html", "elapsedMs")),
+            ("AppointmentCapturedInputs", () =>
+            {
+                var sample = InlineAppointmentSample(); var program = (ActionProgram)sample.Action.Content;
+                var request = ActionAppointment.Steps(program, [], sample.Block,
+                    new Dictionary<string, object> { ["selectedText"] = "a&b", ["encodedText"] = "a%26b", ["selected"] = true },
+                    ["selectedText", "encodedText", "selected"], "", DateTime.Now.AddHours(1));
+                var task = ActionAppointment.Prepare(request, new(), DateTime.Now);
+                var editor = new ReminderEditorWindow(task, actions: new());
+                editor.SizeChanged += (_, _) => ((FrameworkElement)editor.FindName("CapturedInputsRow")).BringIntoView();
+                return editor;
+            }),
+            ("ActionParameterSelection", () =>
+            {
+                var program = ActionModules.SearchSelection(); program.Steps[0].Inputs["useActionParam"].Value = "true";
+                var editor = new ActionProgramWindow(program);
+                editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+                return editor;
+            }),
+            ("ActionProgramCall", () => new ActionProgramWindow(SubprogramSample())),
+            ("ActionProgramPublic", () =>
+            {
+                var document = PublicSubprogramSample();
+                return new ActionProgramWindow((ActionProgram)document.Actions[0].Content, new(document, document.Actions[0].Id));
+            }),
+            ("PublicSubprograms", () => new PublicSubprogramsWindow(PublicSubprogramSample())),
+            ("PublicSubprogramsImpact", () =>
+            {
+                var editor = new PublicSubprogramsWindow(PublicSubprogramSample());
+                editor.Document.PublicSubprograms[0].Variables.First(v => v.IsInput).DefaultValue = "4";
+                editor.RefreshInterfaceChanges();
+                return editor;
+            }),
+            ("ActionReferences", () =>
+            {
+                var document = PublicSubprogramSample(); var shared = document.PublicSubprograms[0];
+                return new ActionReferencesWindow(shared.Name, new ActionReferenceIndex(document).ForSubprogram(shared.Id, ActionSubprogramScope.Public), blocked: true);
+            }),
+            ("PublicSubprogramCallRepair", () =>
+            {
+                var document = PublicSubprogramSample();
+                var shared = document.PublicSubprograms[0];
+                shared.Variables.First(v => v.IsInput).Name = "amount";
+                var references = new ActionReferenceIndex(document).ForSubprogram(shared.Id, ActionSubprogramScope.Public);
+                return new ActionReferencesWindow(shared.Name, () => references, null, callRepairs: new(document));
+            }),
+            ("ActionReferencesSettings", () =>
+            {
+                var source = ActionTemplates.BuiltIn("search");
+                var program = (ActionProgram)source.Content;
+                var variable = program.Variables.First(v => !string.IsNullOrEmpty(v.SettingLabel));
+                var key = "custom." + Guid.NewGuid().ToString("N");
+                ActionTemplateCall Link() => new() { Key = key, Parameters = new() { [variable.BindingKey] = variable.DefaultValue } };
+                var doc = new ActionLibraryDocument { Templates = [new() { Key = key, Definition = source }],
+                    HotkeyTriggers = [new() { Hotkey = "Ctrl+Alt+F9", Snapshot = new() { Name = source.Name, Content = Link() } }],
+                    PanelLocations = [new() { Label = source.Name, Template = Link() }] };
+                var after = new ActionDefinition { Name = source.Name, Content = new ActionProgram() };
+                return new ActionReferencesWindow(source.Name, () => ActionTemplates.RemovedSettingReferences(key, source, after, doc, []),
+                    new ActionReferenceEditors(() => doc, edited => doc = edited, () => [], _ => null, staged: true), settings: true);
+            }),
+            ("ActionProgramRunAction", () =>
+            {
+                var document = ActionCallSample();
+                return new ActionProgramWindow((ActionProgram)document.Actions[0].Content, new(document, document.Actions[0].Id));
+            }),
+            ("ActionProgramMenu", () =>
+            {
+                var document = ActionCallSample(); var program = (ActionProgram)document.Actions[0].Content;
+                program.Steps[0].Inputs["type"].Value = "ShowActionContextMenu";
+                program.Steps[0].Inputs["onlyCustomMenu"].Value = "$= true";
+                return new ActionProgramWindow(program, new(document, document.Actions[0].Id));
+            }),
+            ("ActionSubprogram", () =>
+            {
+                var program = SubprogramSample();
+                var sub = program.Subprograms.Single();
+                return new ActionProgramWindow(new() { Variables = sub.Variables, Steps = sub.Steps },
+                    new(SubprogramId: sub.Id, Scope: ActionSubprogramScope.Local, LocalDefinitions: program.Subprograms));
+            }),
+            ("ActionProgramLoop", () =>
+            {
+                var program = ActionModules.SearchSelection();
+                var repeat = ActionModules.Create("sys:repeat");
+                repeat.Inputs["count"].Value = "3";
+                repeat.Then.AddRange(program.Steps);
+                program.Steps = [repeat];
+                return new ActionProgramWindow(program);
+            }),
+
+
+
+            // 「定时」那一行里那一条**是场景模板带进来**的那一档：它走 Seed 那条路
+            // （还没落库、也没有原 id 可认），而不是 GetBound（盘上已有的那些）。
+            ("ScenarioActionReminder", () => new ReminderEditorWindow(ScenarioTemplates.Instantiate(ScenarioTemplates.All().First(s => s.Key == "runCommand")).Reminder)),
             // 站点映射表：一条真站点（含端口的域名、两条改写规则）。空表只拍得到空态提示，
             // 而这一扇窗真正难排版的是右栏——四个字段加一张规则表，德语俄语下一列有多高。
             ("SiteMapEditor", () => new Views.SiteMapEditorWindow(new List<SiteEntry>
@@ -951,51 +1257,84 @@ public partial class App
                     PathRules = new()
                     {
                         new SitePathRule { Match = "^posts/", Replace = "_posts/" },
-                        new SitePathRule { Match = "^blog\\.html$", Replace = "blog.md" },
+                        // 停用一条才拍得到那个复选框的两种状态——空表与「全勾着」都只有一种。
+                        new SitePathRule { Match = "^blog\\.html$", Replace = "blog.md", Enabled = false },
                     },
                 },
             })),
-            // 模板管理器：十份模板，其中一份是**用户改过的**——「已修改」那颗角标与
-            // 「恢复默认」那颗灰掉的按钮只有这一档拍得到。
-            ("TemplateManager", () =>
+            ("TemplateManager", () => new Views.TemplateManagerWindow(new() {
+                Templates = [new() { Key = "siteSource", Definition = ActionTemplates.BuiltIn("siteSource") }] })),
+            ("TemplateManagerPersonal", () =>
             {
-                var cfg = RootConfig.Default();
-                cfg.Templates.Add(new TemplateOverride
-                {
-                    Key = "siteSource",
-                    Group = ActionGroupTemplates.BuiltIn("siteSource")!,
-                });
-                return new Views.TemplateManagerWindow(cfg);
+                var preset = new ActionTemplateOverride { Key = "custom." + Guid.NewGuid().ToString("N"),
+                    Definition = new() { Name = Strings.Get("Ed_WorkDir"), Content = new BuiltinActionCall { Key = "launch", LiteralLaunchFields = true } } };
+                var editor = new TemplateManagerWindow(new() { Templates = [preset] }, preset.Key);
+                editor.PersonalOnly.IsChecked = true;
+                return editor;
             }),
-// 手势管理器：带两条已绑手势进去，才截得到箭头与摘要。
-            // 一条 group（跑整组）、一条 system（只作为手势存在的动作）——这两种正是这个界面要能同时装下的。
-            // 斜角箭头 ↖↗↙↘ 有没有字形只能靠渲染验（同 MDL2 码位——缺字形不抛异常，只画成空心方块）。
-            ("GestureManager", () =>
+            ("KeyboardAssistant", () => new Views.KeyboardAssistantWindow(new(), _ => true)),
+            ("KeyboardAssistantLegacy", () => new Views.KeyboardAssistantWindow(new() { CapsLayer = true, WeChatShortcut = true }, _ => true, legacy: true)),
+            ("ActionTemplateEditor", () => new Views.ActionTemplateEditorWindow(MetadataSample(ActionTemplates.BuiltIn("focus")), new())),
+            ("ActionTemplateBody", () => new ActionProgramWindow((ActionProgram)ActionTemplates.BuiltIn("typeLines").Content)),
+            // 场景模板的选择窗：每个场景带一句说明与默认时间的角标。
+            // 这一扇窗整扇是新加的——**新加的窗不进矩阵就没人看过它的排版**，
+            // 而这一扇要装下的恰恰是长短差别最大的东西（说明那句在德语俄语下会长出一行）。
+            ("ScenarioWindow", () => new Views.ScenarioWindow(HotkeyActionSample)),
+            ("WindowKeysTemplate", () => new Views.ActionTemplateEditorWindow(ActionTemplates.BuiltIn("windowKeys"), new())),
+            ("LaunchOrSwitchTemplate", () => new Views.ActionTemplateEditorWindow(ActionTemplates.BuiltIn("launchOrSwitch"), new())),
+            ("QuickSearchTemplate", () => new Views.ActionTemplateEditorWindow(ActionTemplates.BuiltIn("search"), new())),
+            ("ActionCombineWindow", () =>
             {
-                var cfg = RootConfig.Default();
-                cfg.Settings.Language = Languages.Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
-                cfg.Gestures.Add(new LaunchStep { Kind = "system", Command = "lockScreen", Gesture = "R3D" });
-                if (cfg.ActionGroups.Count > 0)
-                    cfg.Gestures.Add(new LaunchStep { Kind = "group", GroupId = cfg.ActionGroups[0].Id, Label = cfg.ActionGroups[0].Name, Gesture = "1L7" });
-                return new GestureManagerWindow(cfg, () => { });
+                var rows = ActionIconSample().Actions.Select(action => new ViewModels.ActionRow(action, false, _ => { })).ToList();
+                return new ActionCombineWindow(rows, rows.First().Action.Id);
             }),
-            // 空态：得**自己清空**。默认配置现在带 10 条示例手势（RootConfig.DefaultGestures），
-            // 直接喂 Default() 的话这张图里是那 10 条，空态从此拍不到——而空态正是新用户
-            // 删光样例之后看到的那一屏，也是「怎么加第一条」那句话唯一的载体。
-            ("GestureManagerEmpty", () =>
+            ("ScenarioSearch", () =>
             {
-                var cfg = RootConfig.Default();
-                cfg.Gestures.Clear();
-                return new GestureManagerWindow(cfg, () => { });
+                var w = new Views.ScenarioWindow();
+                ((System.Windows.Controls.TextBox)w.FindName("SearchBox")).Text = Strings.Get("Scn_CloseProgram");
+                return w;
             }),
-            // 「置顶」那一档：右栏比别的动作多一行「它是开关」的说明，只有这一种取值下才存在
-            //（同 StepEditorTopmost 的理由）。得让它落在第一行——列表默认选中第一条，
-            // 不选中就永远拍不到那行字。
-            ("GestureManagerTopmost", () =>
+            ("ScenarioSearchNone", () =>
             {
-                var cfg = RootConfig.Default();
-                cfg.Gestures.RemoveAll(s => !(s.Kind == "window" && s.WindowAction == "topmost"));
-                return new GestureManagerWindow(cfg, () => { });
+                var w = new Views.ScenarioWindow();
+                ((System.Windows.Controls.TextBox)w.FindName("SearchBox")).Text = "no-such-action-12345";
+                return w;
+            }),
+            ("ReminderScenarioClose", () => new ReminderEditorWindow(ScenarioTemplates.Instantiate(ScenarioTemplates.All().First(s => s.Key == "closeProgram")).Reminder)),
+            ("ReminderScenarioOpen", () => new ReminderEditorWindow(ScenarioTemplates.Instantiate(ScenarioTemplates.All().First(s => s.Key == "openProgram")).Reminder)),
+            ("ReminderScenarioSite", () => new ReminderEditorWindow(ScenarioTemplates.Instantiate(ScenarioTemplates.All().First(s => s.Key == "openSite")).Reminder)),
+
+
+
+
+
+
+
+
+
+            ("ReminderEditorPanelAfter", () =>
+            {
+                var (_, reminder) = ScenarioTemplates.Instantiate(ScenarioTemplates.All().First(s => s.Key == "shutdown"));
+                return new ReminderEditorWindow(reminder, relative: true);
+            }),
+            ("ReminderEditorPanelAt", () =>
+            {
+                var reminder = ReminderEditorWindow.NewReminderSeed();
+                reminder.LibraryAction = new() { Snapshot = ActionTemplates.BuiltIn("away") };
+                reminder.Message = reminder.LibraryAction.Snapshot.Name;
+                return new ReminderEditorWindow(reminder);
+            }),
+            ("ReminderEditorPower", () =>
+            {
+                var (_, reminder) = ScenarioTemplates.Instantiate(ScenarioTemplates.All().First(s => s.Key == "shutdown"));
+                return new ReminderEditorWindow(reminder);
+            }),
+            ("GestureManager", () => new ActionGesturesWindow(GestureActionSample(), GestureShotHost(new()))),
+            ("GestureManagerEmpty", () => new ActionGesturesWindow(new(), GestureShotHost(new()))),
+            ("GestureManagerShapes", () => {
+                var window = new ActionGesturesWindow(GestureActionSample(), GestureShotHost(new()));
+                window.Loaded += (_, _) => ((System.Windows.Controls.TabControl)window.FindName("Tabs")).SelectedIndex = 1;
+                return window;
             }),
             // 图标选择器：这个窗口本身就是内置图标库的验收图。挑错的 MDL2 码位不会报错，
             // 只会画成一个空心方框——只有把库整个铺出来渲染一次，才看得见有没有坏的。
@@ -1011,6 +1350,11 @@ public partial class App
             ("BrandDialogDelete", () => new BrandDialog(Strings.Get("Confirm_Title"),
                 Strings.Lf("Confirm_DeleteItem", LongestOf("Kind_")), true, ToastLevel.Warn,
                 Strings.Get("Btn_Delete"), Strings.Get("Confirm_Keep"))),
+            ("BrandDialogImport", () => new BrandDialog(Strings.Get("Confirm_Title"),
+                Strings.Get("Config_ImportConfirm"), true, ToastLevel.Warn,
+                Strings.Get("Btn_ImportConfig"), Strings.Get("Ed_Cancel"))),
+            ("BrandDialogImportRecovery", () => new BrandDialog("Clockwork",
+                Strings.Lf("Config_ImportFail", Strings.Get("Config_ImportRecovery")), false, ToastLevel.Warn)),
             // 问句形态的同一张卡：多一个输入框 / 多一个列表。两者都只由 Ask / Pick 这两个
             // 静态入口到达（它们自己就跑模态），harness 到不了那条路，所以在这儿把那两行直接摆出来。
             // 要验的是**这张卡长高之后还站得住**：眉标 + 一段可能很长的问句 + 答案 + 两个按钮，
@@ -1043,7 +1387,18 @@ public partial class App
             // 给三页：只有多页时翻页刻度、页名才画得出来，单页拍出来看不到签名件。
             // 图标逐个换不同的 kind：挑错的 MDL2 码位不会报错，只会渲染成空心方框——
             // 这几张截图是唯一能发现它的地方。
+            ("QuickPanelActionIcons", () => new QuickPanelWindow(Services.ActionPanelBuilder.Build(ActionIconSample, null, 0,
+                _ => true, (_, _) => { }, _ => { }, _ => { }, _ => { }, new Dictionary<string, PanelUsageStore.TileUsage>()),
+                look: new PanelLook(Columns: 5, TopRows: 2, BottomRows: 0))),
             ("QuickPanel", () => new QuickPanelWindow(SamplePages(), SampleOps(), null, SampleWaist())),
+            ("QuickPanelScopes", () =>
+            {
+                var sample = SamplePages();
+                var all = sample.SelectMany(page => page.Tiles).ToArray();
+                var pages = new[] { new PanelTilePage(Strings.Get("Flow_GestureGlobal"), all.Take(12).ToArray(), IsGlobal: true),
+                    sample[0] with { Tiles = all.Skip(12).Take(16).ToArray() } }.Concat(sample.Skip(1)).ToArray();
+                return new QuickPanelWindow(pages, SampleOps(), chromeOps: SampleWaist());
+            }),
             // ── 面板的可配置外观 ──
             // 尺寸档位、只显示图标、列数、单条带都是设置页里点得到的状态，可它们从来没被渲染过。
             // 只拍默认那一档，等于把「用户改了设置之后长什么样」整块留白：
@@ -1051,6 +1406,9 @@ public partial class App
             // 下带设 0 时上面那个坑会不会孤零零——每一条都只有画出来才知道。
             // 内容与默认那张完全一样，所以两张摆在一起，差别只剩外观本身。
             ("QuickPanelCompact", () => new QuickPanelWindow(SamplePages(), SampleOps(), chromeOps: SampleWaist(), look: new PanelLook(Columns: 4, TileSize: "compact"))),
+            ("QuickPanelBadges", () => new QuickPanelWindow(SampleBadgePages(), SampleOps(), chromeOps: SampleWaist())),
+            ("QuickPanelBadgesCompact", () => new QuickPanelWindow(SampleBadgePages(), SampleOps(), chromeOps: SampleWaist(), look: new PanelLook(TileSize: "compact"))),
+            ("QuickPanelBadgesIconOnly", () => new QuickPanelWindow(SampleBadgePages(), SampleOps(), chromeOps: SampleWaist(), look: new PanelLook(IconOnly: true))),
             ("QuickPanelRoomy", () => new QuickPanelWindow(SamplePages(), SampleOps(), chromeOps: SampleWaist(), look: new PanelLook(Columns: 4, TileSize: "roomy"))),
             ("QuickPanelIconOnly", () => new QuickPanelWindow(SamplePages(), SampleOps(), chromeOps: SampleWaist(), look: new PanelLook(Columns: 4, TileSize: "normal", IconOnly: true))),
             ("QuickPanelCol3", () => new QuickPanelWindow(SamplePages(), SampleOps(), chromeOps: SampleWaist(), look: new PanelLook(Columns: 3, TopRows: 2, BottomRows: 3))),
@@ -1062,15 +1420,20 @@ public partial class App
             // ── 两条导航栏 ──
             // 它们**空着就不画**，所以默认那几张里一条也看不见——不单列变体的话，
             // 这个功能画得对不对永远没人看得到。这里喂一份真有分类、也真有多页的样例：
-            // 上面一条分类栏（三叠，其中一叠没名字→「其他」），左边一条页签栏。
+            // 上面是范围页签，下面是当前分组选择器。
             ("QuickPanelRails", () => new QuickPanelWindow(RailPages(), SampleOps(), chromeOps: SampleWaist())),
-            // 只有页签、没有分类：这是「分了好几页但没归类」的常态，顶部那条该整条不出现。
-            ("QuickPanelPageRailOnly", () => new QuickPanelWindow(
+            // 单范围的布局只需要分组选择器。
+            ("QuickPanelGroupSelector", () => new QuickPanelWindow(
                 RailPages().Select(p => p with { Tab = "" }).ToList(), SampleOps(), chromeOps: SampleWaist())),
-            // 十几条页签：参考里那种密度才是这个功能真正要面对的场面，而它是唯一会**把面板撑高**的
-            // 内容——不封住上限的话，页一多面板就比屏幕还高，而这个窗口没有标题栏，那时连关都不好关。
-            ("QuickPanelLongRail", () => new QuickPanelWindow(LongRailPages(), SampleOps(), chromeOps: SampleWaist())),
-            // 两条栏都关掉：版面必须与从前逐像素相同（那是「默认不打扰」的底线）。
+            // 有三行固定磁贴和很多分组时，单磁贴分组仍只占一行。
+            ("QuickPanelManyGroups", () =>
+            {
+                var pins = SamplePages().SelectMany(page => page.Tiles).Take(12).ToArray();
+                var pages = new[] { new PanelTilePage(Strings.Get("Panel_Global"), pins, IsGlobal: true) }
+                    .Concat(LongRailPages()).ToArray();
+                return new QuickPanelWindow(pages, SampleOps(), chromeOps: SampleWaist());
+            }),
+            // 隐藏两个导航控件时，仍可用翻页按钮。
             ("QuickPanelRailsOff", () => new QuickPanelWindow(RailPages(), SampleOps(), chromeOps: SampleWaist(),
                 look: new PanelLook(LeftTabs: false, TopTabs: false))),
             // 动作多到装不下一屏时表圈右端才长出放大镜（见 BuildChrome 的阈值）。
@@ -1113,25 +1476,29 @@ public partial class App
             // 它会不会把那张卡撑破、按钮会不会掉出卡外。
             ("BrandDialogRerun", () =>
             {
-                var cfg = RootConfig.Default();
-                // 样例用真会跑的那几条（关窗口 / 发按键 / 置前）：默认清单那五条全是
-                // 未勾选的样例，摊开是空的，而空的确认框验不到任何东西。
-                cfg.LaunchSteps = new System.Collections.Generic.List<LaunchStep>
-                {
-                    new LaunchStep { Kind = "window", WindowAction = "close", Process = "PicGo.exe", Enabled = true },
-                    new LaunchStep { Kind = "window", WindowAction = "close", Process = "QQ.exe", Enabled = true },
-                    new LaunchStep { Kind = "window", WindowAction = "close", Process = "TIM.exe", Enabled = true },
-                    new LaunchStep { Kind = "keys", Combo = "Win+6", Enabled = true },
-                    new LaunchStep { Kind = "keys", Combo = "Alt+K", Enabled = true },
-                    new LaunchStep { Kind = "window", WindowAction = "topmost", Process = "Weixin.exe", Enabled = true },
-                    // 第七条故意长一点：清单里的条目有长有短，短的那几条永远验不到换行。
-                    new LaunchStep { Kind = "app", Target = "C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\wt.exe", Enabled = true },
-                };
-                var (total, lines, more) = LaunchPreview.Build(cfg, DateTime.Now);
+                var actions = new[] { "PicGo", "QQ", "TIM", "Terminal", "Browser", "Notes", @"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_8wekyb3d8bbwe\wt.exe" }
+                    .Select(name => new ActionDefinition { Name = name, Content = new UrlOperation { Url = "https://example.com" } }).ToList();
+                var document = new ActionLibraryDocument { Actions = actions, StartupTriggers = actions.Select(action => new ActionStartupTrigger { ActionId = action.Id, Enabled = true }).ToList() };
+                var (total, lines, more) = LaunchPreview.Build(new ActionStartupPlan(document).Names);
+
                 return new Views.BrandDialog(Strings.Get("Confirm_Title"), LaunchPreview.Message(lines, more),
                     true, Views.ToastLevel.Warn, Strings.Get("Tray_Rerun"), Strings.Get("Ed_Cancel"));
             }),
         };
+        // Parameter fixtures must render the dialog now that the workbench no longer embeds the form.
+        return windows.Select(entry => (entry.Name, (Func<Window>)(() =>
+        {
+            var window = entry.Make();
+            if (window is ActionProgramWindow editor && !entry.Name.StartsWith("Builder", StringComparison.Ordinal)
+                && entry.Name != "ActionProgram" && editor.ProgramTabs.SelectedIndex == 0 && editor.Program.Steps.Count > 0)
+            {
+                var dialog = editor.CreateStepParameterEditor();
+                dialog.Closed += (_, _) => editor.Close();
+                return dialog;
+            }
+            return window;
+        }))).ToArray();
+
     }
 
     // 样例页与自带操作。抽成方法而不是字段：每个档位要一份新的实例
@@ -1141,8 +1508,7 @@ public partial class App
     {
         var pages = new[]
         {
-                    // 20 格：默认版面（4 列 × 每屏 7 行 = 上 3 + 下 4）下上带正好铺满 12 格、
-                    // 余 8 格落到下带，两条带和中间那道缝才都拍得到。少于 13 格截图里看不到分带。
+                    // 长页用来验证滚动、图标与标题在各档密度下的表现。
                     new PanelTilePage(Strings.Get("Tab_Group"), new[]
                     {
                         new PanelTile(LongestOf("Tray_"), PanelGlyph.Group, () => { }),
@@ -1199,6 +1565,16 @@ public partial class App
 
     private static IReadOnlyList<PanelTilePage> SamplePages() => PanelSample().Pages;
 
+    private static IReadOnlyList<PanelTilePage> SampleBadgePages()
+    {
+        string[] labels = ["7", new string('W', 32), "就绪", "متاح", "ON", "12"];
+        return SamplePages().Select(page => page with { Tiles = page.Tiles.Select((tile, index) => {
+            var state = new ActionButtonState(); state.SetBadge(new(labels[index % labels.Length], index % 2 == 0 ? "#9f1239" : null, index % 2 == 0 ? "#fff" : null));
+            state.SetOverlay(ActionOverlay.Parse((index % 3) switch { 0 => "fa:Solid_Circle:#22c55e", 1 => "fa:Regular_Circle:#f59e0b", _ => "fa:Brands_Github" }, "overlay status"));
+            return tile with { ButtonState = state };
+        }).ToArray() }).ToArray();
+    }
+
     private static IReadOnlyList<PanelTile> SampleOps() => PanelSample().Ops;
 
     // 一份「两条栏都有东西」的样例：两页挑到顶部、四页留在左边。
@@ -1209,7 +1585,7 @@ public partial class App
     {
         (string Title, string Side)[] spec =
         {
-            ("Tab_Launch", "Tab_Group"), ("Tab_Group", "Tab_Group"),
+            ("Tab_Launch", "Tab_ActionLibrary"), ("Tab_ActionLibrary", "Tab_ActionLibrary"),
             ("Tab_Reminder", ""), ("Tab_Settings", ""), ("Tab_System", ""), ("Tab_Ports", ""),
         };
         var pages = new List<PanelTilePage>();
@@ -1218,22 +1594,20 @@ public partial class App
             var tiles = new List<PanelTile>();
             for (int i = 0; i < 6; i++)
                 tiles.Add(new PanelTile(Strings.Get("Sys_showDesktop"), PanelIcon.Resolve(null, "system"), () => { }));
-            pages.Add(new PanelTilePage(Strings.Get(title), tiles, null, side));
+            pages.Add(new PanelTilePage(Strings.Get(title), tiles, null, side.Length == 0 ? "" : Strings.Get(side)));
         }
         return pages;
     }
 
-    // 十四条页签、同一叠：撑高面板的那种配置。
-    // 分节名取自 StepKindSections 里真实在用的那几个（Menu_SecFlow 已随分节重构删掉，
-    // 这里跟着换成了 Menu_SecCtrl —— 留着一条没人引用的文案键，早晚会有人照着它去改错地方）。
+    // 多个通用分组共用一个菜单，当前分组只有一颗磁贴。
     private static IReadOnlyList<PanelTilePage> LongRailPages()
     {
-        string[] keys = { "Tab_Launch", "Tab_Group", "Tab_Reminder", "Tab_Settings", "Tab_System", "Tab_Ports",
-                          "Menu_SecUI", "Menu_SecClip", "Menu_SecText", "Menu_SecCtrl",
+        string[] keys = { "Tab_Launch", "Tab_ActionLibrary", "Tab_Reminder", "Tab_Settings", "Tab_System", "Tab_Ports",
+                          "Sec_System", "Sec_Interact", "Sec_Text", "Sec_Logic",
                           "Panel_Global", "Panel_Uncategorized", "Kind_app", "Kind_keys" };
-        return keys.Select(k => new PanelTilePage(
+        return keys.Select((k, index) => new PanelTilePage(
             Strings.Get(k),
-            Enumerable.Range(0, 4).Select(_ => new PanelTile(Strings.Get("Sys_showDesktop"),
+            Enumerable.Range(0, index == 0 ? 1 : 12).Select(_ => new PanelTile(Strings.Get("Sys_showDesktop"),
                 PanelIcon.Resolve(null, "system"), () => { })).ToList(),
             null, "")).ToList();
     }
@@ -1245,13 +1619,14 @@ public partial class App
     private static IReadOnlyList<PanelTilePage> BigPages()
     {
         string[] prefixes = { "Sys_", "Vol_", "Win_", "Kind_", "Tray_", "Panel_" };
+        string[] kinds = { "app", "url", "text", "window", "keys", "volume" };
         var pages = new List<PanelTilePage>();
         for (int p = 0; p < 4; p++)
         {
             var tiles = new List<PanelTile>();
             for (int i = 0; i < 24; i++)
                 tiles.Add(new PanelTile(LongestOf(prefixes[(p * 24 + i) % prefixes.Length]),
-                                        PanelGlyph.ForKind(StepDisplay.StepKinds[(p * 24 + i) % StepDisplay.StepKinds.Length]),
+                                        PanelGlyph.ForKind(kinds[(p * 24 + i) % kinds.Length]),
                                         () => { }));
             pages.Add(new PanelTilePage(LongestOf("Tab_"), tiles));
         }
@@ -1309,13 +1684,21 @@ public partial class App
     private void PumpToIdle()
         => Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
 
-    private void RunSmoke()
+    private async void RunSmoke()
     {
         string marker = Path.Combine(Path.GetTempPath(), "clockwork-smoke.txt");
         try
         {
             Strings.ApplyCulture(null);
-            foreach (var (name, make) in AllXamlWindows())
+            var keep = (Environment.GetEnvironmentVariable("CW_SMOKE_WINDOWS") ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var windows = AllXamlWindows();
+            if (keep.Length > 0)
+            {
+                windows = windows.Where(w => keep.Any(k => w.Name.StartsWith(k, StringComparison.OrdinalIgnoreCase))).ToArray();
+                if (windows.Length == 0) throw new InvalidOperationException("CW_SMOKE_WINDOWS matched no windows");
+            }
+            foreach (var (name, make) in windows)
             {
                 var w = make();
                 Park(w);
@@ -1329,7 +1712,9 @@ public partial class App
                 VisitAllTabs(w);
                 w.Close();
             }
-            CheckStepMenuFits();
+            if (windows.Any(window => window.Name == "GestureTrail")) await CheckGestureTrailHostAsync();
+            CheckActionMenusFit();
+            CheckActionExpressions();
             CheckFocusRings();
             File.WriteAllText(marker, "OK");
             Shutdown(0);
@@ -1341,45 +1726,1961 @@ public partial class App
         }
     }
 
-    // 「新增 ▾」那份菜单一直没人量过——它是唯一一处**会随文案表变长**的界面：
-    // 每加一条常用动作就多一行，而菜单不像窗口，长过屏幕不会报错，只会悄悄长出上下滚动箭头。
-    // 那时用户看到的是一份「最后几项要滚才看得见」的清单，而最常用的往往正好排在末尾。
-    //
-    // 顶层、各节子菜单和「常用」子菜单都要量：子菜单横着展开、不占顶层高度，
-    // 但它自己一样会长过屏幕，而且那是加动作时唯一会变长的地方。
-    //
-    // 阈值 566 是渲染矩阵里这条菜单实际验证能站住的最小档（1366×768 @125% 的工作区减边距）；
-    // 464 那档不作为必须装下的目标。子菜单与顶层同一档：父的都装不下时苛求子的没有意义。
-    //
-    // **必须量实际的菜单变体。** 面板/手势管理器的菜单会传 headerItems（「新建空白动作」），
-    // 启动清单会传 firstOpenItem（「从开始菜单选择…」）且关掉 presets；只量不带参数的 Build
-    // 说明不了真实菜单多出来的那一行。
-    private void CheckStepMenuFits()
+    private static async Task CheckGestureTrailHostAsync()
     {
-        const double SmallestFittingWorkArea = 768 / 1.25 - 48;
+        var errors = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        using var trail = new GestureTrailHost(errors.Enqueue);
+        // Initialize the real overlay dispatcher and render both the
+        // polyline and ribbon paths against the application's resources.
+        foreach (string style in new[] { "neon", GestureTrailStyles.DefaultId })
+        {
+            trail.ApplyLook("thin", style, false, true);
+            trail.Point(120, 150, false, null);
+            trail.Point(200, 190, true, new GestureMatch("Smoke gesture"));
+            long deadline = Environment.TickCount64 + 5000;
+            while (!trail.TakeWasVisible())
+            {
+                if (errors.TryPeek(out var error)) throw new InvalidOperationException(error);
+                if (Environment.TickCount64 >= deadline) throw new TimeoutException($"GestureTrailHost: {style} did not show");
+                await Task.Delay(20);
+            }
+            trail.Finish();
+            trail.Note("→");
+            while (trail.IsBusy)
+            {
+                if (errors.TryPeek(out var error)) throw new InvalidOperationException(error);
+                if (Environment.TickCount64 >= deadline) throw new TimeoutException($"GestureTrailHost: {style} did not hide");
+                await Task.Delay(20);
+            }
+            if (errors.TryPeek(out var failure)) throw new InvalidOperationException(failure);
+            trail.TakeWasVisible();
+        }
+    }
+
+    private static ActionDefinition MetadataSample(ActionDefinition action)
+    {
+        action.Description = "$= {literal}\n" + string.Join(" · ", Enumerable.Repeat(Strings.Get("Ed_Note"), 30));
+        action.RunOptions.SingleInstance = true; action.RunOptions.IgnoreGlobalStop = true;
+        return action;
+    }
+
+    private static ActionProgram SubprogramSample()
+    {
+        var body = ActionModules.SearchSelection();
+        body.Variables[0].IsInput = body.Variables[0].IsOutput = true;
+        body.Variables[2].IsOutput = true;
+        var sub = new ActionSubprogram { Name = Strings.Get("Flow_AddSearch"), Variables = body.Variables, Steps = body.Steps };
+        var call = ActionModules.Create("sys:subprogram"); call.SubprogramId = sub.Id;
+        call.Outputs["output:selectedText"] = "selectedText";
+        return new() { Variables = [new() { Name = "selectedText" }], Subprograms = [sub], Steps = [call] };
+    }
+
+    private static ActionLibraryDocument StartupActionSample()
+    {
+        var action = new ActionDefinition { Name = Strings.Get("Flow_AddSearch"), Content = ActionModules.SearchSelection() };
+        ((ActionProgram)action.Content).Steps[0].Inputs["useActionParam"].Value = "true";
+        return new() { Actions = [action], StartupTriggers = [new() { ActionId = action.Id, Enabled = true, InputParameter = "a&b" },
+            new() { ActionId = action.Id, Enabled = false, DelayMs = 500 }] };
+    }
+
+    private static (ActionLibraryDocument Document, ActionDefinition Caller) AppointmentActionSample()
+    {
+        var sample = ReminderActionSample();
+        var schedule = ActionModules.Create(ActionAppointment.Module);
+        schedule.Inputs["actionId"].Value = sample.Document.Actions[0].Id;
+        schedule.Inputs["inputParam"].Value = "a&b";
+        schedule.Inputs["freezeDefinition"].Value = "true";
+        var caller = new ActionDefinition { Name = Strings.Get("Flow_ScheduleAction"), Content = new ActionProgram { Steps = [schedule] } };
+        sample.Document.Actions.Add(caller);
+        return (sample.Document, caller);
+    }
+
+    private static (ActionLibraryDocument Document, Reminder Reminder) ReminderActionSample(bool confirm = false)
+    {
+        var program = ActionModules.SearchSelection(); program.Steps[0].Inputs["useActionParam"].Value = "true";
+        var action = new ActionDefinition { Name = Strings.Get("Flow_AddSearch"), Content = program };
+        return (new() { Actions = [action] }, new() { Message = action.Name,
+            LibraryAction = new() { ActionId = action.Id, InputParameter = "a&b", RequireConfirmation = confirm } });
+    }
+
+    private static Window ReminderPrivateSample(Reminder reminder)
+    {
+        var editor = new ReminderEditorWindow(reminder);
+        editor.SizeChanged += (_, _) => ((FrameworkElement)editor.FindName("SnapshotEditor")).BringIntoView();
+        return editor;
+    }
+
+    private static Window ReminderLibrarySample(bool confirm = false)
+    {
+        var sample = ReminderActionSample(confirm);
+        var editor = new ReminderEditorWindow(sample.Reminder, actions: sample.Document);
+        editor.SizeChanged += (_, _) => ((FrameworkElement)editor.FindName("LibraryActionRow")).BringIntoView();
+        return editor;
+    }
+
+    private static GestureEditorHost GestureShotHost(RootConfig configuration) => new(configuration, () => { }, () => GestureWatchState.Off, () => { });
+
+    private static ActionLibraryDocument GestureActionSample()
+    {
+        var home = new ActionDefinition { Name = Strings.Get("Ed_Url"), Content = new UrlOperation { Url = "https://www.google.com" } };
+        var program = ActionModules.SearchSelection(); program.Steps[0].Inputs["useActionParam"].Value = "true";
+        var search = new ActionDefinition { Name = Strings.Get("Flow_AddSearch"), Content = program };
+        var editor = new ActionScene { Name = "notepad", Process = "notepad" }; var blocked = new ActionScene { Name = "code", Process = "code" };
+        var shape = new ActionGestureShape { Path = "UD" };
+        return new() { Actions = [search], Scenes = [editor, blocked], GestureShapes = [shape], GestureRules =
+            [new() { ShapeId = shape.Id, Snapshot = home }, new() { ShapeId = shape.Id, SceneId = editor.Id, ActionId = search.Id, InputParameter = "a&b", DelayMs = 50 },
+             new() { ShapeId = shape.Id, SceneId = blocked.Id, Blocked = true }] };
+    }
+
+    private static ActionLibraryDocument ActionCallSample()
+    {
+        var returned = ActionModules.Create("sys:stop"); returned.Inputs["return"].Value = "$= {quicker_in_param}.UrlEncode()";
+        var target = new ActionDefinition { Name = Strings.Get("Flow_ActionParameter"), Content = new ActionProgram { Steps = [returned] } };
+        var call = ActionModules.Create("sys:runAction"); call.Inputs["actionId"].Value = target.Id;
+        call.Inputs["inputParam"].Value = "a&b"; call.Outputs["output"] = "query";
+        var open = ActionModules.Create("sys:openUrl"); open.Inputs["url"].Value = "$$https://example.com/?q={query}";
+        var source = new ActionDefinition { Name = Strings.Get("Flow_StartAction"), Content = new ActionProgram
+            { Variables = [new() { Name = "query" }], Steps = [call, open] } };
+        return new() { Actions = [source, target] };
+    }
+
+    private static ActionLibraryDocument PublicSubprogramSample()
+    {
+        var program = SubprogramSample(); var shared = program.Subprograms.Single();
+        var definitions = new List<ActionSubprogram>();
+        ActionSubprogramTransfers.PromoteToPublic(program, shared, definitions);
+        var actor = new ActionDefinition { Name = Strings.Get("Flow_AddSearch"), Content = program };
+        var dynamic = ActionModules.Create("sys:runAction"); dynamic.Inputs["actionId"].Value = "$= {quicker_in_param}";
+        var possible = new ActionDefinition { Name = Strings.Get("Flow_RunAction"), Content = new ActionProgram { Steps = [dynamic] } };
+        return new() { Actions = [actor, possible], PublicSubprograms = definitions };
+    }
+
+    private static ActionProgramWindow WaitEditor(string mode, string reveal)
+    {
+        var step = ActionModules.Create(mode == "clipboard" ? ActionClipboardWait.Key : ActionWaitWindow.Key);
+        if (mode != "clipboard") step.Inputs["mode"].Value = mode;
+        var editor = new ActionProgramWindow(new() { Variables = [new() { Name = "selected" }, new() { Name = "closed", Type = ActionValueType.Boolean }], Steps = [step] });
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+
+    private static ActionProgram ClipboardWriteSample(string type)
+    {
+        var step = ActionModules.Create(ActionClipboardWrite.Key); step.Inputs["type"].Value = type; step.Inputs["imageVar"].Variable = "image";
+        step.Inputs["input"].Variable = "text"; step.Inputs["text"].Value = "中文🙂"; step.Inputs["html"].Value = "<b>中文🙂</b>"; step.Outputs["isSuccess"] = "ok";
+        return new() { Variables = [new() { Name = "image", Type = ActionValueType.Image }, new() { Name = "text", DefaultValue = "raw <b>text</b>" },
+            new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [step] };
+    }
+    private static ActionProgramWindow ClipboardWriteEditor(string type, string reveal)
+    {
+        var editor = new ActionProgramWindow(ClipboardWriteSample(type));
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+
+    private static ActionProgram WindowOperationSample(string mode)
+    {
+        var step = ActionModules.Create(ActionWindowOperations.Key); step.Inputs["type"].Value = mode;
+        step.Outputs["isSuccess"] = "ok"; if (mode == "toggleTopMost") step.Outputs["isTopmost"] = "top";
+        if (mode == "edgeAutoHide") step.Outputs["isEdgeAutoHideEnabled"] = "edge";
+        foreach (var port in ActionWindowOperations.Module.Outputs.Where(p => p.Type == ActionValueType.Integer && ActionWindowOperations.Uses(mode, p.Key, true))) step.Outputs[port.Key] = "o_" + port.Key;
+        return new() { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "top", Type = ActionValueType.Boolean }, new() { Name = "edge", Type = ActionValueType.Boolean },
+            ..ActionWindowOperations.Module.Outputs.Where(p => p.Type == ActionValueType.Integer).Select(p => new ActionVariable { Name = "o_" + p.Key, Type = p.Type })], Steps = [step] };
+    }
+    private static ActionProgramWindow WindowOperationEditor(string mode, string reveal)
+    {
+        var editor = new ActionProgramWindow(WindowOperationSample(mode));
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>().LastOrDefault(e => Equals(e.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+    private sealed class ProbeWindowOperations : IActionWindowOperations
+    {
+        internal readonly List<string> Calls = [];
+        internal bool DenyClose;
+        public ActionModuleResult Execute(ActionWindowOperationCommand command, Func<bool> cancelled)
+        {
+            Calls.Add(command.Type);
+            if (command.Type == "edgeAutoHide") {
+                var session = new ProbeEdgeSession(); var options = command.EdgeOptions ?? throw new InvalidOperationException("missing edge options");
+                var controller = new WindowEdgeController(session, options);
+                session.State = session.State with { Bounds = new(0, 100, 200, 300), Frame = new(0, 100, 200, 300) };
+                controller.Tick(0); controller.Tick(1); controller.Tick(options.DelayMs + 1); controller.Tick(options.DelayMs + 2);
+                if (!controller.Hidden) throw new InvalidOperationException("edge hide probe");
+                session.State = session.State with { Cursor = new(1, 150) }; controller.Tick(options.DelayMs + 3); controller.Tick(options.DelayMs + 4);
+                if (controller.Hidden) throw new InvalidOperationException("edge reveal probe");
+                controller.Stop(); controller.Tick(options.DelayMs + 5); controller.Tick(options.DelayMs + 6);
+                if (!controller.Done || session.State.Bounds.Left != 0 || session.State.Topmost) throw new InvalidOperationException("edge restore probe");
+                return ActionWindowEdge.Result(true, true);
+            }
+            if (ActionWindowOperations.IsSimilar(command.Type)) return WindowSimilarOperations.Execute(command with { Handle = 10 }, new ProbeSimilarSource(), new ProbeSimilarNative(DenyClose), cancelled);
+            if (command.Type == "move_ex" && ActionWindowOperations.AreaRect(command.Area, new(0, 0, 1000, 1000)) != new ActionWindowRect(250, 250, 750, 750)) throw new InvalidOperationException("enhanced move coordinates");
+            if (command.Type == "set_trans" && ActionWindowOperations.Alpha(command.Alpha, 255) != 128) throw new InvalidOperationException("opacity conversion");
+            var outputs = new Dictionary<string, object>();
+            if (command.Type == "toggleTopMost") outputs["isTopmost"] = true;
+            return new(true, outputs);
+        }
+    }
+
+    private sealed class ProbeEdgeSession : IWindowEdgeSession
+    {
+        internal WindowEdgeSnapshot State = new(new(100, 100, 300, 300), new(100, 100, 300, 300), new(1, new(0, 0, 1000, 800), new(0, 0, 1000, 760))) { Cursor = new(500, 400) };
+        public WindowEdgeSnapshot? Read(ActionWindowRect? hint) => State;
+        public void Remember(ActionWindowRect shown, bool hidden) { }
+        public void Move(ActionWindowRect bounds, WindowEdgeSnapshot snapshot, ActionWindowRect? clip) => State = State with { Bounds = bounds, Frame = bounds, NormalBounds = bounds };
+        public void Visual(bool docked, ActionWindowBorder color) => State = State with { Topmost = docked };
+        public bool Restored(WindowEdgeSnapshot state) => !state.Topmost;
+        public void Release(bool restored) { }
+    }
+
+    private sealed class ProbeSimilarSource : IWindowSimilarSource
+    {
+        private static WindowSimilarSnapshot Snapshot(long handle) => new(handle, 1, 1, @"C:\probe.exe", "Frame", "", "", true, handle == 20, handle == 20);
+        public WindowSimilarTarget Acquire(long handle) => new(Snapshot(handle), () => Snapshot(handle));
+        public IReadOnlyList<WindowSimilarTarget> Capture(WindowSimilarTarget reference, Func<bool> cancelled) => [Acquire(30), Acquire(10), Acquire(20)];
+    }
+    private sealed class ProbeSimilarNative(bool deny) : IWindowOperationNative
+    {
+        public IWindowWaitNative Identity => throw new InvalidOperationException("pure similar probe");
+        public long Foreground() => 10;
+        public ActionWindowRect Bounds(long h) => throw new InvalidOperationException(); public ActionWindowRect WorkArea(long h) => throw new InvalidOperationException();
+        public bool Topmost(long h) => false; public bool Maximized(long h) => false; public bool Minimized(long h) => h == 20; public byte Alpha(long h) => 255;
+        public void Move(long h, ActionWindowRect r) => throw new InvalidOperationException(); public void Top(long h, bool on) => throw new InvalidOperationException(); public void Bottom(long h) => throw new InvalidOperationException();
+        public void Show(long h, int command) { if (command == 3 && h != 20) throw new InvalidOperationException("restore maximized probe"); }
+        public bool Activate(long h, Func<bool> current) => current();
+        public void Close(long h) { if (deny && h == 20) throw new UnauthorizedAccessException("pure permission denial"); }
+        public void Kill(long h, Action check) => throw new InvalidOperationException(); public void Transparency(long h, byte alpha, Action check) => throw new InvalidOperationException(); public void Border(long h, ActionWindowBorder color, Action check) => throw new InvalidOperationException();
+    }
+
+    private static ActionProgram WindowInformationSample(string mode)
+    {
+        var step = ActionModules.Create(ActionWindowInformation.Key); step.Inputs["which"].Value = mode;
+        if (mode == "findWindow") { step.Inputs["procIdOrName"].Value = "app.exe"; step.Inputs["windowName"].Value = "Main"; }
+        foreach (var p in ActionWindowInformation.Module.Outputs.Where(p => ActionWindowInformation.Uses(mode, p.Key, true))) step.Outputs[p.Key] = "i_" + p.Key;
+        return new() { Variables = ActionWindowInformation.Module.Outputs.Select(p => new ActionVariable { Name = "i_" + p.Key, Type = p.Type }).ToList(), Steps = [step] };
+    }
+    private static ActionProgramWindow WindowInformationEditor(string mode, string reveal, bool input = false)
+    {
+        var editor = new ActionProgramWindow(WindowInformationSample(mode));
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal) && (!input || child is System.Windows.Controls.TextBox))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+    private sealed class ProbeWindowInformation : IActionWindowInformationSource
+    {
+        public long Foreground() => 1;
+        public long Pointed() => 3;
+        public long Ancestor(long handle, bool owner = false) => 1;
+        public long FindTopCandidate(string className) => 1;
+        public long FindChildCandidate(long parent, long after, string className) => after == 0 ? 2 : 0;
+        public IReadOnlyList<long> TopWindows(Func<bool> cancelled) => [1];
+        public IReadOnlyList<long> Children(long parent, Func<bool> cancelled) => parent == 1 ? [2, 3] : parent == 2 ? [3] : [];
+        public ActionWindowNode? Read(long handle) => handle is >= 1 and <= 3 ? new(handle, handle == 1 ? "Main" : "Child", handle == 1 ? "Frame" : "Control", 42, "App", "C:\\App.exe", handle == 1 ? 0 : handle == 2 ? 1 : 2, true) : null;
+        public ActionWindowAppearance Appearance(long handle, bool includeInvisibleBorder) => new(new(-200, -100, 200, 300), false, 1, 255, "");
+    }
+    private static ActionProgram NativeWindowSample(string target = "query")
+    {
+        var step = ActionModules.Create(ActionWindowWait.Key); step.Inputs["targetType"].Value = target; step.Inputs["hWnd"].Value = "$= 42L";
+        step.Inputs["titleContains"].Value = "Doc"; step.Inputs["processName"].Value = "app.exe"; step.Inputs["className"].Value = "Frame";
+        step.Inputs["timeoutSeconds"].Value = "$= 0.2"; step.Inputs["stopIfFail"].Value = "false";
+        foreach (var p in ActionWindowWait.Module.Outputs) step.Outputs[p.Key] = "w_" + p.Key;
+        var branch = ActionModules.Create("sys:if"); branch.Inputs["condition"].Value = "$= {w_isSuccess} && {w_hWnd} > 0 && {w_outcome} == \"matched\"";
+        var url = ActionModules.Create("sys:openUrl"); url.Inputs["url"].Value = "https://example.com/"; branch.Then.Add(url);
+        return new() { Variables = ActionWindowWait.Module.Outputs.Select(p => new ActionVariable { Name = "w_" + p.Key, Type = p.Type }).ToList(), Steps = [step, branch] };
+    }
+    private static ActionProgramWindow NativeWindowEditor(string target, string reveal, bool input = false)
+    {
+        var editor = new ActionProgramWindow(NativeWindowSample(target));
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal) && (!input || child is System.Windows.Controls.TextBox))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+    private sealed class ProbeNativeWindow(Func<ActionWindowScan> scan) : IActionWindowProbe
+    {
+        public bool Disposed { get; private set; }
+        public ActionWindowScan Check(Func<bool> cancelled) => scan();
+        public void Dispose() => Disposed = true;
+    }
+    private static ActionProgram KeyboardSample(bool allUp = false)
+    {
+        var step = ActionModules.Create(ActionKeyboardWait.Key); step.Inputs["waitingKeys"].Value = "A,LButton,wheel";
+        step.Inputs["modifierKeys"].Value = "ctrl"; step.Inputs["maxWaitSeconds"].Value = "$= 0.2";
+        step.Inputs["waitKeyUp"].Value = "true"; step.Inputs["stopIfFail"].Value = "false";
+        step.Outputs = new() { ["isSuccess"] = "ok" };
+        if (allUp) step.Inputs["operation"].Value = "waitAllKeyUp";
+        else { step.Outputs["keyCode"] = "key"; step.Outputs["keyValue"] = "value"; step.Outputs["holdTimeMs"] = "hold"; }
+        var branch = ActionModules.Create("sys:if"); branch.Inputs["condition"].Variable = "ok";
+        var url = ActionModules.Create("sys:openUrl"); url.Inputs["url"].Value = "https://example.com/"; branch.Then.Add(url);
+        return new() { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "key" },
+            new() { Name = "value", Type = ActionValueType.Integer }, new() { Name = "hold", Type = ActionValueType.Integer }], Steps = [step, branch] };
+    }
+    private static ActionProgramWindow KeyboardEditor(bool allUp, string reveal)
+    {
+        var editor = new ActionProgramWindow(KeyboardSample(allUp));
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+    private sealed class ProbeKeyboardSource(Action<ActionKeyboardState> emit) : IActionKeyboardSource
+    {
+        public bool Disposed { get; private set; }
+        public Exception? Error => null;
+        public void Start(ActionKeyboardState state) { state.Seed([162]); emit(state); }
+        public void Dispose() => Disposed = true;
+    }
+    private static ActionProgram ClipboardImageSample()
+    {
+        var read = ActionModules.Create(ActionClipboardImage.Key); read.Inputs["stopIfFail"].Value = "false";
+        read.Outputs = new() { ["output"] = "image", ["elapsedMs"] = "age", ["isSuccess"] = "ok" };
+        var branch = ActionModules.Create("sys:if"); branch.Inputs["condition"].Variable = "ok";
+        var write = ActionModules.Create(ActionClipboardWrite.Key); write.Inputs["type"].Value = "image"; write.Inputs["imageVar"].Variable = "image"; branch.Then.Add(write);
+        return new() { Variables = [new() { Name = "image", Type = ActionValueType.Image }, new() { Name = "age", Type = ActionValueType.Integer }, new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [read, branch] };
+    }
+    private static ActionProgramWindow ClipboardImageEditor(string reveal)
+    {
+        var editor = new ActionProgramWindow(ClipboardImageSample());
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+
+    private static ActionProgram ClipboardSample(string format)
+    {
+        var read = ActionModules.Create(ActionClipboardText.Key); read.Inputs["format"].Value = format; read.Inputs["customFormat"].Value = "Example.Text";
+        read.Inputs["waitMs"].Value = "0"; read.Outputs = new() { ["isSuccess"] = "ok", ["output"] = "text", ["url"] = "url", ["elapsedMs"] = "age" };
+        if (format == "Html") { read.Outputs["cleanHtml"] = "fragment"; read.Outputs["htmlDoc"] = "doc"; }
+        var stop = ActionModules.Create("sys:stop"); stop.Inputs["return"].Value = format == "Html" ? "$= {fragment} + \":\" + {url} + \":\" + {age}" : "$= {text} + \":\" + {age}";
+        return new() { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "text" }, new() { Name = "fragment" }, new() { Name = "doc" },
+            new() { Name = "url" }, new() { Name = "age", Type = ActionValueType.Integer }], Steps = [read, stop] };
+    }
+    private static ActionProgramWindow ClipboardEditor(string format, string reveal)
+    {
+        var editor = new ActionProgramWindow(ClipboardSample(format));
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal(); return editor;
+    }
+
+    private static ActionProgram AssignmentSample()
+    {
+        ActionProgramStep Assign(string source, string target, bool variable = false)
+        {
+            var step = ActionModules.Create(ActionAssignment.Key);
+            step.Inputs["input"] = variable ? new() { Variable = source } : new() { Value = source };
+            if (target.Length > 0) step.Outputs["output"] = target;
+            return step;
+        }
+        var mutate = ActionModules.Create(ActionDataModules.DictionaryKey); mutate.Inputs["dict"].Variable = "copy";
+        mutate.Inputs["key"].Value = "a"; mutate.Inputs["value"].Value = "changed";
+        var stop = ActionModules.Create("sys:stop");
+        stop.Inputs["return"].Value = "$= (string){original}[\"a\"] + \":\" + (string){copy}[\"a\"] + \":\" + {originalItems}[0] + \":\" + {text}.Replace(\"\\r\\n\", \"|\")";
+        return new() { Variables = [new() { Name = "originalItems", Type = ActionValueType.List, DefaultValue = "one\ntwo\nthree" },
+            new() { Name = "itemsCopy", Type = ActionValueType.List }, new() { Name = "original", Type = ActionValueType.Dictionary, DefaultValue = "a:old" },
+            new() { Name = "copy", Type = ActionValueType.Dictionary }, new() { Name = "text" }],
+            Steps = [Assign("originalItems", "itemsCopy", true), Assign("$= ((List<object>){itemsCopy}).Remove(\"one\")", ""),
+                Assign("original", "copy", true), mutate, Assign("itemsCopy", "text", true), stop] };
+    }
+
+    private static ActionProgramWindow AssignmentEditor(int selected, string reveal)
+    {
+        var program = AssignmentSample();
+        if (selected == 0) program.Steps[0].Inputs["input"] = new() { Value = "one\ntwo\nthree" };
+        var editor = new ActionProgramWindow(program);
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[selected]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal();
+        return editor;
+    }
+
+    private static ActionProgram DictionarySample()
+    {
+        var set = ActionModules.Create(ActionDataModules.DictionaryKey); set.Inputs["dict"].Variable = "dict";
+        set.Inputs["key"].Value = "count"; set.Inputs["value"].Value = "$= 42L";
+        var query = ActionModules.Create(ActionDataModules.DictionaryKey); query.Inputs["type"].Value = "dictToQueryString";
+        query.Inputs["dict"].Variable = "dict"; query.Outputs = new() { ["value"] = "query", ["isSuccess"] = "ok" };
+        var stop = ActionModules.Create("sys:stop"); stop.Inputs["return"].Value = "$= {query} + \":\" + (long){dict}[\"count\"] + \":\" + {ok}";
+        return new() { Variables = [new() { Name = "dict", Type = ActionValueType.Dictionary, DefaultValue = "q:a+b" },
+            new() { Name = "query" }, new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [set, query, stop] };
+    }
+
+    private static ActionProgramWindow DictionaryEditor(int selected, string reveal)
+    {
+        var editor = new ActionProgramWindow(DictionarySample());
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[selected]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal();
+        return editor;
+    }
+
+    private static ActionProgram JsonModuleSample()
+    {
+        var extract = ActionModules.Create(ActionJsonExtract.Key); extract.Inputs["data"].Variable = "json";
+        string[] paths = ["items", "date", "['Dot.Name']", "list:items[*]", "big"];
+        for (int i = 0; i < paths.Length; i++) extract.Inputs["p" + i].Value = paths[i];
+        extract.Outputs = new() { ["isSuccess"] = "ok", ["v0"] = "items", ["v1"] = "date", ["v2"] = "name", ["v3"] = "copy", ["v4"] = "big", ["rootToken"] = "raw" };
+        var stop = ActionModules.Create("sys:stop");
+        stop.Inputs["return"].Value = "$= string.Join(\",\", {items}) + \":\" + {date}.Year + \":\" + (string)((JObject){raw})[\"Dot.Name\"]"
+            + " + \":\" + ((System.Numerics.BigInteger){big} + 1).ToString() + \":\" + (long)JsonConvert.DeserializeObject<JObject>(\"{\\\"n\\\":7}\")[\"n\"]";
+        return new() { Variables = [new() { Name = "json", DefaultValue = "{\"items\":[\"a\",\"b\"],\"date\":\"2031-02-03T04:05:06Z\",\"Dot.Name\":\"dotted\",\"big\":9223372036854775808}" },
+            new() { Name = "items", Type = ActionValueType.List }, new() { Name = "date", Type = ActionValueType.DateTime }, new() { Name = "name" },
+            new() { Name = "copy", Type = ActionValueType.List }, new() { Name = "big", Type = ActionValueType.Any }, new() { Name = "raw", Type = ActionValueType.Any },
+            new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [extract, stop] };
+    }
+
+    private static ActionProgramWindow JsonModuleEditor(string reveal)
+    {
+        var editor = new ActionProgramWindow(JsonModuleSample());
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal();
+        return editor;
+    }
+
+    private static ActionProgram TypedTextSample()
+    {
+        var count = ActionModules.Create("sys:textCounter"); count.Inputs["content"].Variable = "input";
+        count.Outputs = new() { ["line"] = "lines", ["char"] = "chars", ["visableChar"] = "visible", ["cnChar"] = "han" };
+        var format = ActionModules.Create("sys:formatString"); format.Inputs["formatString"].Value = "{0:D}/{1:D}/{2:D}/{3:D}/{4:yyyy-MM-dd}";
+        var names = new[] { "lines", "chars", "visible", "han", "date" };
+        for (int i = 0; i < names.Length; i++) format.Inputs["p" + i].Variable = names[i];
+        format.Outputs["output"] = "report";
+        var stop = ActionModules.Create("sys:stop"); stop.Inputs["return"].Value = "$= {report} + \"/\" + ({large} + 1).ToString()";
+        return new() { Variables = [new() { Name = "input", DefaultValue = "中文\nabc" }, new() { Name = "date", Type = ActionValueType.DateTime, DefaultValue = "2031-02-03" },
+            new() { Name = "lines", Type = ActionValueType.Integer }, new() { Name = "chars", Type = ActionValueType.Integer },
+            new() { Name = "visible", Type = ActionValueType.Integer }, new() { Name = "han", Type = ActionValueType.Integer }, new() { Name = "report" },
+            new() { Name = "large", Type = ActionValueType.Integer, DefaultValue = "9007199254740993" }], Steps = [count, format, stop] };
+    }
+
+    private static ActionProgramWindow TypedTextEditor(int selected, string reveal)
+    {
+        var editor = new ActionProgramWindow(TypedTextSample());
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[selected]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal();
+        return editor;
+    }
+
+    private static ActionProgram StringProcessSample()
+    {
+        ActionProgramStep Step(string method)
+        {
+            var step = ActionModules.Create(ActionStringProcess.Key); step.Inputs["method"].Value = method;
+            step.Inputs["data"].Variable = "text"; step.Outputs["output"] = "text"; return step;
+        }
+        var decode = Step("urlDecode"); decode.Inputs["srcEncoding"].Value = "gbk";
+        var part = Step("substring"); part.Inputs["start"].Value = "$= 1";
+        var pad = Step("padLeft"); pad.Inputs["totalWidth"].Value = "$= {width}"; pad.Inputs["paddingChar"].Value = "*";
+        var stop = ActionModules.Create("sys:stop"); stop.Inputs["return"].Variable = "text";
+        return new() { Variables = [new() { Name = "text", DefaultValue = "%D6%D0%CE%C4" },
+            new() { Name = "width", Type = ActionValueType.Number, DefaultValue = "$= 2 + 2" }], Steps = [decode, part, pad, stop] };
+    }
+
+    private static ActionProgramWindow StringProcessEditor(int selected, string reveal)
+    {
+        var editor = new ActionProgramWindow(StringProcessSample());
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .LastOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[selected]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal();
+        return editor;
+    }
+
+    private static ActionProgram TextModuleSample(string mode = "1")
+    {
+        var regex = ActionModules.Create("sys:regexExtract"); regex.Inputs["getGroup"].Value = mode; regex.Inputs["data"].Variable = "text";
+        regex.Inputs["pattern"].Value = "([a-z])(\\d)"; regex.Outputs = new() { ["matches"] = "list", [mode == "1" ? "matchObj" : "matchesCollection"] = "raw" };
+        var join = ActionModules.Create("sys:joinList"); join.Inputs["list"].Variable = "list"; join.Outputs["output"] = "text";
+        var replace = ActionModules.Create("sys:strReplace"); replace.Inputs["input"].Variable = "text"; replace.Inputs["old"].Value = ","; replace.Inputs["new"].Value = "|"; replace.Outputs["output"] = "text";
+        var split = ActionModules.Create("sys:splitString"); split.Inputs["data"].Variable = "text"; split.Inputs["separator"].Value = "|"; split.Outputs["output"] = "list";
+        var stop = ActionModules.Create("sys:stop"); stop.Inputs["return"].Value = mode == "1"
+            ? "$= ((System.Text.RegularExpressions.Match){raw}).Groups[2].Value + \":\" + string.Join(\",\", {list})"
+            : "$= ((System.Text.RegularExpressions.MatchCollection){raw}).Count.ToString() + \":\" + string.Join(\",\", {list})";
+        return new() { Variables = [new() { Name = "text", DefaultValue = "a1 b2" }, new() { Name = "list", Type = ActionValueType.List },
+            new() { Name = "raw", Type = ActionValueType.Any }], Steps = [regex, join, replace, split, stop] };
+    }
+
+    private static ActionProgramWindow TextModuleEditor(int selected, string mode, string reveal)
+    {
+        var program = TextModuleSample(mode);
+        if (selected == 2) { program.Steps[2].Inputs["type"].Value = "batch"; program.Steps[2].Inputs["batchReplaceData"].Value = ",|||\n1|one"; }
+        var editor = new ActionProgramWindow(program);
+        void Reveal() => ((System.Windows.Controls.StackPanel)editor.FindName("ParameterPanel")).Children.OfType<FrameworkElement>()
+            .FirstOrDefault(child => Equals(child.Tag, reveal))?.BringIntoView();
+        editor.Loaded += (_, _) => { ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[selected]).IsSelected = true; Reveal(); };
+        editor.SizeChanged += (_, _) => Reveal();
+        return editor;
+    }
+
+    private static (ActionDefinition Action, ActionProgramStep Block) InlineAppointmentSample()
+    {
+        var program = ActionModules.SearchSelection(); var block = ActionModules.Create(ActionAppointment.StepsModule);
+        block.Inputs["capture"].Value = "[\"selectedText\",\"encodedText\",\"selected\"]";
+        block.Then.Add(program.Steps[1]); program.Steps[1] = block;
+        return (new() { Name = Strings.Get("Flow_ScheduleSteps"), Content = program }, block);
+    }
+
+    private static ActionLibraryDocument HotkeyActionSample()
+    {
+        var document = PanelActionSample(); var scene = document.Scenes[0]; var action = document.Actions[0];
+        document.HotkeyTriggers.Clear();
+        document.HotkeyTriggers.AddRange([new() { ActionId = action.Id, Hotkey = "Ctrl+Alt+F9", InputParameter = "global" },
+            new() { ActionId = action.Id, Hotkey = "Ctrl+Alt+F9", SceneId = scene.Id, InputParameter = "search" },
+            new() { ActionId = action.Id, Hotkey = "Ctrl+Alt+F9", SceneId = scene.Id, InputParameter = "home" }]);
+        return document;
+    }
+
+    private static ActionLibraryDocument PanelActionSample()
+    {
+        var document = StartupActionSample();
+        var scene = new ActionScene { Name = Strings.Get("Flow_GestureScenes"), Process = "notepad" };
+        var global = new ActionPanelGroup { Name = Strings.Get("Flow_DefaultPanelGroup") };
+        var local = new ActionPanelGroup { Name = Strings.Get("Flow_PanelGroups"), SceneId = scene.Id };
+        document.Scenes.Add(scene); document.PanelGroups.AddRange([global, local]);
+        document.PanelLocations.AddRange([new() { ActionId = document.Actions[0].Id, GroupId = global.Id, InputParameter = "a&b" },
+            new() { ActionId = document.Actions[0].Id, GroupId = local.Id, Label = Strings.Get("Flow_ActionParameter"), InputParameter = "local" }]);
+        return document;
+    }
+
+    private static ActionPanelWindow PanelActionEditor(int tab, bool editing = true)
+    {
+        var document = PanelActionSample(); var usage = new Dictionary<string, PanelUsageStore.TileUsage>();
+        document.PanelGroups[0].Name = "Tools";
+        PanelUsageStore.RecordClick(usage, ActionPanelLayout.UsageKey(document.PanelLocations[0].Id), DateTimeOffset.Now.ToUnixTimeMilliseconds());
+        var direct = new ActionPanelLocation { GroupId = document.PanelGroups[0].Id, DirectLaunch = new()
+        {
+            Name = "explorer.exe", Operation = new() { Target = @"C:\Windows\explorer.exe" }, AfterDelayMs = 200,
+        } };
+        document.PanelLocations.Add(direct);
+        document.PanelLocations.AddRange(document.Actions.Skip(1).Take(3).Select(action =>
+            new ActionPanelLocation { GroupId = direct.GroupId, ActionId = action.Id }));
+        var common = new ActionPanelGroup { Name = Strings.Get("Panel_Common") };
+        document.PanelGroups.Add(common);
+        document.PanelLocations.AddRange(document.Actions.Take(4).Select(action =>
+            new ActionPanelLocation { GroupId = common.Id, ActionId = action.Id }));
+        var editor = new ActionPanelWindow(document, usage, usage.Clear, groupId: direct.GroupId, locationId: editing ? direct.Id : null);
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TabControl)editor.FindName("Tabs")).SelectedIndex = tab;
+        return editor;
+    }
+
+    private static ActionProgram OutputTextSample(string method)
+    {
+        var step = ActionModules.Create(ActionOutputText.Key); step.Inputs["method"].Value = method;
+        step.Inputs["content"].Value = "Clockwork 中文 🙂\n+ ^ % { }"; step.Outputs["isSuccess"] = "ok";
+        step.Inputs["hideInHistory"].Value = "true"; step.Inputs["appendReturn"].Value = "true";
+        return new() { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [step] };
+    }
+    private static ActionProgram SendKeysSample()
+    {
+        var step = ActionModules.Create(ActionSendKeys.Key); step.Inputs["keys"].Value = "^(kc){LEFT 2}{+}中文";
+        return new() { Steps = [step] };
+    }
+    private static ActionProgram KeyInputSample()
+    {
+        var step = ActionModules.Create(ActionKeyInput.Key); step.Inputs["keys"].Value = new ActionKeyboardChord([0xa3, 0x5b], [0x48]).Serialize(); step.Inputs["repeat"].Value = "2"; step.Inputs["holdMs"].Value = "50";
+        return new() { Steps = [step] };
+    }
+    private static ActionProgram StepGroupSample(bool parallel = false, bool waitAny = false, bool cancelRemaining = false)
+    {
+        var group = ActionModules.Create(ActionStepGroup.Key); group.Inputs["skipErr"].Value = "true"; group.Inputs["skipWhenDebugging"].Value = "true";
+        group.Inputs["useMultiThread"].Value = parallel.ToString();
+        group.Inputs["waitAny"].Value = waitAny.ToString(); group.Inputs["cancelRemainingOnWaitAny"].Value = cancelRemaining.ToString();
+        group.Outputs["isSuccess"] = "ok"; group.Outputs["errorMessage"] = "error";
+        var stop = ActionModules.Create("sys:stop"); stop.Inputs["isError"].Value = "true"; stop.Inputs["return"].Value = "group failure"; group.Then.Add(stop);
+        var after = ActionModules.Create("sys:openUrl"); after.Inputs["url"].Value = "https://example.com/after-group";
+        if (parallel) { var sibling = ActionModules.Create("sys:openUrl"); sibling.Inputs["url"].Value = "https://example.com/sibling"; group.Then.Add(sibling); }
+        return new() { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "error" }], Steps = [group, after] };
+    }
+    private static void CheckWaitAnyLifetime()
+    {
+        using var entered = new ManualResetEventSlim(); using var release = new ManualResetEventSlim();
+        var group = ActionModules.Create(ActionStepGroup.Key);
+        group.Inputs["useMultiThread"].Value = "true"; group.Inputs["waitAny"].Value = "true"; group.Inputs["cancelRemainingOnWaitAny"].Value = "true";
+        var send = ActionModules.Create(ActionSendKeys.Key); send.Inputs["keys"].Value = "a";
+        var winner = ActionModules.Create("sys:openUrl"); winner.Inputs["url"].Value = "https://example.com/winner"; group.Then.AddRange([send, winner]);
+        var runtime = new ActionRuntime(); ActionFlowResult result; int observed = 0;
+        try
+        {
+            result = runtime.Run(new() { Name = "WaitAny probe", Content = new ActionProgram { Steps = [group] } }, new() {
+                OpenUrl = _ => { if (!entered.Wait(TimeSpan.FromSeconds(15))) throw new InvalidOperationException("branch admission"); },
+                SendKeys = (_, canceled) => {
+                    entered.Set(); if (!SpinWait.SpinUntil(canceled, TimeSpan.FromSeconds(15))) throw new InvalidOperationException("branch cancellation");
+                    Interlocked.Exchange(ref observed, 1); if (!release.Wait(TimeSpan.FromSeconds(15))) throw new InvalidOperationException("branch cleanup");
+                },
+            });
+            if (!result.Completed || result.BackgroundCompletion == null || result.BackgroundCompletion.IsCompleted || !runtime.IsRunning)
+                throw new InvalidOperationException("WaitAny linear completion");
+        }
+        finally { release.Set(); }
+        var final = result.BackgroundCompletion!.WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        if (!final.Completed || final.Cancelled || runtime.IsRunning || Volatile.Read(ref observed) != 1 || final.BackgroundCompletion != null)
+            throw new InvalidOperationException("WaitAny lifetime completion");
+    }
+    private static ActionWaitOptions EachProgressOptions(string title) => new(new(title, "", "", "1/2", ""), "BottomRight", 16, 12, false, 0, "NotActivatable", "");
+    private sealed class ProbeScriptDebugDesktop : IActionScriptDebugDesktop
+    {
+        internal bool CanRestore = true;
+        public void CaptureTarget() { }
+        public bool RestoreTarget(bool required) => CanRestore;
+        public void ShowEditor(Window window) { }
+        public void Dispose() { }
+    }
+    private static ActionScriptWindow ScriptDebugSample(int tab, bool blocked = false, bool options = false)
+    {
+        const string arithmetic = "int Main()\n{\n int value = 2;\n return Add(value);\n}\nint Add(int value)\n{\n return value + 1;\n}";
+        var action = new ActionDefinition { Name = Strings.Get("Script_Title"), Content = new ScriptOperation { Source = blocked ? "string Main()\n{\n string value = \"selected\";\n return qk.Selection.GetText();\n}" : arithmetic, TimeoutSeconds = 0 } };
+        var desktop = new ProbeScriptDebugDesktop { CanRestore = !blocked }; ActionScriptDebugSession? debug = null;
+        Task<ActionFlowResult> Run(ActionDefinition value, ActionLibraryDocument document, ActionScriptRunOptions options)
+        {
+            debug = options.Debug;
+            return new ActionRuntime().RunAsync(value, new() { OpenUrl = _ => { }, IsCancelled = options.IsCancelled, ScriptDebug = options.Debug,
+                BeforeScriptForeground = options.BeforeForeground, ReadScriptSelectionText = (_, _, _, _) => "selected" }, document);
+        }
+        var editor = new ActionScriptWindow(action, new() { Actions = [action] }, Run, desktop);
+        void Click(string name) => ((System.Windows.Controls.Button)editor.FindName(name)).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+        var source = (ICSharpCode.AvalonEdit.TextEditor)editor.FindName("SourceBox"); source.TextArea.Caret.Line = 4;
+        if (options)
+        {
+            editor.SetSourceBreakpointOptions(3, new("$= false"));
+            editor.SetSourceBreakpointOptions(4, new("$= {value} == 2"));
+            editor.SetSourceBreakpointOptions(8, new(LogMessage: "helper"));
+        }
+        else Click("BreakpointButton");
+        Click("DebugButton");
+        void Wait(Func<bool> ready)
+        {
+            var frame = new System.Windows.Threading.DispatcherFrame(); var deadline = Environment.TickCount64 + 12000;
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
+            timer.Tick += (_, _) => { if (ready() || Environment.TickCount64 >= deadline) frame.Continue = false; };
+            timer.Start(); try { System.Windows.Threading.Dispatcher.PushFrame(frame); } finally { timer.Stop(); }
+            if (!ready()) { Click("StopButton"); throw new InvalidOperationException("source debug sample did not reach its state"); }
+        }
+        Wait(() => debug?.State.Pause != null && ((System.Windows.Controls.DataGrid)editor.FindName("DebugVariables")).Items.Count > 0);
+        if (blocked) { Click("StepIntoButton"); Wait(() => ((System.Windows.Controls.Button)editor.FindName("RetryForegroundButton")).Visibility == Visibility.Visible); }
+        else if (tab == 2)
+        {
+            var id = debug!.State.Pause!.Id; Click("StepIntoButton");
+            Wait(() => debug.State.Pause is { } next && next.Id != id && ((System.Windows.Controls.ListBox)editor.FindName("DebugStack")).Items.Count == 2);
+        }
+        if (tab > 0) ((TabControl)editor.FindName("Tabs")).SelectedItem = editor.FindName(tab == 1 ? "DebugVariablesTab" : "DebugStackTab");
+        return editor;
+    }
+    private static ActionProgramWindow DebugSample(bool paused, bool parallel = false)
+    {
+        var program = ActionModules.SearchSelection();
+        if (parallel)
+        {
+            var group = ActionModules.Create(ActionStepGroup.Key); group.Inputs["useMultiThread"].Value = "true";
+            var child = ActionModules.Create("sys:openUrl"); child.Inputs["url"].Value = "https://example.com"; group.Then.Add(child);
+            program.Steps.Insert(0, group);
+        }
+        ActionDebugSession? session = null;
+        Task<ActionFlowResult> Run(ActionDefinition action, ActionLibraryDocument document, ActionDebugSession debug, ActionTraceSession trace)
+        { session = debug; return new ActionRuntime().RunAsync(action, new() { Debug = debug, Trace = trace, OpenUrl = _ => { }, ReadSelectedText = (_, _) => new(true, "sample") }, document); }
+        var window = new ActionProgramWindow(program, new(DebugRunner: Run));
+        ((TabControl)window.FindName("ProgramTabs")).SelectedItem = window.FindName("DebugTab");
+        if (paused)
+        {
+            ((System.Windows.Controls.Button)window.FindName("DebugStartButton")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            bool WaitPause(Func<bool> ready) => SpinWait.SpinUntil(ready, TimeSpan.FromSeconds(5));
+            if (!WaitPause(() => session?.State.Pause != null)) { session?.Stop(); window.Close(); throw new InvalidOperationException("debug sample first pause"); }
+            if (parallel)
+            {
+                var first = session!.State.Pause!.FrameId; session.Resume(ActionDebugCommand.Into);
+                if (!WaitPause(() => session.State.Pause is { } next && next.FrameId != first)) { session.Stop(); window.Close(); throw new InvalidOperationException("debug sample parallel return"); }
+            }
+            window.WindowState = WindowState.Normal; window.RefreshDebug();
+        }
+        return window;
+    }
+
+    private static ActionTraceWindow CallTraceSample()
+    {
+        var document = ActionCallSample(); var caller = document.Actions[0];
+        ((ActionProgram)caller.Content).Steps[0].Inputs["debug"].Value = "true";
+        ActionTraceReport? report = null;
+        var result = new ActionRuntime().Run(caller, new() { OpenUrl = _ => { }, ReportTrace = value => report = value }, document);
+        if (!result.Completed || report == null) throw new InvalidOperationException("called trace sample");
+        return new ActionTraceWindow(report.ActionName, report.Trace, report.InvocationId);
+    }
+
+    private static ActionTraceWindow TraceSample(bool values)
+    {
+        var action = new ActionDefinition { Name = Strings.Get("Flow_AddSearch"), Content = ActionModules.SearchSelection() };
+        var trace = new ActionTraceSession(values);
+        new ActionRuntime().Run(action, new() { Trace = trace, OpenUrl = _ => { }, ReadSelectedText = (_, _) => new(true, "Clockwork trace sample") });
+        return new ActionTraceWindow(action.Name, trace);
+    }
+
+    private static ActionProgram EachSample(string mode, bool local = false, bool any = false)
+    {
+        var each = ActionModules.Create(ActionEach.Key); each.Inputs["input"].Value = "[\"alpha\",\"beta\"]"; each.Inputs["useMultiThread"].Value = mode;
+        each.Inputs["threadDelay"].Value = "0"; each.Inputs["useLocalContext"].Value = local.ToString(); each.Inputs["waitAny"].Value = any.ToString();
+        if (mode == "0") each.Inputs["progressBarTitle"].Value = Strings.Get("Flow_EachProgressTitle");
+        each.Outputs["item"] = "item"; each.Outputs["count"] = "index"; each.Outputs["isSuccess"] = "ok";
+        var assign = ActionModules.Create(ActionAssignment.Key); assign.Inputs["input"].Value = "child"; assign.Outputs["output"] = "text";
+        var inside = ActionModules.Create("sys:openUrl"); inside.Inputs["url"].Value = "$$https://example.com/{item}/{text}"; each.Then.AddRange([assign, inside]);
+        var after = ActionModules.Create("sys:openUrl"); after.Inputs["url"].Value = "$$https://example.com/after/{text}";
+        return new() { Variables = [new() { Name = "item", Type = ActionValueType.Any }, new() { Name = "index", Type = ActionValueType.Integer }, new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "text", DefaultValue = "parent" }], Steps = [each, after] };
+    }
+    private sealed class ProbeEachProgress : IActionWaitWindow
+    {
+        public int Updates, Disposals;
+        public bool IsClosed { get; private set; } = true;
+        public string SelectedOperation => "";
+        public void Show(ActionWaitOptions options) { if (options.StopActionIfClose || options.Appearance.ButtonText.Length != 0) throw new InvalidOperationException("progress presentation"); IsClosed = false; }
+        public void Update(ActionWaitAppearance appearance) { ActionWaitWindow.ProgressValue(appearance.Progress); Updates++; }
+        public void Close() => IsClosed = true;
+        public void Dispose() { Disposals++; Close(); }
+    }
+    private static void CheckEachContexts()
+    {
+        foreach (var (mode, local) in new[] { ("0", false), ("1", false), ("1", true) })
+        {
+            var progress = new ProbeEachProgress(); var calls = new System.Collections.Concurrent.ConcurrentQueue<string>();
+            var result = new ActionRuntime().Run(new() { Name = "Each context probe", Content = EachSample(mode, local) }, new() { OpenUrl = calls.Enqueue, CreateWaitWindow = (_, _) => progress });
+            if (result.BackgroundCompletion != null) result = result.BackgroundCompletion.WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+            if (!result.Completed || calls.Count != 3 || !Equals(result.Variables["text"], local ? "parent" : "child") || !Equals(result.Variables["index"], 1L)
+                || !calls.Last().EndsWith("/after/" + (local ? "parent" : "child"), StringComparison.Ordinal)) throw new InvalidOperationException("Each context/continuation");
+            if (mode == "0" && (progress.Updates != 2 || progress.Disposals != 1)) throw new InvalidOperationException("Each serial progress lifetime");
+            if (mode == "1" && !result.Events.Any(item => item.Concurrent && item.SuppressDebug && item.LoopPath.Count == 1)) throw new InvalidOperationException("Each iteration trace");
+        }
+    }
+    private static ActionProgram MouseSample(string mode)
+    {
+        var step = ActionModules.Create(ActionMouse.Key); step.Inputs["type"].Value = mode;
+        step.Inputs["x"].Value = "-100"; step.Inputs["y"].Value = "20"; step.Inputs["xy"].Value = "$$50%,{half}"; step.Inputs["xyForWin"].Value = "$$50%,{half}";
+        step.Inputs["extAction"].Value = "leftDbClick"; step.Inputs["restoreMousePos"].Value = "true";
+        foreach (var port in ActionMouse.Module.Outputs.Where(p => ActionMouse.Uses(mode, p.Key, true))) step.Outputs[port.Key] = port.Key;
+        return new() { Variables = ActionMouse.Module.Outputs.Select(p => new ActionVariable { Name = p.Key, Type = p.Type })
+            .Concat([new ActionVariable { Name = "half", DefaultValue = "50%" }]).ToList(), Steps = [step] };
+    }
+    private static ActionProgramWindow MouseEditor(string mode)
+    {
+        var editor = new ActionProgramWindow(MouseSample(mode));
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private sealed class ProbeMouse : IActionMouse
+    {
+        internal ActionMousePoint Position = new(300, 400);
+        public ActionMouseSnapshot Current() => new(Position, "IBeam");
+        public ActionMousePoint PrimarySize() => new(1920, 1080);
+        public void Move(ActionMousePoint position) => Position = position;
+        public void Click(string button, int count) { if (button != "left" || count is not (1 or 2)) throw new InvalidOperationException("mouse click probe"); }
+        public void Button(string button, bool down) { if (button != "left") throw new InvalidOperationException("mouse button probe"); }
+        public void Scroll(long horizontal, long vertical) { if (horizontal != -100 || vertical != 20) throw new InvalidOperationException("mouse scroll probe"); }
+        public ActionWindowRect Window(long handle) => new(-1000, 100, -200, 700);
+        public void Modifier(ushort key, bool down) { if (key is not (0x10 or 0x11)) throw new InvalidOperationException("mouse modifier probe"); }
+    }
+    private static ActionProgram KeyOperationSample(string mode)
+    {
+        var step = ActionModules.Create(ActionKeyOperation.Key); step.Inputs["type"].Value = mode; step.Inputs["key"].Value = mode == "get_key_state" ? "CapsLock" : "RControlKey";
+        if (mode == "get_key_state") { step.Outputs["isDown"] = "down"; step.Outputs["isToggled"] = "locked"; }
+        var program = new ActionProgram { Variables = [new() { Name = "down", Type = ActionValueType.Boolean }, new() { Name = "locked", Type = ActionValueType.Boolean }], Steps = [step] };
+        if (mode == "key_down") { var release = ActionModules.Create(ActionKeyOperation.Key); release.Inputs["type"].Value = "key_up"; release.Inputs["key"].Value = "RControlKey"; program.Steps.Add(release); }
+        return program;
+    }
+    private static ActionProgramWindow KeyOperationEditor(string mode)
+    {
+        var editor = new ActionProgramWindow(KeyOperationSample(mode));
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private sealed class ProbeKeyOperations : IActionKeyOperations
+    {
+        internal readonly List<string> Calls = [];
+        public ActionKeyState State(ushort key, bool actual) { Calls.Add("state"); if (key != 0x14 || actual) throw new InvalidOperationException("key state request"); return new(true, true); }
+        public void SetKey(ushort key, bool down) { if (key != 0xa3) throw new InvalidOperationException("key request"); Calls.Add(down ? "down" : "up"); }
+        public void SetVirtual(bool down, long keepMs) { if (keepMs != (down ? 1000 : 0)) throw new InvalidOperationException("virtual key request"); Calls.Add(down ? "v1-down" : "v1-up"); }
+    }
+    private static ActionProgramWindow KeyInputEditor(bool expanded)
+    {
+        var editor = new ActionProgramWindow(KeyInputSample());
+        editor.Loaded += (_, _) => {
+            ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+            if (expanded) {
+                var key = ((System.Windows.Controls.Panel)editor.FindName("ParameterPanel")).Children.OfType<ActionKeyChordEditor>().Single();
+                ((System.Windows.Controls.Panel)key.Children[1]).Children.OfType<System.Windows.Controls.Button>().Single(b => Equals(b.Tag, "pick")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            }
+        };
+        return editor;
+    }
+    private sealed class ProbeKeyInput : IActionKeyInputSession
+    {
+        internal int Strokes; internal bool Disposed;
+        public void Stroke(ActionKeyboardChord chord, long holdMs, Func<int, bool> wait) { if (chord.Keys.Single() != 0x48 || holdMs != 50) throw new InvalidOperationException("recorded key request"); Strokes++; }
+        public void Dispose() => Disposed = true;
+    }
+    private static ActionProgramWindow SendKeysEditor()
+    {
+        var editor = new ActionProgramWindow(SendKeysSample());
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private static ActionProgramWindow OutputTextEditor(string method)
+    {
+        var editor = new ActionProgramWindow(OutputTextSample(method));
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private sealed class ProbeTextOutput : IActionTextOutputSession
+    {
+        internal int Pastes, Scalars, Returns; internal bool Disposed;
+        private sealed class Lease : IDisposable { public void Dispose() { } }
+        public IDisposable EnterPaste() => new Lease();
+        public void Prepare() { }
+        public void CheckTarget() { }
+        public void ClipboardReady() { }
+        public void Paste() => Pastes++;
+        public void Text(string scalar) => Scalars++;
+        public void Return() => Returns++;
+        public void Dispose() => Disposed = true;
+    }
+    private static ActionLibraryWindow LaunchActionEditor(LaunchOperation operation)
+    {
+        var library = new ActionLibrary(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json"));
+        library.Save(new() { Actions = [new() { Name = Strings.Get(operation is StartProgramOperation ? "Kind_app" : operation is OpenFileOperation ? "Action_OpenFile" : "Action_OpenFolder"), Content = operation }] });
+        return new(library, _ => { }, _ => null);
+    }
+
+    private static ActionProgram ExplorerPathSample(bool set)
+    {
+        var step = ActionModules.Create(ActionExplorerPath.Key); step.Inputs["operation"].Value = set ? "setPath" : "getPath";
+        step.Inputs["path"].Value = "$= @\"C:\\Tools\"";
+        step.Outputs = new() { ["isSuccess"] = "ok", ["output"] = "current", ["allPathList"] = "all", ["lastPath"] = "last" };
+        return new() { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "current" }, new() { Name = "all", Type = ActionValueType.List }, new() { Name = "last" }], Steps = [step] };
+    }
+    private static ActionUserInputWindow UserInputSample(string type, bool longPrompt = false, bool required = false)
+    {
+        var culture = System.Globalization.CultureInfo.ReadOnly((System.Globalization.CultureInfo)System.Globalization.CultureInfo.CurrentCulture.Clone());
+        string prompt = Strings.Get("Flow_InputSeed");
+        if (longPrompt) prompt = string.Join('\n', Enumerable.Repeat(prompt, 100));
+        string value = required ? "" : type == "date_time" ? "2026-11-12 09:10:11" : type == "number" ? 1234.5.ToString(culture)
+            : type == "multiline" ? string.Join('\n', Enumerable.Repeat(Strings.Get("Flow_InputSeed"), longPrompt ? 80 : 4)) : Strings.Get("Flow_InputSeed");
+        var request = new ActionUserInputRequest(type, prompt, value, "", "", "", required, "CenterScreen", false, false, false,
+            "", 14, "NO_CONTROL", "# " + Strings.Get("Flow_WaitHelp"), false, Strings.Get("Flow_UserInput"), culture);
+        var window = new ActionUserInputWindow(request, () => false, placeWindow: false);
+        if (required) window.Loaded += (_, _) => ((System.Windows.Controls.Button)window.FindName("AcceptButton")).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+        return window;
+    }
+    private static ActionSelectWindow UserSelectSample(string type,bool filtered=false,bool longContent=false,bool noKeyboard=false)
+    {
+        var items=ActionSelect.Items(string.Join('\n',Enumerable.Range(0,longContent?100:14).Select(i=>$"[fa:Solid_Gear]{Strings.Get("Flow_SelectItems")} {i}|value-{i}")));
+        string operations="[=][fa:Solid_Pen]!"+Strings.Get("Btn_Edit")+"|edit";
+        operations+="\n[=]"+Strings.Get("Btn_Run")+"|run\n"+Strings.Get("Btn_Edit")+"|inspect";
+        if(longContent)operations=string.Join('\n',Enumerable.Range(0,32).Select(i=>$"[=]!{Strings.Get("Btn_Edit")} {i}|edit-{i}"));
+        var request=new ActionSelectRequest(type,Strings.Get("Flow_SelectSeed"),longContent?string.Join('\n',Enumerable.Repeat(Strings.Get("Flow_SelectQuick"),100)):Strings.Get("Flow_SelectFilterAuto"),
+            items,new[]{0,2}.Take(type=="single"?1:2).ToArray(),"CenterScreen","","0",0,noKeyboard,false,"auto","","NO_CONTROL",false,false,true,false,
+            ActionSelect.Operations(operations),longContent?36:14,"",16,"# "+Strings.Get("Flow_WaitHelp"));
+        var window=new ActionSelectWindow(request,()=>false,placeWindow:false);
+        if(filtered)window.SetFilter("!2");return window;
+    }
+    private static ActionNotificationWindow NotificationSample(string type, bool compact = false, bool buttons = false)
+    {
+        string message = buttons ? string.Join("\n", Enumerable.Repeat(Strings.Get("Flow_NotifyDefaultsTip"), 20)) : Strings.Get("Flow_NotifyDefaultsTip");
+        string click = buttons ? "@buttons\n" + Strings.Get("Flow_NotifyClick") + "|operation=none\n" + Strings.Get("Flow_NotifyClose") + "|operation=none" : "";
+        return new(new(type, message, compact ? "" : Strings.Get("Flow_Notify"), "FixedBottomCenter", 0, -1, true, "", ActionNotification.Click(click, message)), _ => { }, 0);
+    }
+    private static ActionUserInputWindow UserInputToolsSample()
+    {
+        var culture = System.Globalization.CultureInfo.ReadOnly((System.Globalization.CultureInfo)System.Globalization.CultureInfo.CurrentCulture.Clone());
+        var request = new ActionUserInputRequest("multiline", Strings.Get("Flow_InputTools"), @"C:\Example\file.txt", "EditInCodeWindow,SelectSingleFile,SelectMultiFile,SelectSingleFolder,SelectSavePath,SelectActionId,SelectActionName,ExtraSelectMenu",
+            "ttmode:selected\ntexttool:[fa:Solid_Gear]" + Strings.Get("Flow_Subprogram") + "|Fill", "", false, "CenterScreen", false, false, false, "", 14, "NO_CONTROL", "", false, Strings.Get("Flow_UserInput"), culture);
+        var window = new ActionUserInputWindow(request, () => false, placeWindow: false);
+        window.Loaded += (_, _) => ((System.Windows.Controls.WrapPanel)window.FindName("ToolBar")).Visibility = Visibility.Visible;
+        return window;
+    }
+    private static ActionSelectWindow ActionToolSample(string tool)
+    {
+        var document=new ActionLibraryDocument{Actions=Enumerable.Range(1,14).Select(i=>new ActionDefinition{
+            Id="00000000-0000-0000-0000-"+i.ToString("D12",System.Globalization.CultureInfo.InvariantCulture),
+            Name=string.Join(" · ",Enumerable.Repeat(Strings.Get("Flow_UserInput"),4))+" | {literal}"}).ToList()};
+        return new(ActionTextToolPicker.ActionRequest(tool,ActionTextTools.ActionItems(document)),()=>false,placeWindow:false);
+    }
+    private static ActionProgramWindow UserInputEditor(string type)
+    {
+        var step = ActionModules.Create(ActionUserInput.Key); step.Inputs["type"].Value = type;
+        var editor = new ActionProgramWindow(new() { Steps = [step] });
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private static ActionMessageBoxWindow MessageBoxSample(bool custom, bool many = false)
+    {
+        var buttons = custom ? ActionMessageBox.ParseButtons("[fa:Regular_Check:#4caf50]Yes(_Y)(Continue)|Yes\n[fa:Regular_Times:#dc3545]No(_N)|No\n[fa:Light_Undo:#444444]Cancel(_C)|Cancel") : ActionMessageBox.StandardButtons("OKCancel");
+        if (many) buttons = Enumerable.Range(0, 64).Select(i => new ActionMessageButton(Strings.Get("Ed_Ok") + " " + i, i.ToString())).ToArray();
+        string message = custom ? "MD:# " + Strings.Get("Flow_MsgBox") + "\n\n**Markdown** · !important!\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n```csharp\nif (!ready) return;\n```" : Strings.Get("Flow_Message");
+        if (many) message += "\n\n" + string.Join('\n', Enumerable.Repeat(Strings.Get("Flow_Message"), 120));
+        return new(new(custom ? "custom" : "default", message, Strings.Get("Flow_MsgBox"), "Information", buttons, custom ? "Yes" : "OK", false, custom ? "" : "Cancel"));
+    }
+    private static ActionProgramWindow MessageBoxEditor(bool custom)
+    {
+        var step = ActionModules.Create(ActionMessageBox.Key); step.Inputs["operation"].Value = custom ? "custom" : "default";
+        var editor = new ActionProgramWindow(new() { Steps = [step] });
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private static ActionProgramWindow ExplorerPathEditor(bool set)
+    {
+        var editor = new ActionProgramWindow(ExplorerPathSample(set));
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private static ActionProgram SelectedFilesSample(bool set)
+    {
+        var step = ActionModules.Create(ActionSelectedFiles.Key); step.Inputs["operation"].Value = set ? "setSelection" : "getSelection";
+        step.Inputs["pathList"].Value = "filename.txt\nregex:exe$\npinyin:llq"; step.Inputs["winHandle"].Value = "$= 42L";
+        step.Outputs = new() { ["isSuccess"] = "ok", ["files"] = "files", ["firstFile"] = "first", ["fileNames"] = "names", ["firstFileName"] = "name", ["fileCount"] = "count" };
+        return new() { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "files", Type = ActionValueType.List },
+            new() { Name = "first" }, new() { Name = "names", Type = ActionValueType.List }, new() { Name = "name" }, new() { Name = "count", Type = ActionValueType.Integer }], Steps = [step] };
+    }
+    private static ActionProgramWindow SelectedFilesEditor(bool set)
+    {
+        var editor = new ActionProgramWindow(SelectedFilesSample(set));
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private static ActionProgram SelectedTextSample(bool withoutClipboard)
+    {
+        var step = ActionModules.Create(ActionSelectedText.Key);
+        step.Inputs["format"].Value = withoutClipboard ? "UnicodeText" : "Html";
+        step.Inputs["tryNoClipboard"].Value = withoutClipboard.ToString();
+        step.Inputs["waitMs"].Value = withoutClipboard ? "$= long.Parse(\"unused\")" : "$= 250L";
+        step.Outputs = new() { ["output"] = "text", ["cleanHtml"] = "html", ["outputEncoded"] = "encoded", ["url"] = "url", ["isSuccess"] = "ok" };
+        return new() { Variables = [new() { Name = "text" }, new() { Name = "html" }, new() { Name = "encoded" }, new() { Name = "url" }, new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [step] };
+    }
+    private static ActionProgramWindow SelectedTextEditor(bool withoutClipboard)
+    {
+        var editor = new ActionProgramWindow(SelectedTextSample(withoutClipboard));
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+    private sealed class ProbeSelectionClipboard : Engine.ISelectionTextClipboard
+    {
+        internal Engine.SelectionClipboardIdentity Identity = new(10, new nint(1), 77);
+        internal bool Restored;
+        public Engine.SelectionClipboardSnapshot Capture(Func<bool> cancelled) => new(10, [new(13, "", System.Text.Encoding.Unicode.GetBytes("before\0"))]);
+        public Engine.SelectionClipboardIdentity Current(Func<bool> cancelled) { if (cancelled()) throw new OperationCanceledException(); return Identity; }
+        public Engine.SelectionClipboardRead Read(string format, Func<bool> cancelled) => new(Identity, new(System.Text.Encoding.Unicode.GetBytes(" selected \0")));
+        public bool Restore(Engine.SelectionClipboardSnapshot snapshot, Engine.SelectionClipboardIdentity expected, Func<bool> cancelled)
+        {
+            if (cancelled()) throw new OperationCanceledException();
+            if (snapshot.Sequence != 10 || snapshot.Payloads.Count != 1) throw new InvalidOperationException("selection snapshot");
+            return Restored = Identity == expected;
+        }
+    }
+    private sealed class ProbeSelectionInput(ProbeSelectionClipboard clipboard, Action? copied = null) : Engine.ISelectionCopySession
+    {
+        public uint Process => 77;
+        public void Copy(Action beforeCopy) { beforeCopy(); clipboard.Identity = new(11, new nint(2), 77); copied?.Invoke(); }
+        public void Dispose() { }
+    }
+    private static void CheckActionNotificationReplay()
+    {
+        var at = new DateTime(2026,11,12,9,42,0); int clicks = 0;
+        using var center = new ActionNotificationCenter(false, () => new(0,0,1600,1600), () => at);
+        var errors = new List<Exception>();
+        var diagnostics = new Services.AppDiagnostics(() => "unused", errors.Add);
+        diagnostics.ReplayActionNotification = snapshot => center.Replay(snapshot, (_, _) => clicks++);
+        var request = new ActionNotificationRequest("Success", "first\nsecond", "Title", "BottomCenter", 1, 0, true,
+            "count:history", ActionNotification.Click("", "first\nsecond"));
+        var window = center.Show(request, "TopRight", 7, (_, _) => clicks++)!;
+        center.Show(request, "TopLeft", 7, (_, _) => clicks++);
+        var entry = window.Snapshot().Entry(); diagnostics.AddNotificationTrace(entry); window.Close();
+        diagnostics.ReplayNotification(entry);
+        var replay = center.Windows.Single();
+        if (clicks != 0 || replay.Count != 2 || replay.IssuedAt != at || replay.DurationMilliseconds != 7000
+            || replay.ResolvedPlacement != "TopRight" || diagnostics.RecentNotifications.Count != 1 || errors.Count != 0)
+            throw new InvalidOperationException("notification replay contract");
+    }
+    private static void CheckActionSelect()
+    {
+        var select=ActionModules.Create(ActionSelect.Key);select.Inputs["items"]=new(){Variable="choices"};select.Inputs["defaultValue"].Value="$= \"https://example.com/second\"";
+        select.Inputs["stopIfCancel"].Value="false";select.Outputs["isSuccess"]="ok";select.Outputs["textValue"]="value";
+        var open=ActionModules.Create("sys:openUrl");open.Inputs["url"]=new(){Variable="value"};
+        var branch=ActionModules.Create("sys:if");branch.Inputs["condition"]=new(){Variable="ok"};branch.Then=[open];
+        var body=new ActionProgram{Variables=[new(){Name="choices",Type=ActionValueType.Dictionary,DefaultValue="{\"First\":\"https://example.com/first\",\"Second\":\"https://example.com/second\"}"},new(){Name="ok",Type=ActionValueType.Boolean},new(){Name="value"}],Steps=[select,branch]};
+        var urls=new List<string>();
+        var result=ActionFlowRunner.Run(body,new(){OpenUrl=urls.Add,ReadSelection=(request,_)=>{
+            if(request.Defaults.Single()!=1||request.Items[1].Full!="Second")throw new InvalidOperationException("selection typed binding");
+            return new(true,[1]);
+        }});
+        if(!result.Completed||urls.SingleOrDefault()!="https://example.com/second")throw new InvalidOperationException("selection flow: "+result.Failure?.Error);
+        var items=ActionSelect.Items("Alpha|a\nBeta|b\nGamma|g");
+        var request=new ActionSelectRequest("multi","Select","",items,[0],"CenterScreen","","0",0,false,false,"auto","","NO_CONTROL",false,false,true,false,[],12,"",16,"");
+        var window=new ActionSelectWindow(request,()=>false,placeWindow:false){ShowActivated=false,Left=-10000,Top=-10000};
+        try{
+            window.Show();window.SetFilter("Gamma");window.ChooseVisible(0);window.Confirm();
+            var output=ActionSelect.Outputs(request,window.Reply);
+            if(!window.Reply.Accepted||!((IReadOnlyList<object>)output["selectedIndexList"]).SequenceEqual(new object[]{0L,2L})
+                ||!((IReadOnlyList<object>)output["multiSelected"]).SequenceEqual(new object[]{"a","g"}))throw new InvalidOperationException("selection filtered receipt");
+        }finally{if(window.IsVisible)window.Close();}
+    }
+    private static ActionLibraryDocument ActionIconSample()
+    {
+        (string Label, ActionContent Content)[] types = [
+            ("Builtin_Title", new BuiltinActionCall { Key = "keys" }), ("TplMgr_Title", new ActionTemplateCall { Key = "search" }),
+            ("Kind_app", new StartProgramOperation()), ("Action_OpenFile", new OpenFileOperation()),
+            ("Action_OpenFolder", new OpenFolderOperation()), ("Kind_url", new UrlOperation()),
+            ("Kind_keys", new KeysOperation()), ("Flow_WindowOperations", new WindowOperation()),
+            ("Flow_Audio", new VolumeOperation()), ("Kind_system", new SystemOperation()),
+            ("Script_Title", new ScriptOperation()), ("Flow_Title", new ActionProgram())
+        ];
+        var actions = types.Select(type => new ActionDefinition { Name = Strings.Get(type.Label), Content = type.Content }).ToList();
+        return new ActionLibraryDocument {
+            Actions = actions,
+            StartupTriggers = actions.Select(action => new ActionStartupTrigger { ActionId = action.Id, Enabled = true }).ToList(),
+            PanelLocations = actions.Select(action => new ActionPanelLocation { ActionId = action.Id }).ToList(),
+            TrayActions = actions.Select(action => action.Id).ToList()
+        };
+    }
+
+    private static MainWindow StartupMainSample(RootConfig config)
+    {
+        var program = new ActionDefinition { Name = "explorer.exe", Content = new StartProgramOperation { Target = @"C:\Windows\explorer.exe" } };
+        var url = new ActionDefinition { Name = "example.com", Content = new UrlOperation { Url = "https://example.com" } };
+        var composite = ActionTemplates.BuiltIn("search");
+        var window = new ActionDefinition { Name = "Notepad", Content = new WindowOperation { Process = "notepad" } };
+        var keys = new ActionDefinition { Name = "Win+6", Content = new KeysOperation { Combo = "Win+6" } };
+        var document = new ActionLibraryDocument { Actions = [url, composite, window, keys], TrayActions = [url.Id, composite.Id],
+            StartupTriggers = [new() { Snapshot = program, Enabled = true }, new() { ActionId = url.Id, DelayMs = 2000 },
+                new() { ActionId = window.Id, Enabled = true, AfterDelayMs = 750 },
+                new() { ActionId = keys.Id, Enabled = true, DelayMs = 1500, AfterDelayMs = 2000 }] };
+        return new MainWindow(config, () => { }, startupCatalog: () => document, saveStartup: draft => document = draft) { AllowClose = true };
+    }
+    private static Window SmartOpenEditorSample()
+    {
+        var step = ActionModules.Create(ActionSmartOpen.Key); step.Inputs["text"].Value = "$= {selected}.Trim()";
+        step.Outputs = ActionSmartOpen.Module.Outputs.ToDictionary(port => port.Key, port => port.Key);
+        var variables = ActionSmartOpen.Module.Outputs.Select(port => new ActionVariable { Name = port.Key, Type = port.Type }).ToList(); variables.Add(new() { Name = "selected", DefaultValue = "example.com/docs" });
+        var window = new ActionProgramWindow(new() { Variables = variables, Steps = [step] });
+        window.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected = true; return window;
+    }
+    private static void CheckActionStartup()
+    {
+        var action = new ActionDefinition { Name = "frozen startup", Content = new UrlOperation { Url = "https://example.com/startup" } };
+        var document = new ActionLibraryDocument { Actions = [action], StartupTriggers = [new() { ActionId = action.Id, Enabled = true, DelayMs = 7 }] };
+        var plan = new ActionStartupPlan(document); action.Name = "edited"; document.StartupTriggers.Clear();
+        var waits = new List<int>(); var urls = new List<string>();
+        var result = plan.RunAsync((entry, definition, snapshot, budget) => Task.FromResult(new ActionRuntime().Run(definition, new() { OpenUrl = urls.Add }, snapshot)),
+            ms => { waits.Add(ms); return Task.FromResult(true); }, () => false, boot: new(1, true), ready: () => Task.FromResult(new ReadyResult(true, 10, true, true))).GetAwaiter().GetResult();
+        if (result.Summary.Total != 1 || result.Summary.Fail != 0 || result.BootNote == null || plan.Names.Single() != "frozen startup"
+            || !waits.SequenceEqual(new[] { 1000, 7 }) || urls.SingleOrDefault() != "https://example.com/startup") throw new InvalidOperationException("startup snapshot / boot gates / action flow");
+    }
+    private static void CheckActionSmartOpen()
+    {
+        var read = ActionModules.Create(ActionSelectedText.Key); read.Outputs["output"] = "selected";
+        var step = ActionModules.Create(ActionSmartOpen.Key); step.Inputs["text"] = new() { Variable = "selected" }; step.Outputs["kind"] = "kind"; step.Outputs["target"] = "target";
+        var branch = ActionModules.Create("sys:if"); branch.Inputs["condition"].Value = "$= {kind} == \"url\" && {target} == \"https://example.com/docs\"";
+        branch.Then = [ActionModules.Create("sys:openUrl")]; branch.Then[0].Inputs["url"].Value = "https://example.com/smart-open-receipt";
+        var urls = new List<string>(); int launches = 0;
+        var result = ActionFlowRunner.Run(new ActionProgram { Variables = new[] { "selected", "kind", "target" }.Select(name => new ActionVariable { Name = name }).ToList(), Steps = [read, step, branch] },
+            new() { OpenUrl = urls.Add, ReadSelectedText = (_, _) => new(true, "example.com/docs"), SmartOpen = (request, _) => { if (request.Target.Kind != QuickOpenKind.Url || request.Target.Target != "https://example.com/docs") throw new InvalidOperationException("smart open target"); launches++; } });
+        if (!result.Completed || launches != 1 || urls.SingleOrDefault() != "https://example.com/smart-open-receipt") throw new InvalidOperationException("selected text / smart open / If flow: " + result.Failure?.Error);
+        var quick = new ActionDefinition { Name = "quick open probe", Content = ActionModules.SmartOpenSelection() };
+        launches = 0;
+        result = new ActionRuntime().Run(quick, new() { OpenUrl = _ => throw new InvalidOperationException("wrong quick open backend"),
+            Invocation = new(ActionEntrySource.Hotkey), ReadSelectedText = (_, _) => new(true, "example.com/quick"),
+            SmartOpen = (request, _) => { if (request.Target.Target != "https://example.com/quick") throw new InvalidOperationException("quick open target"); launches++; } });
+        if (!result.Completed || launches != 1 || result.Events.Count != 2) throw new InvalidOperationException("quick open canonical pipeline: " + result.Failure?.Error);
+    }
+    private static Window SystemEditorSample()
+    {
+        var step = ActionModules.Create(ActionSystem.Key); step.Inputs["operation"].Value = "shutdown";
+        step.Outputs = ActionSystem.Module.Outputs.ToDictionary(port => port.Key, port => port.Key);
+        var window = new ActionProgramWindow(new() { Variables = ActionSystem.Module.Outputs.Select(port => new ActionVariable { Name = port.Key, Type = port.Type }).ToList(), Steps = [step] });
+        window.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected = true; return window;
+    }
+    private sealed class SmokeSystemOperations : IActionSystemOperations
+    {
+        public int Calls, Disposals;
+        public long RecycleItems() => 1;
+        public void Execute(string operation) { if (operation != "emptyRecycleBin") throw new InvalidOperationException("unexpected system operation"); Calls++; }
+        public void Dispose() => Disposals++;
+    }
+    private static void CheckActionSystem()
+    {
+        var step = ActionModules.Create(ActionSystem.Key); step.Inputs["operation"].Value = "$= \"emptyRecycleBin\"";
+        step.Outputs = ActionSystem.Module.Outputs.ToDictionary(port => port.Key, port => port.Key);
+        var branch = ActionModules.Create("sys:if"); branch.Inputs["condition"].Value = "$= {isSuccess} && {attempted} && {errMessage} == \"\""; branch.Then = [ActionModules.Create("sys:openUrl")];
+        branch.Then[0].Inputs["url"].Value = "https://example.com/system-receipt"; var urls = new List<string>(); var source = new SmokeSystemOperations();
+        var result = ActionFlowRunner.Run(new ActionProgram { Variables = ActionSystem.Module.Outputs.Select(port => new ActionVariable { Name = port.Key, Type = port.Type }).ToList(), Steps = [step, branch] },
+            new() { OpenUrl = urls.Add, CreateSystemOperations = _ => source, ConfirmSystemOperation = (_, _) => true });
+        if (!result.Completed || source.Calls != 1 || source.Disposals != 1 || urls.SingleOrDefault() != "https://example.com/system-receipt") throw new InvalidOperationException("system confirmation / receipt flow: " + result.Failure?.Error);
+    }
+    private static Window RunEditorSample(bool password = false)
+    {
+        var step = ActionModules.Create(ActionRun.Key); step.Inputs["path"].Value = @"C:\Smoke\sample.exe"; step.Inputs["arg"].Value = "$= \"--mode sample\"";
+        step.Outputs["stdoutOnly"] = "output"; step.Outputs["exitCode"] = "code";
+        if (password) { step.Inputs["username"].Value = "example"; step.Inputs["password"].Value = "example-only"; }
+        var window = new ActionProgramWindow(new() { Variables = [new() { Name = "output" }, new() { Name = "code", Type = ActionValueType.Integer }], Steps = [step] });
+        window.Loaded += (_, _) => {
+            ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected = true;
+            if (password) ((System.Windows.Controls.StackPanel)window.FindName("ParameterPanel")).Children.OfType<System.Windows.Controls.PasswordBox>().Single().BringIntoView();
+        };
+        if (password) window.SizeChanged += (_, _) => {
+            if (window.IsLoaded) window.Dispatcher.BeginInvoke(() => ((System.Windows.Controls.StackPanel)window.FindName("ParameterPanel")).Children.OfType<System.Windows.Controls.PasswordBox>().FirstOrDefault()?.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+        };
+        return window;
+    }
+    private sealed class SmokeRunProcess : IActionRunProcess
+    {
+        public int Id => 17; public bool HasExited => true; public int ExitCode => 7;
+        public bool WaitInputIdle(int milliseconds) => true;
+        public ActionProcessMainWindow MainWindow() => new(0, "");
+        public TextReader? Stdout { get; } = new StringReader("answer"); public TextReader? Stderr { get; } = new StringReader("warning");
+        public void Dispose() { Stdout?.Dispose(); Stderr?.Dispose(); }
+    }
+    private static void CheckActionRun()
+    {
+        var run = ActionModules.Create(ActionRun.Key); run.Inputs["path"].Value = @"C:\Smoke\sample.exe"; run.Inputs["setWorkingDir"].Value = "0"; run.Inputs["outputEncoding"].Value = "utf8";
+        run.Outputs["stdoutOnly"] = "output"; run.Outputs["exitCode"] = "code";
+        var branch = ActionModules.Create("sys:if"); branch.Inputs["condition"].Value = "$= {code} == 7L && {output} == \"answer\"";
+        var open = ActionModules.Create("sys:openUrl"); open.Inputs["url"].Value = "https://example.com/run-output"; branch.Then = [open];
+        var runner = new ActionProcessRunner(Path.Combine(AppContext.BaseDirectory, "Clockwork.exe"), _ => new SmokeRunProcess()); var urls = new List<string>();
+        var result = ActionFlowRunner.Run(new ActionProgram { Variables = [new() { Name = "output" }, new() { Name = "code", Type = ActionValueType.Integer }], Steps = [run, branch] }, new() { OpenUrl = urls.Add, RunProcess = runner.Run });
+        if (!result.Completed || urls.SingleOrDefault() != "https://example.com/run-output") throw new InvalidOperationException("run capture / exit-code flow: " + result.Failure?.Error);
+    }
+    private static Window ProcessEditorSample(bool active)
+    {
+        var module = active ? ActionProcessInformation.ActiveModule : ActionProcessInformation.CheckModule; var step = ActionModules.Create(module.Key);
+        if (!active) step.Inputs["process"].Value = "$= \"sample\"";
+        step.Outputs = module.Outputs.ToDictionary(port => port.Key, port => port.Key);
+        var window = new ActionProgramWindow(new() { Variables = module.Outputs.Select(port => new ActionVariable { Name = port.Key, Type = port.Type }).ToList(), Steps = [step] });
+        window.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected = true; return window;
+    }
+    private sealed class SmokeProcessSource : IActionProcessSource
+    {
+        public IReadOnlyList<int> Find(ActionProcessQuery query) => query.Pid is { } pid ? pid == 17 ? [17] : [] : [17, 9];
+        public int? ForegroundPid() => 17;
+        public IActionProcessLease Open(int pid, string expectedName) => new SmokeProcessLease(pid);
+        public void Dispose() { }
+    }
+    private sealed class SmokeProcessLease(int pid) : IActionProcessLease
+    {
+        public int Id => pid;
+        public string ReadPath() => @"C:\Smoke\sample.exe";
+        public DateTime ReadStartTime() => new(2026, 1, 2, 3, 4, 5, DateTimeKind.Local);
+        public ActionProcessMainWindow ReadMainWindow() => new(0, "");
+        public void Dispose() { }
+    }
+    private static void CheckActionProcesses()
+    {
+        var check = ActionModules.Create(ActionProcessInformation.CheckKey); check.Inputs["process"].Value = "sample.exe"; check.Outputs["pidList"] = "ids";
+        var each = ActionModules.Create(ActionEach.Key); each.Inputs["input"] = new() { Variable = "ids" }; each.Outputs["item"] = "id";
+        var child = ActionModules.Create(ActionProcessInformation.CheckKey); child.Inputs["process"].Value = "$= {id}.ToString()"; child.Outputs["isExists"] = "found";
+        var branch = ActionModules.Create("sys:if"); branch.Inputs["condition"] = new() { Variable = "found" };
+        var yes = ActionModules.Create("sys:openUrl"); yes.Inputs["url"].Value = "https://example.com/running";
+        var no = ActionModules.Create("sys:openUrl"); no.Inputs["url"].Value = "https://example.com/missing"; branch.Then = [yes]; branch.Else = [no]; each.Then = [child, branch];
+        var body = new ActionProgram { Variables = [new() { Name = "ids", Type = ActionValueType.List }, new() { Name = "id", Type = ActionValueType.Integer }, new() { Name = "found", Type = ActionValueType.Boolean }], Steps = [check, each] };
+        var urls = new List<string>(); var result = ActionFlowRunner.Run(body, new() { OpenUrl = urls.Add, CreateProcessSource = _ => new SmokeProcessSource() });
+        if (!result.Completed || !urls.SequenceEqual(new[] { "https://example.com/running", "https://example.com/missing" })) throw new InvalidOperationException("process list / dynamic PID flow: " + result.Failure?.Error);
+        var active = ActionProcessInformation.Execute(true, null, () => new SmokeProcessSource(), () => false);
+        if (!active.Success || !Equals(active.Outputs["pid"], 17L) || !Equals(active.Outputs["procName"], "sample")) throw new InvalidOperationException("foreground process information");
+    }
+    private static Window MonitorEditorSample(string operation, string target)
+    {
+        var step=ActionModules.Create(ActionMonitor.Key);step.Inputs["operation"].Value=operation;step.Inputs["target"].Value=target;step.Inputs["screenId"].Value="screen-example";
+        step.Outputs["results"]="results";step.Outputs["isSuccess"]="ok";
+        var window=new ActionProgramWindow(new(){Variables=[new(){Name="results",Type=ActionValueType.Table},new(){Name="ok",Type=ActionValueType.Boolean}],Steps=[step]},new(PickMonitor:_=>"screen-example"));
+        window.Loaded+=(_,_)=>((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected=true;return window;
+    }
+    private static Window MonitorOsdSample(bool multiple)
+    {
+        var device = new SmokeMonitorSource().Devices[0];
+        ActionMonitorOsdItem[] items = multiple ? [new(device, 45, ""), new(device with { Id = "other", Name = new string('W', 160) }, null, Strings.Get("Flow_MonitorFailed"))] : [new(device, 45, "")];
+        return new ActionMonitorOsdWindow(new(items, device), (_, value, _) => value, placeWindow: false, clock: () => 0);
+    }
+    private sealed class SmokeMonitorBrightness : IActionMonitorBrightness
+    {
+        public double Read() => 40;
+        public double Set(double percentage) => Math.Round(percentage / 5) * 5;
+        public void Dispose() { }
+    }
+    private sealed class SmokeMonitorSource : IActionMonitorSource
+    {
+        internal bool AllowBrightness;
+        public IReadOnlyList<ActionMonitorDevice> Devices { get; }=[new("screen-example","Example","DISPLAY1",true,-1920,0,1920,1080,-1920,0,1920,1040,null,null)];
+        public string? MouseLogicalName=>"DISPLAY1";
+        public IActionMonitorBrightness Open(ActionMonitorDevice device)=>AllowBrightness ? new SmokeMonitorBrightness() : throw new InvalidOperationException("monitor listing must not read hardware brightness");
+        public void Dispose() { }
+    }
+    private static void CheckActionMonitors()
+    {
+        var list=ActionModules.Create(ActionMonitor.Key);list.Outputs["results"]="results";
+        var each=ActionModules.Create(ActionEach.Key);each.Inputs["input"].Value="$= {results}.Rows";each.Outputs["item"]="row";
+        var open=ActionModules.Create("sys:openUrl");open.Inputs["url"].Value="$= \"https://example.com/\" + {row}[\"screenId\"]";each.Then=[open];
+        var body=new ActionProgram{Variables=[new(){Name="results",Type=ActionValueType.Table},new(){Name="row",Type=ActionValueType.Dictionary}],Steps=[list,each]};
+        var urls=new List<string>();var result=ActionFlowRunner.Run(body,new(){OpenUrl=urls.Add,CreateMonitorSource=_=>new SmokeMonitorSource()});
+        if(!result.Completed||urls.SingleOrDefault()!="https://example.com/screen-example")throw new InvalidOperationException("monitor table flow: "+result.Failure?.Error);
+        using var table=(System.Data.DataTable)result.Variables["results"];
+        if(!Equals(table.Rows[0]["x"],-1920)||table.Rows[0]["dpiX"]!=DBNull.Value)throw new InvalidOperationException("monitor physical coordinates and unknown values");
+        ActionMonitorOsdRequest? osd = null;
+        var brightness = ActionMonitor.Execute(new("set", "primary", "", 53, 5, true), () => new SmokeMonitorSource { AllowBrightness = true }, () => false, request => osd = request);
+        using var levels = (System.Data.DataTable)brightness.Outputs["results"];
+        if (!brightness.Success || osd?.Items.Single().Brightness != 55) throw new InvalidOperationException("monitor OSD actual readback");
+        double later = ActionMonitorOsd.Write("screen-example", 79, () => new SmokeMonitorSource { AllowBrightness = true }, () => false);
+        if (later != 80 || !Equals(levels.Rows[0]["brightness"], 55d) || !Equals(brightness.Outputs["brightness"], 55d)) throw new InvalidOperationException("monitor OSD output isolation");
+    }
+    private static Window SoundEditorSample(string type)
+    {
+        var step=ActionModules.Create(ActionSound.Key);step.Inputs["type"].Value=type;step.Inputs["uri"].Value=@"C:\Sounds\notification.mp3";step.Inputs["text"].Value="Clockwork";step.Outputs["isSuccess"]="ok";
+        var window=new ActionProgramWindow(new(){Variables=[new(){Name="ok",Type=ActionValueType.Boolean}],Steps=[step]});
+        window.Loaded+=(_,_)=>((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected=true;
+        return window;
+    }
+    private static void CheckActionSound()
+    {
+        foreach(string type in ActionSound.Types)
+        {
+            var step=ActionModules.Create(ActionSound.Key);step.Inputs["type"].Value=type;step.Inputs["uri"].Value="sample.mp3";step.Inputs["text"].Value="Clockwork";
+            step.Inputs["volumeGain"].Value=type=="TTS"?"$= int.Parse(\"unused\")":"$= .5";step.Outputs["isSuccess"]="ok";
+            var body=new ActionProgram{Variables=[new(){Name="ok",Type=ActionValueType.Boolean}],Steps=[step]};
+            var result=ActionFlowRunner.Run(body,new(){OpenUrl=_=>{},PlaySound=(request,_)=>{
+                if(request.Type!=type||request.Gain!=(type=="TTS"?1:.5))throw new InvalidOperationException("sound input");return Task.CompletedTask;
+            }});
+            if(!result.Completed||!Equals(result.Variables["ok"],true))throw new InvalidOperationException("sound flow: "+result.Failure?.Error);
+        }
+        var samples=ActionSoundNative.Samples(new("LOCAL","info",0,false),out var source);
+        if(source!=null)throw new InvalidOperationException("local sound should not open an external source");
+        var buffer=new float[128];if(samples.Read(buffer)==0||buffer.Any(value=>value!=0))throw new InvalidOperationException("software sound gain");
+    }
+    private static Window AudioEditorSample(string operation)
+    {
+        var step=ActionModules.Create(ActionAudio.Key);step.Inputs["operation"].Value=operation;
+        step.Outputs["isSuccess"]="ok";
+        var window=new ActionProgramWindow(new(){Variables=[new(){Name="ok",Type=ActionValueType.Boolean}],Steps=[step]});
+        window.Loaded+=(_,_)=>((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)window.FindName("StepTree")).Items[0]).IsSelected=true;
+        return window;
+    }
+    private static void CheckActionAudio()
+    {
+        var list=ActionModules.Create(ActionAudio.Key);list.Outputs["deviceList"]="devices";
+        var select=ActionModules.Create(ActionSelect.Key);select.Inputs["items"]=new(){Variable="devices"};select.Outputs["textValue"]="id";
+        var mute=ActionModules.Create(ActionAudio.Key);mute.Inputs["operation"].Value="SetDeviceMute";mute.Inputs["id"]=new(){Variable="id"};mute.Inputs["mute"].Value="toggle";
+        var body=new ActionProgram{Variables=[new(){Name="devices",Type=ActionValueType.List},new(){Name="id"}],Steps=[list,select,mute]};
+        int calls=0;var result=ActionFlowRunner.Run(body,new(){OpenUrl=_=>{},AudioControl=(request,_)=>{
+            if(++calls==1)return new(true,[new("device","Speakers","Active")]);
+            if(request.Id!="device"||request.Mute!="toggle")throw new InvalidOperationException("audio binding");return new(true,[]);
+        },ReadSelection=(request,_)=>{if(request.Items.Single().Value!="device")throw new InvalidOperationException("audio list");return new(true,[0]);}});
+        if(!result.Completed||calls!=2)throw new InvalidOperationException("audio flow: "+result.Failure?.Error);
+        using var license=typeof(App).Assembly.GetManifestResourceStream("Clockwork.NAudio.License.txt");
+        if(license==null||!new StreamReader(license).ReadToEnd().Contains("Mark Heath"))throw new InvalidOperationException("audio license");
+        var frame=new Dictionary<string,object>();
+        if(!Equals(ActionExpression.Evaluate("$= typeof(NAudio.CoreAudioApi.MMDevice).Name + typeof(NAudio.Wave.WaveFormat).Name",frame),"MMDeviceWaveFormat"))
+            throw new InvalidOperationException("audio SDK metadata");
+    }
+    private static void CheckActionTables()
+    {
+        var seed=ActionModules.Create(ActionAssignment.Key);seed.Inputs["input"].Value="$= {table}.Rows.Add(new object[] { \"first\", 2d }).Table.Rows.Count";
+        var each=ActionModules.Create(ActionEach.Key);each.Inputs["input"].Value="$= {table}.Rows";each.Outputs["item"]="row";
+        var open=ActionModules.Create("sys:openUrl");open.Inputs["url"].Value="$= \"https://example.com/\" + {row}[\"name\"]";each.Then=[open];
+        var body=new ActionProgram{Variables=[new(){Name="table",Type=ActionValueType.Table,TableColumns=[new(){Name="name"},new(){Name="price",Type=ActionValueType.Number}]},new(){Name="row",Type=ActionValueType.Dictionary}],Steps=[seed,each]};
+        var urls=new List<string>();var result=ActionFlowRunner.Run(body,new(){OpenUrl=urls.Add});
+        if(!result.Completed||urls.SingleOrDefault()!="https://example.com/first")throw new InvalidOperationException("table row flow: "+result.Failure?.Error);
+        using var table=(System.Data.DataTable)result.Variables["table"];
+        var frame=new Dictionary<string,object>{["table"]=table};
+        if(!Equals(ActionExpression.Evaluate("$= {table}.Rows[0].Field<double>(\"price\")",frame),2d))throw new InvalidOperationException("table metadata");
+        try { ActionCapturedValues.Freeze(table,ActionValueType.Table); }
+        catch(System.IO.InvalidDataException) { return; }
+        throw new InvalidOperationException("table state must remain explicit JSON");
+    }
+    private static void CheckActionScripts()
+    {
+        CheckActionMonitors();
+        CheckActionProcesses();
+        CheckActionRun();
+        CheckActionSystem();
+        CheckActionSmartOpen();
+        CheckActionStartup();
+        CheckActionTables();
+        CheckActionSound();
+        CheckActionAudio();
+        var mappingRoot=Path.Combine(Path.GetTempPath(),"cw-source-probe-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(mappingRoot);
+        string sourcePath=Path.Combine(mappingRoot,"topic.md");File.WriteAllText(sourcePath,"source");
+        foreach(string mode in new[]{"open","reveal","none"})
+        {
+            var read=ActionModules.Create(ActionBrowserUrl.Key);read.Outputs["output"]="url";
+            var map=ActionModules.Create(ActionSiteMap.Key);map.Inputs["url"]=new(){Variable="url"};map.Inputs["mode"].Value=mode;map.Outputs=new(){["isSuccess"]="ok",["path"]="path"};
+            var body=new ActionProgram{Variables=[new(){Name="url"},new(){Name="ok",Type=ActionValueType.Boolean},new(){Name="path"}],Steps=[read,map]};
+            int opens=0;var site=new SiteEntry{Name="Example",Hosts=["example.com"],SourceRoot=mappingRoot};
+            var sourceRun=ActionFlowRunner.Run(body,new(){OpenUrl=_=>{},ReadBrowserUrl=_=>new(true,"https://example.com/topic.html"),MapSiteSource=(request,cancel)=>
+                Engine.ActionSiteMapHost.Execute(request,[site],(operation,path,_)=>{if(operation!=mode||path!=sourcePath)throw new InvalidOperationException("source opener");opens++;},cancel)});
+            if(!sourceRun.Completed||!Equals(sourceRun.Variables["ok"],true)||!Equals(sourceRun.Variables["path"],sourcePath)||opens!=(mode=="none"?0:1))
+                throw new InvalidOperationException("source mapping flow: "+sourceRun.Failure?.Error);
+        }
+        foreach(bool success in new[]{true,false})
+        {
+            var read=ActionModules.Create(ActionBrowserUrl.Key);read.Inputs["stopIfFail"].Value="$= false";read.Outputs=new(){["isSuccess"]="ok",["output"]="url"};
+            var open=ActionModules.Create("sys:openUrl");open.Inputs["url"]=new(){Variable="url"};
+            var branch=ActionModules.Create("sys:if");branch.Inputs["condition"]=new(){Variable="ok"};branch.Then=[open];
+            var body=new ActionProgram{Variables=[new(){Name="ok",Type=ActionValueType.Boolean},new(){Name="url",DefaultValue="old"}],Steps=[read,branch]};
+            var urls=new List<string>();var browserRun=ActionFlowRunner.Run(body,new(){OpenUrl=urls.Add,ReadBrowserUrl=_=>new(success,"https://example.com/current")});
+            if(!browserRun.Completed||!Equals(browserRun.Variables["ok"],success)||!Equals(browserRun.Variables["url"],success?"https://example.com/current":"")
+                ||urls.Count!=(success?1:0))throw new InvalidOperationException("browser URL flow: "+browserRun.Failure?.Error);
+        }
+        CheckActionSelect();
+        var notificationStep = ActionModules.Create(ActionNotification.Key);
+        notificationStep.Inputs["type"].Value = "$= \"Success\""; notificationStep.Inputs["title"].Value = "-";
+        notificationStep.Inputs["msg"].Value = "$= \"first\\r\\nsecond\""; notificationStep.Inputs["maxLines"].Value = "1";
+        notificationStep.Inputs["durationSeconds"].Value = "1"; notificationStep.Inputs["clickAction"].Value = "@buttons\nCopy|operation=copy&data=a%26b\nClose|operation=none";
+        bool notified = false;
+        var notificationRun = ActionFlowRunner.Run(new ActionProgram { Steps = [notificationStep] }, new() { OpenUrl = _ => { }, ShowNotification = (request, cancelled) => {
+            if (cancelled() || request.Type != "Success" || request.Title.Length != 0 || ActionNotification.VisibleMessage(request.Message, request.MaxLines) != "first"
+                || ActionNotification.Milliseconds(request, 0) != 1000 || request.Click.Buttons[0].Command.Data != "a&b") throw new InvalidOperationException("notification contract");
+            notified = true;
+        } });
+        if (!notificationRun.Completed || !notified) throw new InvalidOperationException("notification flow: " + notificationRun.Failure?.Error);
+        CheckActionNotificationReplay();
+        var textTools = ActionTextTools.Parse("SelectSingleFile,SelectMultiFile,SelectSingleFolder,SelectSavePath,EditInCodeWindow,ExtraSelectMenu", "ttmode:selected");
+        if (textTools.Tools.Count != 6 || ActionTextTools.Apply(new("SelectSingleFile", "a😀b", 1, 2), "file", textTools) != "afileb")
+            throw new InvalidOperationException("text tool contract");
+        var toolStep = ActionModules.Create(ActionUserInput.Key); toolStep.Inputs["texttools"].Value = "$= \"SelectSingleFile\"";
+        toolStep.Inputs["extraSettings"].Value = "$= \"ttmode:selected\"";
+        toolStep.Outputs["textValue"] = "value";
+        var toolBody = new ActionProgram { Variables = [new() { Name = "value" }], Steps = [toolStep] };
+        var toolRun = ActionFlowRunner.Run(toolBody, new() { OpenUrl = _ => { }, ReadUserInput = (request, _) => {
+            var options = ActionTextTools.Parse(request.TextTools, request.ExtraSettings);
+            return new(true, ActionTextTools.Apply(new("SelectSingleFile", "abc", 1, 1), "file", options));
+        } });
+        if (!toolRun.Completed || toolRun.Variables["value"] is not "afilec") throw new InvalidOperationException("text tool flow: " + toolRun.Failure?.Error);
+        var customAssign = ActionModules.Create(ActionAssignment.Key); customAssign.Inputs["input"].Value = "$= {text} + {selected} + {count}.ToString()";
+        customAssign.Outputs["output"] = "output";
+        toolBody.Subprograms = [new() { Name = "Fill", Variables = [new() { Name = "text", IsInput = true }, new() { Name = "selected", IsInput = true },
+            new() { Name = "count", Type = ActionValueType.Integer, IsInput = true }, new() { Name = "output", IsOutput = true }], Steps = [customAssign] }];
+        toolStep.Inputs["texttools"].Value = "Custom"; toolStep.Inputs["extraSettings"].Value = "texttool:Fill|operation=sp&spname=Fill&count=3";
+        var customRun = ActionFlowRunner.Run(toolBody, new() { OpenUrl = _ => { }, ReadUserInput = (request, _) => {
+            var reply = request.RunTool!(new(ActionTextTools.Parse(request.TextTools, request.ExtraSettings).Tools.Single(), "a", "b", new object()), () => false);
+            if (reply.Failure != null) throw new InvalidOperationException(reply.Failure.Error);
+            return new(true, reply.Output!);
+        } });
+        if (!customRun.Completed || customRun.Variables["value"] is not "ab3") throw new InvalidOperationException("custom text tool flow: " + customRun.Failure?.Error);
+        foreach (string inputType in ActionUserInput.Types)
+        {
+            var inputStep = ActionModules.Create(ActionUserInput.Key); inputStep.Inputs["type"].Value = inputType;
+            inputStep.Inputs["defaultValue"].Value = inputType == "number" ? "$= 12.5d" : inputType == "date_time" ? "$= new DateTime(2026, 11, 12, 9, 10, 11)" : "probe";
+            inputStep.Outputs = new() { ["isSuccess"] = "ok", ["textValue"] = "text", ["numberValue"] = "number", ["datetimeValue"] = "date", ["isEmpty"] = "empty" };
+            var inputBody = new ActionProgram { Variables = [new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "text" },
+                new() { Name = "number", Type = ActionValueType.Number }, new() { Name = "date", Type = ActionValueType.DateTime }, new() { Name = "empty", Type = ActionValueType.Boolean }], Steps = [inputStep] };
+            var inputResult = ActionFlowRunner.Run(inputBody, new() { OpenUrl = _ => { }, ReadUserInput = (request, cancelled) => {
+                if (cancelled() || request.Type != inputType || !request.Culture.IsReadOnly || ActionUserInput.Validate(request, request.DefaultValue) != null)
+                    throw new InvalidOperationException("user input request");
+                return new(true, request.DefaultValue);
+            } });
+            if (!inputResult.Completed || inputResult.Variables["ok"] is not true || inputResult.Variables["empty"] is not false
+                || inputType == "number" && inputResult.Variables["number"] is not 12.5d
+                || inputType == "date_time" && inputResult.Variables["date"] is not DateTime { Year: 2026, Month: 11, Day: 12, Hour: 9 })
+                throw new InvalidOperationException("user input flow: " + inputResult.Failure?.Error);
+            var afterInput = ActionModules.Create("sys:openUrl"); afterInput.Inputs["url"].Value = "https://example.com"; inputBody.Steps.Add(afterInput);
+            inputResult = ActionFlowRunner.Run(inputBody, new() { OpenUrl = _ => throw new InvalidOperationException("input cancellation must stop"), ReadUserInput = (_, _) => new(false) });
+            if (!inputResult.Completed || !inputResult.ForceStopped || inputResult.Cancelled || inputResult.Variables["ok"] is not false)
+                throw new InvalidOperationException("user input cancelled flow: " + inputResult.Failure?.Error);
+        }
+        foreach (bool set in new[] { false, true })
+        {
+            var paths = ActionFlowRunner.Run(ExplorerPathSample(set), new() { OpenUrl = _ => { }, ExplorerPath = (request, cancelled) => {
+                if (cancelled() || request.Operation != (set ? "setPath" : "getPath") || set && request.Path != @"C:\Tools") throw new InvalidOperationException("Explorer path request");
+                return new(true, @"C:\current", [@"C:\current", @"D:\other"], @"D:\last");
+            } });
+            if (!paths.Completed || paths.Variables["ok"] is not true || !set && paths.Variables["last"] is not @"D:\last")
+                throw new InvalidOperationException("Explorer path module: " + paths.Failure?.Error);
+        }
+        string? folder = null;
+        var scriptPath = new ActionRuntime().Run(new() { Name = "script Explorer path", Content = new ScriptOperation { Source = "string Main() { qk.Files.SetExplorerPath(@\"C:\\next\"); return qk.Files.GetExplorerPath(); }" } }, new() {
+            OpenUrl = _ => { }, ExplorerPath = (request, _) => { if (request.Operation == "setPath") folder = request.Path; return new(true, folder ?? "", [], ""); },
+        });
+        if (!scriptPath.Completed || scriptPath.ReturnValue is not @"C:\next") throw new InvalidOperationException("script Explorer paths: " + scriptPath.Failure?.Error);
+        var history = new ExplorerPathHistory(); history.Begin(2); history.Observe(2, @"C:\latest"); history.Observe(1, @"C:\older");
+        if (history.LastPath != @"C:\latest") throw new InvalidOperationException("Explorer path ordering");
+        foreach (bool set in new[] { false, true })
+        {
+            var files = ActionFlowRunner.Run(SelectedFilesSample(set), new() { OpenUrl = _ => { }, SelectFiles = (request, cancelled) => {
+                if (set)
+                {
+                    var match = ActionSelectedFiles.Rules(request.PathList);
+                    if (request.WindowHandle != 42 || !match(@"C:\浏览器.txt") || match(@"C:\other.bin")) throw new InvalidOperationException("file selection rules");
+                    return new(true, [], 2);
+                }
+                return Engine.ActionFileSelection.Read(request, () => [@"C:\a10.txt", @"C:\a2.txt"], () => throw new InvalidOperationException("unexpected file copy"),
+                    _ => new(false, 0, default, default, default), Engine.ActionFileSelection.NaturalCompare, cancelled);
+            } });
+            if (!files.Completed || files.Variables["count"] is not 2L || files.Variables["ok"] is not true || !set && files.Variables["first"] is not @"C:\a2.txt")
+                throw new InvalidOperationException("file selection module: " + files.Failure?.Error);
+        }
+        var scriptFiles = new ActionRuntime().Run(new() { Name = "script files", Content = new ScriptOperation { Source = "string Main() => qk.Selection.GetFiles()[0];" } }, new() {
+            OpenUrl = _ => { }, SelectFiles = (_, _) => new(true, [@"C:\selected.txt"]),
+        });
+        if (!scriptFiles.Completed || scriptFiles.ReturnValue is not @"C:\selected.txt") throw new InvalidOperationException("script file selection: " + scriptFiles.Failure?.Error);
+        string html = "Version:1.0\r\nSourceURL:https://source.test/\r\n<html><!--StartFragment--><b>中</b><!--EndFragment--></html>";
+        var compositeSelection = ActionFlowRunner.Run(SelectedTextSample(false), new() { OpenUrl = _ => { }, ReadSelectedText = (request, cancelled) => {
+            if (request != new ActionSelectedTextRequest(250, "Html", false) || cancelled()) throw new InvalidOperationException("selection request");
+            return Engine.ActionSelectionReader.Decode("Html", new(System.Text.Encoding.UTF8.GetBytes(html + '\0')));
+        } });
+        if (!compositeSelection.Completed || compositeSelection.Variables["text"] is not string raw || raw != html
+            || compositeSelection.Variables["html"] is not "<b>中</b>" || compositeSelection.Variables["url"] is not "https://source.test/"
+            || compositeSelection.Variables["encoded"] is not string encoded || encoded != Uri.EscapeDataString(html) || compositeSelection.Variables["ok"] is not true)
+            throw new InvalidOperationException("composite HTML selection: " + compositeSelection.Failure?.Error);
+        var uiaSelection = ActionFlowRunner.Run(SelectedTextSample(true), new() { OpenUrl = _ => { }, ReadSelectedText = (request, cancelled) => {
+            if (request != new ActionSelectedTextRequest(0, "UnicodeText", true) || cancelled()) throw new InvalidOperationException("UIA selection request");
+            return new(true, "selected");
+        } });
+        if (!uiaSelection.Completed || uiaSelection.Variables["text"] is not "selected" || uiaSelection.Variables["ok"] is not true)
+            throw new InvalidOperationException("composite UIA selection: " + uiaSelection.Failure?.Error);
+        var selectedClipboard = new ProbeSelectionClipboard();
+        var selectionProbe = new ActionRuntime().Run(new() { Name = "script selection", Content = new ScriptOperation { Source = "string Main() => qk.Selection.GetText()?.Trim();" } }, new() {
+            OpenUrl = _ => { }, ReadScriptSelectionText = (request, cancelled, cleanup, warn) => Engine.ActionSelectionText.Run(request,
+                new ProbeSelectionInput(selectedClipboard), selectedClipboard, cancelled, cleanup, warn, () => 0, _ => true),
+        });
+        if (!selectionProbe.Completed || selectionProbe.ReturnValue is not "selected" || !selectedClipboard.Restored) throw new InvalidOperationException("script selection restoration: " + selectionProbe.Failure?.Error);
+        bool selectionStopped = false; selectedClipboard = new();
+        var stoppedSelection = new ActionRuntime().Run(new() { Name = "stopped selection", Content = new ScriptOperation { Source = "string Main() => qk.Selection.GetText();" } }, new() {
+            OpenUrl = _ => { }, IsCancelled = () => selectionStopped, ReadScriptSelectionText = (request, cancelled, cleanup, warn) => Engine.ActionSelectionText.Run(request,
+                new ProbeSelectionInput(selectedClipboard, () => selectionStopped = true), selectedClipboard, cancelled, cleanup, warn, () => 0, _ => true),
+        });
+        if (!stoppedSelection.Cancelled || !selectedClipboard.Restored || stoppedSelection.Events.Single().CleanupFailed) throw new InvalidOperationException("script selection stopped restoration");
+        int contextCopies = 0;
+        var contextHost = new ActionFlowHost { OpenUrl = _ => { }, Invocation = new(ActionEntrySource.Panel) {
+            MouseOrigin = new(-1920, 300), ScriptOrigin = new(ActiveWindow: new(123, "captured window", "probe", () => true), MouseDpi: 144, ReadImage: () => {
+                contextCopies++; var image = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 1, 2, 3, 255 }, 4); image.Freeze(); return image;
+            }) } };
+        var contextProbe = new ActionRuntime().Run(new() { Name = "script context", Content = new ScriptOperation { Source =
+            "object Main() => new {qk.Context.Mouse,qk.Context.MouseDpi,Title=qk.Context.ActiveWindow.Title,Same=qk.Context.Image==qk.Context.Image};" } }, contextHost);
+        if (!contextProbe.Completed || contextCopies != 1 || contextProbe.ReturnValue is not string contextJson || !contextJson.Contains("captured window"))
+            throw new InvalidOperationException("script context snapshot: " + contextProbe.Failure?.Error);
+        contextCopies = 0;
+        contextProbe = new ActionRuntime().Run(new() { Name = "script context output", Content = new ScriptOperation { Source = "object Main() => qk.Context;" } }, contextHost);
+        if (!contextProbe.Completed || contextCopies != 0 || contextProbe.ReturnValue is not string outputJson || !outputJson.Contains("\"activeWindow\":null") || !outputJson.Contains("\"image\":null"))
+            throw new InvalidOperationException("script context handle output: " + contextProbe.Failure?.Error);
+        var clipboardWrites = new List<ActionClipboardWriteRequest>();
+        var clipboardProbe = new ActionRuntime().Run(new() { Name = "script clipboard", Content = new ScriptOperation { Source =
+            "string Main() { var text=qk.Clipboard.GetText(); qk.Clipboard.SetText(text.Trim(), true); return qk.Clipboard.GetHtml(); }" } }, new() {
+            OpenUrl = _ => { }, ReadClipboard = (request, _) => new(request.Format == "Html" ? System.Text.Encoding.UTF8.GetBytes("<b>result</b>\0") : System.Text.Encoding.Unicode.GetBytes("  probe  \0")),
+            WriteClipboard = (request, _) => clipboardWrites.Add(request),
+        });
+        if (!clipboardProbe.Completed || clipboardProbe.ReturnValue is not "<b>result</b>" || clipboardWrites.Count != 1
+            || clipboardWrites[0].Text != "probe" || !clipboardWrites[0].HideInHistory) throw new InvalidOperationException("script clipboard bridge: " + clipboardProbe.Failure?.Error);
+        clipboardWrites.Clear();
+        var filesProbe = new ActionRuntime().Run(new() { Name = "script clipboard files", Content = new ScriptOperation { Source =
+            "int Main() { var files=qk.Clipboard.GetFiles(); qk.Clipboard.SetFiles(Array.Empty<string>(), true); return files.Length; }" } }, new() {
+            OpenUrl = _ => { }, ReadClipboard = (request, _) => request.Format == "FileDrop"
+                ? new(ActionClipboardFiles.Encode([@"C:\probe\file.txt"], () => { })) : throw new InvalidOperationException("file format"),
+            WriteClipboard = (request, _) => clipboardWrites.Add(request),
+        });
+        if (!filesProbe.Completed || filesProbe.ReturnValue is not 1 || clipboardWrites.Count != 1 || !clipboardWrites[0].Cut
+            || clipboardWrites[0].Files?.Count != 0) throw new InvalidOperationException("script clipboard files bridge: " + filesProbe.Failure?.Error);
+        var action = new ActionDefinition { Name = "script probe", Content = new ScriptOperation { Source =
+            "object Main(string quicker_in_param = \"\") { qk.Log(\"probe\"); return new { Input = qk.Context.Input, Raw = quicker_in_param, Client = typeof(HttpClient).Name }; }" } };
+        var runtime = new ActionRuntime();
+        var result = runtime.Run(action, new() { OpenUrl = _ => { } }, inputParameter: "literal| $= raw");
+        if (!result.Completed || result.ReturnValue is not string text || !text.Contains("HttpClient") || !text.Contains("literal| $= raw") || result.ScriptLogs.Count != 1)
+            throw new InvalidOperationException("script metadata/input/output: " + result.Failure?.Error);
+        var absent = runtime.Run(action, new() { OpenUrl = _ => { } });
+        if (!absent.Completed || absent.ReturnValue is not string empty || !empty.Contains("\"input\":null")) throw new InvalidOperationException("script absent input");
+        var stopped = runtime.Run(new() { Name = "script cleanup", Content = new ScriptOperation { Source =
+            "void Main() { try { qk.Wait(100); } catch(Exception) { qk.Log(\"caught\"); } finally { qk.Log(\"cleanup\"); } }" } },
+            new() { OpenUrl = _ => { }, Wait = _ => false });
+        if (!stopped.Cancelled || stopped.ScriptLogs.Count != 1 || stopped.ScriptLogs[0].Message != "cleanup") throw new InvalidOperationException("script stop cleanup");
+    }
+
+    private static Window ExpressionCandidates(bool variables)
+    {
+        var field = new System.Windows.Controls.TextBox { Text = variables ? "$= {zw" : "$= {token}.", FlowDirection = System.Windows.FlowDirection.LeftToRight, Margin = new Thickness(0, 0, 0, 8) };
+        var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(16), Children = { field } };
+        var window = new Window { Title = Strings.Get("Flow_CSharpType"), Width = 640, Height = 320, MaxHeight = 480, Content = panel };
+        window.SetResourceReference(Window.BackgroundProperty, "BrushInk"); window.SetResourceReference(Window.ForegroundProperty, "BrushPaper");
+        var assistance = ActionExpressionCompletion.Attach(field, () => [new() { Name = "token", Type = ActionValueType.Any, CSharpType = "Newtonsoft.Json.Linq.JToken" }, new() { Name = "中文变量", Type = ActionValueType.Text }]);
+        window.Loaded += (_, _) => {
+            field.UpdateLayout(); field.Select(field.Text.Length, 0); assistance.Show();
+            var presentation = assistance.Popup.Child; assistance.Popup.IsOpen = false; assistance.Popup.Child = null;
+            // Render the actual candidate content; an offscreen window shot cannot include a separate popup HWND.
+            if (presentation != null) panel.Children.Add(presentation);
+        };
+        return window;
+    }
+
+    private static ActionProgramWindow SpecifiedVariableEditor(bool missing)
+    {
+        var window = new ActionProgramWindow(new() { Variables = missing
+            ? [new() { Name = "value", Type = ActionValueType.Specified, CSharpType = "Unavailable.Package.Widget" }]
+            : [new() { Name = "counter", Type = ActionValueType.Specified, CSharpType = "int", DefaultValue = "$= 5" },
+               new() { Name = "items", Type = ActionValueType.Specified, CSharpType = "List<string>", DefaultValue = "$= new List<string> { \"one\", \"two\" }" },
+               new() { Name = "optional", Type = ActionValueType.Specified, CSharpType = "int?" }] });
+        window.Loaded += (_, _) => { ((System.Windows.Controls.TabControl)window.FindName("ProgramTabs")).SelectedIndex = 1;
+            ((System.Windows.Controls.DataGrid)window.FindName("VariablesGrid")).SelectedIndex = 0; };
+        return window;
+    }
+
+    private static ActionDataWindow ActionDataSample(bool empty, bool longText)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "cw-action-data-shot-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(directory);
+        var values = new ActionStateValues(); values.Load(Path.Combine(directory, ActionStateValues.FileName));
+        if (!empty)
+        {
+            values.Set("sample", "$var:counter", "6"); values.Set("sample", "folder", "D:\\Documents");
+            values.Set("sample", "settings", "{\"enabled\":true,\"label\":\"中文\"}");
+            if (longText) values.Set("sample", "long", string.Join("\n", Enumerable.Repeat("中文 · state data · $=raw · state", 200)));
+        }
+        values.Set(null, "private-global", "not displayed"); values.Flush();
+        var window = new ActionDataWindow(longText ? string.Join(" · ", Enumerable.Repeat("Action data", 40)) : Strings.Get("Action_Data"), "sample", values, _ => { });
+        window.Closed += (_, _) => { values.Retire(); foreach (string file in Directory.GetFiles(directory)) File.Delete(file); Directory.Delete(directory); };
+        return window;
+    }
+
+    private static ActionProgramWindow StateStorageEditor(string operation)
+    {
+        var step = ActionModules.Create(ActionStateStorage.Key); step.Inputs["type"].Value = operation; step.Inputs["key"].Value = "counter";
+        step.Inputs["value"].Value = "$={n}+1"; step.Inputs["defaultValue"].Value = "0"; step.Inputs["inputIfEmpty"].Value = "true";
+        step.Inputs["prompt"].Value = Strings.Get("Flow_StateAskEmpty"); step.Inputs["badgeText"].Value = "7"; step.Inputs["badgeColor"].Value = "#EE0000";
+        step.Inputs["badgeTextColor"].Value = "#FFFFFF"; step.Inputs["overlayIcon"].Value = "fa:Solid_Circle:#00AA00"; step.Inputs["actionContextMenu"].Value = "Run|raw";
+        step.Outputs = new() { ["isSuccess"] = "ok", ["value"] = "value", ["isEmpty"] = "empty" };
+        var editor = new ActionProgramWindow(new() { Variables = [new() { Name = "n", Type = ActionValueType.Integer, DefaultValue = "7" },
+            new() { Name = "value", Type = ActionValueType.Any }, new() { Name = "ok", Type = ActionValueType.Boolean }, new() { Name = "empty", Type = ActionValueType.Boolean }], Steps = [step] });
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+
+    private static ActionProgramWindow ComputeModuleEditor(bool enhanced)
+    {
+        var step = ActionModules.Create(ActionCompute.Key);
+        step.Inputs["expression"].Value = enhanced ? "Math.Pow({n}, 2)" : "50 * 2 * Sqrt(40)";
+        step.Inputs["evalVar"].Value = enhanced ? "true" : "false";
+        step.Outputs = new() { ["isSuccess"] = "ok", ["output"] = "value" };
+        var editor = new ActionProgramWindow(new() { Variables = [new() { Name = "n", Type = ActionValueType.Integer, DefaultValue = "3" },
+            new() { Name = "value", Type = ActionValueType.Any }, new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [step] });
+        editor.Loaded += (_, _) => ((System.Windows.Controls.TreeViewItem)((System.Windows.Controls.TreeView)editor.FindName("StepTree")).Items[0]).IsSelected = true;
+        return editor;
+    }
+
+    private static void CheckActionCompute()
+    {
+        foreach (bool enhanced in new[] { false, true })
+        {
+            var step = ActionModules.Create(ActionCompute.Key);
+            step.Inputs["expression"].Value = enhanced ? "Math.Pow({n}, 2)" : "Abs(-1) + Max(1,2)";
+            step.Inputs["evalVar"].Value = enhanced ? "true" : "false";
+            step.Outputs = new() { ["isSuccess"] = "ok", ["output"] = "value" };
+            var program = new ActionProgram { Variables = [new() { Name = "n", Type = ActionValueType.Integer, DefaultValue = "3" },
+                new() { Name = "value", Type = ActionValueType.Any }, new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [step] };
+            var result = new ActionRuntime().Run(new() { Name = "compute probe", Content = program }, new() { OpenUrl = _ => throw new InvalidOperationException("pure compute probe") });
+            if (!result.Completed || !Equals(result.Variables["ok"], true)
+                || Convert.ToDouble(result.Variables["value"], System.Globalization.CultureInfo.InvariantCulture) != (enhanced ? 9 : 3))
+                throw new InvalidOperationException("compute pipeline: " + result.Failure?.Error);
+        }
+        using var license = typeof(ActionCompute).Assembly.GetManifestResourceStream("Clockwork.NCalc.License.txt");
+        if (license == null || !new StreamReader(license).ReadToEnd().Contains("BSD 3-Clause")) throw new InvalidOperationException("compute license missing");
+    }
+
+    private static void CheckActionOutputBinding()
+    {
+        var step = ActionModules.Create(ActionCompute.Key);
+        step.Inputs["expression"].Value = "'bad'";
+        step.Outputs = new() { ["isSuccess"] = "ok", ["output"] = "number" };
+        var program = new ActionProgram { Variables = [new() { Name = "number", Type = ActionValueType.Integer, DefaultValue = "5" },
+            new() { Name = "ok", Type = ActionValueType.Boolean }], Steps = [step] };
+        var result = ActionFlowRunner.Run(program, new() { OpenUrl = _ => throw new InvalidOperationException("pure binding probe") });
+        var error = result.Failure?.ExpressionError;
+        if (result.Completed || error is not { Stage: ActionExpressionStage.Conversion, IsOutput: true, Field: "output", ReceiverVariable: "number" }
+            || error.StepId != step.Id || !Equals(result.Variables["number"], 5L) || !Equals(result.Variables["ok"], false))
+            throw new InvalidOperationException("output binding diagnostic: " + result.Failure?.Error);
+    }
+
+    private static void CheckActionParameterShortcuts()
+    {
+        var input = new System.Windows.Controls.TextBox { Text = "{missing}" };
+        string? copied = null;
+        ActionParameterShortcuts.Attach(input, true, text => copied = text, error => throw new InvalidOperationException("copy probe", error));
+        var mode = (System.Windows.Input.RoutedCommand)input.InputBindings.OfType<System.Windows.Input.KeyBinding>()
+            .Single(binding => binding.Key == System.Windows.Input.Key.F1).Command;
+        foreach (var expected in new[] { "$${missing}", "$={missing}", "{missing}" })
+        {
+            mode.Execute(null, input);
+            if (input.Text != expected) throw new InvalidOperationException("parameter prefix cycle");
+        }
+        input.Select(1, 2);
+        var copy = (System.Windows.Input.RoutedCommand)input.InputBindings.OfType<System.Windows.Input.KeyBinding>()
+            .Single(binding => binding.Key == System.Windows.Input.Key.C).Command;
+        copy.Execute(null, input);
+        if (copied != "{missing}") throw new InvalidOperationException("complete parameter copy");
+    }
+
+    private static void CheckActionVariableRename()
+    {
+        var compute = ActionModules.Create(ActionCompute.Key);
+        compute.Inputs["expression"].Value = "{n} + 1"; compute.Inputs["evalVar"].Value = "true"; compute.Outputs["output"] = "value";
+        var open = ActionModules.Create("sys:openUrl"); open.Inputs["url"].Value = "$$https://example.invalid/{n}";
+        var program = new ActionProgram { Variables = [new() { Name = "n", Type = ActionValueType.Integer, DefaultValue = "2" },
+            new() { Name = "copy", Type = ActionValueType.Integer, DefaultValue = "$= {n} + 1" },
+            new() { Name = "value", Type = ActionValueType.Integer }], Steps = [compute, open] };
+        ActionVariableEditing.Rename(program, program.Variables[0], "数量");
+        string? opened = null;
+        var result = ActionFlowRunner.Run(program, new() { OpenUrl = url => opened = url });
+        if (!result.Completed || !Equals(result.Variables["copy"], 3L) || !Equals(result.Variables["value"], 3L) || opened != "https://example.invalid/2")
+            throw new InvalidOperationException("variable rename pipeline: " + result.Failure?.Error);
+    }
+
+    private static void CheckActionExpressions()
+    {
+        CheckActionVariableRename();
+        CheckActionParameterShortcuts();
+        CheckActionCompute();
+        CheckActionOutputBinding();
+        CheckActionScripts();
+        CheckWaitAnyLifetime();
+        CheckEachContexts();
+        var debugProbe = new ActionDebugSession(); int pauseCount = 0;
+        debugProbe.Changed += () => { if (debugProbe.State.Status == ActionDebugStatus.Paused) { pauseCount++; debugProbe.Resume(ActionDebugCommand.Into); } };
+        var debugged = new ActionRuntime().Run(new() { Name = "debug-probe", Content = ActionModules.SearchSelection() },
+            new() { Debug = debugProbe, OpenUrl = _ => { }, ReadSelectedText = (_, _) => new(true, "debug probe") });
+        if (!debugged.Completed || pauseCount < 3 || debugProbe.State.Status != ActionDebugStatus.Completed) throw new InvalidOperationException("debug pipeline probe");
+        var traceSample = new ActionDefinition { Name = "trace-probe", Content = ActionModules.SearchSelection() };
+        foreach (bool values in new[] { false, true })
+        {
+            var trace = new ActionTraceSession(values);
+            var traced = new ActionRuntime().Run(traceSample, new() { Trace = trace, OpenUrl = _ => { }, ReadSelectedText = (_, _) => new(true, "probe secret") });
+            var records = trace.Snapshot();
+            if (!traced.Completed || records.Count(r => r.Kind == ActionTraceKind.ActionEnded) != 1
+                || records.Any(r => !values && (r.Value?.Preview != null || r.Source != null))
+                || values && !records.Any(r => r.Value?.Preview == "probe secret")) throw new InvalidOperationException("trace contract");
+        }
+        var mouseOrigin = new ActionInvocation(ActionEntrySource.Panel, "origin-probe") { MouseOrigin = new(-1200, 240) };
+        if (!ReferenceEquals(mouseOrigin, ActionOriginCapture.ForHost(mouseOrigin, () => throw new InvalidOperationException("origin must not be resampled")))) throw new InvalidOperationException("origin snapshot");
+        var originResult = new ActionRuntime().Run(new() { Name = "origin", Content = new UrlOperation { Url = "https://example.com" } }, new() { Invocation = mouseOrigin, OpenUrl = _ => { } });
+        if (!originResult.Completed || originResult.Invocation?.MouseOrigin != mouseOrigin.MouseOrigin) throw new InvalidOperationException("origin propagation");
+        string originSlot = Path.Combine(Path.GetTempPath(), "cw-origin-probe-" + Guid.NewGuid().ToString("N") + ".json");
+        try {
+            var request = new ActionRunRequest { Identifier = "origin", MouseOrigin = mouseOrigin.MouseOrigin };
+            if (!RunRequest.Write(request, originSlot, () => { }, TimeSpan.Zero) || RunRequest.Take(originSlot) != request) throw new InvalidOperationException("origin transport");
+        } finally { File.Delete(originSlot); }
+        foreach (bool parallel in new[] { false, true })
+        {
+            int groupOpened = 0;
+            var groupProbe = new ActionRuntime().Run(new() { Name = "group", Content = StepGroupSample(parallel) }, new() { OpenUrl = _ => Interlocked.Increment(ref groupOpened) });
+            if (!groupProbe.Completed || groupProbe.Stopped || groupOpened != (parallel ? 2 : 1) || !Equals(groupProbe.Variables["ok"], false)
+                || !Equals(groupProbe.Variables["error"], "group failure") || !groupProbe.Events.Any(item => !item.Success && item.SuppressDebug && item.GroupPath.Count == 1)
+                || groupProbe.Events[^2].Concurrent != parallel) throw new InvalidOperationException("step group boundary");
+        }
+        foreach (string mode in ActionMouse.Modes) {
+            var api = new ProbeMouse();
+            var mouse = new ActionRuntime().Run(new() { Name = "mouse", Content = MouseSample(mode) }, new() {
+                Invocation = new() { MouseOrigin = new(-100, 20) }, OpenUrl = _ => throw new InvalidOperationException("mouse probe must stay pure"), CreateMouse = _ => api });
+            if (!mouse.Completed || mode == "getMouseOriginPosition" && !Equals(mouse.Variables["mouseLocation"], "-100,20")
+                || mode == "getMouseCurrentPosition" && !Equals(mouse.Variables["cursorType"], "IBeam")
+                || mode == "restore" && api.Position != new ActionMousePoint(-100, 20)
+                || (mode is "move" or "moveTo" or "moveToXy" || ActionMouse.WindowMode(mode)) && api.Position != new ActionMousePoint(300, 400)) throw new InvalidOperationException("mouse pipeline");
+        }
+        foreach (string mode in ActionKeyOperation.Modes) {
+            var probe = new ProbeKeyOperations(); var keyControl = new ActionRuntime().Run(new() { Name = "key control", Content = KeyOperationSample(mode) }, new() {
+                OpenUrl = _ => throw new InvalidOperationException("key control probe must stay pure"), CreateKeyOperations = _ => probe });
+            if (!keyControl.Completed || probe.Calls.Count != (mode == "key_down" ? 2 : 1)
+                || mode == "get_key_state" && (!Equals(keyControl.Variables["down"], true) || !Equals(keyControl.Variables["locked"], true))) throw new InvalidOperationException("key control pipeline");
+        }
+        var keyInputProbe = new ProbeKeyInput();
+        var keyInputResult = new ActionRuntime().Run(new() { Name = "recorded keys", Content = KeyInputSample() }, new() {
+            OpenUrl = _ => throw new InvalidOperationException("recorded keys probe must stay pure"), CreateKeyInput = _ => keyInputProbe, Wait = _ => true });
+        if (!keyInputResult.Completed || keyInputProbe.Strokes != 2 || !keyInputProbe.Disposed) throw new InvalidOperationException("recorded keys pipeline");
+        string? sent = null;
+        var keyResult = new ActionRuntime().Run(new() { Name = "send keys", Content = SendKeysSample() }, new() {
+            OpenUrl = _ => throw new InvalidOperationException("SendKeys probe must stay pure"), SendKeys = (keys, _) => sent = keys });
+        if (!keyResult.Completed || sent != "^(kc){LEFT 2}{+}中文") throw new InvalidOperationException("SendKeys pipeline");
+        foreach (string method in new[] { "paste", "input" }) {
+            var probe = new ProbeTextOutput(); int writes = 0;
+            var outputResult = new ActionRuntime().Run(new() { Name = "text output", Content = OutputTextSample(method) }, new() {
+                OpenUrl = _ => throw new InvalidOperationException("output probe must stay pure"), CreateTextOutput = _ => probe,
+                WriteClipboard = (r, _) => { if (r.Type != "text" || !r.HideInHistory) throw new InvalidOperationException("clipboard output request"); writes++; }, Wait = _ => true });
+            if (!outputResult.Completed || !Equals(outputResult.Variables["ok"], true) || !probe.Disposed || probe.Returns != 1
+                || (method == "paste" ? writes != 1 || probe.Pastes != 1 : writes != 0 || probe.Scalars == 0)) throw new InvalidOperationException("text output pipeline");
+        }
+        foreach (var operation in new LaunchOperation[] { new StartProgramOperation { Target = "tool.exe", Arguments = "--preview" },
+            new OpenFileOperation { Target = "report.txt" }, new OpenFolderOperation { Target = "work" } }) {
+            ActionLaunchRequest? captured = null;
+            var launch = new ActionRuntime().Run(new() { Name = "launch", Content = operation }, new() {
+                OpenUrl = _ => throw new InvalidOperationException("launch probe must not use a URL"), Launch = (request, _) => captured = request });
+            if (!launch.Completed || captured?.Target != operation.Target) throw new InvalidOperationException("simple launch flow");
+        }
+        // Run in the published exe too: compiler references must work without loose framework DLLs.
+        var frame = new Dictionary<string, object> { ["value"] = 2d };
+        const string source = "$= {value} * 2";
+        if (!Equals(ActionExpression.Evaluate(source, frame), 4d)) throw new InvalidOperationException("expression result");
+        frame["value"] = 3d;
+        if (!Equals(ActionExpression.Evaluate(source, frame), 6d)) throw new InvalidOperationException("expression cache");
+        var program = ActionModules.SearchSelection();
+        program.Variables.Add(new() { Name = "computed", Type = ActionValueType.Number, DefaultValue = "$= 1 + 2" });
+        program.Steps[1].Inputs["condition"] = new() { Value = "$= {computed} == 3 && {selected}" };
+        var opened = new List<string>();
+        var result = ActionFlowRunner.Run(program, new() { OpenUrl = opened.Add, ReadSelectedText = (_, _) => new(false, "") });
+        if (!result.Completed || opened.Single() != "https://www.google.com") throw new InvalidOperationException("expression pipeline");
+        var sub = new ActionSubprogram { Name = "smoke", Variables = program.Variables, Steps = program.Steps };
+        var call = ActionModules.Create("sys:subprogram"); call.SubprogramId = sub.Id;
+        opened.Clear();
+        result = ActionFlowRunner.Run(new ActionProgram { Subprograms = [sub], Steps = [call] },
+            new() { OpenUrl = opened.Add, ReadSelectedText = (_, _) => new(false, "") });
+        if (!result.Completed || opened.Single() != "https://www.google.com") throw new InvalidOperationException("subprogram pipeline");
+        var document = ActionCallSample(); opened.Clear();
+        result = new ActionRuntime().Run(document.Actions[0], new() { OpenUrl = opened.Add }, document);
+        if (!result.Completed || opened.Single() != "https://example.com/?q=a%26b") throw new InvalidOperationException("action call pipeline");
+        ((ActionProgram)document.Actions[0].Content).Steps[0].Inputs["debug"].Value = "$= true";
+        ActionTraceReport? calledTrace = null;
+        result = new ActionRuntime().Run(document.Actions[0], new() { OpenUrl = _ => { }, ReportTrace = report => calledTrace = report }, document);
+        if (!result.Completed || calledTrace?.ActionId != document.Actions[1].Id
+            || !calledTrace.Trace.Snapshot().Any(r => r.Value?.Preview == "a%26b")
+            || calledTrace.Trace.Snapshot().Any(r => r.ActionId == document.Actions[0].Id && r.Value?.Preview != null)) throw new InvalidOperationException("called debug scope");
+        document = PublicSubprogramSample(); opened.Clear();
+        result = new ActionRuntime().Run(document.Actions[0], new() { OpenUrl = opened.Add, ReadSelectedText = (_, _) => new(false, "") }, document);
+        if (!result.Completed || opened.Single() != "https://www.google.com") throw new InvalidOperationException("public subprogram pipeline");
+        var external = RunRequest.ParseActionArgs(["--debug-action=smoke entry", "--action-param=  $= {raw}  "])!;
+        var stop = ActionModules.Create("sys:stop"); stop.Inputs["return"].Value = "$= {quicker_in_param}";
+        var echo = new ActionDefinition { Name = external.Identifier, Content = new ActionProgram { Steps = [stop] } };
+        document = new() { Actions = [echo] };
+        result = new ActionRuntime().Run(ActionRuntime.Resolve(document, external.Identifier),
+            new() { OpenUrl = _ => { }, Invocation = new(ActionEntrySource.CommandLine, Interactive: false) { RecordParameters = external.Debug } }, document, external.InputParameter);
+        if (!result.Completed || !Equals(result.ReturnValue, external.InputParameter) || result.Invocation?.Source != ActionEntrySource.CommandLine)
+            throw new InvalidOperationException("external action pipeline");
+        program = ActionModules.SearchSelection(); program.Steps[0].Inputs["useActionParam"].Value = "true";
+        opened.Clear();
+        result = new ActionRuntime().Run(new() { Name = "parameter search", Content = program },
+            new() { OpenUrl = opened.Add, ReadSelectedText = (_, _) => throw new InvalidOperationException("unexpected clipboard read") }, inputParameter: "a&b");
+        if (!result.Completed || opened.Single() != "https://www.google.com/search?q=a%26b")
+            throw new InvalidOperationException("parameter selection pipeline");
+        opened.Clear();
+        var startup = new Engine.ActionStartupPlan(StartupActionSample()).RunAsync((entry, action, catalog, budget) =>
+            new ActionRuntime().RunAsync(action, new() { OpenUrl = opened.Add,
+                Invocation = new(ActionEntrySource.Startup, entry.Id, Interactive: false) }, catalog, entry.InputParameter, budget: budget),
+            _ => throw new InvalidOperationException("unexpected startup wait"), () => false).GetAwaiter().GetResult();
+        if (startup.Summary.Total != 1 || startup.Summary.Fail != 0 || opened.Single() != "https://www.google.com/search?q=a%26b")
+            throw new InvalidOperationException("startup action pipeline");
+        opened.Clear();
+        var gestures = new ActionGestureRouter(GestureActionSample()); var selected = gestures.Resolve("UD", "notepad.exe")!;
+        result = new ActionRuntime().Run(selected.Action!, new() { OpenUrl = opened.Add,
+            ReadSelectedText = (_, _) => throw new InvalidOperationException("gesture parameter must bypass clipboard"),
+            Invocation = new(ActionEntrySource.Gesture, selected.Rule.Id) }, selected.Document, selected.Rule.InputParameter);
+        if (!result.Completed || opened.Single() != "https://www.google.com/search?q=a%26b" || gestures.Resolve("UD", "code")?.Rule.Blocked != true)
+            throw new InvalidOperationException("gesture action pipeline");
+        opened.Clear();
+        var reminderSample = ReminderActionSample(); var reminderPlan = new ActionReminderPlan(reminderSample.Reminder, reminderSample.Document);
+        result = new ActionRuntime().Run(reminderPlan.Action, new() { OpenUrl = opened.Add,
+            ReadSelectedText = (_, _) => throw new InvalidOperationException("schedule parameter must bypass clipboard"),
+            Invocation = new(ActionEntrySource.Schedule, reminderPlan.ReminderId, Interactive: false) },
+            reminderPlan.Document, reminderPlan.Reference.InputParameter);
+        if (!result.Completed || opened.Single() != "https://www.google.com/search?q=a%26b")
+            throw new InvalidOperationException("reminder action pipeline");
+        var appointmentSample = AppointmentActionSample(); Reminder? created = null;
+        result = new ActionRuntime().Run(appointmentSample.Caller, new() { OpenUrl = _ => throw new InvalidOperationException("appointment ran before due"),
+            ScheduleAction = (request, _) => { created = ActionAppointment.Prepare(request, appointmentSample.Document, DateTime.Now); return created.Id; } }, appointmentSample.Document);
+        if (!result.Completed || created?.LibraryAction?.Snapshot == null) throw new InvalidOperationException("appointment creation pipeline");
+        var duePlan = new ActionReminderPlan(ConfigStore.DeepClone(created), new()); opened.Clear();
+        result = new ActionRuntime().Run(duePlan.Action, new() { OpenUrl = opened.Add,
+            ReadSelectedText = (_, _) => throw new InvalidOperationException("appointment input must bypass clipboard") }, duePlan.Document, duePlan.Reference.InputParameter);
+        if (!result.Completed || opened.Single() != "https://www.google.com/search?q=a%26b") throw new InvalidOperationException("appointment due pipeline");
+        document = PanelActionSample(); opened.Clear();
+        var panelUsage = new Dictionary<string, PanelUsageStore.TileUsage>();
+        var pages = Services.ActionPanelBuilder.Build(() => document, "NOTEPAD.EXE", 42,
+            key => PanelUsageStore.RecordClick(panelUsage, key, 1000), (selection, target) =>
+            {
+                if (target != 42) throw new InvalidOperationException("panel target");
+                var outcome = new ActionRuntime().Run(selection.Action, new() { OpenUrl = opened.Add,
+                    ReadSelectedText = (_, _) => throw new InvalidOperationException("panel parameter must bypass clipboard"),
+                    Invocation = new(ActionEntrySource.Panel, selection.Location.Id) }, selection.Document, selection.Location.InputParameter);
+                if (!outcome.Completed) throw new InvalidOperationException("panel invocation");
+            }, _ => { }, _ => { }, _ => { }, panelUsage);
+        foreach (var tile in pages.SelectMany(page => page.Tiles)) tile.Run();
+        if (!opened.SequenceEqual(["https://www.google.com/search?q=local", "https://www.google.com/search?q=a%26b"]) || panelUsage.Count != 2)
+            throw new InvalidOperationException("panel scene and position pipeline");
+        document.PanelLocations.RemoveAt(0); pages[1].Tiles[0].Run();
+        if (opened.Count != 2) throw new InvalidOperationException("removed panel position");
+        var inline = InlineAppointmentSample(); Reminder? inlineTask = null;
+        result = new ActionRuntime().Run(inline.Action, new() { OpenUrl = _ => throw new InvalidOperationException("inline body ran before due"),
+            ReadSelectedText = (_, _) => new(true, "a&b"), ScheduleAction = (request, _) =>
+            { inlineTask = ActionAppointment.Prepare(request, new(), DateTime.Now); return inlineTask.Id; } });
+        if (!result.Completed || inlineTask == null) throw new InvalidOperationException("inline appointment creation");
+        var inlinePlan = new ActionReminderPlan(ConfigStore.DeepClone(inlineTask), new()); opened.Clear();
+        result = new ActionRuntime().Run(inlinePlan.Action, new() { OpenUrl = opened.Add, InitialVariables = inlinePlan.InitialVariables }, inlinePlan.Document);
+        if (!result.Completed || opened.Single() != "https://www.google.com/search?q=a%26b")
+            throw new InvalidOperationException("inline appointment data pipeline");
+        appointmentSample = AppointmentActionSample(); created = null;
+        ((ActionProgram)appointmentSample.Caller.Content).Steps[0].Inputs["mode"].Value = "ask";
+        result = new ActionRuntime().Run(appointmentSample.Caller, new() { OpenUrl = _ => throw new InvalidOperationException("rule ran before due"),
+            PickAppointmentTiming = (_, _) => new() { RecurType = "monthly", MonthlyDay = 31, Time = "10:30", IntervalMinutes = 20 },
+            ScheduleAction = (request, _) => { created = ActionAppointment.Prepare(request, appointmentSample.Document, DateTime.Now); return created.Id; } }, appointmentSample.Document);
+        if (!result.Completed || created is not { RecurType: "monthly", MonthlyDay: 31, IntervalMinutes: 20, ScheduledAt: null })
+            throw new InvalidOperationException("appointment timing choice pipeline");
+        duePlan = new ActionReminderPlan(ConfigStore.DeepClone(created), new()); opened.Clear();
+        result = new ActionRuntime().Run(duePlan.Action, new() { OpenUrl = opened.Add }, duePlan.Document, duePlan.Reference.InputParameter);
+        if (!result.Completed || opened.Single() != "https://www.google.com/search?q=a%26b") throw new InvalidOperationException("recurring appointment data pipeline");
+        foreach (var mode in new[] { "1", "2" })
+        {
+            result = new ActionRuntime().Run(new() { Name = "text pipeline", Content = TextModuleSample(mode) },
+                new() { OpenUrl = _ => throw new InvalidOperationException("text probe must stay pure") });
+            if (!result.Completed || !Equals(result.ReturnValue, mode == "1" ? "1:a,1" : "2:a1,b2"))
+                throw new InvalidOperationException("text module and regex object pipeline: " + result.Events.LastOrDefault()?.Error);
+        }
+        result = new ActionRuntime().Run(new() { Name = "string processing", Content = StringProcessSample() },
+            new() { OpenUrl = _ => throw new InvalidOperationException("string probe must stay pure") });
+        if (!result.Completed || !Equals(result.ReturnValue, "***文")) throw new InvalidOperationException("code page and string expression pipeline");
+        foreach (var (method, data, expected) in new[]
+        {
+            ("sha256Hash", "abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
+            ("toCnNum", "10000.01", "壹万元零壹分"), ("cn2num", "一万零一点五", "10001.5"),
+        })
+        {
+            var step = ActionModules.Create(ActionStringProcess.Key); step.Inputs["method"].Value = method; step.Inputs["data"].Value = data;
+            var output = ActionStringProcess.Execute(key => ActionParameters.Resolve(step.Inputs[key],
+                ActionStringProcess.Module.Inputs.Single(p => p.Key == key).Type, new Dictionary<string, object>()), () => false);
+            if (!output.Success || !Equals(output.Outputs["output"], expected)) throw new InvalidOperationException("string processing: " + method);
+        }
+        result = new ActionRuntime().Run(new() { Name = "typed text", Content = TypedTextSample() },
+            new() { OpenUrl = _ => throw new InvalidOperationException("typed text probe must stay pure") });
+        string typedExpected = "2/6/5/2/" + new DateTime(2031, 2, 3).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.CurrentCulture) + "/9007199254740994";
+        if (!result.Completed || !Equals(result.ReturnValue, typedExpected))
+            throw new InvalidOperationException("Int64, DateTime and text modules: " + result.Events.LastOrDefault()?.Error);
+        foreach (var type in new[] { ActionValueType.Integer, ActionValueType.DateTime })
+        {
+            object value = type == ActionValueType.Integer ? 9007199254740993L : new DateTime(2031, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+            var restored = ActionCapturedValues.Read(ActionCapturedValues.Freeze(value, type), type);
+            if (!Equals(value, restored) || value is DateTime date && ((DateTime)restored).Kind != date.Kind)
+                throw new InvalidOperationException("typed capture " + type);
+        }
+        bool rejectedFraction = false;
+        try { ActionParameters.Resolve(new() { Value = "$= \"1.000000000000000000000000000001\"" }, ActionValueType.Integer, new Dictionary<string, object>()); }
+        catch (ActionExpressionException) { rejectedFraction = true; }
+        if (!rejectedFraction) throw new InvalidOperationException("integer textual precision through formula fallback");
+        result = new ActionRuntime().Run(new() { Name = "JSON pipeline", Content = JsonModuleSample() },
+            new() { OpenUrl = _ => throw new InvalidOperationException("JSON probe must stay pure") });
+        if (!result.Completed || !Equals(result.ReturnValue, "a,b:2031:dotted:9223372036854775809:7"))
+            throw new InvalidOperationException("JSONPath and object expression pipeline: " + result.Events.LastOrDefault()?.Error);
+        using var jsonLicense = typeof(ActionJsonExtract).Assembly.GetManifestResourceStream("Clockwork.Newtonsoft.Json.License.txt");
+        if (jsonLicense == null) throw new InvalidOperationException("embedded JSON dependency license");
+        result = new ActionRuntime().Run(new() { Name = "dictionary pipeline", Content = DictionarySample() },
+            new() { OpenUrl = _ => throw new InvalidOperationException("dictionary probe must stay pure") });
+        if (!result.Completed || !Equals(result.ReturnValue, "q=a%2Bb&count=42:42:True"))
+            throw new InvalidOperationException("dictionary operations and typed expression pipeline: " + result.Events.LastOrDefault()?.Error);
+        var dictionary = (Dictionary<string, object>)ActionParameters.ConvertValue("json:{\"nested\":{\"x\":[true,null]}}", ActionValueType.Dictionary);
+        var dictionaryCapture = ActionCapturedValues.Freeze(dictionary, ActionValueType.Dictionary);
+        var restoredDictionary = (Dictionary<string, object>)ActionParameters.ConvertValue(ActionCapturedValues.Read(dictionaryCapture, ActionValueType.Dictionary), ActionValueType.Dictionary);
+        if (ActionDictionary.Text(dictionary) != ActionDictionary.Text(restoredDictionary)) throw new InvalidOperationException("dictionary capture round trip");
+        result = new ActionRuntime().Run(new() { Name = "assignment pipeline", Content = AssignmentSample() },
+            new() { OpenUrl = _ => throw new InvalidOperationException("assignment probe must stay pure") });
+        if (!result.Completed || !Equals(result.ReturnValue, "old:changed:one:two|three"))
+            throw new InvalidOperationException("assignment copies and multiline list conversion: " + result.Events.LastOrDefault()?.Error);
+        result = new ActionRuntime().Run(new() { Name = "clipboard custom", Content = ClipboardSample("Custom") },
+            new() { OpenUrl = _ => throw new InvalidOperationException("clipboard probe must stay pure"), ReadClipboard = (_, _) => new(System.Text.Encoding.UTF8.GetBytes("中文🙂\0padding"), 42) });
+        if (!result.Completed || !Equals(result.ReturnValue, "中文🙂:42")) throw new InvalidOperationException("clipboard custom encoding pipeline");
+        result = new ActionRuntime().Run(new() { Name = "clipboard HTML", Content = ClipboardSample("Html") },
+            new() { OpenUrl = _ => throw new InvalidOperationException("clipboard probe must stay pure"), ReadClipboard = (_, _) => new(System.Text.Encoding.UTF8.GetBytes("<html><!--StartFragment-->中文🙂<!--EndFragment--></html>"), 17) });
+        if (!result.Completed || !Equals(result.ReturnValue, "中文🙂::17")) throw new InvalidOperationException("clipboard HTML fragment pipeline");
+        var waitClipboard = ActionModules.Create(ActionClipboardWait.Key); waitClipboard.Inputs["maxWaitSeconds"].Value = "$= 0.025";
+        waitClipboard.Outputs["isSuccess"] = "changed"; long waitClock = 0;
+        result = new ActionRuntime().Run(new() { Name = "clipboard wait", Content = new ActionProgram {
+            Variables = [new() { Name = "changed", Type = ActionValueType.Boolean }], Steps = [waitClipboard] } },
+            new() { OpenUrl = _ => throw new InvalidOperationException("wait probe must stay pure"), MonotonicMilliseconds = () => waitClock,
+                Wait = ms => { waitClock += ms; return true; }, ClipboardSnapshot = () => new(waitClock < 20 ? 10u : 11u) });
+        if (!result.Completed || !Equals(result.Variables["changed"], true) || waitClock != 20) throw new InvalidOperationException("clipboard sequence wait pipeline");
+        var clipboardWrite = ClipboardWriteSample("html"); int writtenFormats = 0;
+        result = new ActionRuntime().Run(new() { Name = "clipboard write HTML", Content = clipboardWrite }, new() {
+            OpenUrl = _ => throw new InvalidOperationException("write probe must stay pure"), WriteClipboard = (request, cancelled) => {
+                var formats = Engine.ActionClipboardWriteEncoding.Build(request, 65001, cancelled); writtenFormats = formats.Count;
+                var html = System.Text.Encoding.UTF8.GetString(formats[0].Data).TrimEnd('\0');
+                if (ActionClipboardHtml.Parse(html, formats[0].Data).Fragment != "<b>中文🙂</b>") throw new InvalidOperationException("CF_HTML write offsets"); } });
+        if (!result.Completed || writtenFormats != 2) throw new InvalidOperationException("clipboard HTML write pipeline");
+        clipboardWrite = ClipboardWriteSample("image");
+        var imageAssign = ActionModules.Create("sys:assign"); imageAssign.Inputs["input"].Value = "$= System.Windows.Media.Imaging.BitmapSource.Create(1,1,96,96,System.Windows.Media.PixelFormats.Bgra32,null,new byte[] {10,20,30,128},4)";
+        imageAssign.Outputs["output"] = "image"; clipboardWrite.Steps.Insert(0, imageAssign);
+        var imageReturn = ActionModules.Create("sys:stop"); imageReturn.Inputs["return"].Value = "$= {image}.PixelWidth"; clipboardWrite.Steps.Add(imageReturn);
+        result = new ActionRuntime().Run(new() { Name = "clipboard write image", Content = clipboardWrite }, new() {
+            OpenUrl = _ => throw new InvalidOperationException("write probe must stay pure"), WriteClipboard = (request, cancelled) =>
+                writtenFormats = Engine.ActionClipboardWriteEncoding.Build(request, 65001, cancelled).Count });
+        if (!result.Completed || writtenFormats != 3 || !Equals(result.ReturnValue, 1)) throw new InvalidOperationException("typed image write pipeline");
+        var imageData = Engine.ActionClipboardWriteEncoding.Build(new("image", Image: (System.Windows.Media.Imaging.BitmapSource)result.Variables["image"]), 65001, () => false);
+        foreach (var (format, bytes) in new[] { ("PNG", imageData[0].Data), ("DIBV5", imageData[1].Data), ("DIB", imageData[2].Data) })
+        {
+            writtenFormats = 0;
+            var imageResult = new ActionRuntime().Run(new() { Name = "clipboard read image", Content = ClipboardImageSample() }, new() {
+                OpenUrl = _ => throw new InvalidOperationException("image probe must stay pure"), ReadClipboardImage = _ => new(format, bytes, 42),
+                WriteClipboard = (request, cancelled) => writtenFormats = Engine.ActionClipboardWriteEncoding.Build(request, 65001, cancelled).Count });
+            if (!imageResult.Completed || writtenFormats != 3 || !Equals(imageResult.Variables["age"], 42L)) throw new InvalidOperationException("image read/If/write pipeline: " + format);
+            int scriptWrites = 0;
+            var scriptImage = new ActionRuntime().Run(new() { Name = "script image", Content = new ScriptOperation { Source =
+                "string Main() { using var image=qk.Clipboard.GetImage(); using var crop=image.Crop(new Rect(0,0,1,1)); using var rotated=crop.Rotate(90); qk.Clipboard.SetImage(rotated); return rotated.ToBase64(true); }" } }, new() {
+                OpenUrl = _ => throw new InvalidOperationException("script image probe must stay pure"), ReadClipboardImage = _ => new(format, bytes),
+                WriteClipboard = (request, cancelled) => scriptWrites = Engine.ActionClipboardWriteEncoding.Build(request, 65001, cancelled).Count,
+            });
+            if (!scriptImage.Completed || scriptWrites != 3 || scriptImage.ReturnValue is not string uri || !uri.StartsWith("data:image/png;base64,", StringComparison.Ordinal))
+                throw new InvalidOperationException("script image bridge: " + format + ": " + scriptImage.Failure?.Error);
+        }
+        result = new ActionRuntime().Run(new() { Name = "quiet clipboard failure", Content = ClipboardImageSample() }, new() {
+            OpenUrl = _ => throw new InvalidOperationException("image probe must stay pure"), ReadClipboardImage = _ => null });
+        if (!result.Completed || result.ShouldReportFailure || !Equals(result.Variables["ok"], false)) throw new InvalidOperationException("quiet image read failure");
+        var keyboardProgram = KeyboardSample(); keyboardProgram.Steps[0].Inputs["help"].Value = "";
+        long keyboardClock = 100; int keyboardOpens = 0;
+        var keyboardSource = new ProbeKeyboardSource(state => { state.Receive(new(65, true, false, keyboardClock)); keyboardClock += 25; state.Receive(new(65, false, false, keyboardClock)); });
+        result = new ActionRuntime().Run(new() { Name = "keyboard wait", Content = keyboardProgram }, new() {
+            OpenUrl = _ => keyboardOpens++, MonotonicMilliseconds = () => keyboardClock, CreateKeyboardSource = _ => keyboardSource });
+        if (!result.Completed || keyboardOpens != 1 || !Equals(result.Variables["hold"], 25L) || !Equals(result.Variables["value"], 65L) || !keyboardSource.Disposed)
+            throw new InvalidOperationException("keyboard wait/If/cleanup pipeline");
+        keyboardSource = new ProbeKeyboardSource(state => state.Receive(new(162, false, false, keyboardClock)));
+        result = new ActionRuntime().Run(new() { Name = "keyboard release", Content = KeyboardSample(true) }, new() {
+            OpenUrl = _ => keyboardOpens++, MonotonicMilliseconds = () => keyboardClock, CreateKeyboardSource = _ => keyboardSource });
+        if (!result.Completed || keyboardOpens != 2 || !keyboardSource.Disposed) throw new InvalidOperationException("keyboard all-up pipeline");
+        int windowChecks = 0, windowOpens = 0; long windowClock = 0;
+        var windowProbe = new ProbeNativeWindow(() => new(++windowChecks == 1 ? [] : [new(42, "Document", "APP", "FRAME", true, false, false)]));
+        result = new ActionRuntime().Run(new() { Name = "native window wait", Content = NativeWindowSample() }, new() {
+            OpenUrl = _ => windowOpens++, CreateWindowProbe = _ => windowProbe, MonotonicMilliseconds = () => windowClock, Wait = ms => { windowClock += ms; return true; } });
+        if (!result.Completed || windowOpens != 1 || !Equals(result.Variables["w_attemptCount"], 2L) || !Equals(result.Variables["w_elapsedMs"], 20L) || !windowProbe.Disposed)
+            throw new InvalidOperationException("native window multioutput/If/cleanup pipeline");
+        windowProbe = new ProbeNativeWindow(() => new([], ActionWindowTargetState.Reused));
+        result = new ActionRuntime().Run(new() { Name = "lost native window", Content = NativeWindowSample("handle") }, new() {
+            OpenUrl = _ => throw new InvalidOperationException("lost target must not open a URL"), CreateWindowProbe = _ => windowProbe });
+        if (!result.Completed || !Equals(result.Variables["w_outcome"], "targetLost") || !windowProbe.Disposed) throw new InvalidOperationException("native handle identity outcome");
+        foreach (string mode in ActionWindowInformation.Modes)
+        {
+            result = new ActionRuntime().Run(new() { Name = "window information " + mode, Content = WindowInformationSample(mode) }, new() {
+                OpenUrl = _ => throw new InvalidOperationException("window information probes must stay pure"), CreateWindowInformation = () => new ProbeWindowInformation(),
+                Invocation = new(ActionEntrySource.Panel, "probe") { Pointer = new(2, 1) }, PickWindow = _ => 2 });
+            if (!result.Completed || !Equals(result.Variables["i_isSuccess"], true)) throw new InvalidOperationException("window information mode: " + mode);
+        }
+        foreach (string mode in ActionWindowOperations.Modes)
+        {
+            var probe = new ProbeWindowOperations();
+            result = new ActionRuntime().Run(new() { Name = "window operation " + mode, Content = WindowOperationSample(mode) }, new() {
+                OpenUrl = _ => throw new InvalidOperationException("window operation probes must stay pure"), CreateWindowOperations = () => probe });
+            if (!result.Completed || !Equals(result.Variables["ok"], true) || probe.Calls.Count != 1 || probe.Calls[0] != mode) throw new InvalidOperationException("window operation mode: " + mode);
+            if (mode == "edgeAutoHide" && !Equals(result.Variables["edge"], true)) throw new InvalidOperationException("edge enabled output");
+            if (ActionWindowOperations.IsSimilar(mode) && !Equals(result.Variables["o_matchedCount"], 3L)) throw new InvalidOperationException("similar-window counters: " + mode);
+        }
+        var partialWindows = WindowOperationSample("closeSimilar"); partialWindows.Steps[0].Inputs["stopIfFail"].Value = "false";
+        result = new ActionRuntime().Run(new() { Name = "partial window close", Content = partialWindows }, new() { OpenUrl = _ => throw new InvalidOperationException("pure batch probe"), CreateWindowOperations = () => new ProbeWindowOperations { DenyClose = true } });
+        if (!result.Completed || !Equals(result.Variables["ok"], false) || !Equals(result.Variables["o_requestedCount"], 2L) || !Equals(result.Variables["o_permissionDeniedCount"], 1L)) throw new InvalidOperationException("partial window close counts");
+        var infoProgram = WindowInformationSample("child_windows");
+        var infoBranch = ActionModules.Create("sys:if"); infoBranch.Inputs["condition"].Value = "$= {i_isSuccess} && ((dynamic){i_childWindowDetails}[\"3\"]).Depth == 2 && ((dynamic){i_childWindowDetails}[\"3\"]).Index == 1";
+        var infoReturn = ActionModules.Create("sys:stop"); infoReturn.Inputs["return"].Value = "$= ((dynamic){i_childWindowDetails}[\"3\"]).Width"; infoBranch.Then.Add(infoReturn); infoProgram.Steps.Add(infoBranch);
+        result = new ActionRuntime().Run(new() { Name = "dynamic child details", Content = infoProgram }, new() { OpenUrl = _ => throw new InvalidOperationException("pure info probe"), CreateWindowInformation = () => new ProbeWindowInformation() });
+        if (!result.Completed || !Equals(result.ReturnValue, 400L)) throw new InvalidOperationException("dynamic window details expression");
+    }
+
+    // Menus need their own measurement: their popup surfaces are outside the window layout.
+    private void CheckActionMenusFit()
+    {
+        const double smallestWorkArea = 768 / 1.25 - 48;
         foreach (var culture in new string?[] { null, "de", "ru" })
         {
             Strings.ApplyCulture(culture);
-            MeasureMenu(Views.StepMenu.Build((_, _) => { }), "step menu", culture, SmallestFittingWorkArea);
-            var fromStart = new MenuItem { Header = Strings.Get("Menu_FromStartMenu") };
-            MeasureMenu(Views.StepMenu.Build((_, _) => { }, firstOpenItem: fromStart, presets: false),
-                        "startup step menu", culture, SmallestFittingWorkArea);
-            var compound = new MenuItem { Header = Strings.Get("Panel_NewCompound") };
-            MeasureMenu(Views.StepMenu.Build((_, _) => { }, headerItems: new[] { compound }, presets: true),
-                        "step menu (header+presets)", culture, SmallestFittingWorkArea);
-            // 每一节的子菜单单独量：它们横着展开、不占顶层的高度，但自己一样会长过屏幕，
-            // 而现在类型全在这些子菜单里——顶层量得再好也说明不了它们装得下。
-            foreach (var (sectionKey, _) in StepDisplay.StepKindSections)
-            {
-                var sub = new ContextMenu();
-                foreach (var it in Views.StepMenu.SectionItems(sectionKey, (_, _) => { })) sub.Items.Add(it);
-                MeasureMenu(sub, "section " + sectionKey, culture, SmallestFittingWorkArea);
-            }
-            // 「常用」子菜单同理。
-            var probe = new ContextMenu();
-            foreach (var it in Views.StepMenu.PresetItems((_, _) => { })) probe.Items.Add(it);
-            // 子菜单与顶层同一档（566）：父的都装不下时苛求子的没有意义。
-            MeasureMenu(probe, "common submenu", culture, SmallestFittingWorkArea);
+            var startup = new MainWindow { AllowClose = true };
+            try { MeasureMenu(startup.BuildLaunchAddMenu(), "startup action menu", culture, smallestWorkArea); }
+            finally { startup.Close(); }
+            var task = new ReminderEditorWindow(ReminderEditorWindow.NewReminderSeed(), actions: new());
+            try { MeasureMenu(task.BuildTaskActionMenu(), "reminder action menu", culture, smallestWorkArea); }
+            finally { task.Close(); }
         }
         Strings.ApplyCulture(null);
     }
@@ -1415,16 +3716,60 @@ public partial class App
     // 逐个选一遍，把每页都 realize 出来；选中事件里的懒加载（扫自启项 / 扫端口）一并跑到。
     private void VisitAllTabs(Window w)
     {
-        if (w.FindName("Tabs") is not TabControl tabs) return;
+        VisitPages(w, _ => CheckInputViewports(w));
+    }
+
+    private void VisitPages(DependencyObject root, Action<string> visit, string suffix = "")
+    {
+        var tabs = root as TabControl ?? VisualChildren(root).OfType<TabControl>().FirstOrDefault();
+        if (tabs == null) { visit(suffix); return; }
         object? original = tabs.SelectedItem;
-        foreach (var item in tabs.Items)
+        for (int index = 0; index < tabs.Items.Count; index++)
         {
+            var item = tabs.Items[index];
+            if (item is System.Windows.Controls.TabItem tab && tab.Visibility != Visibility.Visible) continue;
             tabs.SelectedItem = item;
             PumpToIdle();
-            w.UpdateLayout();
+            tabs.UpdateLayout();
+            string page = suffix + $"-{index + 1}{TabSlug(tabs)}";
+            if (tabs.SelectedContent is DependencyObject content) VisitPages(content, visit, page);
+            else visit(page);
         }
         tabs.SelectedItem = original;
         PumpToIdle();
+    }
+
+    private static IEnumerable<DependencyObject> VisualChildren(DependencyObject root)
+    {
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            yield return child;
+            foreach (var nested in VisualChildren(child)) yield return nested;
+        }
+    }
+
+    private static void CheckInputViewports(Window window)
+    {
+        foreach (var input in VisualChildren(window).OfType<System.Windows.Controls.TextBox>())
+        {
+            if (!input.IsVisible || input.ActualHeight <= 0 || input.AcceptsReturn
+                || input.TextWrapping != TextWrapping.NoWrap || string.IsNullOrEmpty(input.Text)) continue;
+            if (input.Template.FindName("PART_ContentHost", input) is System.Windows.Controls.ScrollViewer scroll
+                && scroll.ViewportHeight > 0 && scroll.ExtentHeight > scroll.ViewportHeight + 0.5)
+                throw new InvalidOperationException($"{window.GetType().Name}/{input.Name}: text line {scroll.ExtentHeight:F1} exceeds viewport {scroll.ViewportHeight:F1}");
+        }
+    }
+
+    private static double[] ShotDimensions(string variable, double[] fallback)
+    {
+        string? value = Environment.GetEnvironmentVariable(variable);
+        if (string.IsNullOrWhiteSpace(value)) return fallback;
+        return value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(item => double.TryParse(item, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double dimension) && dimension is >= 200 and <= 8192
+                ? dimension : throw new ArgumentException($"{variable}: invalid dimension '{item}'"))
+            .Distinct().OrderBy(dimension => dimension).ToArray();
     }
 
     // README 里那三张截图。单独一个模式而不是从 --shots 的几千张里挑：
@@ -1448,8 +3793,7 @@ public partial class App
             cfg.Settings.Language = lang;
             // 示例步骤全部勾上：README 的图要展示「配好之后长什么样」，
             // 而首次载入的示例刻意全不勾（不勾就什么都不会跑），照原样拍出来是一列空框。
-            foreach (var st in cfg.LaunchSteps) st.Enabled = true;
-            var w = new MainWindow(cfg, () => { });
+            var w = StartupMainSample(cfg);
             try
             {
                 Park(w);
@@ -1471,8 +3815,8 @@ public partial class App
                 var dv = new DrawingVisual();
                 using (var dc = dv.RenderOpen())
                 {
-                    dc.DrawRectangle(bg, null, new Rect(0, 0, pw, ph));
-                    dc.DrawImage(rtb, new Rect(0, 0, pw, ph));
+                    dc.DrawRectangle(bg, null, new System.Windows.Rect(0, 0, pw, ph));
+                    dc.DrawImage(rtb, new System.Windows.Rect(0, 0, pw, ph));
                 }
                 var flat = new RenderTargetBitmap(pw, ph, 96, 96, PixelFormats.Pbgra32);
                 flat.Render(dv);
@@ -1509,7 +3853,7 @@ public partial class App
             //  1032  1920×1080 @100%
             //  2112  3840×2160 @100%  —— 4K 直出，验的是「窗口会不会被拉得空空荡荡」
             // 之前最小只到 566，于是 464 那一档下会不会把「确定 / 取消」挤出屏幕，从来没人看过。
-            var waHeights = new[] { 768 / 1.5 - 48, 768 / 1.25 - 48, 1080 / 1.5 - 48, 1080.0 - 48, 2160.0 - 48 };
+            var waHeights = ShotDimensions("CW_SHOT_HEIGHTS", [768 / 1.5 - 48, 768 / 1.25 - 48, 1080 / 1.5 - 48, 1080.0 - 48, 2160.0 - 48]);
             // 高危语言：中文基线 / 英文 / 德语 / 西语 / 俄语 / 阿语（RTL）。
             // “德语最长”只是平均意义上成立，逐条看并不是：端口页那两个复选框
             // （Solo servidores de desarrollo / Mostrar todos los puertos）西语比德语长一截，
@@ -1518,7 +3862,7 @@ public partial class App
             var langs = new[] { "zh-CN", "en", "de", "es", "ru", "ar" };
             // 宽度三档：820 是用户能拖到的最窄处（MinWidth），1040 是默认开窗宽，
             // 1600 验的是拉宽之后版面会不会散架（星号列吃掉全部余量、按钮飘到天边）。
-            var widths = new[] { 820.0, 1040.0, 1600.0 };
+            var widths = ShotDimensions("CW_SHOT_WIDTHS", [820.0, 1040.0, 1600.0]);
             // 定向重渲：全矩阵几千张，复验单条发现太慢。CW_SHOT_LANGS / CW_SHOT_WINDOWS
             // 给逗号分隔清单即只渲子集（窗口按名前缀匹配）。语言是**并集**：清单里能对上的
             // 用矩阵里的写法，对不上的（ja/ko 这类六档之外的高危语言）直接按给定 code 渲。
@@ -1541,6 +3885,13 @@ public partial class App
 
             int count = 0;
             var fails = new List<string>();
+
+            // 给了过滤清单却一个名字都没匹配上，这一遍就什么都不会渲——而报告照样写
+            // 「OK 0 shots」。绿灯的空跑比红更难发现：实测把分隔符写成 ';'（这里认逗号）
+            // 就静默产出 0 张，看起来像「跑过了、没问题」。
+            if (winKeep.Length > 0 && shotWindows.Length == 0)
+                fails.Add($"CW_SHOT_WINDOWS 一个窗口名都没匹配上（给了 {winKeep.Length} 项：{string.Join(",", winKeep)}）"
+                          + "——窗口名按前缀匹配、清单用逗号分隔；0 张不是通过");
 
             // ── 浅色主题：单尺寸、全语言、全窗口 ──
             // 版面不随主题变，变的只有颜色，所以浅色不必把 15 组尺寸再跑一遍——
@@ -1565,15 +3916,17 @@ public partial class App
                         if (w.MinWidth <= 1040) w.Width = 1040;
                         PumpToIdle();
                         w.UpdateLayout();
-                        // 有 Tab 的窗口只拍首页：浅色这一轮验的是配色，不是逐页版面。
-                        var rtb = new RenderTargetBitmap(
-                            (int)Math.Ceiling(w.ActualWidth), (int)Math.Ceiling(w.ActualHeight),
-                            96, 96, PixelFormats.Pbgra32);
-                        rtb.Render(w);
-                        var enc = new PngBitmapEncoder();
-                        enc.Frames.Add(BitmapFrame.Create(rtb));
-                        using (var fs = File.Create(Path.Combine(dir, shot + ".png"))) enc.Save(fs);
-                        count++;
+                        VisitPages(w, suffix =>
+                        {
+                            var rtb = new RenderTargetBitmap(
+                                (int)Math.Ceiling(w.ActualWidth), (int)Math.Ceiling(w.ActualHeight),
+                                96, 96, PixelFormats.Pbgra32);
+                            rtb.Render(w);
+                            var enc = new PngBitmapEncoder();
+                            enc.Frames.Add(BitmapFrame.Create(rtb));
+                            using (var fs = File.Create(Path.Combine(dir, shot + suffix + ".png"))) enc.Save(fs);
+                            count++;
+                        });
                     }
                     catch (Exception ex) { fails.Add($"{shot}: {ex.Message}"); }
                     finally { try { w?.Close(); } catch { } }
@@ -1624,18 +3977,8 @@ public partial class App
 
                                 // 一个窗口可能有多页（MainWindow 的 6 个 Tab）。WPF 只实例化当前选中页，
                                 // 不逐个选一遍，截出来的图里有 5/6 的界面从没被渲染过。
-                                var tabs = w.FindName("Tabs") as TabControl;
-                                int pages = tabs?.Items.Count ?? 1;
-                                for (int p = 0; p < pages; p++)
+                                VisitPages(w, suffix =>
                                 {
-                                    string suffix = "";
-                                    if (tabs != null)
-                                    {
-                                        tabs.SelectedIndex = p;
-                                        PumpToIdle();
-                                        w.UpdateLayout();
-                                        suffix = $"-{p + 1}{TabSlug(tabs)}";
-                                    }
                                     var rtb = new RenderTargetBitmap(
                                         (int)Math.Ceiling(w.ActualWidth), (int)Math.Ceiling(w.ActualHeight),
                                         96, 96, PixelFormats.Pbgra32);
@@ -1645,7 +3988,7 @@ public partial class App
                                     using (var fs = File.Create(Path.Combine(dir, $"{name}{suffix}@{lang}@{(int)ww}x{(int)wa}.png")))
                                         enc.Save(fs);
                                     count++;
-                                }
+                                });
                                 w.Close();
                             }
                             catch (Exception ex)
@@ -1659,6 +4002,10 @@ public partial class App
                         }
                 }
             }
+            // 兜底的那一条：不管过滤器有没有给，一张都没渲出来就是失败。
+            // 上面那条给的是「清单写错了」这个具体原因，这条给的是「什么都没出来」这个事实——
+            // 少了它，任何一条让渲染循环空转的改动都会以「OK 0 shots」的形式通过。
+            if (count == 0) fails.Add($"一张都没渲出来（{dir}）——0 张不是通过");
             File.WriteAllText(marker, fails.Count == 0
                 ? $"OK {count} shots -> {dir}"
                 : $"FAIL {fails.Count}/{count + fails.Count}\r\n" + string.Join("\r\n", fails));

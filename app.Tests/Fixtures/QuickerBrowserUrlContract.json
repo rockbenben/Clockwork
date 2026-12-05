@@ -1,0 +1,38 @@
+{
+  "key": "sys:getChromeUrl",
+  "slug": "getchromeurl",
+  "legacySlug": "getchromeurl",
+  "ownsLegacyContent": true,
+  "name": "获取浏览器网址",
+  "description": "获取当前浏览器网址。",
+  "category": "SoftInteraction",
+  "categoryName": "第三方软件交互",
+  "stepType": "Action",
+  "helpLink": "https://docs.getquicker.net/v2/xaction/modules/getchromeurl",
+  "inputs": [
+    {
+      "key": "stopIfFail",
+      "name": "失败后停止",
+      "type": "Boolean",
+      "description": "失败后是否停止动作",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "是否成功",
+      "type": "Boolean",
+      "description": "操作是否成功"
+    },
+    {
+      "key": "output",
+      "name": "网址",
+      "type": "Text",
+      "description": "当前标签网址URL"
+    }
+  ],
+  "sourceFileName": "catalog.json"
+}

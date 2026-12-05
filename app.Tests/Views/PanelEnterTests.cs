@@ -19,6 +19,7 @@ using TextBlock = System.Windows.Controls.TextBlock;
 //
 // 焦点流转要真窗口 + 消息泵，单测跑不了，所以分两半钉：
 // 判据本身（EnterTarget）用纯对象测，接线用源码钉（与 PanelFocusLandingTests 同一套纪律）。
+[Collection("WPF")]   // 建 WPF 对象的测试全走同一条 STA 线程，理由见 WpfHostCollection
 public class PanelEnterTests
 {
     private static string Src(params string[] parts)
@@ -29,21 +30,14 @@ public class PanelEnterTests
         return File.ReadAllText(Path.Combine(new[] { d!.FullName, "app" }.Concat(parts).ToArray()));
     }
 
-    // WPF 控件必须在 STA 线程上构造（InputManager 那层直接查线程套间，不给就抛）。
-    // xunit 的测试线程是 MTA，所以自己起一条 STA 的来跑，跑完把异常原样带回来。
-    private static void OnSta(Action body)
-    {
-        ExceptionDispatchInfo? error = null;
-        var t = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ExceptionDispatchInfo.Capture(ex); }
-        });
-        t.SetApartmentState(ApartmentState.STA);
-        t.Start();
-        t.Join();
-        error?.Throw();
-    }
+    private readonly WpfHost _host;
+
+    public PanelEnterTests(WpfHost host) => _host = host;
+
+    // WPF 控件必须在 STA 线程上构造，而且必须是**那一条**：
+    // Application.Resources 里的画刷缓存的是实例，谁第一次读到它就绑在谁那条线程上，
+    // 换线程用它就抛「无法使用属于与父 Freezable 不同的线程的 DependencyObject」。
+    private void OnSta(Action body) => _host.Invoke(body);
 
     // 判据：焦点落在挂着动作的那颗按钮上 → 找得到它的动作，回车跑的就是它。
     [Fact]
@@ -89,13 +83,13 @@ public class PanelEnterTests
 
     // 接线：面板上每一颗按钮都要挂上动作。
     // 少挂一处就有一颗按回车没反应——而那一颗在鼠标下完全正常，看着像「只有键盘坏了」。
-    // 六处：格子 / 夹板上那排 / 表圈那几颗 / 顶栏分类 / 左栏页签 / 空面板那颗行动按钮。
+    // 分组选择器和其他面板按钮走同一条回车路径。
     [Fact]
     public void Every_panel_button_carries_its_action_for_enter()
     {
         var src = Src("Views", "QuickPanelWindow.xaml.cs");
         foreach (var maker in new[] { "MakeTile", "MakeRailButton", "MakeWaistButton",
-                                       "BuildCategoryBar", "BuildPageRail", "BuildChrome" })
+                                       "BuildCategoryBar", "BuildChrome" })
         {
             int at = src.IndexOf($"private Button {maker}(");
             if (at < 0) at = src.IndexOf($"private void {maker}(");
@@ -106,15 +100,12 @@ public class PanelEnterTests
         }
     }
 
-    // 两条导航栏的身份跟着动作一起挂在 Tag 上（PanelAction.Identity）——
-    // Tag 只有一格：原来拿它放身份，动作就没地方放了。
-    // 画选中态读的是 Identity，不是 Tag 本身：读错了那一条就是「栏不亮当前页」。
     [Fact]
-    public void The_rails_keep_their_identity_alongside_the_action()
+    public void Scope_tabs_keep_their_identity_alongside_the_action()
     {
         var src = Src("Views", "QuickPanelWindow.xaml.cs");
-        Assert.Contains("b.Tag is PanelAction { Identity: int i }", src);
         Assert.Contains("b.Tag is PanelAction { Identity: string c }", src);
+        Assert.Contains("GroupSelector.Tag = new PanelAction(OpenGroupMenu);", src);
     }
 
     // 接线：窗口级回车按焦点那一颗跑（而不是搜索结果的第一个——那样会出现
@@ -129,7 +120,6 @@ public class PanelEnterTests
         Assert.Contains("var focused = e.OriginalSource;", src);
         Assert.Contains("case Key.Enter when EnterTarget(focused) is { } act:", src);
         Assert.Contains("act.Run();", src);
-        // 焦点还在搜索框时那条快路仍按名次跑第一个——两条并存，各管各的。
-        Assert.Contains("case Key.Enter when _searching && _hits.Count > 0", src);
+        Assert.Contains("case Key.Enter when _searching && ReferenceEquals(focused, SearchBox):", src);
     }
 }

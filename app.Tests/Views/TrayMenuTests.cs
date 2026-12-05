@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -91,4 +92,39 @@ public class TrayMenuTests
         Assert.Contains("Tray_SectionRemind", src);
         Assert.DoesNotContain("Header(Strings.Get(\"Tab_Reminder\"))", src);
     }
+
+    // 托盘此前**一件东西也造不出来**：菜单里全是「跑」「停」「暂停」「看日志」，
+    // 动作是对**已有的东西**的。而定时任务是本程序最大的一类活——
+    // 用户在别处忙着手上的事、忽然想起「每天九点该跑那条命令」时，手边最近的入口就是托盘。
+    // 所以菜单里必须有一条能直接开始新建的入口。
+    [Fact]
+    public void The_tray_has_an_entry_that_creates_a_scheduled_task()
+    {
+        var src = Src("TrayIcon.cs");
+        Assert.Contains("Tray_NewReminder\"), TrayGlyph.Timer, (s, e) => AfterDismiss(app.NewScheduledTask)", src);
+    }
+
+    // 那条入口要**落到对的那一页**：托盘点进来却停在「启动清单」那一页，
+    // 用户还得自己翻标签页——那与从前没有分别。
+    // 顺序也钉住：先切页、再显示主窗、最后拉对话框（主窗拿到前台之后对话框才有得可依）。
+    [Fact]
+    public void The_new_scheduled_task_entry_lands_on_the_reminders_page()
+    {
+        var app = Src("App.xaml.cs");
+        int start = app.IndexOf("public void NewScheduledTask()", StringComparison.Ordinal);
+        int end = app.IndexOf("public async void ExitApp()", StringComparison.Ordinal);
+        Assert.True(start >= 0 && end > start, "App 上没有 NewScheduledTask");
+        var body = app.Substring(start, end - start);
+        int iPage = body.IndexOf("_main.ShowReminderPage()", StringComparison.Ordinal);
+        int iShow = body.IndexOf("ShowMain();", StringComparison.Ordinal);
+        int iDlg = body.IndexOf("_main.NewReminder()", StringComparison.Ordinal);
+        Assert.True(iPage >= 0 && iShow >= 0 && iDlg >= 0, "托盘那条入口的落点没接上");
+        Assert.True(iPage < iShow, "应先切页再显示主窗");
+        Assert.True(iShow < iDlg, "应先显示主窗再拉对话框");
+    }
+
+    // 那一页要有个名字可跳：标签页靠序号认是脆的（加一页就全错位），靠名字认才对。
+    [Fact]
+    public void The_reminders_tab_has_a_name_to_jump_to()
+        => Assert.Contains("x:Name=\"TabRemind\"", Src("MainWindow.xaml"));
 }

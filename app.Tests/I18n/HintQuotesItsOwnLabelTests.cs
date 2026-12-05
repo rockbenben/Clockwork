@@ -38,25 +38,10 @@ public class HintQuotesItsOwnLabelTests
     private static readonly (string Label, string Hint)[] Pairs =
     {
         ("System_ShowReadOnly", "System_Empty"),
-        ("Ed_SendKey", "Warn_NotForCurrentWindow"),
-        ("Kind_app", "Ed_IconHint"),
         ("Kind_mouse", "Ed_KeysHint"),
-        ("Kind_copySelection", "Ed_UrlHint"),
         ("Theme_system", "Settings_ThemeTip"),
-        ("Tab_Group", "Ed_NoGroupsHint"),
-        ("Tab_Group", "Settings_UseGesturesTip"),
-        ("Ed_ActSilent", "Val_SilentNoGroup"),
-        ("Reminder_Popup_Yes", "Warn_OnYesGroupMissing"),
-        ("Reminder_Popup_Yes", "Warn_OnYesGroupDisabled"),
-        ("Autostart_Label", "Settings_StartupDelayTip"),
         ("Settings_PanelManage", "Settings_UsePanelTip"),
-        ("Tab_Reminder", "Launch_Hint"),
         ("Tab_Launch", "Reminder_Hint"),
-        ("Tab_Launch", "Group_Hint"),
-        // 空态那句指着**模块工具箱**说话（「从左边的模块工具箱里挑一个加进来」），
-        // 它不再指那颗「新增」按钮——动作编辑器改成常驻工具箱之后，按钮已经不在这一步的路径上了。
-        // 配的是它真正引用的那块：改名时这句话必须跟着改（18 份一起）。
-        ("Tbx_Title", "Ed_StepsEmpty"),
     };
 
     public static IEnumerable<object[]> References =>

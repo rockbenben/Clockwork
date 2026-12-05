@@ -82,7 +82,7 @@ public static class IconLoader
     // 一页里几个网络图标随便一乘就远超那个上限，所以「等一个短预算」也不成立，只能一点都不等。
     public static BitmapSource? Load(string? path, Action? onReady = null)
     {
-        var p = (path ?? "").Trim();
+        var p = (path ?? "").Trim().Trim('"');
         if (p.Length == 0) return null;
         var key = p + "|" + Px;
         if (Cache.TryGetValue(key, out var hit)
@@ -138,6 +138,11 @@ public static class IconLoader
             if (!File.Exists(path) && !isDir) return null;
             var bmp = Core.PanelIcon.IsImageFile(path) ? LoadImage(path) : null;
             // 图片解码失败也往下走一次系统图标：.ico 偶有 WPF 解不了的变体，而 shell 认得。
+            // .lnk 快捷方式：优先走 shell 映像工厂，从目标程序提取 64x64 高清彩色图标（PrivateExtractIcons 对 lnk 返回 0）；
+            if (bmp == null && path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+            {
+                bmp = ShellItemImage(path);
+            }
             bmp ??= ExtractIcon(path);
             if (bmp == null)
             {
@@ -191,12 +196,16 @@ public static class IconLoader
         var info = new SHFILEINFO();
         try
         {
-            // **文件夹必须带 FILE_ATTRIBUTE_DIRECTORY。** 配着 SHGFI_USEFILEATTRIBUTES 时，shell 只按
-            // 传入的属性位推断图标：attrs=0 被当成「一个没有扩展名的文件」，返回的是空白文档字形——
-            // 这正是「文件夹一格空白」的来源（实测 C:\Windows：attrs=0 空白、DIRECTORY 正确黄文件夹）。
-            uint attrs = isDir ? FILE_ATTRIBUTE_DIRECTORY : 0;
-            if (SHGetFileInfo(path, attrs, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(),
-                              SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES) == IntPtr.Zero) return null;
+            // 文件夹必须带 FILE_ATTRIBUTE_DIRECTORY 和 SHGFI_USEFILEATTRIBUTES（实测 C:\Windows：attrs=0 空白、DIRECTORY 正确黄文件夹）；
+            // 普通文件不能带 SHGFI_USEFILEATTRIBUTES，否则 shell 不会读取文件或快捷方式的目标，只按后缀给通用纸片。
+            uint flags = SHGFI_ICON | SHGFI_LARGEICON;
+            uint attrs = 0;
+            if (isDir)
+            {
+                attrs = FILE_ATTRIBUTE_DIRECTORY;
+                flags |= SHGFI_USEFILEATTRIBUTES;
+            }
+            if (SHGetFileInfo(path, attrs, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), flags) == IntPtr.Zero) return null;
             if (info.hIcon == IntPtr.Zero) return null;
             try { return FromHIcon(info.hIcon); }
             finally { DestroyIcon(info.hIcon); }

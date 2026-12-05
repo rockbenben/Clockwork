@@ -36,6 +36,14 @@ public class KeyInputTests
     public void HotkeyParams_null_when_no_key()
         => Assert.Null(KeyInput.ToHotkeyParams("Ctrl+Alt"));
 
+    [Theory]
+    [InlineData("F2+1")][InlineData("CapsLock+J")][InlineData("Ctrl+Shft+A")][InlineData("Ctrl+A,B")]
+    public void Native_registration_rejects_extra_keys_instead_of_claiming_only_the_suffix(string text)
+    {
+        Assert.Null(KeyInput.ToHotkeyParams(text));
+        Assert.Equal(0x31u, KeyInput.ToHotkeyParams("1")!.Vk);
+    }
+
     [Fact]
     public void HotkeyParams_win_bit()
         => Assert.Equal(8u, KeyInput.ToHotkeyParams("Win+D")!.Modifiers);

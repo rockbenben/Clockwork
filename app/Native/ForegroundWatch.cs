@@ -24,7 +24,7 @@ public sealed class ForegroundWatch : IDisposable
     private IntPtr _hook;
 
     /// <summary>必须在有消息泵的线程（UI 线程）上构造。onForeignForeground 经该线程的消息循环回调。</summary>
-    public ForegroundWatch(Action onForeignForeground)
+    public ForegroundWatch(Action<nint> onForeignForeground)
     {
         _callback = (_, _, hwnd, _, _, _, _) =>
         {
@@ -34,7 +34,7 @@ public sealed class ForegroundWatch : IDisposable
                 // 由 WPF 自己的 Activated/Deactivated 那一对负责。
                 GetWindowThreadProcessId(hwnd, out uint pid);
                 if (pid == 0 || pid == GetCurrentProcessId()) return;
-                onForeignForeground();
+                onForeignForeground(hwnd);
             }
             catch { /* 钩子回调里绝不让异常穿回 user32：丢这一次事件，轮询兜底仍在 */ }
         };

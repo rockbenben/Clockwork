@@ -9,6 +9,8 @@ public static class ConfigPath
 {
     public const string FileName = "clockwork.settings.json";
 
+    internal static bool IsInstalled(string exeDir) => File.Exists(Path.Combine(exeDir, "installed.mode"));
+
     public static bool IsWritable(string dir)
     {
         try
@@ -25,7 +27,7 @@ public static class ConfigPath
     //
     // 原来每次启动都现场探测 exe 目录可写性来决定用哪边，问题是探测结果会随**本次启动的权限**漂移：
     // 同一份装在 C:\Program Files 下的 exe，双击运行是非提权（清单写死 asInvoker）→ 目录不可写 → 用漫游；
-    // 而开机自启的计划任务是 RunLevel=HighestAvailable（见 Autostart）→ 管理员账户下提权启动 → 目录可写
+    // 而管理员自启的计划任务是 RunLevel=HighestAvailable → 管理员账户下提权启动 → 目录可写
     // → 用便携。一漂就等于换了一份配置：用户看到的是「点了以管理员重开之后设置全空」，或者
     // 「开机自启跑的清单根本不是我配的」，而且此后两份各写各的、越差越远。非提权触发也有——
     // exe 放在启用了受控文件夹访问的目录、或临时只读的 U 盘/网络盘，探测失败一次就整体切走。
@@ -39,7 +41,7 @@ public static class ConfigPath
         var roaming = Path.Combine(appDataDir, fileName);
         if (File.Exists(portable)) return portable;   // 便携优先：两边都有时按老约定以 exe 同目录为准
         if (File.Exists(roaming)) return roaming;
-        if ((isWritable ?? IsWritable)(exeDir)) return portable;
+        if (!IsInstalled(exeDir) && (isWritable ?? IsWritable)(exeDir)) return portable;
         try { Directory.CreateDirectory(appDataDir); } catch { }
         return roaming;
     }

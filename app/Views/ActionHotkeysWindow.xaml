@@ -1,0 +1,104 @@
+<Window x:Class="Clockwork.Views.ActionHotkeysWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:views="clr-namespace:Clockwork.Views"
+ xmlns:loc="clr-namespace:Clockwork.I18n"
+ Title="{loc:Loc Flow_ActionHotkeys}" Width="980" Height="580" MaxHeight="680" MinWidth="640"
+ WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Grid x:Name="RootContent" Margin="18"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <WrapPanel Margin="0,0,0,6">
+   <Button x:Name="BuiltinButton" Style="{StaticResource PrimaryButton}" Content="{loc:Loc Builtin_Invoke}" Click="ChooseAction" Margin="0,0,6,4"/>
+   <Button x:Name="TemplateButton" Content="{loc:Loc Tpl_Use}" Click="ChooseAction" Margin="0,0,6,4"/>
+   <Button x:Name="AddButton" Content="{loc:Loc Startup_Add}" Click="AddRule" Margin="0,0,6,4"/>
+   <Button x:Name="OtherButton" Content="{loc:Loc Startup_Direct}" Click="ChooseAction" Margin="0,0,6,4"/>
+  </WrapPanel>
+  <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="2*" MaxWidth="285"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+   <DockPanel Margin="0,0,16,0">
+    <ui:TextBox x:Name="RuleSearch" DockPanel.Dock="Top" Margin="0,0,0,6" ClearButtonEnabled="True"
+                PlaceholderText="{loc:Loc Trigger_FindBinding}" AutomationProperties.Name="{loc:Loc Trigger_FindBinding}"
+                TextChanged="FilterRules" PreviewKeyDown="SearchKeyDown"/>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+     <Button x:Name="MoreButton" DockPanel.Dock="Right" Content="{loc:Loc Builder_More}" Margin="4,0,0,0" Click="ShowRuleMenu">
+      <Button.ContextMenu><ContextMenu>
+       <MenuItem x:Name="UpButton" Header="{loc:Loc Btn_Up}" Click="MoveUp"/>
+       <MenuItem x:Name="DownButton" Header="{loc:Loc Btn_Down}" Click="MoveDown"/>
+       <MenuItem x:Name="DeleteButton" Header="{loc:Loc Btn_Delete}" Click="DeleteRule"/>
+       <Separator/>
+       <MenuItem Header="{loc:Loc Flow_GestureScenes}" Click="ManageScenes"/>
+       <MenuItem Header="{loc:Loc System_Refresh}" Click="RefreshStatus"/>
+      </ContextMenu></Button.ContextMenu>
+     </Button>
+     <ComboBox x:Name="SceneFilter" SelectedValuePath="Id" AutomationProperties.Name="{loc:Loc Flow_GestureScenes}" SelectionChanged="FilterScene"/>
+    </DockPanel>
+    <ComboBox x:Name="PrefixFilter" DockPanel.Dock="Top" Margin="0,0,0,6" SelectedValuePath="Prefix"
+              AutomationProperties.Name="{loc:Loc Trigger_AllPrefixes}" SelectionChanged="FilterPrefix"/>
+    <ListBox x:Name="RuleList" AutomationProperties.Name="{loc:Loc Flow_ActionHotkeys}" SelectionChanged="SelectRule" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"><ListBox.ItemTemplate>
+     <DataTemplate>
+      <StackPanel ToolTip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
+       <TextBlock Text="{Binding Keys}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Text="{Binding Target}" TextWrapping="Wrap"/>
+      </StackPanel>
+     </DataTemplate>
+    </ListBox.ItemTemplate></ListBox>
+   </DockPanel>
+   <ui:Card Grid.Column="1" Style="{StaticResource FluentEditorCard}">
+   <Grid>
+   <ScrollViewer x:Name="EditorScroll" Style="{StaticResource FormScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel x:Name="Editor">
+     <TextBlock Text="{loc:Loc Col_Hotkey}" Margin="0,0,0,4"/>
+     <DockPanel>
+      <Button x:Name="PickKeysButton" DockPanel.Dock="Right" Content="{loc:Loc Trigger_PickKeys}" Click="PickKeys" Margin="8,0,0,0"/>
+      <ui:TextBox x:Name="HotkeyBox" AutomationProperties.Name="{loc:Loc Col_Hotkey}"
+                  ToolTip="{loc:Loc Trigger_PrefixCaptureHint}" AutomationProperties.HelpText="{loc:Loc Trigger_PrefixCaptureHint}"/>
+     </DockPanel>
+     <TextBlock x:Name="HotkeyError" Style="{StaticResource InlineFieldError}"/>
+     <TextBlock x:Name="CaptureHint" Text="{loc:Loc Trigger_PrefixCaptureHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,8"/>
+     <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+     <StackPanel x:Name="ActionField">
+      <TextBlock Text="{loc:Loc Flow_StartupTarget}" Margin="0,12,0,4"/>
+      <StackPanel x:Name="PrivateFields">
+       <TextBlock x:Name="PrivateSummary" TextWrapping="Wrap" Margin="0,0,0,6"/>
+       <StackPanel x:Name="TemplateFields">
+        <TextBlock Text="{loc:Loc Col_Name}"/>
+        <ui:TextBox x:Name="TemplateName" AutomationProperties.Name="{loc:Loc Col_Name}" Margin="0,4,0,8" LostFocus="RefreshLabels"/>
+        <views:TemplateSettingsEditor x:Name="TemplateSettings"/>
+       </StackPanel>
+       <WrapPanel>
+        <Button x:Name="EditBodyButton" Content="{loc:Loc Builder_EditSteps}" Click="EditBody" Margin="0,0,6,4"/>
+        <Button x:Name="AdvancedButton" Content="{loc:Loc Builder_Advanced}" Click="EditBody" Margin="0,0,6,4"/>
+        <Button x:Name="PromoteButton" Content="{loc:Loc Trigger_SaveToLibrary}" Click="Promote" Margin="0,0,6,4"/>
+        <Button x:Name="ReplaceButton" Content="{loc:Loc Startup_Add}" Click="ChooseShared" Margin="0,0,6,4"/>
+       </WrapPanel>
+      </StackPanel>
+      <ComboBox AutomationProperties.Name="{loc:Loc Flow_StartupTarget}" x:Name="ActionPicker" SelectionChanged="SelectTarget" SelectedValuePath="Id" TextSearch.TextPath="Label" LostFocus="RefreshLabels">
+       <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" ToolTip="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button x:Name="LinkTemplateButton" HorizontalAlignment="Left" Click="LinkTemplate" Margin="0,6,0,0"/>
+      <Button x:Name="CopyBodyButton" Content="{loc:Loc Flow_FreezeAction}" HorizontalAlignment="Left" Click="CopyBody" Margin="0,6,0,0"/>
+     </StackPanel>
+     <CheckBox x:Name="EnabledBox" Content="{loc:Loc Col_Enabled}" Click="ChangeEnabled" Margin="0,12,0,8"/>
+     <TextBlock Text="{loc:Loc Flow_GestureScenes}" Margin="0,0,0,4"/>
+     <ComboBox x:Name="ScenePicker" AutomationProperties.Name="{loc:Loc Flow_GestureScenes}" SelectedValuePath="Id" LostFocus="RefreshLabels"/>
+     <TextBlock Text="{loc:Loc Flow_ActionParameter}" Margin="0,12,0,4"/>
+     <ui:TextBox x:Name="ParameterBox" AutomationProperties.Name="{loc:Loc Flow_ActionParameter}"/>
+     <TextBlock Text="{loc:Loc Trigger_ParameterHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+    </StackPanel>
+   </ScrollViewer>
+   <TextBlock x:Name="EmptyHint" Text="{loc:Loc Trigger_BindHint}" TextWrapping="Wrap" Style="{StaticResource Hint}" Margin="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+   </Grid>
+   </ui:Card>
+  </Grid>
+  <StackPanel Grid.Row="2"><TextBlock x:Name="ImportErrors" Visibility="Collapsed" TextWrapping="Wrap" MaxHeight="55" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+  <TextBlock x:Name="DraftHint" Text="{loc:Loc Trigger_DraftHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/></StackPanel>
+  <Grid Grid.Row="3" Margin="0,14,0,0">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <WrapPanel Grid.Column="1" Margin="12,0,0,0">
+   <ui:SymbolIcon x:Name="SavedBadge" Symbol="CheckmarkCircle24" FontSize="18" Foreground="{StaticResource BrushAccentText}"
+                  VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+   <Button x:Name="SaveButton" Style="{StaticResource DialogPrimaryButton}" Content="{loc:Loc Builder_FinishEditing}" Click="SaveRules" Margin="0,0,8,0"/>
+   <Button x:Name="CancelButton" Style="{StaticResource DialogButton}" Content="{loc:Loc Ed_Cancel}" IsCancel="True"/>
+   </WrapPanel>
+  </Grid>
+ </Grid>
+</Window>

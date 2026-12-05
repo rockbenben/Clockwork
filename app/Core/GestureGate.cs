@@ -63,25 +63,11 @@ public enum GestureWatchState
     Yielding,
 }
 
+public readonly record struct GestureOrigin(nint Window, ActionMousePoint Position);
+public sealed record GestureMatch(string Label, Action<GestureOrigin>? Run = null);
+
 public sealed class GestureGate
 {
-    /// <summary>此刻要不要监听右键：总开关开着，且至少有一条**启用且真有笔迹**的手势。</summary>
-    //
-    // 抽出来是因为这句话是承重的，而它原来只活在 App.ApplyMouseHook 里——那儿碰 Win32，
-    // 测不到。总开关的全部意义就是「关掉之后一根毫毛不动」，那件事没有断言盯着，
-    // 就只是一个存得下 false 的字段。
-    //
-    // 判的是 **Normalize 之后**的串，不是原串。钩子拿规范形去比对（GestureCoordinator 里那句
-    // `s.Gesture == p`，p 是 Analyze 出来的规范路径），而 ConfigStore **故意不把洗成空的那一类
-    // 写回盘**（那是「这串不合法」的判定，不是修正）。于是手改 json 里一条 "R-D"
-    // 会原样存着：拿原串判就是非空 → 装钩子，而它永远比不上任何规范路径。
-    // 代价不是「不生效」而已：装了钩子就要先**吞掉每一次右键按下**再补发（晚 30ms，
-    // 而前台窗口提权时 SendRightDownTagged 被 UIPI 直接丢掉，MouseHook 那边记的是
-    // 「右键拖拽在某些程序上完全没反应」）——换不来任何东西。
-    public static bool ShouldWatch(bool masterOn, IEnumerable<LaunchStep>? gestures)
-        => masterOn && gestures != null
-        && gestures.Any(s => s != null && s.Enabled && !string.IsNullOrEmpty(Normalize(s.Gesture)));
-
     /// <summary>这个程序是不是在「手势不接管」的名单里。</summary>
     //
     // 名单存的是**裸进程名**，与步骤上的 ForProcess 同一套写法（见 StepHelpers.ToProcessName）：
@@ -129,61 +115,6 @@ public sealed class GestureGate
         return list;
     }
 
-    /// <summary>按手势路径与当前目标进程匹配步骤。优先命中特定应用绑定的手势，未命中时回退到全局手势。</summary>
-    public static LaunchStep? Match(IEnumerable<LaunchStep>? gestures, string path, string? targetProcess = null)
-    {
-        if (gestures == null || string.IsNullOrEmpty(path)) return null;
-        var norm = Normalize(path);
-        if (string.IsNullOrEmpty(norm)) return null;
-        var target = StepHelpers.ToProcessName(targetProcess ?? "");
-        LaunchStep? fallback = null;
-        foreach (var s in gestures)
-        {
-            if (s == null || !s.Enabled) continue;
-            if (Normalize(s.Gesture) != norm) continue;
-            var proc = StepHelpers.ToProcessName(s.ForProcess ?? "");
-            if (proc.Length > 0)
-            {
-                if (target.Length > 0 && string.Equals(proc, target, StringComparison.OrdinalIgnoreCase))
-                    return s;
-            }
-            else if (fallback == null)
-            {
-                fallback = s;
-            }
-        }
-        return fallback;
-    }
-
-    /// <summary>这条形状**绑在哪些程序上**（分应用绑定的那几条），按配置里的顺序、去重。</summary>
-    ///
-    // 它回答的是「这一划在别处有没有绑」：没匹配上的时候，用户看到的是「没绑动作」，
-    // 而真相常常是「它在 Chrome 里绑着」——分应用绑定一多，这两件事就再也分不开了。
-    // 只报**程序名**（不报动作名）是有意的：用户要的是「我该去哪儿绑」，
-    // 而不是「那个动作叫什么」——后者他可以在管理器里一眼看到。
-    //
-    // **全局绑定不计入。** 全局那条在哪儿都算数，没匹配上只能是因为它被停用了，
-    // 而「被停用」在管理器里看得到，不该由这颗药丸来报。
-    //
-    // 因此调用方不必传「当前是哪个程序」：走到这一步说明当前程序里没有可用的绑定，
-    // 于是这里列出的每一个都是「别的程序」。
-    public static List<string> BoundApps(IEnumerable<LaunchStep>? gestures, string path)
-    {
-        var names = new List<string>();
-        if (gestures == null || string.IsNullOrEmpty(path)) return names;
-        var norm = Normalize(path);
-        if (string.IsNullOrEmpty(norm)) return names;
-        foreach (var s in gestures)
-        {
-            if (s == null || !s.Enabled) continue;
-            if (Normalize(s.Gesture) != norm) continue;
-            var proc = StepHelpers.ToProcessName(s.ForProcess ?? "");
-            if (proc.Length == 0) continue;   // 全局绑定：不在这份名单里
-            if (!names.Contains(proc, StringComparer.OrdinalIgnoreCase)) names.Add(proc);
-        }
-        return names;
-    }
-
     // 扇区中心角与半宽（度，屏幕坐标 y 向下：0=→ 90=↓ 180=← -90=↑）。
     // 半宽是可调的旋钮而不是写死的 45：轴向宽、斜角窄，理由见类头注释。
     private const double AxisHalf = 28, DiagHalf = 17;   // 4*56 + 4*34 = 360，恰好铺满
@@ -220,7 +151,10 @@ public sealed class GestureGate
     // 而手势是分应用的——同一个 ↑ 在浏览器里是「搜索」、在编辑器里是「复制」，
     // 于是「亮了」本身是有歧义的。笔迹旁边要能报出「这将是哪件事」，
     // 就得知道命中的是哪一条，而 bool 把这个信息丢掉了。
-    private readonly Func<string, string?, LaunchStep?>? _resolve;
+    private readonly Func<string, string?, GestureMatch?>? _resolve;
+    private readonly Func<Func<string, string?, GestureMatch?>>? _captureResolver;
+    private Func<string, string?, GestureMatch?>? _strokeResolver;
+    public GestureMatch? FinalMatch { get; private set; }
     private readonly int _minLegPx;
     private readonly int _stepPx;
 
@@ -228,13 +162,12 @@ public sealed class GestureGate
     public string? ContextProcess { get; set; }
 
     private bool _pending;
+    private bool _sampleOverflow;
     private readonly List<(int X, int Y)> _pts = new();
 
     private const int MaxPath = 24;       // 一条手势最多几个方向。再长就不是手势是涂鸦；也防住状态泄漏时的无界增长
 
-    // 采样点上限——**它决定的是一笔能画多长**，撞上之后新的点直接被丢掉：
-    // 判定用的采样停在那儿，屏幕上那条线也就跟着不动了（笔迹只在真记下新点时才重画），
-    // 手还在移动，线却冻住——很显眼，而且看起来像程序卡了。
+    // 采样点上限保护钩子的时间预算。超过上限时整笔失效，避免截下来的前缀触发动作。
     //
     // 512 是按「每 10px 一个点」算的，那是 StepPx 还写死 10 的年代；现在 StepPx 跟着
     // MinLegPx 走（四分之一），4K 上是 24px，512 个点约 12000px。
@@ -272,7 +205,7 @@ public sealed class GestureGate
     private bool _live;
     // 命中的是**哪一条**（只在解析版构造器下有值）。与 _live 同一份缓存、同一个节流窗口：
     // 它描述的是「此刻这一串」的结果，所以继续画下去它会跟着翻。
-    private LaunchStep? _liveStep;
+    private GestureMatch? _liveStep;
     /// <summary>LiveMatch 真的重跑了 Analyze 的次数。节流是否生效唯一的可观测面，测试靠它钉。</summary>
     public int LiveComputations { get; private set; }
 
@@ -325,7 +258,7 @@ public sealed class GestureGate
     /// 这一档比上面那个「只答匹不匹配」的强：它答得出**是哪一件事**，
     /// 于是笔迹旁能报出「这将要做的事」——分应用绑定一开，「亮了」本身是有歧义的（见 _resolve 字段注释）。
     /// 上面那一档保留给不关心命中的调用方（多数是测试）：它们要的本来就是一个 bool。
-    public GestureGate(Func<string, string?, LaunchStep?> resolve, int minLegPx = 40, int liveEveryPoints = 0)
+    public GestureGate(Func<string, string?, GestureMatch?> resolve, int minLegPx = 40, int liveEveryPoints = 0)
     {
         _resolve = resolve;
         // bool 那一档由 resolve 派生，两条路永远答同一个问题——否则「松手时按它判、发不发」与
@@ -335,6 +268,10 @@ public sealed class GestureGate
         _stepPx = Math.Max(4, _minLegPx / 4);
         _liveEvery = liveEveryPoints < 0 ? 0 : liveEveryPoints;
     }
+
+    public GestureGate(Func<Func<string, string?, GestureMatch?>> captureResolver, int minLegPx = 40, int liveEveryPoints = 0)
+        : this((_, _) => (GestureMatch?)null, minLegPx, liveEveryPoints)
+        => _captureResolver = captureResolver;
 
     public bool Pending => _pending;
 
@@ -364,7 +301,7 @@ public sealed class GestureGate
     // 再成为「搜索」时重新亮起。命中是**此刻这一串**的属性，不是一个一旦点亮就锁住的状态。
     public bool LiveMatch(string? targetProcess = null)
     {
-        if (!_pending || _pts.Count < 2) return false;
+        if (!_pending || _sampleOverflow || _pts.Count < 2) return false;
         // 节流窗口内复用上次的结论（targetProcess 一并忽略：生产调用恒为 null=ContextProcess，
         // 而 ContextProcess 一笔之内不变）。命中与否会在下一次真算时按最新形状翻回来，
         // 变色慢不到 8 个采样点，而松手判定从不走这条路。
@@ -373,10 +310,11 @@ public sealed class GestureGate
         LiveComputations++;
         var p = Analyze();
         var proc = targetProcess ?? ContextProcess;
-        if (_resolve != null)
+        var resolver = _strokeResolver ?? _resolve;
+        if (resolver != null)
         {
             // 命中的是**哪一个**动作也一并记下：笔迹旁要报「这将是哪件事」（见 _resolve 字段注释）。
-            _liveStep = p.Length > 0 ? _resolve(p, proc) : null;
+            _liveStep = p.Length > 0 ? resolver(p, proc) : null;
             _live = _liveStep != null;
         }
         else
@@ -389,23 +327,26 @@ public sealed class GestureGate
 
     /// <summary>画到此刻为止命中的是**哪一条**手势（没命中为 null）。</summary>
     //
-    // 只在用了解析版构造器（返回 LaunchStep 的那一档）时非空——只答「匹不匹配」的那一档
+    // 只在用了解析版构造器（返回 GestureMatch 的那一档）时非空——只答「匹不匹配」的那一档
     // 本来就不知道是哪一条，如实答 null。
     //
     // 它描述的是**此刻这一串**的命中结果：继续画下去可能换成另一条，于是这一格会跟着翻。
     // 新的一笔开始时（OnRightDown）立刻清空——它绝不能活得比它描述的那一笔久。
-    public LaunchStep? LiveStep => _liveStep;
+    public GestureMatch? LiveMatchInfo => _liveStep;
 
     public PressVerdict OnRightDown(int x, int y)
     {
         // 重复按下（上一次的抬起被丢了）：按新的重新起算，与 LongPressGate 同理。
         _pending = true;
+        _strokeResolver = _captureResolver?.Invoke() ?? _resolve;
+        FinalMatch = null;
         ContextProcess = null;
         _liveAt = int.MinValue / 2; _live = false; _liveStep = null;   // 新一笔：LiveMatch 的节流缓存作废，第一次问必须真算
         // **Path 必须一起清掉。** 它描述的是「刚画完的那一笔」，一旦活得比那一笔久就会骗人：
         // 上层对 Swallow 这一档读它去报「你画的 X 没绑动作」，而按下本身也返回 Swallow，
         // 于是右键**点一下**都会拿上一笔的残留再弹一次提示。调阈值治不了——那串不是这次画的。
         Path = "";
+        _sampleOverflow = false;
         _pts.Clear();
         _pts.Add((x, y));
         return PressVerdict.Swallow;
@@ -420,15 +361,32 @@ public sealed class GestureGate
         // 欧氏距离而不是各轴分开比：分轴比会让斜线要多走 √2 倍才记一个点，
         // 同样的手速下斜角比轴向迟钝一截，画起来手感不一致。
         if (dx * dx + dy * dy < (long)_stepPx * _stepPx) return PressVerdict.Pass;
-        if (_pts.Count < MaxPoints) _pts.Add((x, y));
+        RecordPoint(x, y);
         return PressVerdict.Pass;
+    }
+
+    private void RecordPoint(int x, int y)
+    {
+        if (_pts.Count < MaxPoints) _pts.Add((x, y));
+        else
+        {
+            _sampleOverflow = true;
+            _liveStep = null;
+        }
+    }
+
+    public PressVerdict OnRightUp(int x, int y)
+    {
+        // A release can finish a leg even when Windows coalesced the final movement.
+        if (_pending && _pts[^1] != (x, y)) RecordPoint(x, y);
+        return OnRightUp();
     }
 
     public PressVerdict OnRightUp(string? targetProcess = null)
     {
         if (!_pending) return PressVerdict.Pass;
         _pending = false;
-        string p = Analyze();
+        string p = _sampleOverflow ? "" : Analyze();
         if (p.Length == 0) return PressVerdict.ReplayClick;
         // 没匹配上也把串留下：上层要能说出「你画的是 ←↓，它没绑任何东西」。
         // 此前这一档是彻底的沉默，而沉默把三件事混成一件——功能没开、笔画画歪了、
@@ -444,6 +402,11 @@ public sealed class GestureGate
         // 为什么这条在本机是常事而不是边角：`MinLegForScreen(2560, "high")` = 38px——
         // 连点右键时手很容易漂过它，一漂过就成了一条「没绑的笔画」，于是「经常右键被吞」。
         // 提示照旧要报（`Path` 留着给上层读「你画的是 R，它没绑动作」），只是不再吞键。
+        if ((_strokeResolver ?? _resolve) is { } resolver)
+        {
+            FinalMatch = resolver(p, targetProcess ?? ContextProcess);
+            return FinalMatch != null ? PressVerdict.Fire : PressVerdict.ReplayClick;
+        }
         return _matches(p, targetProcess ?? ContextProcess) ? PressVerdict.Fire : PressVerdict.ReplayClick;
     }
 
@@ -531,10 +494,10 @@ public sealed class GestureGate
         char prev = '\0';
         foreach (var l in legs)
         {
-            if (sb.Length >= MaxPath) break;
             double dx = _pts[l.E].X - _pts[l.S].X, dy = _pts[l.E].Y - _pts[l.S].Y;
             char d = dx == 0 && dy == 0 ? l.D : Quantize(Math.Atan2(dy, dx) * 180.0 / Math.PI);
             if (d == prev) continue;   // 重定之后可能与前一条同向，合掉
+            if (sb.Length >= MaxPath) return "";
             sb.Append(d);
             prev = d;
         }
@@ -581,6 +544,7 @@ public sealed class GestureGate
 
     public void Reset()
     {
+        _strokeResolver = null; FinalMatch = null;
         _pending = false; ContextProcess = null; Path = ""; _pts.Clear();
         _liveAt = int.MinValue / 2; _live = false; _liveStep = null;   // 与按下同规矩：缓存不许活得比它描述的那一笔久
     }
@@ -620,8 +584,9 @@ public sealed class GestureGate
             if (ch == ' ') continue;
             char c = Canon(ch);
             if (c == '?') return "";          // 非法字符整串拒收，不静默剪掉
+            if (sb.Length > 0 && sb[^1] == c) continue;
             if (sb.Length >= MaxPath) return "";
-            if (sb.Length == 0 || sb[^1] != c) sb.Append(c);
+            sb.Append(c);
         }
         return sb.ToString();
     }

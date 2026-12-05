@@ -159,7 +159,7 @@ internal static class DataGridReorder
     internal static DataGridRow? RowFromHit(DependencyObject? hit)
         => hit == null ? null : FindParent<DataGridRow>(hit);
 
-    private static T? FindParent<T>(DependencyObject d) where T : DependencyObject
+    internal static T? FindParent<T>(DependencyObject d) where T : DependencyObject
     {
         while (d != null)
         {
@@ -174,11 +174,13 @@ internal static class DataGridReorder
 internal sealed class InsertionAdorner : Adorner
 {
     private readonly bool _below;
-    private static readonly Pen Line = CreatePen();
+    private readonly Pen _line;
 
-    private static Pen CreatePen()
+    private static Pen CreatePen(UIElement target)
     {
-        var p = new Pen(new SolidColorBrush(Color.FromRgb(0xC8, 0x96, 0x3E)), 2);
+        var brush = ((target as FrameworkElement)?.TryFindResource("BrushAccent") as System.Windows.Media.Brush)?.CloneCurrentValue()
+            ?? new SolidColorBrush(Color.FromRgb(0x41, 0x69, 0xD8));
+        var p = new Pen(brush, 2);
         p.Freeze();
         return p;
     }
@@ -186,6 +188,7 @@ internal sealed class InsertionAdorner : Adorner
     public InsertionAdorner(UIElement target, bool below) : base(target)
     {
         _below = below;
+        _line = CreatePen(target);
         IsHitTestVisible = false;
     }
 
@@ -193,6 +196,6 @@ internal sealed class InsertionAdorner : Adorner
     {
         var w = AdornedElement.RenderSize.Width;
         var y = _below ? AdornedElement.RenderSize.Height : 0;
-        dc.DrawLine(Line, new Point(0, y), new Point(w, y));
+        dc.DrawLine(_line, new Point(0, y), new Point(w, y));
     }
 }

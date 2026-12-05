@@ -1,0 +1,115 @@
+name: Native ARM64 ZIP smoke
+'on':
+  push:
+    branches:
+    - codex/native-arm64-smoke-20261205
+permissions:
+  contents: read
+env:
+  TEST_VERSION_TAG: v3.3.1
+jobs:
+  build-release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    - name: Check tag
+      shell: bash
+      run: |
+        if [[ ! "${TEST_VERSION_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::tag ${TEST_VERSION_TAG} is not vX.Y.Z"
+          exit 1
+        fi
+    - name: Derive version from tag
+      id: ver
+      shell: bash
+      run: echo "version=${TEST_VERSION_TAG#v}" >> "$GITHUB_OUTPUT"
+    - name: Publish all four single-file profiles
+      shell: pwsh
+      env:
+        VERSION: ${{ steps.ver.outputs.version }}
+      run: |
+        foreach ($profile in 'win-x64', 'win-x64-needs-dotnet10', 'win-arm64', 'win-arm64-needs-dotnet10') {
+          dotnet publish app/Clockwork.csproj -c Release "-p:PublishProfile=$profile" "-p:Version=$env:VERSION"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        }
+    - name: Build English x64 installer
+      shell: pwsh
+      env:
+        VERSION: ${{ steps.ver.outputs.version }}
+      run: |
+        $compiler = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+        if (-not (Test-Path -LiteralPath $compiler)) {
+          $versions = choco search innosetup --exact --all-versions --limit-output
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $version = $versions | ForEach-Object {
+            if ($_ -match '^innosetup\|(6\.\d+\.\d+)$') { [version]$Matches[1] }
+          } | Sort-Object -Descending | Select-Object -First 1
+          if (-not $version) { throw 'No stable Inno Setup 6.x available' }
+          choco install innosetup --version="$version" --allow-downgrade --no-progress -y
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        }
+        Write-Host "Compiler: $compiler"
+        & $compiler "/DAppVersion=$env:VERSION" "/O$PWD" "/FClockwork-$env:TEST_VERSION_TAG-setup" tools/installer/Clockwork.iss
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    - name: Package, smoke and checksum releases
+      id: package
+      shell: pwsh
+      run: |
+        ./tools/package-release.ps1 -AppName Clockwork -Tag $env:TEST_VERSION_TAG -PublishRoot app/bin/Release -Installer "Clockwork-$env:TEST_VERSION_TAG-setup.exe" -SmokeMarker clockwork-smoke.txt
+        "manifest-sha256=$((Get-FileHash -LiteralPath SHA256SUMS.txt -Algorithm SHA256).Hash.ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+    - uses: actions/upload-artifact@v7
+      with:
+        name: release-assets
+        path: ${{ steps.package.outputs.files }}
+        if-no-files-found: error
+        compression-level: 0
+  verify-arm64:
+    needs: build-release
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      TAG: v3.3.1
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    - uses: actions/download-artifact@v8
+      with:
+        name: release-assets
+        path: release-smoke
+    - name: Smoke both native ARM64 packages
+      shell: pwsh
+      working-directory: release-smoke
+      run: |
+        if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'Arm64') { throw 'Expected native ARM64 Windows' }
+        $checksums = Get-Content -LiteralPath SHA256SUMS.txt
+        foreach ($form in '', '-needs-dotnet10') {
+          $zip = "Clockwork-$env:TAG-win-arm64$form.zip"
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($checksums -cnotcontains "$hash  $zip") { throw "Checksum mismatch: $zip" }
+          $root = [IO.Directory]::CreateTempSubdirectory('wpf-smoke-').FullName
+          $app = Join-Path $root 'app'
+          Expand-Archive -LiteralPath $zip -DestinationPath $app
+          $temp = (New-Item -ItemType Directory -Path (Join-Path $root 'temp')).FullName
+          $data = (New-Item -ItemType Directory -Path (Join-Path $root 'data')).FullName
+          $environment = @{ TEMP=$temp; TMP=$temp; APPDATA=$data; LOCALAPPDATA=$data; DOTNET_BUNDLE_EXTRACT_BASE_DIR=(Join-Path $root 'bundle') }
+          $process = Start-Process (Join-Path $app 'Clockwork.exe') -ArgumentList '--smoke' -WorkingDirectory $app -Environment $environment -PassThru -WindowStyle Hidden
+          if (-not $process.WaitForExit(90000)) { $process.Kill(); throw "Smoke timed out: $zip" }
+          $marker = Join-Path $temp 'clockwork-smoke.txt'
+          if ($process.ExitCode -or -not (Test-Path -LiteralPath $marker) -or (Get-Content -LiteralPath $marker -Raw).Trim() -ne 'OK') {
+            throw "Smoke failed: $zip"
+          }
+          Write-Host "PASS native ARM64 smoke: $zip (SHA256: $hash)"
+        }

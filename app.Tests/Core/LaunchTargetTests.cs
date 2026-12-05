@@ -144,7 +144,10 @@ public class LaunchTargetTests
     public void NormalizeTarget_expands_env_var()
     {
         var want = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        Assert.Equal(want + @"\x.ps1", LaunchTarget.NormalizeTarget(@"%WINDIR%\x.ps1"));
+        // 比**不区分大小写**：同一个目录有两种合法写法——已知文件夹 API 给 C:\WINDOWS，
+        // 而进程环境块里的 %WINDIR% 给什么，取决于它是系统设的还是启动脚本覆盖过的。
+        // 这条判据钉的是「环境变量展开了没有」，不是 casing；按字节比就变成随机红。
+        Assert.Equal(want + @"\x.ps1", LaunchTarget.NormalizeTarget(@"%WINDIR%\x.ps1"), ignoreCase: true);
     }
 
     [Fact]

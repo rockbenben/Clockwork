@@ -1,4 +1,4 @@
-﻿using Clockwork.I18n;
+using Clockwork.I18n;
 
 namespace Clockwork.Core;
 
@@ -14,12 +14,11 @@ public sealed class ActionResult
     // 同一条原因要以两种语言出现：给用户看的地方（气泡、clockwork.run.log）跟界面语言，
     // 而 clockwork.error.log 固定英文——那份是拿去贴 issue 的，读它的人未必读得懂用户那门语言。
     // 从前这里存的是 Strings.Lf(...) 的结果，键在构造那一刻就丢了，于是另一种语言再也拿不回来。
-    // 同 Core/ActionGroupResolver 的 GroupSkip，理由一模一样。
     private readonly string? _key;
     private readonly object[] _args = [];
 
     /// <summary>有没有警告。**守卫一律用它，别用 `Warning != null`**——那样为了判空要把整句渲染一遍
-    /// （StepRunner 那条判断之后还要再渲染一次，App 那条之后再渲染两次）。</summary>
+    /// （调用方可能先检查，再按界面语言及日志语言分别渲染）。</summary>
     public bool HasWarning => _key != null;
 
     /// <summary>按当前界面语言渲染的原因；无警告时为 null。</summary>

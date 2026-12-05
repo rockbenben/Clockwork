@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Clockwork.Core;
 using Clockwork.I18n;
-// UseWindowsForms 的全局 using 让这几个类型撞名，显式钉到 WPF（同 Pickers.cs / StepMenu.cs 的惯例）。
+// UseWindowsForms 的全局 using 让这几个类型撞名，显式钉到 WPF（同 Pickers.cs / EditorUi.cs 的惯例）。
 using Brush = System.Windows.Media.Brush;
 using Color = System.Windows.Media.Color;
 using Point = System.Windows.Point;

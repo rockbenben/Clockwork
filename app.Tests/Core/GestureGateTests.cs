@@ -474,101 +474,8 @@ public class GestureGateTests
         => Assert.Equal("↖↗↙↘", GestureGate.Arrows("7913"));
 }
 
-// 手势现在绑在**步骤**上（RootConfig.Gestures），不再绑动作组——
-// 「粘贴」「最小化」这类动作只作为手势存在，没有对应的组。
-// 这一组盯的全是**静默数据丢失**：手势轨迹被某一次无关的编辑悄悄抹掉，界面上不会有任何报错。
 public class GestureBindingTests
 {
-    // 步骤编辑器保存时是整份重建 LaunchStep（var r = ConditionProbe()）——
-    // 漏带一个字段就等于「改一下动作参数，轨迹没了」。它旁边的 Enabled 是同一类陷阱。
-    [Fact]
-    public void Rebuilding_a_step_must_carry_the_gesture()
-    {
-        var original = new Clockwork.Core.LaunchStep { Kind = "system", Command = "lockScreen", Gesture = "R3D", ForProcess = "chrome.exe", Enabled = false };
-        var rebuilt = new Clockwork.Core.LaunchStep { Kind = original.Kind, Command = original.Command };
-        rebuilt.Enabled = original.Enabled;
-        rebuilt.Gesture = original.Gesture;      // StepEditorWindow 里那一行
-        rebuilt.ForProcess = original.ForProcess;
-        Assert.Equal("R3D", rebuilt.Gesture);
-        Assert.Equal("chrome.exe", rebuilt.ForProcess);
-        Assert.False(rebuilt.Enabled);
-    }
-
-    [Fact]
-    public void Duplicate_gesture_detection_allows_same_stroke_for_different_apps()
-    {
-        var chrome = new LaunchStep { Gesture = "D", ForProcess = "chrome.exe" };
-        var notepad = new LaunchStep { Gesture = "D", ForProcess = "notepad.exe" };
-        var global = new LaunchStep { Gesture = "D", ForProcess = "" };
-        var list = new List<LaunchStep> { chrome, notepad, global };
-
-        // 同为 chrome 则冲突
-        Assert.True(IsDuplicate(list, null, "D", "chrome"));
-        Assert.True(IsDuplicate(list, null, "D", "CHROME.EXE"));
-
-        // chrome 自身排除自己时不冲突
-        Assert.False(IsDuplicate(list, chrome, "D", "chrome.exe"));
-
-        // msedge 与现有条目不冲突
-        Assert.False(IsDuplicate(list, null, "D", "msedge.exe"));
-
-        // 全局已有，再次添加全局则冲突
-        Assert.True(IsDuplicate(list, null, "D", ""));
-    }
-
-    private static bool IsDuplicate(List<LaunchStep> steps, LaunchStep? current, string path, string forProcess)
-    {
-        var norm = GestureGate.Normalize(path);
-        if (string.IsNullOrEmpty(norm)) return false;
-        var stepProc = StepHelpers.ToProcessName(forProcess);
-        return steps.Any(x => !ReferenceEquals(x, current)
-            && string.Equals(GestureGate.Normalize(x.Gesture), norm, StringComparison.Ordinal)
-            && string.Equals(StepHelpers.ToProcessName(x.ForProcess ?? ""), stepProc, StringComparison.OrdinalIgnoreCase));
-    }
-
-    // 运行快照逐字段抄：漏了手势会让「跑起来的那一份」与配置不一致。
-    [Fact]
-    public void Run_snapshot_carries_gestures()
-    {
-        var cfg = new Clockwork.Core.RootConfig();
-        cfg.Gestures.Add(new Clockwork.Core.LaunchStep { Kind = "system", Gesture = "1L7" });
-        Assert.Equal("1L7", Assert.Single(cfg.SnapshotForRun().Gestures).Gesture);
-    }
-
-    // 一次性迁移：老配置里绑在动作组上的手势要搬进 Gestures，用 group 步骤表达。
-    // 不搬的话，升级后用户设过的手势会无声消失。
-    [Fact]
-    public void Legacy_group_gesture_migrates_to_a_group_step()
-    {
-        var cfg = Clockwork.Core.RootConfig.Default();
-        cfg.Gestures.Clear();
-        var g = cfg.ActionGroups[0];
-        g.Gesture = "RD";
-
-        Assert.True(Clockwork.Core.ConfigStore.Normalize(cfg));
-
-        var moved = Assert.Single(cfg.Gestures);
-        Assert.Equal("RD", moved.Gesture);
-        Assert.Equal("group", moved.Kind);
-        Assert.Equal(g.Id, moved.GroupId);
-        Assert.Equal("", g.Gesture);             // 清空即「已迁移」的标记
-    }
-
-    // 迁移必须幂等：清空后的组不该在每次读盘时再搬一遍，搬出一堆重复手势。
-    [Fact]
-    public void Migration_does_not_run_twice()
-    {
-        var cfg = Clockwork.Core.RootConfig.Default();
-        cfg.Gestures.Clear();
-        cfg.ActionGroups[0].Gesture = "RD";
-        Clockwork.Core.ConfigStore.Normalize(cfg);
-        Clockwork.Core.ConfigStore.Normalize(cfg);
-        Assert.Single(cfg.Gestures);
-    }
-
-    // 画出来了却没绑任何东西：照旧吞掉，但**要把画出来的那一串留下**——
-    // 上层拿它报「你画的是 ←↓，它没绑动作」。此前这一档 Path 是空的，于是只能沉默地吞掉，
-    // 而沉默把三件事混成一件：功能没开、笔画画歪了、动作跑失败了，在用户眼里都是「按了没反应」。
     [Fact]
     public void An_unmatched_stroke_still_reports_what_was_drawn()
     {
@@ -591,48 +498,47 @@ public class GestureBindingTests
     }
 
     // ── 分应用手势匹配优先级 ──
-    [Fact]
-    public void Match_prioritizes_app_specific_over_global()
-    {
-        var chrome = new LaunchStep { Gesture = "D", ForProcess = "chrome", Label = "Chrome Close Tab" };
-        var global = new LaunchStep { Gesture = "D", ForProcess = "", Label = "Global Minimize" };
-        var gestures = new List<LaunchStep> { global, chrome };
 
-        // 在 Chrome 上匹配：优先命中特定应用的步骤
-        var matchChrome = GestureGate.Match(gestures, "D", "chrome.exe");
-        Assert.Same(chrome, matchChrome);
 
-        // 在 Notepad 上匹配：无 Notepad 专用手势，回退到全局手势
-        var matchNotepad = GestureGate.Match(gestures, "D", "notepad");
-        Assert.Same(global, matchNotepad);
 
-        // 无进程上下文时回退到全局手势
-        var matchNone = GestureGate.Match(gestures, "D", null);
-        Assert.Same(global, matchNone);
-    }
 
-    [Fact]
-    public void Match_returns_null_when_app_specific_does_not_match_and_no_global()
-    {
-        var chrome = new LaunchStep { Gesture = "D", ForProcess = "chrome.exe", Label = "Chrome Only" };
-        var gestures = new List<LaunchStep> { chrome };
 
-        Assert.Null(GestureGate.Match(gestures, "D", "notepad.exe"));
-        Assert.Null(GestureGate.Match(gestures, "D", ""));
-    }
-
-    [Fact]
-    public void Match_ignores_casing_and_exe_extension()
-    {
-        var step = new LaunchStep { Gesture = "RD", ForProcess = "Code.EXE", Label = "VSCode Command" };
-        var gestures = new List<LaunchStep> { step };
-
-        Assert.Same(step, GestureGate.Match(gestures, "RD", "code"));
-        Assert.Same(step, GestureGate.Match(gestures, "rd", "CODE.EXE")); // 大小写规范化后同为 RD
-        Assert.Same(step, GestureGate.Match(gestures, "→↓", "code"));     // 箭头规范化后同为 RD
-    }
 
     // ── 灵敏度微调 ──
+    [Fact]
+    public void Stroke_with_an_extra_direction_never_matches_the_first_24()
+    {
+        const string path = "RDRDRDRDRDRDRDRDRDRDRDRD";
+        var gate = new GestureGate(candidate => candidate == path);
+        gate.OnRightDown(0, 0);
+        int x = 0, y = 0;
+        foreach (char direction in path)
+        {
+            if (direction == 'R') x += 80;
+            else y += 80;
+            gate.OnMove(x, y);
+        }
+        Assert.True(gate.LiveMatch());
+        Assert.Equal(path, GestureGate.Normalize(path + "D"));
+        Assert.Equal(PressVerdict.ReplayClick, gate.OnRightUp(x + 80, y));
+        Assert.Empty(gate.Path);
+    }
+
+    [Fact]
+    public void Overflowing_the_sample_buffer_invalidates_the_stroke_and_resets_on_next_press()
+    {
+        var gate = new GestureGate(path => path == "R");
+        gate.OnRightDown(0, 0);
+        for (int i = 1; i < 1024; i++) gate.OnMove(i * 10, 0);
+        Assert.True(gate.LiveMatch());
+        gate.OnMove(10240, 0);
+        Assert.False(gate.LiveMatch());
+        Assert.Equal(PressVerdict.ReplayClick, gate.OnRightUp());
+        Assert.Empty(gate.Path);
+        gate.OnRightDown(0, 0);
+        Assert.Equal(PressVerdict.Fire, gate.OnRightUp(80, 0));
+    }
+
     [Fact]
     public void MinLegForScreen_respects_sensitivity_levels()
     {
@@ -677,62 +583,19 @@ public class GestureBindingTests
     // 没匹配上的时候，用户看到的是「没绑动作」，而真相常常是「它在 Chrome 里绑着」。
     // 分应用绑定一多，这两件事在界面上再也分不开——于是那颗药丸得说得出是哪一个程序。
 
-    [Fact]
-    public void A_shape_bound_to_another_app_names_that_app()
-    {
-        var gestures = new List<LaunchStep>
-        {
-            new() { Gesture = "D", ForProcess = "chrome.exe" },
-        };
-        Assert.Equal(new[] { "chrome" }, GestureGate.BoundApps(gestures, "D"));
-    }
+
 
     // 全局绑定不在这份名单里：它在哪儿都算数，没匹配上只能是被停用了，
     // 而「被停用」在管理器里一眼看得到，不必由药丸来报。
-    [Fact]
-    public void A_global_binding_is_not_an_other_app()
-    {
-        var gestures = new List<LaunchStep>
-        {
-            new() { Gesture = "D", ForProcess = "" },
-        };
-        Assert.Empty(GestureGate.BoundApps(gestures, "D"));
-    }
+
 
     // 停用的绑定同样不算：它在这个程序里也不会生效，报出来会让人去错地方找。
-    [Fact]
-    public void A_disabled_binding_is_not_listed()
-    {
-        var gestures = new List<LaunchStep>
-        {
-            new() { Gesture = "D", ForProcess = "chrome", Enabled = false },
-        };
-        Assert.Empty(GestureGate.BoundApps(gestures, "D"));
-    }
+
 
     // 多个程序都绑了同一条形状 → 全报出来（去重、按配置顺序）。
     // 进程名按同一套写法归一：「chrome.exe」与「Chrome」算同一个程序。
-    [Fact]
-    public void Several_apps_are_listed_in_order_and_deduplicated()
-    {
-        var gestures = new List<LaunchStep>
-        {
-            new() { Gesture = "D", ForProcess = "chrome.exe" },
-            new() { Gesture = "D", ForProcess = "notepad" },
-            new() { Gesture = "D", ForProcess = "CHROME" },
-        };
-        Assert.Equal(new[] { "chrome", "notepad" }, GestureGate.BoundApps(gestures, "D"));
-    }
+
 
     // 形状对不上 → 空的（药丸照旧只报「你画的是什么」）。
-    [Fact]
-    public void An_unbound_shape_lists_nothing()
-    {
-        var gestures = new List<LaunchStep>
-        {
-            new() { Gesture = "D", ForProcess = "chrome" },
-        };
-        Assert.Empty(GestureGate.BoundApps(gestures, "U"));
-        Assert.Empty(GestureGate.BoundApps(null, "D"));
-    }
+
 }

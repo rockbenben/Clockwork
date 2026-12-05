@@ -1,0 +1,192 @@
+<Window x:Class="Clockwork.Views.ActionGesturesWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:views="clr-namespace:Clockwork.Views"
+ xmlns:loc="clr-namespace:Clockwork.I18n"
+ Title="{loc:Loc Gesture_Manager}" Width="1080" Height="600" MaxHeight="680" MinWidth="680"
+ WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Window.Resources/>
+ <Grid x:Name="RootContent" Margin="18">
+  <Grid.Resources>
+   <Style x:Key="GestureRow" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+    <Setter Property="AutomationProperties.Name" Value="{Binding}"/>
+    <Setter Property="ToolTip" Value="{Binding}"/>
+   </Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border x:Name="GlobalControls" Background="{StaticResource BrushSlate}" BorderBrush="{StaticResource BrushLine}" BorderThickness="1"
+            CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+     <WrapPanel VerticalAlignment="Center">
+      <ui:ToggleSwitch x:Name="GesturesOnChk" Content="{loc:Loc Gesture_Enabled}" ToolTip="{loc:Loc Flow_GesturePreferencesHint}"
+       Checked="GesturesOnChanged" Unchecked="GesturesOnChanged" Margin="0,0,14,0" VerticalAlignment="Center"/>
+      <TextBlock x:Name="WatchState" TextWrapping="Wrap" MaxWidth="340" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <Button x:Name="RehookBtn" Content="{loc:Loc Gesture_Rehook}" ToolTip="{loc:Loc Gesture_RehookHint}" Click="RehookClick" Margin="0,0,8,0"/>
+      <Button x:Name="SettingsBtn" Click="SettingsClick" ToolTip="{loc:Loc Flow_GesturePreferencesHint}" Margin="0"/>
+     </WrapPanel>
+    </Border>
+  <TabControl x:Name="Tabs" Grid.Row="1">
+   <TabItem Header="{loc:Loc Flow_GestureRules}">
+    <Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Grid Margin="0,0,14,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <ui:TextBox x:Name="SearchBox" TextChanged="SearchChanged" PreviewKeyDown="Search_KeyDown" ToolTip="{loc:Loc Gesture_Search}" AutomationProperties.Name="{loc:Loc Gesture_Search}" Margin="0,0,0,8" PlaceholderText="{loc:Loc Gesture_Search}" ClearButtonEnabled="True"/>
+      <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+      <Button x:Name="AddRuleButton" Style="{StaticResource PrimaryButton}" Content="{loc:Loc Gesture_AddRule}" Click="AddRule" Margin="0,0,6,4"/>
+      <Button x:Name="DeleteRuleButton" Click="DeleteRule" Style="{StaticResource IconDangerButton}" ToolTip="{loc:Loc Btn_Delete}" AutomationProperties.Name="{loc:Loc Btn_Delete}"><ui:SymbolIcon Symbol="Delete24" FontSize="16"/></Button>
+     </WrapPanel>
+      <ListBox x:Name="RuleList" Grid.Row="2" SelectionChanged="SelectRule" ItemContainerStyle="{StaticResource GestureRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+       <ListBox.ItemTemplate><DataTemplate>
+        <Grid MinHeight="38">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+         <ContentControl Content="{Binding Thumbnail}" VerticalAlignment="Center" HorizontalAlignment="Center" FlowDirection="LeftToRight" IsHitTestVisible="False"/>
+         <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="{Binding ActionName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Scope}" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
+         </StackPanel>
+        </Grid>
+       </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+     </Grid>
+     <ui:Card Grid.Column="1" Style="{StaticResource FluentEditorCard}">
+     <Grid>
+     <ScrollViewer x:Name="RuleScroll" Style="{StaticResource FormScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid x:Name="RuleEditor">
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="0.85*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel>
+        <TextBlock Text="{loc:Loc Flow_GestureShapes}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+        <TextBlock Text="{loc:Loc Ed_GestureDrawHere}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+        <Border Background="{StaticResource BrushInk}" BorderBrush="{StaticResource BrushMuted}" BorderThickness="1" CornerRadius="6">
+         <Grid x:Name="RuleCanvas" Focusable="True" Height="150" Background="Transparent" ClipToBounds="True" FlowDirection="LeftToRight"
+          MouseLeftButtonDown="CanvasDown" MouseMove="CanvasMove" MouseLeftButtonUp="CanvasUp" LostMouseCapture="CanvasCaptureLost"
+          AutomationProperties.Name="{loc:Loc Ed_GestureDrawHere}" ToolTip="{loc:Loc Ed_GestureDrawHere}">
+          <ContentControl x:Name="RuleShape" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          <Canvas x:Name="RuleTrailHost" IsHitTestVisible="False"/>
+         </Grid>
+        </Border>
+        <TextBlock x:Name="RuleArrows" FlowDirection="LeftToRight" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        <TextBlock x:Name="RuleFeedback" Foreground="{StaticResource BrushDanger}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        <Expander x:Name="RuleShapeOptions" Header="{loc:Loc Flow_GestureShapes}" Margin="0,6,0,0">
+         <ComboBox x:Name="ShapePicker" SelectionChanged="ChooseShape" LostFocus="RefreshLabels" AutomationProperties.Name="{loc:Loc Flow_GestureShapes}" SelectedValuePath="Id" FlowDirection="LeftToRight"/>
+        </Expander>
+       </StackPanel>
+       <StackPanel Grid.Column="2">
+        <TextBlock Text="{loc:Loc Ed_Action}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+        <DockPanel>
+         <Button x:Name="EditActionButton" DockPanel.Dock="Right" Content="{loc:Loc Btn_Edit}" Click="EditDirectAction" Margin="6,0,0,0"/>
+         <Grid>
+          <Button x:Name="ChooseActionButton" HorizontalContentAlignment="Left" Click="ChooseRuleAction"
+           ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" Padding="10,5,30,5">
+           <Button.ContentTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate></Button.ContentTemplate>
+          </Button>
+          <ui:SymbolIcon Symbol="ChevronDown24" Margin="0,0,10,0" FontSize="14" HorizontalAlignment="Right"
+           VerticalAlignment="Center" IsHitTestVisible="False" Focusable="False"/>
+         </Grid>
+        </DockPanel>
+        <TextBlock Text="{loc:Loc Flow_GestureScenes}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,6"/>
+        <DockPanel>
+         <Button x:Name="AddRuleProgramButton" DockPanel.Dock="Right" Content="+" Click="AddRuleProgram" ToolTip="{loc:Loc Flow_GestureProcess}" AutomationProperties.Name="{loc:Loc Flow_GestureProcess}" Margin="6,0,0,0"/>
+         <ComboBox x:Name="ScenePicker" LostFocus="RefreshLabels" AutomationProperties.Name="{loc:Loc Flow_GestureScenes}" SelectedValuePath="Key"/>
+        </DockPanel>
+        <CheckBox x:Name="BlockBox" Content="{loc:Loc Flow_GestureBlocked}" HorizontalContentAlignment="Stretch" Margin="0,8,0,0"
+         ToolTip="{loc:Loc Flow_GestureHint}" Checked="BlockChanged" Unchecked="BlockChanged"/>
+       </StackPanel>
+       <views:TemplateSettingsEditor x:Name="TemplateSettings" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0"/>
+       <Expander x:Name="RuleAdvanced" Grid.Row="2" Grid.ColumnSpan="3" Header="{loc:Loc Builder_Advanced}" Margin="0,8,0,0">
+        <StackPanel>
+         <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="{loc:Loc Flow_StartupDelay}" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+          <TextBlock Grid.Column="2" Text="{loc:Loc Flow_StartupAfterDelay}" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+          <ui:TextBox Grid.Row="1" x:Name="DelayBox" AutomationProperties.Name="{loc:Loc Flow_StartupDelay}" ToolTip="{loc:Loc Trigger_DelayHint}"/>
+          <ui:TextBox Grid.Row="1" Grid.Column="2" x:Name="AfterDelayBox" AutomationProperties.Name="{loc:Loc Flow_StartupAfterDelay}"/>
+         </Grid>
+         <TextBlock Text="{loc:Loc Flow_ActionParameter}" TextWrapping="Wrap" Margin="0,8,0,4"/>
+         <ui:TextBox x:Name="ParameterBox" AutomationProperties.Name="{loc:Loc Flow_ActionParameter}"/>
+         <TextBlock Text="{loc:Loc Trigger_ParameterHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+        </StackPanel>
+       </Expander>
+      </Grid>
+     </ScrollViewer>
+     <TextBlock x:Name="RuleEmptyHint" Text="{loc:Loc Gesture_RuleGuide}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="16" VerticalAlignment="Center"/>
+     </Grid>
+     </ui:Card>
+
+    </Grid>
+   </TabItem>
+   <TabItem Header="{loc:Loc Flow_GestureShapes}">
+    <Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <DockPanel Margin="0,0,14,0">
+     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button x:Name="AddShapeButton" Style="{StaticResource PrimaryButton}" Content="{loc:Loc Btn_Add}" Click="AddShape" Margin="0,0,6,4"/>
+      <Button x:Name="ShapeReferencesButton" Content="{loc:Loc Flow_References}" Click="ShapeReferences" Margin="0,0,6,4"/>
+      <Button x:Name="DeleteShapeButton" Click="DeleteShape" Style="{StaticResource IconDangerButton}" ToolTip="{loc:Loc Btn_Delete}" AutomationProperties.Name="{loc:Loc Btn_Delete}"><ui:SymbolIcon Symbol="Delete24" FontSize="16"/></Button>
+     </WrapPanel>
+     <ListBox x:Name="ShapeList" SelectionChanged="SelectShape" Margin="0" FlowDirection="LeftToRight" ItemContainerStyle="{StaticResource GestureRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
+     </DockPanel>
+     <ui:Card Grid.Column="1" Style="{StaticResource FluentEditorCard}"><Grid>
+     <ScrollViewer x:Name="ShapeScroll" Style="{StaticResource FormScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="ShapeViewportChanged">
+      <StackPanel x:Name="ShapeEditor">
+       <StackPanel x:Name="ShapePathFields"><TextBlock Text="{loc:Loc Ed_GestureDrawHere}" Style="{StaticResource Hint}" TextWrapping="Wrap"/></StackPanel>
+       <Border Background="{StaticResource BrushInk}" BorderBrush="{StaticResource BrushMuted}" BorderThickness="1" CornerRadius="6" Margin="0,12,0,0">
+        <Grid x:Name="GestureCanvas" Focusable="True" Height="150" Background="Transparent" ClipToBounds="True" FlowDirection="LeftToRight"
+         MouseLeftButtonDown="CanvasDown" MouseMove="CanvasMove" MouseLeftButtonUp="CanvasUp" LostMouseCapture="CanvasCaptureLost"
+         AutomationProperties.Name="{loc:Loc Ed_GestureDrawHere}">
+         <TextBlock x:Name="GestureWatermark" Text="{loc:Loc Ed_GestureDrawHere}" TextWrapping="Wrap" Foreground="{StaticResource BrushMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" IsHitTestVisible="False"/>
+         <ContentControl x:Name="GestureShape" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+         <Canvas x:Name="GestureTrailHost" IsHitTestVisible="False"/>
+        </Grid>
+       </Border>
+       <Expander Header="{loc:Loc Flow_GesturePath}" Margin="0,8,0,0">
+        <ui:TextBox x:Name="PathBox" LostFocus="RefreshLabels" FlowDirection="LeftToRight" AutomationProperties.Name="{loc:Loc Flow_GesturePath}"/>
+       </Expander>
+      </StackPanel>
+     </ScrollViewer>
+     <TextBlock x:Name="ShapeEmptyHint" Text="{loc:Loc Gesture_ShapeGuide}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="16" VerticalAlignment="Center"/>
+     </Grid></ui:Card>
+
+    </Grid>
+   </TabItem>
+   <TabItem Header="{loc:Loc Flow_GestureScenes}">
+    <Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <DockPanel Margin="0,0,14,0">
+     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button x:Name="AddSceneButton" Style="{StaticResource PrimaryButton}" Content="{loc:Loc Btn_Add}" Click="AddScene" Margin="0,0,6,4"/>
+      <Button x:Name="SceneReferencesButton" Content="{loc:Loc Flow_References}" Click="SceneReferences" Margin="0,0,6,4"/>
+      <Button x:Name="DeleteSceneButton" Click="DeleteScene" Style="{StaticResource IconDangerButton}" ToolTip="{loc:Loc Btn_Delete}" AutomationProperties.Name="{loc:Loc Btn_Delete}"><ui:SymbolIcon Symbol="Delete24" FontSize="16"/></Button>
+     </WrapPanel>
+     <ListBox x:Name="SceneList" SelectionChanged="SelectScene" Margin="0" ItemContainerStyle="{StaticResource GestureRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
+     </DockPanel>
+     <ui:Card Grid.Column="1" Style="{StaticResource FluentEditorCard}"><Grid>
+     <ScrollViewer Style="{StaticResource FormScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="SceneEditor">
+       <TextBlock Text="{loc:Loc Scene_EditGuide}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+       <TextBlock Text="{loc:Loc Col_Name}" Margin="0,0,0,4"/>
+       <ui:TextBox x:Name="SceneNameBox" AutomationProperties.Name="{loc:Loc Col_Name}" LostFocus="RefreshLabels"/>
+       <TextBlock Text="{loc:Loc Flow_GestureProcess}" TextWrapping="Wrap" Margin="0,12,0,4"/>
+       <DockPanel>
+        <Button x:Name="PickSceneProcessButton" DockPanel.Dock="Right" Content="{loc:Loc Panel_PickProcess}" Click="PickSceneProcess" Margin="6,0,0,0"/>
+        <ui:TextBox x:Name="ProcessBox" FlowDirection="LeftToRight" PlaceholderText="notepad.exe" AutomationProperties.Name="{loc:Loc Flow_GestureProcess}"/>
+       </DockPanel>
+       <Button Content="{loc:Loc Gesture_AddRule}" Click="AddRule" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+      </StackPanel>
+     </ScrollViewer>
+     <TextBlock x:Name="SceneEmptyHint" Text="{loc:Loc Scene_EditGuide}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="16" VerticalAlignment="Center"/>
+     </Grid></ui:Card>
+
+    </Grid>
+   </TabItem>
+  </TabControl>
+  <TextBlock x:Name="DraftHint" Grid.Row="2" Text="{loc:Loc Trigger_DraftHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+  <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,14,0,0">
+   <ui:SymbolIcon x:Name="SavedBadge" Symbol="CheckmarkCircle24" FontSize="18" Foreground="{StaticResource BrushAccentText}"
+                  VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+   <Button Style="{StaticResource DialogPrimaryButton}" x:Name="SaveButton" Content="{loc:Loc Builder_FinishEditing}" Click="SaveGestures" Margin="0,0,8,0"/>
+   <Button x:Name="CancelButton" Style="{StaticResource DialogButton}" Content="{loc:Loc Ed_Cancel}" IsCancel="True"/>
+  </WrapPanel>
+ </Grid>
+</Window>

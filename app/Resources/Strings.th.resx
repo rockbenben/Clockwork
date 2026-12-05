@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="App_Subtitle" xml:space="preserve">
-    <value>เริ่มต้นระบบ · การเตือน · การทำงานแบบแตะเดียว</value>
-  </data>
   <data name="Tab_Launch" xml:space="preserve">
     <value>รายการเริ่มต้น</value>
   </data>
@@ -22,7 +19,10 @@
     <value>งานตามกำหนดเวลา</value>
   </data>
   <data name="Tab_Group" xml:space="preserve">
-    <value>กลุ่มการทำงาน</value>
+    <value>การทำงาน</value>
+  </data>
+  <data name="Tab_ActionLibrary" xml:space="preserve">
+    <value>คลังการดำเนินการ</value>
   </data>
   <data name="Tab_System" xml:space="preserve">
     <value>การเริ่มต้นของระบบ</value>
@@ -30,19 +30,10 @@
   <data name="Tab_Ports" xml:space="preserve">
     <value>พอร์ต</value>
   </data>
-  <data name="Launch_Hint" xml:space="preserve">
-    <value>ทำงานครั้งเดียวตอนเข้าสู่ระบบ จากบนลงล่าง · ลากแถวเพื่อจัดลำดับ อยากให้ทำตามเวลา / เหตุการณ์ → งานตามกำหนดเวลา อยากสั่งเองทุกเมื่อ → กลุ่มการทำงาน</value>
-  </data>
   <data name="Reminder_Hint" xml:space="preserve">
     <value>ทำงานตามเวลา ตอนเข้าสู่ระบบ หรือเหตุการณ์อย่างปลดล็อก / เสียบไฟ — เด้งเตือนหรือรันกลุ่มแบบเงียบ แค่อยากเปิดแอปตอนเข้าระบบ → รายการเริ่มต้น อยากสั่งเอง → กลุ่มการทำงาน</value>
   </data>
-  <data name="Group_Hint" xml:space="preserve">
-    <value>รวมชุดการทำงานเป็นกลุ่ม สั่งได้ทุกเมื่อด้วยคีย์ลัด / เมนูถาด รายการเริ่มต้นและงานตามกำหนดเวลาก็อ้างอิงได้ ถ้าจะรันแค่ตอนเปิดเครื่อง เขียนลงรายการเริ่มต้นตรง ๆ ง่ายกว่า</value>
-  </data>
 
-  <data name="Group_Empty" xml:space="preserve">
-    <value>(ว่าง)</value>
-  </data>
   <data name="System_Footer" xml:space="preserve">
     <value>ติ๊ก/เอาออกมีผลทันที (ปิดใช้งาน ไม่ใช่ลบ ย้อนกลับได้)</value>
   </data>
@@ -124,9 +115,6 @@
   <data name="Col_Name" xml:space="preserve">
     <value>ชื่อ</value>
   </data>
-  <data name="Col_Steps" xml:space="preserve">
-    <value>ขั้น</value>
-  </data>
   <data name="Col_Command" xml:space="preserve">
     <value>คำสั่ง</value>
   </data>
@@ -178,20 +166,11 @@
   <data name="Gesture_ReleaseStuck" xml:space="preserve">
     <value>ปลดปล่อยปุ่มเมาส์ที่ค้างอยู่</value>
   </data>
-  <data name="Gesture_Hint" xml:space="preserve">
-    <value>กดปุ่มขวาค้างแล้ววาดเส้น การกระทำที่ตรงกันจะทำงาน หากไม่มีเจสเจอร์ ปุ่มขวาจะทำงานตามปกติ</value>
-  </data>
-  <data name="Gesture_Track" xml:space="preserve">
-    <value>เส้น</value>
-  </data>
   <data name="Settings_GestureManage" xml:space="preserve">
     <value>จัดการเจสเจอร์…</value>
   </data>
   <data name="Settings_PanelManage" xml:space="preserve">
     <value>จัดการแผง…</value>
-  </data>
-  <data name="Gesture_None" xml:space="preserve">
-    <value>ยังไม่มีเจสเจอร์ กด «เพิ่ม» เลือกการกระทำ แล้ววาดเส้นทางด้านขวา</value>
   </data>
   <data name="Ed_GestureDrawHere" xml:space="preserve">
     <value>กดปุ่มซ้ายค้างแล้ววาดที่นี่</value>
@@ -223,9 +202,6 @@
   <data name="Btn_Edit" xml:space="preserve">
     <value>แก้ไข</value>
   </data>
-  <data name="Btn_Rename" xml:space="preserve">
-    <value>เปลี่ยนชื่อ</value>
-  </data>
   <data name="Btn_Delete" xml:space="preserve">
     <value>ลบ</value>
   </data>
@@ -240,12 +216,6 @@
   </data>
   <data name="Btn_RunStep" xml:space="preserve">
     <value>▶ รันขั้นนี้</value>
-  </data>
-  <data name="Btn_RunGroup" xml:space="preserve">
-    <value>▶ รันทั้งกลุ่ม</value>
-  </data>
-  <data name="Btn_StopRun" xml:space="preserve">
-    <value>■ หยุด</value>
   </data>
   <data name="Btn_Run" xml:space="preserve">
     <value>▶ รัน</value>
@@ -265,8 +235,20 @@
   <data name="Settings_LangRestart" xml:space="preserve">
     <value>Clockwork จะรีสตาร์ททันทีเพื่อใช้ภาษาใหม่</value>
   </data>
+  <data name="Autostart_Mode" xml:space="preserve"><value>เริ่มเมื่อเข้าสู่ระบบ</value></data>
+  <data name="Autostart_Plain" xml:space="preserve"><value>เริ่มอัตโนมัติแบบปกติ</value></data>
+  <data name="Autostart_Apply" xml:space="preserve"><value>นำไปใช้</value></data>
+  <data name="Autostart_Repair" xml:space="preserve"><value>ซ่อมแซมการเริ่มอัตโนมัติ</value></data>
+  <data name="Autostart_Applying" xml:space="preserve"><value>กำลังใช้การตั้งค่าการเริ่มอัตโนมัติ…</value></data>
+  <data name="Autostart_NeedsRepair" xml:space="preserve"><value>รายการเริ่มอัตโนมัติต้องได้รับการซ่อมแซม</value></data>
+  <data name="Autostart_Account" xml:space="preserve"><value>การเปลี่ยนการเริ่มอัตโนมัติแบบผู้ดูแลระบบต้องยกระดับสิทธิ์ด้วยบัญชีผู้ดูแลระบบเดิม</value></data>
+  <data name="Autostart_Unconfirmed" xml:space="preserve"><value>ยืนยันสถานะการเริ่มอัตโนมัติไม่ได้ คลิกรีเฟรชเพื่อตรวจสอบอีกครั้ง บันทึก: {0}</value></data>
+  <data name="Autostart_ChangeFailed" xml:space="preserve"><value>เปลี่ยนการตั้งค่าการเริ่มอัตโนมัติไม่ได้ บันทึก: {0}</value></data>
+  <data name="Autostart_AccessDenied" xml:space="preserve"><value>Windows ปฏิเสธการเข้าถึงรายการเริ่มอัตโนมัติ บันทึก: {0}</value></data>
+  <data name="Autostart_Conflict" xml:space="preserve"><value>รายการอื่นใช้ชื่อเริ่มอัตโนมัติของ Clockwork อยู่แล้ว บันทึก: {0}</value></data>
+  <data name="Autostart_RollbackIncomplete" xml:space="preserve"><value>ยืนยันการคืนค่าการเริ่มอัตโนมัติเดิมไม่ได้ คลิกรีเฟรชเพื่อตรวจสอบสถานะปัจจุบัน บันทึก: {0}</value></data>
   <data name="Autostart_Label" xml:space="preserve">
-    <value>เริ่มเมื่อเข้าสู่ระบบ</value>
+    <value>เริ่มเมื่อเข้าสู่ระบบในฐานะผู้ดูแลระบบ</value>
   </data>
   <data name="Tray_Show" xml:space="preserve">
     <value>แสดงหน้าต่าง</value>
@@ -299,13 +281,7 @@
     <value>เปิดแอป</value>
   </data>
   <data name="Kind_keys" xml:space="preserve">
-    <value>ส่งปุ่ม</value>
-  </data>
-  <data name="Kind_volume" xml:space="preserve">
-    <value>ระดับเสียง</value>
-  </data>
-  <data name="Kind_window" xml:space="preserve">
-    <value>การกระทำหน้าต่าง</value>
+    <value>ส่งปุ่มลัด</value>
   </data>
   <data name="Kind_system" xml:space="preserve">
     <value>คำสั่งระบบ</value>
@@ -325,78 +301,23 @@
   <data name="Kind_choice" xml:space="preserve">
     <value>ตัวเลือกของผู้ใช้</value>
   </data>
-  <data name="Sum_OpenUrl" xml:space="preserve">
-    <value>เปิด {0}</value>
-  </data>
-  <data name="Sum_WaitClipboard" xml:space="preserve">
-    <value>รอคลิปบอร์ด ({0}วิ)</value>
-  </data>
-  <data name="Warn_WaitClipboard" xml:space="preserve">
-    <value>คลิปบอร์ดไม่เปลี่ยนภายใน {0} วินาที จะทำงานต่อไป</value>
-  </data>
   <data name="Warn_AskNoUi" xml:space="preserve">
     <value>ขั้นตอนนี้จำเป็นต้องถามคุณบางอย่าง แต่ไม่มีใครที่จะถามได้บนเส้นทางนี้ (การทำงานครั้งนี้ไม่มีผู้ใช้ดูแล) จึงถูกข้ามไป</value>
-  </data>
-  <data name="Warn_DestructiveNoUi" xml:space="preserve">
-    <value>ขั้นนี้จะลบข้อมูลอย่างถาวรและต้องให้คุณยืนยันก่อน แต่บนเส้นทางนี้ไม่มีใครให้ถาม (การทำงานครั้งนี้ไม่มีผู้ใช้ดูแล) จึงข้ามไป</value>
-  </data>
-  <data name="Warn_ChoiceNoOptions" xml:space="preserve">
-    <value>ขั้นตอนนี้ยังไม่มีตัวเลือกใดที่ถูกกำหนดไว้ จึงไม่มีตัวเลือกใดให้เลือก ข้ามขั้นตอนนี้ไป</value>
   </data>
   <data name="Ed_Url" xml:space="preserve">
     <value>URL</value>
   </data>
-  <data name="Ed_WaitSeconds" xml:space="preserve">
-    <value>รอสูงสุด (วิ)</value>
-  </data>
-  <data name="Ed_UrlHint" xml:space="preserve">
-    <value>รองรับ {clipboard}: ตอนทำงานจะถูกแทนที่ด้วยข้อความในคลิปบอร์ด โดยผ่านการ URL-escape ใช้คู่กับ «ดึงข้อความที่เลือก» เพื่อค้นหาสิ่งที่คุณเลือกไว้</value>
-  </data>
-  <data name="Ed_CopySelectionHint" xml:space="preserve">
-    <value>กดปุ่มคัดลอกแทนคุณ และนำข้อความที่เลือกไปไว้ในคลิปบอร์ด ขั้นตอนถัดไปอ่านกลับด้วย {clipboard}</value>
-  </data>
-  <data name="Ed_AskText" xml:space="preserve">
-    <value>คำถาม</value>
-  </data>
   <data name="Ed_AskDefault" xml:space="preserve">
     <value>คำตอบตามค่าเริ่มต้น</value>
   </data>
-  <data name="Ed_Options" xml:space="preserve">
-    <value>ตัวเลือก</value>
-  </data>
-  <data name="Ed_OptionsHint" xml:space="preserve">
-    <value>หนึ่งรายการต่อบรรทัด เมื่อถึงเวลาทำงาน รายการเหล่านี้จะแสดงขึ้น และคุณเลือกหนึ่งรายการ</value>
-  </data>
   <data name="Ed_OutputVar" xml:space="preserve">
     <value>บันทึกคำตอบเป็น</value>
-  </data>
-  <data name="Ed_OutputVarHint" xml:space="preserve">
-    <value>ขั้นตอนต่อไปจะใช้ {0} เพื่ออ้างอิงถึงมัน หากปล่อยว่างไว้ ขั้นตอนนี้จะไม่สร้างผลลัพธ์ใดๆ</value>
-  </data>
-  <data name="Ed_OutputVarSample" xml:space="preserve">
-    <value>ชื่อ</value>
-  </data>
-  <data name="Mig_PageMoved" xml:space="preserve">
-    <value>ย้ายหน้าแผง «{0}» ออกจากการทำงานของคุณไปไว้ที่หน้าแผง (ไทล์: {1})</value>
-  </data>
-  <data name="Mig_PageAndAction" xml:space="preserve">
-    <value>«{0}» เป็นทั้งหน้าแผงและการทำงาน (คีย์ลัด/ถูกอ้างถึง) จึงเก็บการทำงานไว้ และให้หน้านั้นมีไทล์หนึ่งตัวชี้ไปที่มัน</value>
-  </data>
-  <data name="Mig_PageTrayDropped" xml:space="preserve">
-    <value>หน้าแผง «{0}» ไม่ปรากฏในเมนูถาดอีกต่อไป (หน้าไม่ใช่การทำงานที่เรียกใช้ได้)</value>
-  </data>
-  <data name="Mig_Title" xml:space="preserve">อัปเดตการตั้งค่าแล้ว</data>
-  <data name="Kind_group" xml:space="preserve">
-    <value>เรียกใช้กลุ่มการทำงาน</value>
-  </data>
-  <data name="Kind_message" xml:space="preserve">
-    <value>ข้อความ</value>
   </data>
   <data name="Kind_delay" xml:space="preserve">
     <value>หน่วงเวลา</value>
   </data>
   <data name="Kind_text" xml:space="preserve">
-    <value>ส่งข้อความ</value>
+    <value>จำลองการพิมพ์ข้อความ</value>
   </data>
   <data name="Sys_showDesktop" xml:space="preserve">
     <value>แสดงเดสก์ท็อป</value>
@@ -443,9 +364,6 @@
   <data name="Vol_unmute" xml:space="preserve">
     <value>เปิดเสียง</value>
   </data>
-  <data name="Vol_set" xml:space="preserve">
-    <value>ระดับเสียง {0}%</value>
-  </data>
   <data name="Win_close" xml:space="preserve">
     <value>ปิดหน้าต่าง</value>
   </data>
@@ -455,71 +373,11 @@
   <data name="Win_maximize" xml:space="preserve">
     <value>ขยาย</value>
   </data>
-  <data name="Cmd_playPause" xml:space="preserve">
-    <value>เล่น / หยุดชั่วคราว</value>
-  </data>
-  <data name="Cmd_prevTrack" xml:space="preserve">
-    <value>เพลงก่อนหน้า</value>
-  </data>
-  <data name="Cmd_nextTrack" xml:space="preserve">
-    <value>เพลงถัดไป</value>
-  </data>
-  <data name="Cmd_volUp" xml:space="preserve">
-    <value>เพิ่มเสียง</value>
-  </data>
-  <data name="Cmd_volDown" xml:space="preserve">
-    <value>ลดเสียง</value>
-  </data>
   <data name="Win_topmost" xml:space="preserve">
     <value>สลับปักหน้าต่างไว้บนสุด</value>
   </data>
-  <data name="Win_topmostFg" xml:space="preserve">
-    <value>สลับปักหน้าต่างปัจจุบันไว้บนสุด</value>
-  </data>
-  <data name="Ed_TopmostHint" xml:space="preserve">
-    <value>วิธีนี้ใช้กับแต่ละหน้าต่างแยกกัน: หากต้องการปิดฟังก์ชันนี้สำหรับหน้าต่างใดหน้าต่างหนึ่ง ให้ย้ายหน้าต่างนั้นมาอยู่ด้านหน้าก่อน</value>
-  </data>
-  <data name="Win_activate" xml:space="preserve">
-    <value>นำไปด้านหน้า</value>
-  </data>
-  <data name="Win_sendkey" xml:space="preserve">
-    <value>นำไปด้านหน้าแล้วส่งปุ่ม</value>
-  </data>
-  <data name="Win_restore" xml:space="preserve">
-    <value>กลับไปยังหน้าต่างก่อนหน้านี้</value>
-  </data>
-  <data name="Sum_SendKeys" xml:space="preserve">
-    <value>ส่ง {0}</value>
-  </data>
-  <data name="Sum_Delay_Sec" xml:space="preserve">
-    <value>หน่วง {0}วิ</value>
-  </data>
-  <data name="Sum_Delay_Ms" xml:space="preserve">
-    <value>หน่วง {0}มิลลิวิ</value>
-  </data>
-  <data name="Sum_RunGroup" xml:space="preserve">
-    <value>รันกลุ่ม: {0}</value>
-  </data>
   <data name="Sum_Unset" xml:space="preserve">
     <value>(ไม่ได้ระบุ)</value>
-  </data>
-  <data name="Sum_Text" xml:space="preserve">
-    <value>พิมพ์ {0}</value>
-  </data>
-  <data name="Sum_Ask" xml:space="preserve">
-    <value>คำถาม: {0}</value>
-  </data>
-  <data name="Sum_ToVar" xml:space="preserve">
-    <value> → {0}</value>
-  </data>
-  <data name="Sum_MsgCard" xml:space="preserve">
-    <value>การ์ด: {0}</value>
-  </data>
-  <data name="Sum_Before" xml:space="preserve">
-    <value> (เฉพาะก่อน {0})</value>
-  </data>
-  <data name="Sum_DaysSuffix" xml:space="preserve">
-    <value> ({0})</value>
   </data>
   <data name="Days_EveryDay" xml:space="preserve">
     <value>ทุกวัน</value>
@@ -605,15 +463,6 @@
   <data name="Ed_Cancel" xml:space="preserve">
     <value>ยกเลิก</value>
   </data>
-  <data name="Ed_Title_Step" xml:space="preserve">
-    <value>แก้ไขขั้นตอน</value>
-  </data>
-  <data name="Ed_Type" xml:space="preserve">
-    <value>ชนิด</value>
-  </data>
-  <data name="Ed_Label" xml:space="preserve">
-    <value>ป้ายกำกับ</value>
-  </data>
   <data name="Ed_Target" xml:space="preserve">
     <value>เป้าหมาย</value>
   </data>
@@ -626,29 +475,8 @@
   <data name="Ed_Elevated" xml:space="preserve">
     <value>เรียกใช้ในฐานะผู้ดูแล</value>
   </data>
-  <data name="Ed_AppHint" xml:space="preserve">
-    <value>เป้าหมายใส่ได้ทั้งโปรแกรม (พาธเต็มหรือแค่ชื่อ) ทางลัด สคริปต์ โฟลเดอร์ URL เอกสาร หรือโปรโตคอลอย่าง ms-settings:</value>
-  </data>
-  <data name="Ed_Combo" xml:space="preserve">
-    <value>ทางลัด</value>
-  </data>
   <data name="Ed_KeysHint" xml:space="preserve">
     <value>เช่น Win+D / Alt+K / Ctrl+Enter / F5 ส่งไปยังหน้าต่างที่โฟกัส; นำเป้าหมายมาด้านหน้าก่อน ชุดปุ่มที่ Windows ใช้เอง (Win+D, Win+6…) จับไม่ได้ — ดับเบิลคลิกช่องนี้เพื่อพิมพ์เอง การสั่งงานเมาส์พร้อมปุ่มร่วมก็อยู่ที่นี่ เลื่อนล้อในช่องนี้เพื่อบันทึก (กด Ctrl เพื่อย่อขยาย, Shift เพื่อเลื่อนแนวนอน) ถ้าแค่เลื่อนหรือคลิกธรรมดา ใช้ขั้นตอน «เมาส์» ง่ายกว่า</value>
-  </data>
-  <data name="Ed_MouseHint" xml:space="preserve">
-    <value>การเลื่อนจะไปยังหน้าต่างใต้ตัวชี้ ส่วนการคลิกจะเกิดตรงตำแหน่งที่ตัวชี้อยู่ (โปรแกรมนี้ไม่ย้ายตัวชี้) จึงควรใช้ «การกระทำหน้าต่าง → นำไปด้านหน้า» จัดเป้าหมายก่อน หรือใช้เฉพาะการกระทำที่ไม่ขึ้นกับตำแหน่ง เช่น ย้อนกลับ/ไปหน้าถัดไป ถ้าต้องการคลิก N ครั้งหรือเลื่อน N ระดับ ให้เพิ่มจำนวนครั้งด้านล่าง และใช้การหน่วงหลังขั้นตอนคุมจังหวะ</value>
-  </data>
-  <data name="Wheel_down" xml:space="preserve">
-    <value>เลื่อนลง</value>
-  </data>
-  <data name="Wheel_right" xml:space="preserve">
-    <value>เลื่อนไปทางขวา</value>
-  </data>
-  <data name="Mouse_forward" xml:space="preserve">
-    <value>ไปหน้าถัดไป (ปุ่มข้าง)</value>
-  </data>
-  <data name="Mouse_back" xml:space="preserve">
-    <value>ย้อนกลับ (ปุ่มข้าง)</value>
   </data>
   <data name="Mouse_middleClick" xml:space="preserve">
     <value>คลิกกลาง</value>
@@ -662,56 +490,17 @@
   <data name="Mouse_leftClick" xml:space="preserve">
     <value>คลิกซ้าย</value>
   </data>
-  <data name="Wheel_left" xml:space="preserve">
-    <value>เลื่อนไปทางซ้าย</value>
-  </data>
-  <data name="Wheel_up" xml:space="preserve">
-    <value>เลื่อนขึ้น</value>
-  </data>
   <data name="Kind_mouse" xml:space="preserve">
     <value>เมาส์</value>
   </data>
   <data name="Ed_Action" xml:space="preserve">
     <value>การกระทำ</value>
   </data>
-  <data name="Ed_Level" xml:space="preserve">
-    <value>ระดับเสียง (0-100)</value>
-  </data>
   <data name="Ed_Process" xml:space="preserve">
     <value>โปรเซส</value>
   </data>
-  <data name="Ed_SendKey" xml:space="preserve">
-    <value>ส่งปุ่ม</value>
-  </data>
-  <data name="Ed_WaitWin" xml:space="preserve">
-    <value>รอหน้าต่าง (วิ)</value>
-  </data>
-  <data name="Ed_PostDelay" xml:space="preserve">
-    <value>หลังปรากฏ (วิ)</value>
-  </data>
-  <data name="Ed_WindowHint" xml:space="preserve">
-    <value>ชื่อโปรเซสไม่มี .exe (เช่น Weixin / msedge) นำมาด้านหน้า / ส่งปุ่มต้องมีโฟกัส และอาจไม่ทำงานตอนเริ่มต้น</value>
-  </data>
-  <data name="Ed_RestoreHint" xml:space="preserve">
-    <value>นำหน้าต่างที่คุณกำลังใช้อยู่เมื่อการดำเนินการนี้ถูกเรียกใช้กลับมา ไม่มีเป้าหมายให้เลือกสำหรับคำสั่งนี้</value>
-  </data>
-  <data name="Ed_Command" xml:space="preserve">
-    <value>คำสั่ง</value>
-  </data>
   <data name="Ed_Text" xml:space="preserve">
     <value>ข้อความ</value>
-  </data>
-  <data name="Ed_TextProcess" xml:space="preserve">
-    <value>โปรเซสเป้าหมาย</value>
-  </data>
-  <data name="Ed_TextHint" xml:space="preserve">
-    <value>พิมพ์ทีละอักขระ (ขึ้นบรรทัด = Enter) เว้นช่องโปรเซสให้ว่างเพื่อส่งไปยังหน้าต่างที่โฟกัส (เชื่อถือได้สุด)</value>
-  </data>
-  <data name="Ed_Message" xml:space="preserve">
-    <value>ข้อความ</value>
-  </data>
-  <data name="Ed_Speak" xml:space="preserve">
-    <value>อ่านออกเสียง</value>
   </data>
   <data name="Snd_Both" xml:space="preserve">
     <value>เสียงเตือน + อ่านออกเสียง</value>
@@ -728,86 +517,17 @@
   <data name="Ed_SoundMode" xml:space="preserve">
     <value>เสียง</value>
   </data>
-  <data name="Ed_Confirm" xml:space="preserve">
-    <value>ยืนยัน ใช่/ไม่ (ใช่ = ทำต่อ, ไม่ = ยกเลิกกลุ่ม)</value>
-  </data>
   <data name="Ed_OnYes" xml:space="preserve">
     <value>หลัง «ใช่»</value>
-  </data>
-  <data name="Ed_Present" xml:space="preserve">
-    <value>แสดงเป็น</value>
-  </data>
-  <data name="Present_Dialog" xml:space="preserve">
-    <value>กล่องโต้ตอบ (ต้องกดปิด)</value>
-  </data>
-  <data name="Present_Card" xml:space="preserve">
-    <value>การ์ด (ไม่ขัดจังหวะ)</value>
-  </data>
-  <data name="Ed_Group" xml:space="preserve">
-    <value>กลุ่มการทำงาน</value>
-  </data>
-  <data name="Ed_DelayMs" xml:space="preserve">
-    <value>หน่วงหลังจากนั้น (ms)</value>
-  </data>
-  <data name="Ed_Repeat" xml:space="preserve">
-    <value>จำนวนรอบ</value>
   </data>
   <data name="Ed_Note" xml:space="preserve">
     <value>บันทึก</value>
   </data>
-  <data name="Ed_DaysHeader" xml:space="preserve">
-    <value>รันเฉพาะวันเหล่านี้ (ไม่เลือก = ทุกวัน)</value>
-  </data>
-  <data name="Ed_OnlyBefore" xml:space="preserve">
-    <value>เฉพาะก่อน</value>
-  </data>
-  <data name="Ed_BeforeTimeHint" xml:space="preserve">
-    <value>รูปแบบ H:mm เช่น 08:30; กรอกเฉพาะชั่วโมง (เช่น 8) ก็ได้; ค่าเริ่มต้น 08:00</value>
-  </data>
-  <data name="Ed_HourBefore" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="Ed_Vol_Set" xml:space="preserve">
-    <value>ตั้งระดับเสียง</value>
-  </data>
   <data name="Ed_OnYes_None" xml:space="preserve">
     <value>ไม่มี</value>
   </data>
-  <data name="Ed_OnYes_Run" xml:space="preserve">
-    <value>เรียกใช้ / เปิดไฟล์</value>
-  </data>
-  <data name="Ed_OnYes_Url" xml:space="preserve">
-    <value>เปิด URL</value>
-  </data>
-  <data name="Ed_Group_None" xml:space="preserve">
-    <value>(ไม่มี)</value>
-  </data>
-  <data name="Ed_GroupMissing" xml:space="preserve">
-    <value>(เป้าหมายถูกลบ)</value>
-  </data>
-  <data name="Warn_SendKeyFail" xml:space="preserve">
-    <value>ส่งปุ่มไปยัง «{0}» ไม่สำเร็จ: หน้าต่างไม่ปรากฏ หรือไม่สามารถนำมาด้านหน้าได้ (พบบ่อยตอนเริ่มต้น/เบื้องหลัง)</value>
-  </data>
-  <data name="Warn_WindowNotFound" xml:space="preserve">
-    <value>ไม่พบหน้าต่างของ «{0}» (โปรเซสไม่ทำงานหรือยังไม่พร้อม?); {1} ไม่มีผล</value>
-  </data>
-  <data name="Warn_WindowActionFailed" xml:space="preserve">
-    <value>พบหน้าต่างของ «{0}» แล้ว แต่ {1} ไม่มีผล (ถูกล็อกโฟร์กราวด์ หน้าต่างปฏิเสธการปิด หรือทำงานในสิทธิ์ผู้ดูแลระบบ)</value>
-  </data>
   <data name="Warn_RestoreFailed" xml:space="preserve">
     <value>ไม่สามารถกลับไปยังหน้าต่างก่อนหน้าได้: หน้าต่างที่อยู่ด้านหน้าถูกล็อก หรือหน้าต่างนั้นได้ปิดไปแล้ว</value>
-  </data>
-  <data name="Warn_UnknownWindowAction" xml:space="preserve">
-    <value>การกระทำกับหน้าต่างที่ไม่รู้จัก: {0}</value>
-  </data>
-  <data name="Warn_NotForCurrentWindow" xml:space="preserve">
-    <value>«หน้าต่างปัจจุบัน» ไม่รับการทำงานนี้ ({0}) การนำมาไว้หน้าสุดไม่มีผล และถ้าจะส่งปุ่มให้ใช้ขั้น «ส่งปุ่ม» จึงข้ามไป</value>
-  </data>
-  <data name="Warn_UnknownVolume" xml:space="preserve">
-    <value>การกระทำระดับเสียงที่ไม่รู้จัก: {0}</value>
-  </data>
-  <data name="Warn_UnknownKind" xml:space="preserve">
-    <value>ชนิดของขั้นตอนที่ไม่รู้จัก: {0}</value>
   </data>
   <data name="Warn_SelfSkip" xml:space="preserve">
     <value>ข้าม «{0}»: เป้าหมายคือ Clockwork เอง (เลี่ยงลูปเริ่มต้นอัตโนมัติ)</value>
@@ -815,20 +535,11 @@
   <data name="Warn_LaunchFail" xml:space="preserve">
     <value>เริ่มไม่สำเร็จ: {0} — {1}</value>
   </data>
-  <data name="Warn_QuickExit" xml:space="preserve">
-    <value>«{0}» ปิดภายใน 0.5 วิ (รหัส {1}); น่าจะเริ่มไม่สำเร็จ</value>
-  </data>
   <data name="Warn_ConfigUnreadable" xml:space="preserve">
-    <value>อ่านไฟล์การตั้งค่าไม่ได้ (น่าจะ JSON เสีย) จึงเริ่มด้วยค่าเริ่มต้น ไฟล์เดิมสำรองไว้ที่ {0} แก้ไขแล้วเริ่มโปรแกรมใหม่เพื่อกู้คืน</value>
+    <value>อ่านไฟล์การตั้งค่าไม่ได้ (น่าจะ JSON เสีย) จึงเริ่มด้วยค่าเริ่มต้น ไฟล์เดิมสำรองไว้ที่ {0} แก้ไขแล้วเริ่มโปรแกรมใหม่เพื่อกู้คืน การเปลี่ยนแปลงมีผลเฉพาะในหน่วยความจำ โปรดซ่อมไฟล์ต้นฉบับหรือนำเข้าการตั้งค่าที่ถูกต้องแล้วเริ่มใหม่</value>
   </data>
   <data name="Err_ScriptMissing" xml:space="preserve">
     <value>ไม่พบไฟล์สคริปต์ (โปรดระบุพาธแบบเต็ม)</value>
-  </data>
-  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
-    <value>สคริปต์ไม่ได้ทำงาน: PowerShell ที่มาพร้อม Windows อ่านการเข้ารหัสแบบนี้ไม่ออก บันทึกสคริปต์ใหม่เป็น UTF-8 แบบมี BOM หรือใช้ PowerShell 7 แทน</value>
-  </data>
-  <data name="Mark_Unverified" xml:space="preserve">
-    <value>~ ส่งแล้ว (ไม่ได้ยืนยัน)</value>
   </data>
   <data name="Mark_Exception" xml:space="preserve">
     <value>ข้อผิดพลาด: {0}</value>
@@ -844,13 +555,6 @@
   </data>
   <data name="Note_ActiveSetup" xml:space="preserve">
     <value>Active Setup</value>
-  </data>
-  <data name="Ed_Title_Group" xml:space="preserve">
-    <value>แก้ไขกลุ่มการทำงาน</value>
-  </data>
-
-  <data name="Val_GroupName" xml:space="preserve">
-    <value>โปรดกรอกชื่อกลุ่ม</value>
   </data>
   <data name="Ed_Title_Reminder" xml:space="preserve">
     <value>แก้ไขงานตามกำหนดเวลา</value>
@@ -922,13 +626,7 @@
     <value>แจ้งเตือนแบบป๊อปอัป</value>
   </data>
   <data name="Ed_ActSilent" xml:space="preserve">
-    <value>รันกลุ่มการทำงานแบบเงียบ</value>
-  </data>
-  <data name="Ed_SilentGroup" xml:space="preserve">
-    <value>รันกลุ่มการทำงาน</value>
-  </data>
-  <data name="Ed_OnYes_Group" xml:space="preserve">
-    <value>รันกลุ่มการทำงาน</value>
+    <value>รันการทำงานแบบเงียบ</value>
   </data>
   <data name="Ed_AutoDismiss" xml:space="preserve">
     <value>ปิดอัตโนมัติ (วิ)</value>
@@ -981,9 +679,6 @@
   <data name="Ed_TrigDelay" xml:space="preserve">
     <value>หน่วงหลังทริกเกอร์</value>
   </data>
-  <data name="Ed_DelaySecPlus" xml:space="preserve">
-    <value>วิ, บวกสุ่ม 0~</value>
-  </data>
   <data name="Ed_Sec" xml:space="preserve">
     <value>วิ</value>
   </data>
@@ -1020,9 +715,6 @@
   <data name="Val_OnceDatePast" xml:space="preserve">
     <value>วันที่นี้ผ่านไปแล้ว — งานนี้จะไม่ทำงานหลังบันทึก (ตั้งวันที่ใหม่แล้วเปิดใช้งานอีกครั้งเพื่อใช้ซ้ำ)</value>
   </data>
-  <data name="Val_SilentNoGroup" xml:space="preserve">
-    <value>เลือก «รันกลุ่มการทำงานแบบเงียบ» แล้วแต่ยังไม่ได้เลือกกลุ่ม</value>
-  </data>
   <data name="Confirm_Title" xml:space="preserve">
     <value>Clockwork · ยืนยัน</value>
   </data>
@@ -1033,7 +725,7 @@
     <value>แน่ใจหรือไม่ว่าจะเรียกใช้ «{0}»?</value>
   </data>
   <data name="Confirm_RerunLaunchList" xml:space="preserve">
-    <value>รันรายการเริ่มต้นอีกครั้งหรือไม่? รายการต่อไปนี้จะทำซ้ำ:</value>
+    <value>เรียกใช้รายการเริ่มต้นอีกครั้งหรือไม่ การทำงานที่เปิดใช้อยู่แสดงด้านล่าง แต่ละรายการจะทำงานเฉพาะวันและเวลาที่ตั้งไว้</value>
   </data>
   <data name="Confirm_RerunLaunchListMore" xml:space="preserve">
     <value>…และอีก {0} รายการ</value>
@@ -1048,17 +740,14 @@
 
 บันทึก: {1}</value>
   </data>
-  <data name="Run_Title" xml:space="preserve">
-    <value>Clockwork · เรียกใช้</value>
-  </data>
   <data name="Tray_ReminderTitle" xml:space="preserve">
     <value>งานตามกำหนดเวลา</value>
   </data>
   <data name="Tray_LaunchStopped" xml:space="preserve">
-    <value>หยุดรายการเริ่มต้นแล้ว: ทำ {0} ขั้น ที่เหลือข้าม</value>
+    <value>หยุดรายการเริ่มต้นหลังประมวลผล {0} การกระทำ</value>
   </data>
   <data name="Tray_LaunchWarn" xml:space="preserve">
-    <value>รายการเริ่มต้นเสร็จ: {0} ขั้น, {1} มีคำเตือน (ถาด → ดูบันทึกล่าสุด)</value>
+    <value>ประมวลผลการกระทำเริ่มต้น {0} รายการ ล้มเหลว {1} รายการ ดูบันทึก</value>
   </data>
   <data name="Hotkey_Unrecognized" xml:space="preserve">
     <value>ปุ่มหยุด «{0}» ไม่รู้จัก; เปลี่ยนในหน้าต่างหลัก «หยุด» ที่ถาดยังใช้ได้</value>
@@ -1092,6 +781,15 @@
   </data>
   <data name="Settings_CheckUpdatesTip" xml:space="preserve">
     <value>เมื่อเปิด โปรแกรมจะเชื่อมต่อ GitHub หนึ่งครั้งตอนเริ่มทำงานเพื่อดูว่ามีเวอร์ชันใหม่หรือไม่ — นั่นคือการเชื่อมต่ออินเทอร์เน็ตเพียงครั้งเดียวของโปรแกรม ส่วนอื่นทำงานแบบออฟไลน์ทั้งหมด</value>
+  </data>
+  <data name="Update_SetupAvailable" xml:space="preserve">
+    <value>มีเวอร์ชัน {0} แล้ว หากต้องการอัปเกรด ให้ปิด Clockwork แล้วเรียกใช้ตัวติดตั้ง Setup จากหน้าเผยแพร่</value>
+  </data>
+  <data name="Update_SetupUnavailable" xml:space="preserve">
+    <value>มีเวอร์ชัน {0} แล้ว แต่ยังไม่มีตัวติดตั้ง Setup</value>
+  </data>
+  <data name="Update_OpenRelease" xml:space="preserve">
+    <value>เปิดหน้าเผยแพร่</value>
   </data>
   <data name="Update_Ready" xml:space="preserve">
     <value>ดาวน์โหลดเวอร์ชัน {0} แล้ว โปรแกรมใหม่อยู่ที่ {1} กรุณาออกจากโปรแกรมที่กำลังใช้งาน แล้วคัดลอกโปรแกรมใหม่ไปทับเพื่ออัปเดต</value>
@@ -1129,12 +827,6 @@
   <data name="Confirm_Keep" xml:space="preserve">
     <value>เก็บไว้</value>
   </data>
-  <data name="Confirm_DeletePage" xml:space="preserve">
-    <value>จะลบหน้า «{0}» หรือไม่? ไทล์ {1} ที่อยู่บนหน้านั้นจะถูกลบไปด้วย ไทล์ที่ชี้ไปยังการทำงานจะถูกลบเฉพาะการอ้างอิงนั้นเท่านั้น ส่วนการทำงานเองจะยังคงอยู่</value>
-  </data>
-  <data name="Confirm_DeleteCategory" xml:space="preserve">
-    <value>จะลบหมวดหมู่ «{0}» หรือไม่? หน้า {1} ที่อยู่ในหมวดหมู่นี้จะไม่ถูกลบ — แต่จะกลับไปยัง «{2}»</value>
-  </data>
   <data name="Confirm_DeleteSysItem" xml:space="preserve">
     <value>ลบรายการเริ่มต้น «{0}» ออกจากระบบอย่างถาวรหรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้ (หากต้องการเพียงหยุดไม่ให้ทำงานตอนเปิดเครื่อง ให้ยกเลิกการเลือกแทน)</value>
   </data>
@@ -1151,13 +843,7 @@
     <value>ลบ «{0}» ไม่สำเร็จ: {1}</value>
   </data>
   <data name="Config_ExportSamePath" xml:space="preserve">
-    <value>ปลายทางการส่งออกต้องไม่ใช่ไฟล์การตั้งค่าเอง โปรดเลือกชื่อหรือตำแหน่งอื่น</value>
-  </data>
-  <data name="Val_SendKeys" xml:space="preserve">
-    <value>ข้อความปุ่มที่จะส่งไม่ใช่ลำดับปุ่มที่ถูกต้อง: ตรวจสอบวงเล็บปีกกาที่ไม่ปิดและชื่อปุ่มที่ไม่รู้จัก (เช่น {ENTER}; { ตามตัวอักษรเขียนเป็น {{} และ } เขียนเป็น {}})</value>
-  </data>
-  <data name="Val_SearchUrl" xml:space="preserve">
-    <value>URL การค้นหาต้องมี {0} ซึ่งเป็นตำแหน่งที่คำค้นจะถูกใส่ลงไป ถ้าไม่มี ขั้นตอนนี้จะเปิดหน้าเดิมทุกครั้ง</value>
+    <value>การส่งออกไม่สามารถเขียนทับข้อมูลที่ใช้งานหรือสำเนากู้คืนได้ โปรดเลือกชื่อหรือตำแหน่งอื่น</value>
   </data>
   <data name="Ed_CatchUp" xml:space="preserve">
     <value>แจ้งย้อนหลังถ้าพลาด (หลังสลีป/ปิดเครื่อง)</value>
@@ -1186,44 +872,8 @@
   <data name="Warn_SaveConfigFail" xml:space="preserve">
     <value>บันทึกการตั้งค่าไม่สำเร็จ: {0} (การเปลี่ยนแปลงอยู่ในหน่วยความจำเท่านั้นและจะหายไปเมื่อรีสตาร์ท)</value>
   </data>
-  <data name="Warn_SilentGroupMissing" xml:space="preserve">
-    <value>กลุ่มการทำงานที่การแจ้งเตือน «{0}» อ้างอิงไม่มีอยู่แล้ว ครั้งนี้จึงไม่ได้ทำอะไร</value>
-  </data>
-  <data name="Warn_SilentGroupDisabled" xml:space="preserve">
-    <value>กลุ่มการทำงานที่การแจ้งเตือน «{0}» อ้างอิงถูกปิดใช้งาน ครั้งนี้จึงไม่ได้ทำอะไร</value>
-  </data>
-  <data name="Skip_GroupNotFound" xml:space="preserve">
-    <value>ไม่พบกลุ่มการทำงานที่อ้างอิง</value>
-  </data>
-  <data name="Skip_GroupDisabled" xml:space="preserve">
-    <value>กลุ่มการทำงาน «{0}» ถูกปิดใช้งาน ข้ามไป</value>
-  </data>
-  <data name="Skip_GroupReentrant" xml:space="preserve">
-    <value>เข้าซ้ำในกลุ่มการทำงาน (การอ้างอิงแบบวนซ้ำหรือกำลังทำงานอยู่แล้ว) ข้ามไป</value>
-  </data>
-  <data name="Toast_GroupStepSkipped" xml:space="preserve">
-    <value>{0}, {1}</value>
-  </data>
-  <data name="Toast_GroupCancelled" xml:space="preserve">
-    <value>ขอให้ยกเลิกกลุ่มการทำงาน «{0}» แล้ว</value>
-  </data>
-  <data name="Toast_GroupStarted" xml:space="preserve">
-    <value>เริ่มกลุ่มการทำงาน «{0}» แล้ว</value>
-  </data>
-  <data name="Toast_GroupBusy" xml:space="preserve">
-    <value>กลุ่มการทำงาน «{0}» กำลังทำงานอยู่ (ถูกเรียกจากที่อื่น) ปุ่มนี้หยุดมันไม่ได้ กรุณาใช้ปุ่มลัดหยุดฉุกเฉิน</value>
-  </data>
   <data name="Warn_RunBudget" xml:space="preserve">
     <value>การทำงานหยุดที่ขีดจำกัด 5000 ขั้นตอน ขั้นตอนที่เหลือถูกข้าม (ตรวจสอบว่ามีจำนวนการทำซ้ำมากเกินไปหรือไม่)</value>
-  </data>
-  <data name="Warn_OnYesGroupMissing" xml:space="preserve">
-    <value>กลุ่มการทำงานที่จะรันเมื่อกด «ใช่» ไม่มีอยู่แล้ว ข้ามไป</value>
-  </data>
-  <data name="Warn_OnYesGroupDisabled" xml:space="preserve">
-    <value>กลุ่มการทำงานที่จะรันเมื่อกด «ใช่» ถูกปิดใช้งาน ข้ามไป</value>
-  </data>
-  <data name="Warn_OnYesFailed" xml:space="preserve">
-    <value>ไม่สามารถทำงานหลังกด «ใช่» ได้: {0}</value>
   </data>
   <data name="Warn_TakeoverUnsupported" xml:space="preserve">
     <value>รายการนี้นำเข้าไม่ได้ — นำเข้าได้เฉพาะคีย์ Run ในรีจิสทรีและรายการในโฟลเดอร์เริ่มต้นเท่านั้น</value>
@@ -1253,10 +903,7 @@
     <value>เวลา: {0}</value>
   </data>
   <data name="Log_Summary" xml:space="preserve">
-    <value>ทั้งหมด {0} ขั้น: ล้มเหลวหรือเตือน {1} ขั้น, ส่งแล้วแต่ตรวจสอบไม่ได้ {2} ขั้น, ที่เหลือสำเร็จ</value>
-  </data>
-  <data name="Log_UnverNote" xml:space="preserve">
-    <value>(~ หมายถึงส่งการกดปุ่มหรือคีย์ลัดไปแล้ว แต่ยืนยันไม่ได้ว่าปลายทางตอบสนองหรือไม่)</value>
+    <value>ประมวลผลการกระทำเริ่มต้น {0} รายการ ล้มเหลว {1} รายการ</value>
   </data>
   <data name="Log_ReadyGate" xml:space="preserve">
     <value>ประตูตรวจความพร้อม: รอ {0} วินาที (เชลล์={1} เครือข่าย={2})</value>
@@ -1269,24 +916,6 @@
   </data>
   <data name="Log_BudgetHit" xml:space="preserve">
     <value>การทำงานครั้งนี้ถึงเพดาน {0} ขั้น ขั้นที่เหลือจึงไม่ได้ทำงาน</value>
-  </data>
-  <data name="Log_Nth" xml:space="preserve">
-    <value> ({0} จาก {1})</value>
-  </data>
-  <data name="Log_GroupBusy" xml:space="preserve">
-    <value>กลุ่มการทำงาน «{0}» กำลังทำงานอยู่แล้ว (ถูกเรียกจากที่อื่น) จึงข้ามในครั้งนี้</value>
-  </data>
-  <data name="Log_GroupMissing" xml:space="preserve">
-    <value>ไม่พบกลุ่มการทำงาน</value>
-  </data>
-  <data name="Log_GroupDisabled" xml:space="preserve">
-    <value>กลุ่มการทำงาน «{0}» ถูกปิดอยู่ จึงข้ามไป</value>
-  </data>
-  <data name="Log_GroupCycle" xml:space="preserve">
-    <value>อ้างอิงวนกลับ จึงข้ามไป</value>
-  </data>
-  <data name="Log_RunGroup" xml:space="preserve">
-    <value>เรียกใช้กลุ่มการทำงาน: {0}</value>
   </data>
   <data name="Log_Stopped" xml:space="preserve">
     <value>หยุดด้วยตนเอง ขั้นถัดไปจึงไม่ได้ทำงาน</value>
@@ -1369,26 +998,11 @@
   <data name="Tpl_SearchAsk" xml:space="preserve">
     <value>ค้นหาอะไร?</value>
   </data>
-  <data name="Tpl_SearchVar" xml:space="preserve">
-    <value>คำค้นหา</value>
-  </data>
   <data name="Tpl_SedentaryMsg" xml:space="preserve">
     <value>ลุกขึ้นขยับร่างกายสักหน่อย</value>
   </data>
   <data name="Smp_Mute" xml:space="preserve">
     <value>ปิดเสียงตอนเปิดเครื่อง (ตัวอย่าง · กันเสียงเล่นอัตโนมัติ)</value>
-  </data>
-  <data name="Smp_OpenApp" xml:space="preserve">
-    <value>เปิดเบราว์เซอร์ของคุณ (ตัวอย่าง · ลองเปิดแอปที่คุณใช้จริง)</value>
-  </data>
-  <data name="Smp_OpenSite" xml:space="preserve">
-    <value>เปิดเว็บที่ใช้บ่อย (ตัวอย่าง · เฉพาะวันทำงาน; อีเมลหรือสิ่งที่ต้องทำ)</value>
-  </data>
-  <data name="Smp_OpenChat" xml:space="preserve">
-    <value>เปิดแอปแชท (ตัวอย่าง · ย่อลงทำงานเบื้องหลัง)</value>
-  </data>
-  <data name="Smp_ShowDesktop" xml:space="preserve">
-    <value>แสดงเดสก์ท็อปด้วย Win+D (ตัวอย่าง · ส่งปุ่มลัด)</value>
   </data>
   <data name="Smp_RemWater" xml:space="preserve">
     <value>ลุกขึ้นขยับตัวและดื่มน้ำ (ตัวอย่าง)</value>
@@ -1404,9 +1018,6 @@
   </data>
   <data name="Confirm_RelaunchAdmin" xml:space="preserve">
     <value>การทำงานนี้ต้องใช้สิทธิ์ผู้ดูแลระบบ เปิด Clockwork ใหม่ในฐานะผู้ดูแลระบบหรือไม่?</value>
-  </data>
-  <data name="Confirm_DeleteGroupRefs" xml:space="preserve">
-    <value>กลุ่มการทำงาน «{0}» ถูกอ้างอิงโดยการแจ้งเตือน {1} รายการและขั้นตอน {2} รายการ การลบจะล้างการอ้างอิงเหล่านี้ด้วย (การแจ้งเตือนจะเหลือแค่ป๊อปอัป ขั้นตอนที่อ้างอิงจะถูกลบ) ยังต้องการลบหรือไม่?</value>
   </data>
   <data name="Btn_Browse" xml:space="preserve">
     <value>เรียกดู…</value>
@@ -1441,14 +1052,8 @@
   <data name="Ed_ActivateIfRunning" xml:space="preserve">
     <value>เปิดใช้งานหน้าต่างหากกำลังทำงานอยู่ (ไม่เปิดซ้ำ)</value>
   </data>
-  <data name="Ed_ActivateProcess" xml:space="preserve">
-    <value>โปรเซสที่จะเปิดใช้งาน</value>
-  </data>
   <data name="Ed_AltTargets" xml:space="preserve">
     <value>เส้นทางสำรอง</value>
-  </data>
-  <data name="Ed_AltTargetsHint" xml:space="preserve">
-    <value>หนึ่งเส้นทางเต็มต่อบรรทัด หากเป้าหมายไม่มีอยู่จะใช้อันแรกที่มี (สำหรับเครื่องที่ติดตั้งต่างเส้นทาง)</value>
   </data>
   <data name="Picker_Process" xml:space="preserve">
     <value>เลือกโปรเซส</value>
@@ -1462,10 +1067,6 @@
   <data name="Capture_Key" xml:space="preserve">
     <value>จับปุ่มกด</value>
   </data>
-  <data name="Ed_GroupHotkey" xml:space="preserve">
-    <value>ปุ่มลัดส่วนกลาง</value>
-  </data>
-
   <data name="Hotkey_GroupRegisterFail" xml:space="preserve">
     <value>ลงทะเบียนปุ่มลัด {1} ของกลุ่มการทำงาน «{0}» ไม่สำเร็จ: อาจถูกใช้งานอยู่แล้ว</value>
   </data>
@@ -1475,23 +1076,11 @@
   <data name="Hotkey_Reserved" xml:space="preserve">
     <value>{0} เป็นชุดปุ่มที่ระบบสงวนไว้ (การลงทะเบียนจะยึดปุ่มระบบ) ใช้เป็นปุ่มลัดไม่ได้</value>
   </data>
-  <data name="Ed_GroupRepeat" xml:space="preserve">
-    <value>ทำซ้ำทั้งกลุ่ม</value>
-  </data>
   <data name="Ed_GroupShowInTray" xml:space="preserve">
     <value>แสดงในเมนูถาด</value>
   </data>
-  <data name="Ed_GroupRepeatDelay" xml:space="preserve">
-    <value>หน่วงเวลาระหว่างรอบ (ms)</value>
-  </data>
-  <data name="Val_GroupCycle" xml:space="preserve">
-    <value>มีการอ้างอิงกลุ่มแบบวนซ้ำ ({0}) โปรดตัดห่วงโซ่การอ้างอิงก่อนบันทึก</value>
-  </data>
   <data name="Btn_Copy" xml:space="preserve">
     <value>ทำสำเนา</value>
-  </data>
-  <data name="Side_SelectedRow" xml:space="preserve">
-    <value>ที่เลือก</value>
   </data>
   <data name="Btn_ExportConfig" xml:space="preserve">
     <value>ส่งออกการตั้งค่า</value>
@@ -1509,10 +1098,10 @@
     <value>นำเข้าล้มเหลว: {0}</value>
   </data>
   <data name="Config_ImportConfirm" xml:space="preserve">
-    <value>การนำเข้าจะเขียนทับการตั้งค่าปัจจุบันทั้งหมด (รายการเริ่มต้น / การเตือน / กลุ่มการทำงาน / การตั้งค่า) ดำเนินการต่อหรือไม่?</value>
+    <value>การนำเข้าจะแทนที่การเตือน การตั้งค่า การจับคู่เว็บไซต์ แอ็กชันและรายการเรียกใช้ทั้งหมด แล้วเริ่มใหม่ ต้องการดำเนินการต่อหรือไม่?</value>
   </data>
   <data name="Config_Filter" xml:space="preserve">
-    <value>การตั้งค่า Clockwork|*.json|ไฟล์ทั้งหมด|*.*</value>
+    <value>ข้อมูลสำรอง Clockwork|*.json|ไฟล์ทั้งหมด|*.*</value>
   </data>
   <data name="Config_ExportFail" xml:space="preserve">
     <value>ส่งออกล้มเหลว: {0}</value>
@@ -1523,44 +1112,11 @@
   <data name="Relaunch_Fail" xml:space="preserve">
     <value>ไม่สามารถรีสตาร์ทอัตโนมัติได้ โปรดเปิด Clockwork ใหม่ด้วยตนเอง ({0})</value>
   </data>
-  <data name="Vol_micMute" xml:space="preserve">
-    <value>ปิดเสียงไมโครโฟน</value>
-  </data>
-  <data name="Vol_micUnmute" xml:space="preserve">
-    <value>เปิดเสียงไมโครโฟน</value>
-  </data>
   <data name="Sys_setClipboard" xml:space="preserve">
     <value>ตั้งข้อความในคลิปบอร์ด</value>
   </data>
-  <data name="Menu_SecCommon" xml:space="preserve">
-    <value>ใช้บ่อย</value>
-  </data>
-  <data name="Cmd_copy" xml:space="preserve">
-    <value>คัดลอก</value>
-  </data>
-  <data name="Cmd_paste" xml:space="preserve">
-    <value>วาง</value>
-  </data>
-  <data name="Cmd_back" xml:space="preserve">
-    <value>ย้อนกลับ</value>
-  </data>
-  <data name="Cmd_forward" xml:space="preserve">
-    <value>ไปข้างหน้า</value>
-  </data>
-  <data name="Cmd_toBottom" xml:space="preserve">
-    <value>ไปล่างสุด</value>
-  </data>
   <data name="Win_current" xml:space="preserve">
     <value>หน้าต่างปัจจุบัน</value>
-  </data>
-  <data name="Win_minimizeFg" xml:space="preserve">
-    <value>ย่อหน้าต่างปัจจุบัน</value>
-  </data>
-  <data name="Win_maximizeFg" xml:space="preserve">
-    <value>ขยายหน้าต่างปัจจุบัน</value>
-  </data>
-  <data name="Win_closeFg" xml:space="preserve">
-    <value>ปิดหน้าต่างปัจจุบัน</value>
   </data>
   <data name="Sys_searchSelection" xml:space="preserve">
     <value>ค้นหาข้อความที่เลือก</value>
@@ -1568,32 +1124,11 @@
   <data name="Sys_playSound" xml:space="preserve">
     <value>เล่นเสียง (เสียงระบบหรือไฟล์ .wav)</value>
   </data>
-  <data name="Ed_SearchUrl" xml:space="preserve">
-    <value>URL การค้นหา</value>
-  </data>
-  <data name="Ed_SearchEngine" xml:space="preserve">
-    <value>เครื่องมือค้นหา</value>
-  </data>
-  <data name="Ed_SearchCustom" xml:space="preserve">
-    <value>กำหนดเอง…</value>
-  </data>
   <data name="Err_NoSelection" xml:space="preserve">
     <value>ยังไม่ได้เลือกข้อความ เลือกสิ่งที่ต้องการค้นหาก่อน แล้วจึงเรียกใช้ขั้นตอนนี้</value>
   </data>
   <data name="Warn_NoForegroundWindow" xml:space="preserve">
     <value>ตอนนี้ไม่มีหน้าต่างให้ทำงานด้วย (ที่อยู่ด้านหน้าคือ Clockwork เองหรือเดสก์ท็อป)</value>
-  </data>
-  <data name="Ed_ProcessHint" xml:space="preserve">
-    <value>พิมพ์ * เพื่อหมายถึงหน้าต่างปัจจุบัน คือหน้าต่างที่คุณใช้อยู่ก่อนวาดท่าทางหรือเปิดแผง ถ้าเว้นว่างไว้ ขั้นตอนนี้จะไม่ทำอะไรเลย</value>
-  </data>
-  <data name="Ed_SearchUrlHint" xml:space="preserve">
-    <value>{0} คือคำที่จะค้นหา ระบบจะเข้ารหัสให้อัตโนมัติ</value>
-  </data>
-  <data name="Ed_SoundFile" xml:space="preserve">
-    <value>ไฟล์เสียง</value>
-  </data>
-  <data name="Ed_SoundHint" xml:space="preserve">
-    <value>ปล่อยช่องนี้ไว้ว่างเพื่อใช้เสียงแจ้งเตือนของระบบ หรือระบุเส้นทางเต็มไปยังไฟล์ .wav</value>
   </data>
   <data name="Sys_brightness" xml:space="preserve">
     <value>ความสว่างหน้าจอ</value>
@@ -1621,72 +1156,6 @@
   </data>
   <data name="Err_PowerStateUnavailable" xml:space="preserve">
     <value>เครื่องนี้ไม่รองรับสถานะพลังงานดังกล่าวหรือถูกปิดใช้งานไว้ (ตรวจสอบด้วย powercfg /a)</value>
-  </data>
-  <data name="Sum_SysArg" xml:space="preserve">
-    <value>{0}: {1}</value>
-  </data>
-  <data name="Ed_ClipText" xml:space="preserve">
-    <value>ข้อความคลิปบอร์ด</value>
-  </data>
-  <data name="Ed_Brightness" xml:space="preserve">
-    <value>ความสว่าง (0-100)</value>
-  </data>
-  <data name="Ed_BrightnessHint" xml:space="preserve">
-    <value>ใช้ได้เฉพาะจอที่ระบบควบคุม (จอในตัวของโน้ตบุ๊ก) จอภายนอกไม่รองรับ</value>
-  </data>
-  <data name="Ed_OnlyAfter" xml:space="preserve">
-    <value>เฉพาะหลัง</value>
-  </data>
-  <data name="Ed_HourAfter" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="Ed_AfterTimeHint" xml:space="preserve">
-    <value>รูปแบบ H:mm เช่น 18:30 ใส่แค่ชั่วโมง (เช่น 18) ก็ได้ ค่าเริ่มต้น 18:00</value>
-  </data>
-  <data name="Ed_Cond_Any" xml:space="preserve">
-    <value>ไม่จำกัด</value>
-  </data>
-  <data name="Ed_IfProcess" xml:space="preserve">
-    <value>เงื่อนไขโปรเซส</value>
-  </data>
-  <data name="Ed_IfProc_Running" xml:space="preserve">
-    <value>โปรเซสทำงาน</value>
-  </data>
-  <data name="Ed_IfProc_Not" xml:space="preserve">
-    <value>โปรเซสไม่ได้ทำงาน</value>
-  </data>
-  <data name="Ed_IfPower" xml:space="preserve">
-    <value>เงื่อนไขแหล่งจ่ายไฟ</value>
-  </data>
-  <data name="Ed_IfPower_Ac" xml:space="preserve">
-    <value>เฉพาะเมื่อเสียบไฟ</value>
-  </data>
-  <data name="Ed_IfPower_Battery" xml:space="preserve">
-    <value>เฉพาะเมื่อใช้แบตเตอรี่</value>
-  </data>
-  <data name="Ed_IfPath" xml:space="preserve">
-    <value>มีพาธอยู่</value>
-  </data>
-  <data name="Ed_IfPathHint" xml:space="preserve">
-    <value>ถ้ากรอกไว้ ขั้นตอนจะทำงานเฉพาะเมื่อมีไฟล์ / โฟลเดอร์นั้นอยู่ เว้นว่าง = ไม่จำกัด</value>
-  </data>
-  <data name="Sum_After" xml:space="preserve">
-    <value> (เฉพาะหลัง {0})</value>
-  </data>
-  <data name="Sum_IfProcRunning" xml:space="preserve">
-    <value> ({0} กำลังทำงาน)</value>
-  </data>
-  <data name="Sum_IfProcNot" xml:space="preserve">
-    <value> ({0} ไม่ได้ทำงาน)</value>
-  </data>
-  <data name="Sum_IfAc" xml:space="preserve">
-    <value> (เสียบไฟ)</value>
-  </data>
-  <data name="Sum_IfBattery" xml:space="preserve">
-    <value> (ใช้แบตเตอรี่)</value>
-  </data>
-  <data name="Sum_IfPath" xml:space="preserve">
-    <value> (มี {0})</value>
   </data>
   <data name="Ed_Trig_Idle" xml:space="preserve">
     <value>เมื่อไม่มีการใช้งาน</value>
@@ -1722,7 +1191,7 @@
     <value>ทำงานหนึ่งครั้งเมื่อใช้แบตเตอรี่และระดับลดต่ำกว่านี้ จะพร้อมทำงานอีกครั้งเมื่อชาร์จกลับขึ้นมาหรือเสียบไฟ</value>
   </data>
   <data name="Ed_EventHint" xml:space="preserve">
-    <value>ทำงานทันทีที่เหตุการณ์เกิดขึ้น ช่องวันด้านล่างยังใช้จำกัดวันที่มีผลได้ ส่วน «ผ่อนผัน» กับ «แจ้งย้อนหลังถ้าพลาด» ไม่เกี่ยวกับเหตุการณ์ จึงถูกซ่อนไว้</value>
+    <value>เมื่อเกิดเหตุการณ์ในวันที่อนุญาต งานจะเริ่มหลังจากเวลาหน่วงที่กำหนด</value>
   </data>
   <data name="Period_OnEvent" xml:space="preserve">
     <value>ทุกครั้งที่เกิด</value>
@@ -1754,9 +1223,6 @@
   <data name="Tpl_Restore" xml:space="preserve">
     <value>กลับสู่ปกติ</value>
   </data>
-  <data name="Settings_Boot" xml:space="preserve">
-    <value>การเริ่มต้น</value>
-  </data>
   <data name="Settings_Backup" xml:space="preserve">
     <value>สำรองข้อมูล</value>
   </data>
@@ -1764,7 +1230,7 @@
     <value>ส่งออกเป็นไฟล์ .json ไฟล์เดียว การนำเข้าจะแทนที่การตั้งค่าปัจจุบันทั้งหมด</value>
   </data>
   <data name="Settings_StartupDelayTip" xml:space="preserve">
-    <value>0-600 วินาที และมีผลเฉพาะเมื่อเปิด «เริ่มเมื่อเข้าสู่ระบบ»: จะรอเท่านี้หลังเข้าสู่ระบบก่อนรันรายการ เพื่อเลี่ยงช่วงที่เครื่องกำลังยุ่ง การรันซ้ำด้วยตนเองไม่ได้รับผลกระทบ</value>
+    <value>0–600 วินาที ทั้งสองโหมดเริ่มอัตโนมัติจะรอก่อนเรียกใช้รายการ การเรียกใช้ด้วยตนเองจะข้ามการรอ</value>
   </data>
   <data name="Settings_WaitReady" xml:space="preserve">
     <value>รอจนระบบพร้อม (เดสก์ท็อป / เครือข่าย)</value>
@@ -1777,15 +1243,6 @@
 
   <data name="Ed_LoginSilentHint" xml:space="preserve">
     <value>ถ้าจะเปิดแอปตอนเข้าระบบพร้อมลำดับและหน่วงเวลา รายการเริ่มต้นสะดวกกว่า แต่เงื่อนไขอย่าง «เฉพาะภายใน N นาทีหลังเปิดเครื่อง» หรือ «เฉพาะตอนเช้า» คือหน้าที่ของตรงนี้</value>
-  </data>
-  <data name="Ed_NoGroupsHint" xml:space="preserve">
-    <value>ยังไม่มีกลุ่มการทำงาน — สร้างจากเทมเพลตในแท็บ «กลุ่มการทำงาน» ก่อน แล้วค่อยกลับมาอ้างอิงที่นี่</value>
-  </data>
-  <data name="Ed_CondHeader" xml:space="preserve">
-    <value>เงื่อนไขและการทำซ้ำ: {0}</value>
-  </data>
-  <data name="Ed_CondAlways" xml:space="preserve">
-    <value>ทำงานเสมอ</value>
   </data>
   <data name="Ed_AdvHeader" xml:space="preserve">
     <value>ขั้นสูง: {0}</value>
@@ -1850,12 +1307,6 @@
   <data name="Warn_StartupSkippedShift" xml:space="preserve">
     <value>ข้ามรายการเริ่มต้นเพราะกด Shift ค้างไว้ตอนเปิด ครั้งนี้เท่านั้น ครั้งต่อไปจะทำงานตามปกติ</value>
   </data>
-  <data name="Warn_GroupNotFound" xml:space="preserve">
-    <value>ไม่พบกลุ่มการทำงานชื่อ «{0}» จึงไม่ได้เรียกใช้อะไร</value>
-  </data>
-  <data name="Warn_GroupDisabled" xml:space="preserve">
-    <value>กลุ่มการทำงาน «{0}» ถูกปิดอยู่ จึงไม่ได้เรียกใช้อะไร</value>
-  </data>
   <data name="Unit_Ms" xml:space="preserve">
     <value>มิลลิวินาที</value>
   </data>
@@ -1879,18 +1330,6 @@
   </data>
   <data name="Settings_UsePanelTip" xml:space="preserve">
     <value>ปิดแล้วคีย์ลัดจะคืนให้โปรแกรมอื่น ไม่ติดตั้ง hook ปุ่มกลาง และรายการในถาดก็หายไป หน้าแผงของคุณยังอยู่ ยังจัดได้จาก «จัดการแผง…»</value>
-  </data>
-  <data name="Settings_UseGestures" xml:space="preserve">
-    <value>ใช้ท่าทางเมาส์</value>
-  </data>
-  <data name="Settings_UseGesturesTip" xml:space="preserve">
-    <value>ปิดแล้วจะไม่เฝ้าดูปุ่มขวาเลย ปุ่มขวาจึงกลับมาทำงานตามปกติ ตัวท่าทางวาดได้ในตัวจัดการท่าทาง จากแถบข้างของแท็บ «กลุ่มการทำงาน»</value>
-  </data>
-  <data name="Settings_PanelLayout" xml:space="preserve">
-    <value>เลย์เอาต์</value>
-  </data>
-  <data name="Settings_PanelLayoutTip" xml:space="preserve">
-    <value>จำนวนคอลัมน์ × จำนวนแถวต่อหน้าจอ กำหนดว่าหนึ่งหน้าจอรองรับได้กี่ชิ้นและแผงกว้างแค่ไหน แถวบนคือจุดที่แบ่งสองแถบ (เท่ากับจำนวนแถวต่อหน้าจอ = แถบเดียว) จำนวนแถวเป็นขีดจำกัดบน — จอที่เล็กกว่าจะแสดงน้อยกว่า ที่เหลือเลื่อนดู</value>
   </data>
   <data name="Settings_PanelColumns" xml:space="preserve">
     <value>ไทล์ต่อแถว</value>
@@ -1916,19 +1355,13 @@
   <data name="Settings_PanelIconOnlyTip" xml:space="preserve">
     <value>ชื่อยังอยู่ในทูลทิป และหนึ่งหน้าจอจะใส่การทำงานได้มากขึ้นมาก</value>
   </data>
-  <data name="Ed_GroupPanelForProcess" xml:space="preserve">
-    <value>เฉพาะในแอปนี้</value>
-  </data>
   <data name="Settings_PanelTopRows" xml:space="preserve">
-    <value>แถวบน</value>
+    <value>จำนวนแถวส่วนกลางสูงสุด</value>
   </data>
   <data name="Settings_PanelRowsPerScreen" xml:space="preserve">
     <value>จำนวนแถวต่อหน้าจอ</value>
   </data>
   <data name="Ed_Icon" xml:space="preserve">ไอคอน</data>
-  <data name="Ed_IconHint" xml:space="preserve">
-    <value>ถ้าเว้นว่างไว้จะเติมให้เอง «เปิดแอป» จะใช้ไอคอนของเป้าหมายเอง ส่วนอย่างอื่นจะได้ไอคอนเส้นตามชนิดของมัน</value>
-  </data>
   <data name="Btn_Close" xml:space="preserve">
     <value>ปิด</value>
   </data>
@@ -1936,53 +1369,16 @@
     <value>จัดการแผง</value>
   </data>
   <data name="Panel_Global" xml:space="preserve">
-    <value>แอปใดก็ได้</value>
-  </data>
-  <data name="Panel_AddPage" xml:space="preserve">
-    <value>เพิ่มหน้า</value>
-  </data>
-  <data name="Panel_NewPage" xml:space="preserve">
-    <value>หน้าใหม่</value>
-  </data>
-  <data name="Panel_BelowFold" xml:space="preserve">
-    <value>↓ มีอีก {0} รายการด้านล่าง · เลื่อนในแผงเพื่อดู</value>
-  </data>
-  <data name="Panel_ScreenRows" xml:space="preserve">
-    <value>หน้าจอนี้รองรับ {0} แถว; การตั้งค่าระบุ {1} — แผงจะแสดงเท่าที่หน้าจอรองรับ ที่เหลือเลื่อนดู</value>
-  </data>
-  <data name="Panel_NoPages" xml:space="preserve">
-    <value>ยังไม่มีหน้าใดเลย สัญลักษณ์ + ที่ปลายแถบแท็บหน้าจะสร้างหน้าใหม่; หลังจากนั้นสามารถเพิ่มการดำเนินการลงบนหน้านั้นได้</value>
+    <value>ปักหมุดในทุกแอป</value>
   </data>
   <data name="Panel_Uncategorized" xml:space="preserve">
     <value>ไม่มีหมวด</value>
   </data>
-  <data name="Panel_NewCategory" xml:space="preserve">
-    <value>เพิ่มหมวด</value>
-  </data>
-  <data name="Panel_NewCategoryTip" xml:space="preserve">
-    <value>หมวดหมู่ใหม่ — เริ่มจากหน้าว่าง</value>
-  </data>
-  <data name="Panel_Category" xml:space="preserve">
-    <value>หมวด</value>
-  </data>
-  <data name="Panel_Pages" xml:space="preserve">
-    <value>หน้า</value>
-  </data>
-  <data name="Panel_CategoryHint" xml:space="preserve">
-    <value>หน้านี้อยู่ในหมวดใด แถวบนมีแท็บละหนึ่งหมวด เลือกแล้วจะแสดงเฉพาะหน้าในหมวดนั้น</value>
-  </data>
-  <data name="Panel_ManagerHint" xml:space="preserve">เลือกหมวดด้านบนและหน้าทางซ้าย ตรงกลางคือหน้าที่กำลังแก้ไข ทางขวาคือการตั้งค่าหน้าตา (มีผลทันที) ลากช่องไปวางบนแท็บของหน้าในรายการซ้ายเพื่อย้ายไปที่นั่น คลิกชื่อการ์ดเพื่อเปลี่ยนชื่อ และคลิกขวาที่แถวของหน้าเพื่อเปลี่ยนชื่อหรือลบ</data>
   <data name="Panel_ShowLeftTabs" xml:space="preserve">
-    <value>แสดงแท็บด้านซ้าย</value>
+    <value>แสดงตัวเลือกกลุ่ม</value>
   </data>
   <data name="Panel_ShowTopTabs" xml:space="preserve">
-    <value>แสดงแถวหมวด</value>
-  </data>
-  <data name="Panel_BarsHint" xml:space="preserve">
-    <value>ด้านบนใช้เลือกหมวด ด้านซ้ายจะแสดงหน้าในหมวดนั้น ถ้ามีหมวดเดียวจะไม่วาดแถวบน และถ้าหมวดปัจจุบันมีหน้าเดียวก็ไม่วาดแถวซ้าย เครื่องหมายสองช่องนี้ใช้บังคับซ่อนแม้มีหลายรายการ ส่วนหน้าต่างจัดการจะคงแถวหมวดไว้เสมอ เครื่องหมาย + บนแถวนั้นคือทางสร้างหมวดใหม่</value>
-  </data>
-  <data name="Panel_SceneHint" xml:space="preserve">
-    <value>เว้นว่างไว้หน้านี้จะมีอยู่เสมอ หากใส่ชื่อโปรเซส หน้านี้จะปรากฏเฉพาะตอนที่แอปนั้นอยู่ด้านหน้าขณะเปิดแผง</value>
+    <value>แสดงแท็บขอบเขต</value>
   </data>
   <data name="Icon_Pick" xml:space="preserve">
     <value>เลือกไอคอน</value>
@@ -2021,32 +1417,14 @@
     <value>ตาม Windows</value>
   </data>
   <data name="Settings_ThemeTip" xml:space="preserve">
-    <value>Clockwork จะเริ่มใหม่ทันทีเพื่อใช้ธีมใหม่ «ตาม Windows» จะอ่านโหมดแอปของ Windows</value>
+    <value>«ตาม Windows» ใช้การเปลี่ยนแปลงโหมดแอปของ Windows ทันที</value>
   </data>
-  <!-- ===== 3.0.1: quick open / path step / gesture sensitivity & trail / variable picker sections ===== -->
-  <data name="Btn_InsertVar" xml:space="preserve">
-    <value>แทรกตัวแปร</value>
-  </data>
-  <data name="Ed_Path" xml:space="preserve">
-    <value>พาธ</value>
-  </data>
-  <data name="Ed_PathHint" xml:space="preserve">
-    <value>รองรับตัวแปรสภาพแวดล้อมเช่น %APPDATA% โดยจะขยายอัตโนมัติตอนทำงาน คลิก { } เพื่อแทรกโฟลเดอร์ที่ใช้บ่อย</value>
-  </data>
+
   <data name="Kind_path" xml:space="preserve">
     <value>เปิดไฟล์หรือโฟลเดอร์</value>
   </data>
-  <data name="Sum_OpenPath" xml:space="preserve">
-    <value>เปิด {0}</value>
-  </data>
   <data name="Sys_quickOpen" xml:space="preserve">
     <value>เปิดด่วน (ตรวจหา URL, พาธไฟล์, ลิงก์แม่เหล็ก หรือคีย์รีจิสทรีในข้อความที่เลือกโดยอัตโนมัติ)</value>
-  </data>
-  <data name="Err_QuickOpenUnrecognized" xml:space="preserve">
-    <value>ไม่รู้จักข้อความที่เลือก: {0}</value>
-  </data>
-  <data name="Err_RegEditBusy" xml:space="preserve">
-    <value>ตัวแก้ไขรีจิสทรีกำลังทำงานอยู่และปิดอัตโนมัติไม่ได้ ได้นำหน้าต่างมาไว้ด้านหน้าแล้ว โปรดปิดเองแล้วลองอีกครั้ง</value>
   </data>
   <data name="Settings_QuickOpenHotkey" xml:space="preserve">
     <value>ปุ่มลัดเปิดด่วน</value>
@@ -2081,18 +1459,6 @@
   <data name="Gesture_Trail_Thick" xml:space="preserve">
     <value>หนา</value>
   </data>
-  <data name="Gesture_App" xml:space="preserve">
-    <value>เลือกแอป</value>
-  </data>
-  <data name="Gesture_AppHint" xml:space="preserve">
-    <value>เจสเจอร์จะทำงานเฉพาะเมื่อแอปนี้อยู่หน้าสุดเท่านั้น เว้นว่างไว้เพื่อให้ทำงานในทุกแอป</value>
-  </data>
-  <data name="Var_SecFolders" xml:space="preserve">
-    <value>โฟลเดอร์ที่ใช้บ่อย</value>
-  </data>
-  <data name="Var_SecEnv" xml:space="preserve">
-    <value>ตัวแปรสภาพแวดล้อม</value>
-  </data>
   <data name="Panel_UsageCount" xml:space="preserve">
     <value>{0} ครั้ง</value>
   </data>
@@ -2105,128 +1471,35 @@
   <data name="Confirm_ResetUsage" xml:space="preserve">
     <value>ล้างสถิติการคลิกของไทล์ทั้งหมดบนแผงควบคุมหรือไม่ การกระทำนี้ไม่สามารถย้อนกลับได้</value>
   </data>
-  <data name="Kind_step" xml:space="preserve">
-    <value>รันรายการเริ่มต้น</value>
-  </data>
-  <data name="Sum_RunRef" xml:space="preserve">
-    <value>รันรายการเริ่มต้น: {0}</value>
-  </data>
-  <data name="Ed_RefTarget" xml:space="preserve">
-    <value>รายการเริ่มต้น</value>
-  </data>
-  <data name="Ed_RefMissing" xml:space="preserve">
-    <value>(ลบเป้าหมายแล้ว)</value>
-  </data>
-  <data name="Skip_RefNotFound" xml:space="preserve">
-    <value>ไม่พบรายการเริ่มต้น</value>
-  </data>
-  <data name="Skip_RefDisabled" xml:space="preserve">
-    <value>รายการเริ่มต้น «{0}» ถูกปิดใช้งาน; ข้าม</value>
-  </data>
-  <data name="Ed_NoRefsHint" xml:space="preserve">
-    <value>รายการเริ่มต้นยังว่างอยู่ — เพิ่มรายการที่นั่นก่อน แล้วกลับมาอ้างอิงที่นี่</value>
-  </data>
-  <data name="Confirm_DeleteStepRefs" xml:space="preserve">
-    <value>«{0}» ถูกอ้างอิงโดยไทล์บนแผง {1} รายการ การลบจะเอาไทล์เหล่านั้นออกด้วย ลบต่อหรือไม่?</value>
-  </data>
   <data name="Kind_browserUrl" xml:space="preserve">อ่านที่อยู่เบราว์เซอร์</data>
-  <data name="Kind_siteMap" xml:space="preserve">เปิดไฟล์ต้นฉบับของเว็บไซต์</data>
+  <data name="Kind_siteMap" xml:space="preserve">
+    <value>ค้นหาไฟล์ในเครื่องจาก URL</value>
+  </data>
   <data name="Kind_regex" xml:space="preserve">ดึงด้วยนิพจน์ปกติ</data>
   <data name="Kind_replace" xml:space="preserve">แทนที่ข้อความ</data>
-  <data name="Kind_urlDecode" xml:space="preserve">ถอดรหัส URL</data>
-  <data name="Menu_SecText" xml:space="preserve">ข้อความ</data>
-  <data name="Sum_OpenSource" xml:space="preserve">เปิดไฟล์ต้นฉบับ: {0}</data>
-  <data name="Sum_LocateSource" xml:space="preserve">แสดงตำแหน่งไฟล์ต้นฉบับ: {0}</data>
-  <data name="Sum_CurrentUrl" xml:space="preserve">ที่อยู่ปัจจุบัน</data>
-  <data name="Sum_UrlDecode" xml:space="preserve">ถอดรหัส: {0}</data>
-  <data name="Sum_Regex" xml:space="preserve">ดึง {1} จาก «{0}»</data>
-  <data name="Sum_Replace" xml:space="preserve">แทนที่ {0} ด้วย {1}</data>
-  <data name="Warn_BrowserUrlNone" xml:space="preserve">อ่านที่อยู่เบราว์เซอร์ไม่ได้ ตรวจสอบว่า Chrome หรือ Edge เปิดหน้าเว็บอยู่ (ยังไม่รองรับ Firefox)</data>
   <data name="Warn_SiteMapBadUrl" xml:space="preserve">นี่ไม่ใช่ที่อยู่: {0}</data>
   <data name="Warn_SiteMapNoMatch" xml:space="preserve">โดเมนของที่อยู่นั้นไม่อยู่ในรายการเว็บไซต์ เพิ่มในขั้นตอนแผนผังเว็บไซต์</data>
   <data name="Warn_SiteMapBadRoot" xml:space="preserve">ไม่พบโฟลเดอร์ในเครื่องของเว็บไซต์ «{0}» ตรวจสอบ sourceRoot</data>
   <data name="Warn_SiteMapNotFound" xml:space="preserve">แมปไปยังพาธนั้นแล้ว แต่ไม่มีไฟล์นั้นในเครื่อง: {0}</data>
   <data name="Warn_SiteMapOpenFail" xml:space="preserve">พบไฟล์แล้ว แต่เปิดไม่ได้: {0}</data>
   <data name="Warn_RegexNoPattern" xml:space="preserve">ขั้นตอนนี้ยังไม่มีนิพจน์ปกติ</data>
-  <data name="Warn_RegexBadPattern" xml:space="preserve">นิพจน์ปกติไม่ถูกต้อง: {0}</data>
   <data name="Warn_RegexNoMatch" xml:space="preserve">ไม่พบสิ่งที่ตรงกับนิพจน์ปกติ</data>
-  <data name="Warn_RegexNoGroup" xml:space="preserve">ไม่มีกลุ่มการจับหมายเลข {0} ในการจับคู่นี้ (สูงสุดคือ {1})</data>
-  <data name="Warn_UrlDecodeBad" xml:space="preserve">ถอดรหัสสิ่งนั้นไม่ได้: {0}</data>
-  <data name="Ed_BrowserUrlHint" xml:space="preserve">อ่านแถบที่อยู่ของเบราว์เซอร์ปัจจุบันและสร้างที่อยู่สำหรับขั้นตอนถัดไป รองรับเบราว์เซอร์ Chromium เช่น Chrome และ Edge (ยังไม่รองรับ Firefox)</data>
   <data name="Ed_SiteMapAction" xml:space="preserve">วิธีเปิด</data>
-  <data name="Ed_SiteMapUrlHint" xml:space="preserve">กรอกที่อยู่ (ใช้ {ชื่อ} เป็นตัวแทนได้) หากต้องการให้อยู่ตามหน้าที่เปิดอยู่ ให้เพิ่มขั้นตอน 'อ่านที่อยู่จากเบราว์เซอร์' ให้เขียนที่อยู่ลงตัวแปร แล้วใส่ {ตัวแปรนั้น} ที่นี่</data>
   <data name="Ed_RegexPattern" xml:space="preserve">นิพจน์ปกติ</data>
-  <data name="Ed_RegexGroup" xml:space="preserve">กลุ่มการจับ</data>
-  <data name="Ed_RegexHint" xml:space="preserve">0 = การจับคู่ทั้งหมด; 1 ขึ้นไป = กลุ่มในวงเล็บที่เท่าไร ใช้ไวยากรณ์นิพจน์ปกติของ .NET</data>
   <data name="Ed_ReplaceWith" xml:space="preserve">แทนที่ด้วย</data>
   <data name="Val_SiteMapOpen" xml:space="preserve">เปิดไฟล์</data>
   <data name="Val_SiteMapReveal" xml:space="preserve">แสดงใน File Explorer</data>
   <data name="Val_SiteMapNone" xml:space="preserve">สร้างพาธเท่านั้น (ไม่เปิด)</data>
-  <data name="Sum_SourcePath" xml:space="preserve">สร้างพาธเท่านั้น: {0}</data>
-  <data name="Kind_waitKey" xml:space="preserve">รอปุ่ม</data>
-  <data name="Kind_splitLines" xml:space="preserve">แยกเป็นบรรทัด</data>
-  <data name="Kind_math" xml:space="preserve">คำนวณ</data>
-  <data name="Kind_skip" xml:space="preserve">ข้าม</data>
-  <data name="Kind_each" xml:space="preserve">แต่ละรายการ (วนซ้ำ)</data>
-  <data name="Sum_WaitKey" xml:space="preserve">รอปุ่ม: {0}</data>
-  <data name="Sum_SplitLines" xml:space="preserve">แยกบรรทัด: {0}</data>
-  <data name="Sum_Math" xml:space="preserve">คำนวณ: {0}</data>
-  <data name="Sum_SkipBlock" xml:space="preserve">ข้ามส่วนที่เหลือของบล็อกนี้</data>
-  <data name="Sum_SkipRun" xml:space="preserve">หยุดการทำงานทั้งหมด</data>
-  <data name="Sum_Each" xml:space="preserve">แต่ละรายการ: {0}</data>
-  <data name="Ed_WaitKeys" xml:space="preserve">ปุ่มที่รอ (คั่นด้วยจุลภาค)</data>
-  <data name="Ed_WaitKeyHint" xml:space="preserve">จำนวนวินาทีคือเวลารอสูงสุด; 0 = รอไม่จำกัด ปุ่มจะออกมาเป็นชื่อ เช่น ＂Insert＂ หรือ ＂Escape＂ นำไปใช้ในเงื่อนไขของขั้นถัดไปได้ทันที</data>
-  <data name="Ed_SplitHint" xml:space="preserve">แปลงข้อความหลายบรรทัดเป็นรายการให้ลูป ＂แต่ละรายการ＂ ไล่ดู แถวว่างจะยังถูกเก็บไว้ — เวลาพิมพ์คำสั่งทีละบรรทัดในเทอร์มินัล แถวว่างมักคือบรรทัดที่คุณต้องการส่งจริง ๆ</data>
-  <data name="Ed_Expr" xml:space="preserve">นิพจน์</data>
-  <data name="Ed_MathHint" xml:space="preserve">เขียนเป็น ＂ซ้าย ตัวดำเนินการ ขวา＂ ใช้ + - * ÷ ได้ ทั้งสองข้างใส่ {ตัวแปร} ได้ แล้วจะถูกแทนที่ก่อนคำนวณ เช่น {index}+1</data>
-  <data name="Ed_SkipMode" xml:space="preserve">ข้ามถึง</data>
-  <data name="Ed_SkipHint" xml:space="preserve">＂ข้ามส่วนที่เหลือของบล็อกนี้＂ ข้ามขั้นตอนที่เหลือในบล็อกแล้วไปต่อนอกบล็อก (ในลูปคือรอบถัดไป) ＂หยุดการทำงานทั้งหมด＂ จบการทำงานครั้งนี้ ไม่มีขั้นตอนไหนทำงานต่อ</data>
-  <data name="Ed_EachList" xml:space="preserve">วนผ่านรายการนี้</data>
-  <data name="Ed_EachItem" xml:space="preserve">ตัวแปรของรายการปัจจุบัน</data>
-  <data name="Ed_EachIndex" xml:space="preserve">ตัวแปรลำดับ</data>
-  <data name="Ed_EachHint" xml:space="preserve">ชื่อรายการมาจากผลลัพธ์ไปยังตัวแปรของขั้นก่อนหน้า (ทั้ง «รายการ» และ «แยกเป็นบรรทัด» สร้างรายการได้ทั้งคู่) เว้นว่างทั้งสองชื่อไว้ ก็จะเป็น item และ index ขั้นตอนที่เยื้องด้านล่างคือเนื้อหาของลูป</data>
-  <data name="Val_SkipBlock" xml:space="preserve">ข้ามส่วนที่เหลือของบล็อก</data>
-  <data name="Val_SkipRun" xml:space="preserve">หยุดการทำงานทั้งหมด</data>
+  <data name="Kind_each" xml:space="preserve">
+    <value>วนซ้ำแต่ละรายการ</value>
+  </data>
   <data name="Confirm_DeleteBlockWithSteps" xml:space="preserve">＂{0}＂ มี {1} ขั้นตอน ลบด้วยเลยไหม</data>
-  <data name="Skip_EachNoList" xml:space="preserve">รายการ {0} ที่ ＂แต่ละรายการ＂ ต้องการไม่ใช่ตัวแปรรายการ — ให้รันขั้นตอนที่สร้างมันก่อน (มีเพียง ＂แยกเป็นบรรทัด＂ เท่านั้นที่สร้างรายการได้)</data>
-  <data name="Warn_NoKeysAccepted" xml:space="preserve">ขั้นตอนนี้ไม่มีปุ่มที่จะรอ: {0}</data>
-  <data name="Warn_WaitKeyTimeout" xml:space="preserve">รอไป {0} วินาที แต่ไม่มีการกดปุ่มนั้น</data>
-  <data name="Warn_SplitNoText" xml:space="preserve">ไม่มีข้อความให้แยก (ช่องว่างและไม่ได้อ้างถึงตัวแปรใด ๆ)</data>
-  <data name="Warn_MathBad" xml:space="preserve">คำนวณไม่ได้: {0}</data>
-  <data name="Kind_list" xml:space="preserve">รายการ (ป้อนหลายบรรทัด)</data>
-  <data name="Kind_join" xml:space="preserve">รวม (รายการเป็นข้อความ)</data>
-  <data name="Sum_Join" xml:space="preserve">รวม: {0}</data>
-  <data name="Ed_ListDefault" xml:space="preserve">เนื้อหาเริ่มต้น</data>
-  <data name="Ed_ListHint" xml:space="preserve">จะมีช่องให้กรอก หลายบรรทัด Enter เพื่อขึ้นบรรทัดใหม่ Ctrl+Enter เพื่อยืนยัน ข้อความจะถูกแยกเป็นรายการตามบรรทัด โดยเก็บบรรทัดว่างไว้</data>
-  <data name="Ed_JoinList" xml:space="preserve">รายการนี้</data>
   <data name="Ed_Separator" xml:space="preserve">ตัวคั่น</data>
-  <data name="Ed_JoinHint" xml:space="preserve">รวมรายการแต่ละรายการเป็นข้อความเดียวด้วยตัวคั่นนี้แล้วเก็บลงตัวแปร เว้นว่างไว้ = ต่อกันโดยไม่แทรกอะไร</data>
-  <data name="Warn_JoinNoName" xml:space="preserve">ขั้นตอนนี้ยังไม่ได้ระบุรายการใด</data>
-  <data name="Warn_JoinNoList" xml:space="preserve">＂{0}＂ ไม่ใช่ตัวแปรรายการ — ให้รันขั้นตอนที่สร้างมันก่อน (รายการ หรือ แยกเป็นบรรทัด)</data>
   <data name="Tpl_TypeLines" xml:space="preserve">ป้อนทีละบรรทัด</data>
   <data name="Tpl_TypeLinesAsk" xml:space="preserve">พิมพ์สิ่งที่ต้องการทีละบรรทัดที่นี่ บรรทัดละหนึ่งรายการ กด Insert เพื่อไปบรรทัดถัดไป กด Esc เพื่อหยุด</data>
-  <data name="Tpl_LinesVar" xml:space="preserve">บรรทัด</data>
-  <data name="Tpl_KeyVar" xml:space="preserve">ปุ่ม</data>
   <data name="Tpl_SiteSource" xml:space="preserve">เปิดไฟล์ต้นฉบับในเครื่อง</data>
 
-  <data name="Menu_SecCtrl" xml:space="preserve">ควบคุมการทำงาน</data>
-  <data name="Menu_SecUI" xml:space="preserve">การโต้ตอบ</data>
-  <data name="Menu_SecClip" xml:space="preserve">คลิปบอร์ด</data>
-  <data name="Menu_SecFile" xml:space="preserve">ไฟล์และพาธ</data>
-  <data name="Menu_SecSys" xml:space="preserve">ระบบ</data>
-  <data name="Menu_SecCalc" xml:space="preserve">คำนวณ</data>
-  <data name="Menu_SecPreset" xml:space="preserve">พรีเซ็ตพร้อมใช้</data>
   <data name="Warn_SiteMapNoUrl" xml:space="preserve">ขั้นตอนนี้ยังไม่มีที่อยู่ ใส่ที่อยู่ไว้ด้านบน ถ้าอยากให้ที่อยู่ตามหน้าที่เปิดอยู่ ให้เพิ่มขั้นตอน «อ่านที่อยู่เบราว์เซอร์» ก่อน เก็บผลลัพธ์ไว้ในตัวแปร แล้วค่อยใส่ {ชื่อตัวแปร} ที่นี่</data>
-  <data name="Tpl_UrlVar" xml:space="preserve">ที่อยู่</data>
-  <data name="Tbx_Title" xml:space="preserve">กล่องเครื่องมือโมดูล</data>
-  <data name="Tbx_Search" xml:space="preserve">ค้นหาขั้น…</data>
-  <data name="Tbx_SearchTip" xml:space="preserve">พิมพ์ชื่อหรือชนิดของขั้นตอน กล่องเครื่องมือจะกรองให้ทันที ดับเบิลคลิกหรือกด Enter เพื่อเพิ่ม</data>
-  <data name="Tbx_Section" xml:space="preserve">หมวด</data>
-  <data name="Tbx_All" xml:space="preserve">ทั้งหมด</data>
-  <data name="Tbx_Empty" xml:space="preserve">ไม่มีขั้นตอนที่ตรงกัน</data>
-  <data name="Ed_Vars" xml:space="preserve">ตัวแปร</data>
-  <data name="Ed_VarsEmpty" xml:space="preserve">กลุ่มนี้ยังไม่มีตัวแปร ตั้ง «ผลลัพธ์ไปยังตัวแปร» ให้กับขั้นตอนใดก็ได้ แล้วตัวแปรนั้นจะมาอยู่ที่นี่ ดับเบิลคลิกเพื่อคัดลอก {ชื่อ}</data>
-  <data name="Ed_Appearance" xml:space="preserve">รูปลักษณ์</data>
   <data name="Site_Title" xml:space="preserve">ตารางแมปเว็บไซต์</data>
   <data name="Site_Hint" xml:space="preserve">ขั้นตอน «เปิดไฟล์ต้นฉบับของเว็บไซต์» จะดูจากตารางนี้ เพิ่มเว็บไซต์หนึ่งรายการแล้วใส่โดเมนกับรากไฟล์ต้นฉบับในเครื่อง ก็ใช้ได้ทันที</data>
   <data name="Site_Add" xml:space="preserve">เพิ่มเว็บไซต์</data>
@@ -2248,11 +1521,10 @@
   <data name="Site_Match" xml:space="preserve">จับคู่ (นิพจน์ปกติ)</data>
   <data name="Site_Replace" xml:space="preserve">แทนที่ด้วย</data>
   <data name="Site_Empty" xml:space="preserve">ยังไม่มีเว็บไซต์ กด «เพิ่มเว็บไซต์» แล้วใส่โดเมนกับรากไฟล์ต้นฉบับในเครื่อง</data>
-  <data name="Site_SettingsRow" xml:space="preserve">โดเมน → พาธในเครื่อง</data>
   <data name="Site_Open" xml:space="preserve">เปิดตารางเว็บไซต์…</data>
   <data name="Site_SettingsTip" xml:space="preserve">นี่คือตารางที่ขั้นตอน «เปิดไฟล์ต้นฉบับของเว็บไซต์» ใช้</data>
-  <data name="TplMgr_Title" xml:space="preserve">แม่แบบกลุ่มการทำงาน</data>
-  <data name="TplMgr_Hint" xml:space="preserve">แม่แบบคือชุดการทำงานที่ทำเสร็จพร้อมใช้ แม่แบบที่คุณแก้ไว้จะถูกบันทึกไว้ การเพิ่มครั้งต่อไปจะใช้ของที่คุณแก้ไว้นั้น ส่วน «คืนค่าเริ่มต้น» จะพากลับไปใช้ของที่มากับโปรแกรม</data>
+  <data name="TplMgr_Title" xml:space="preserve">แม่แบบการทำงาน</data>
+  <data name="TplMgr_Hint" xml:space="preserve"><value>รายการที่เชื่อมโยงจะใช้การตั้งค่าที่บันทึกไว้ การเพิ่มการกระทำใหม่จะสร้างสำเนาแยกต่างหาก</value></data>
   <data name="TplMgr_Add" xml:space="preserve">เพิ่มเป็นการทำงานใหม่</data>
   <data name="TplMgr_Edit" xml:space="preserve">แก้ไขแม่แบบ</data>
   <data name="TplMgr_Reset" xml:space="preserve">คืนค่าเริ่มต้น</data>
@@ -2260,24 +1532,17 @@
   <data name="TplMgr_Detail" xml:space="preserve">{0} ขั้น</data>
   <data name="TplMgr_DetailCustomized" xml:space="preserve">{0} ขั้น · แก้แล้ว</data>
   <data name="TplMgr_Empty" xml:space="preserve">ไม่มีแม่แบบ</data>
-  <data name="Ed_StepsEmpty" xml:space="preserve">การกระทำนี้ยังไม่มีขั้นตอน เลือกจากกล่องเครื่องมือโมดูลทางซ้าย</data>
-
-
-
-
-
-
   <data name="Btn_Combine" xml:space="preserve">รวมเป็นการกระทำเดียว</data>
-  <data name="Btn_CombineTip" xml:space="preserve">เลือกการกระทำสองรายการขึ้นไป แล้วต่อกันตามลำดับในรายการเป็นการกระทำใหม่ ต้นฉบับยังแก้ไขได้</data>
+  <data name="Btn_CombineTip" xml:space="preserve"><value>เลือกอย่างน้อยสองการกระทำ แล้วจัดลำดับการทำงาน เมื่อแก้ไขการกระทำต้นฉบับในภายหลัง ชุดการกระทำนี้จะใช้ค่าที่แก้ไขด้วย</value></data>
+  <data name="Combine_Order" xml:space="preserve"><value>ลำดับการทำงาน ({0})</value></data>
+  <data name="Combine_Uncheck" xml:space="preserve"><value>ยกเลิกการเลือก</value></data>
   <data name="Group_CombinedName" xml:space="preserve">รวม {0} การกระทำ</data>
-  <data name="Panel_NewCompound" xml:space="preserve">สร้างการกระทำแบบซับซ้อน…</data>
   <data name="Gesture_IgnoreApps" xml:space="preserve">แอปที่ไม่สนใจ…</data>
   <data name="Gesture_IgnoreAppsN" xml:space="preserve">แอปที่ไม่สนใจ ({0})</data>
   <data name="Gesture_IgnoreHint" xml:space="preserve">ในแอปเหล่านี้จะไม่มีการจับจั้มเกสเตอร์ ปุ่มขวาจะส่งตรงไปยังโปรแกรม</data>
   <data name="Gesture_IgnoreTitle" xml:space="preserve">แอปที่ไม่ใช้จั้มเกสเตอร์</data>
   <data name="Gesture_IgnoreMessage" xml:space="preserve">พิมพ์ชื่อโปรเซสทีละบรรทัด เช่น mstsc, vmware ในแอปเหล่านี้ Clockwork จะไม่แตะปุ่มขวาเลย ปุ่มจะส่งตรงไปยังโปรแกรม</data>
   <data name="Gesture_ShowActionLabel" xml:space="preserve">แสดงชื่อคำสั่งขณะวาด</data>
-  <data name="Mig_StepParams" xml:space="preserve">แยกแอ็กชันกับตัวเลขที่ {0} ขั้นตอนใช้ร่วมกัน ไปอยู่ในช่องของแต่ละชนิด (สิ่งที่แต่ละขั้นตอนทำไม่เปลี่ยน)</data>
 
   <data name="Gesture_Style" xml:space="preserve">รูปแบบ</data>
   <data name="Gesture_Style_Classic" xml:space="preserve">ลูเมน</data>
@@ -2292,6 +1557,1911 @@
   <data name="Gesture_IgnoreAdd" xml:space="preserve">เพิ่มโปรแกรม…</data>
   <data name="Gesture_IgnoreCurrent" xml:space="preserve">ไม่ใช้ท่ามือใน:</data>
   <data name="Gesture_IgnoreEmpty" xml:space="preserve">(ยังไม่มี)</data>
-  <data name="Gesture_SearchNone" xml:space="preserve">ไม่พบท่ามือที่ตรงกัน ลองคำอื่นดู</data>
-  <data name="Ed_MoreOptions" xml:space="preserve">การตั้งค่าเพิ่มเติม</data>
+  <data name="Picker_ProgramTitle" xml:space="preserve">เลือกโปรแกรม</data>
+  <data name="Picker_Scanning" xml:space="preserve">กำลังค้นหาโปรแกรมที่ติดตั้งไว้…</data>
+  <data name="Scn_Title" xml:space="preserve">สถานการณ์</data>
+  <data name="Scn_Button" xml:space="preserve">สถานการณ์…</data>
+  <data name="Scn_Hint" xml:space="preserve">เลือกสถานการณ์: ขั้นตอนและเวลาจะถูกตั้งค่าไว้พร้อมกัน</data>
+  <data name="Scn_RunCommand" xml:space="preserve">รันคำสั่งตามเวลา</data>
+  <data name="Scn_RunCommand_Desc" xml:space="preserve">รันคำสั่งอัตโนมัติตามเวลาที่กำหนด เช่น การบิลด์</data>
+  <data name="Scn_OpenThenRun" xml:space="preserve">เปิดโปรแกรมแล้วรันคำสั่ง</data>
+  <data name="Scn_OpenThenRun_Desc" xml:space="preserve">เรียกโปรแกรมมาด้านหน้า แล้วจึงรันคำสั่ง</data>
+  <data name="Scn_OpenSite" xml:space="preserve">เปิดเว็บไซต์ตามเวลา</data>
+  <data name="Scn_OpenSite_Desc" xml:space="preserve">เปิดหน้าเว็บอัตโนมัติตามเวลาที่กำหนด เช่น แดชบอร์ดตอนเช้า</data>
+  <data name="Scn_MeetingMode" xml:space="preserve">เข้าโหมดประชุมตามเวลา</data>
+  <data name="Scn_MeetingMode_Desc" xml:space="preserve">ปิดเสียงการแจ้งเตือน ล้างเดสก์ท็อป และปรับระดับเสียง</data>
+  <data name="Scn_ProgPlaceholder" xml:space="preserve">โปรแกรมที่จะเปิด</data>
+  <data name="Scn_CmdPlaceholder" xml:space="preserve">คำสั่งที่จะรัน</data>
+  <data name="Tray_NewReminder" xml:space="preserve">งานตามกำหนดเวลาใหม่…</data>
+  <data name="Ed_ScheduleHead" xml:space="preserve">
+    <value>กำหนดเวลา</value>
+  </data>
+  <data name="Ed_Until" xml:space="preserve">
+    <value>กำหนดวันสิ้นสุด</value>
+  </data>
+  <data name="Ed_UntilHint" xml:space="preserve">
+    <value>หลังวันสิ้นสุด งานจะปิดตัวเองและจะไม่มีการทำงานใหม่เริ่มขึ้น (วันสิ้นสุดยังนับอยู่)</value>
+  </data>
+  <data name="Val_UntilDate" xml:space="preserve">
+    <value>วันสิ้นสุดต้องอยู่ในรูปแบบ yyyy-MM-dd (หรือเว้นว่าง)</value>
+  </data>
+  <data name="Toast_ReminderExpired" xml:space="preserve">
+    <value>หมดอายุแล้ว ปิดใช้งานอัตโนมัติ: {0}</value>
+  </data>
+  <data name="Ed_Hhmm" xml:space="preserve">
+    <value>HH:mm</value>
+  </data>
+  <data name="Update_ErrNoAsset" xml:space="preserve">รุ่นนี้ไม่มีไฟล์ zip win-x64 แบบพร้อมรัน</data>
+  <data name="Update_ErrNoSums" xml:space="preserve">รุ่นนี้ไม่มี {0}</data>
+  <data name="Update_ErrSumsNoEntry" xml:space="preserve">{0} ไม่มีรายการของแพ็กเกจนี้</data>
+  <data name="Update_ErrNoExe" xml:space="preserve">zip ที่ดาวน์โหลดมาไม่มีไฟล์ที่เรียกทำงานได้</data>
+  <data name="Toast_ReminderOncePassed" xml:space="preserve">วันที่ผ่านมาแล้ว ปิดใช้งานอัตโนมัติ: {0}</data>
+  <data name="Sec_System" xml:space="preserve">
+    <value>หน้าต่างและระบบ</value>
+  </data>
+  <data name="Sec_Interact" xml:space="preserve">
+    <value>คลิปบอร์ดและการโต้ตอบ</value>
+  </data>
+  <data name="Sec_Text" xml:space="preserve">
+    <value>การประมวลผลข้อความ</value>
+  </data>
+  <data name="Sec_Logic" xml:space="preserve">
+    <value>ขั้นตอนและข้อมูล</value>
+  </data>
+  <data name="Menu_NewAction" xml:space="preserve">การกระทำใหม่…</data>
+  <data name="Ports_OwnerChanged" xml:space="preserve">
+    <value>กระบวนการเปลี่ยนไปหรือพอร์ตยังถูกใช้งาน โปรดรีเฟรชแล้วลองใหม่</value>
+  </data>
+  <data name="Ports_IdentityUnavailable" xml:space="preserve">
+    <value>ไม่สามารถยืนยันตัวตนของกระบวนการเดิมได้ โปรดรีเฟรชแล้วลองใหม่</value>
+  </data>
+  <data name="Ports_ExitTimeout" xml:space="preserve">
+    <value>หมดเวลารอให้กระบวนการออก โปรดรีเฟรชพอร์ต</value>
+  </data>
+  <data name="Warn_ConfigBackupFailed" xml:space="preserve">
+    <value>อ่านและสำรองการตั้งค่าไม่สำเร็จ ไฟล์ต้นฉบับ {0} ยังอยู่ การเปลี่ยนแปลงมีผลเฉพาะในหน่วยความจำ โปรดซ่อมไฟล์หรือนำเข้าการตั้งค่าที่ถูกต้องแล้วเริ่มใหม่ ข้อผิดพลาดสำรอง: {1}</value>
+  </data>
+  <data name="Warn_TakeoverRollback" xml:space="preserve">
+    <value>บันทึกการย้อนกลับไม่สำเร็จ โปรดรีเฟรชและตรวจสอบรายการเริ่มต้นทั้งสองเพื่อป้องกันการเปิดซ้ำ</value>
+  </data>
+  <data name="Warn_TakeoverSaveFailed" xml:space="preserve">
+    <value>ไม่สามารถบันทึกรายการเริ่มต้นได้ รายการเริ่มต้นเดิมของระบบยังคงอยู่</value>
+  </data>
+  <data name="Scn_Shutdown" xml:space="preserve"><value>ตั้งเวลาปิดเครื่อง</value></data>
+  <data name="Scn_Restart" xml:space="preserve"><value>ตั้งเวลาเริ่มระบบใหม่</value></data>
+  <data name="Scn_Sleep" xml:space="preserve"><value>ตั้งเวลาเข้าสู่โหมดสลีป</value></data>
+  <data name="Scn_LockScreen" xml:space="preserve"><value>ตั้งเวลาล็อกหน้าจอ</value></data>
+  <data name="Scn_Power_Desc" xml:space="preserve"><value>ทำงานอัตโนมัติโดยไม่ถามยืนยัน โปรดบันทึกไฟล์ก่อน ค่าเริ่มต้นทำงานครั้งเดียว</value></data>
+  <data name="Scn_OneOff_Desc" xml:space="preserve"><value>เพียงเลือกเวลา ค่าเริ่มต้นทำงานครั้งเดียว และสามารถตั้งให้ทำซ้ำได้</value></data>
+  <data name="Ed_AllowUnattended" xml:space="preserve"><value>อนุญาตให้ทำงานโดยไม่มีผู้ดูแล (ไม่ถามยืนยัน)</value></data>
+  <data name="Scn_Hibernate" xml:space="preserve"><value>ตั้งเวลาไฮเบอร์เนต</value></data>
+  <data name="Scn_Hibernate_Desc" xml:space="preserve"><value>บันทึกเซสชันแล้วเข้าสู่ไฮเบอร์เนต ต้องเปิดใช้ไฮเบอร์เนตในระบบ ค่าเริ่มต้นทำงานครั้งเดียว</value></data>
+  <data name="Scn_MonitorOff" xml:space="preserve"><value>ตั้งเวลาปิดหน้าจอ</value></data>
+  <data name="Scn_MonitorOff_Desc" xml:space="preserve"><value>ปิดเฉพาะหน้าจอ คอมพิวเตอร์ยังทำงานต่อ ค่าเริ่มต้นทำงานครั้งเดียว</value></data>
+  <data name="Scn_Mute" xml:space="preserve"><value>ตั้งเวลาปิดเสียง</value></data>
+  <data name="Scn_Mute_Desc" xml:space="preserve"><value>ปิดเสียงที่เล่นโดยไม่กระทบไมโครโฟน ค่าเริ่มต้นทำงานครั้งเดียว</value></data>
+  <data name="Scn_Unmute" xml:space="preserve"><value>ตั้งเวลาเปิดเสียง</value></data>
+  <data name="Scn_Unmute_Desc" xml:space="preserve"><value>ยกเลิกการปิดเสียงโดยใช้ระดับเสียงเดิม ค่าเริ่มต้นทำงานครั้งเดียว</value></data>
+  <data name="Scn_OpenProgram" xml:space="preserve"><value>เปิดโปรแกรมตามเวลา</value></data>
+  <data name="Scn_OpenProgram_Desc" xml:space="preserve"><value>เลือกโปรแกรมหรือไฟล์ แล้วเลือกเวลา ไม่ต้องเขียนคำสั่ง</value></data>
+  <data name="Scn_CloseProgram" xml:space="preserve"><value>ปิดโปรแกรมตามเวลา</value></data>
+  <data name="Scn_CloseProgram_Desc" xml:space="preserve"><value>เลือกโปรแกรมแล้วเลือกเวลา ไม่บังคับปิด งานที่ยังไม่บันทึกอาจทำให้ปิดไม่ได้</value></data>
+  <data name="Scn_Search" xml:space="preserve"><value>ค้นหาการทำงาน</value></data>
+  <data name="Scn_SearchNone" xml:space="preserve"><value>ไม่พบการทำงานที่ตรงกัน ลองใช้คำค้นอื่น</value></data>
+  <data name="Delay_Invalid" xml:space="preserve"><value>ป้อนจำนวนนาทีเป็นจำนวนเต็มตั้งแต่ 1 ถึง 10080</value></data>
+  <data name="Panel_After" xml:space="preserve"><value>หลังจาก</value></data>
+  <data name="Panel_At" xml:space="preserve"><value>ตามเวลาที่ระบุ</value></data>
+  <data name="Panel_Minutes" xml:space="preserve"><value>นาทีต่อมา</value></data>
+  <data name="Panel_Scheduled" xml:space="preserve"><value>ตั้งเวลา {0} ไว้ที่ {1} เปลี่ยนเวลาหรือยกเลิกในรายการงานที่ตั้งเวลาไว้</value></data>
+  <data name="Panel_Future" xml:space="preserve"><value>เลือกวันที่และเวลาในอนาคต</value></data>
+  <data name="Panel_Schedule" xml:space="preserve"><value>ตั้งเวลา…</value></data>
+  <data name="Run_Completed" xml:space="preserve"><value>เสร็จสิ้น</value></data>
+  <data name="Run_Cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
+  <data name="Schedule_Invalid" xml:space="preserve"><value>ตรวจสอบกำหนดเวลา ขั้นตอนย่อย และตัวแปรขาเข้า</value></data>
+  <data name="Schedule_UnifiedHint" xml:space="preserve"><value>หลังจากยืนยัน งานนี้จะปรากฏในรายการงานที่ตั้งเวลาไว้</value></data>
+  <data name="Schedule_SaveTask" xml:space="preserve"><value>บันทึกงาน</value></data>
+  <data name="Input_Fixed" xml:space="preserve"><value>ค่าคงที่</value></data>
+  <data name="Input_Invalid" xml:space="preserve"><value>พารามิเตอร์ไม่ถูกต้องหรือขั้นตอนต้นทางยังไม่มีผลลัพธ์</value></data>
+  <data name="ActionLibrary_SaveFailed" xml:space="preserve"><value>ไม่สามารถบันทึกการทำงานได้</value></data>
+  <data name="Flow_Title" xml:space="preserve"><value>การทำงานแบบผสม</value></data>
+  <data name="Flow_AddSearch" xml:space="preserve"><value>ค้นหาข้อความที่เลือก…</value></data>
+  <data name="Flow_Steps" xml:space="preserve"><value>ขั้นตอน</value></data>
+  <data name="Flow_Variables" xml:space="preserve"><value>ตัวแปร</value></data>
+  <data name="Flow_Type" xml:space="preserve"><value>ชนิด</value></data>
+  <data name="Flow_Text" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="Flow_Boolean" xml:space="preserve"><value>บูลีน</value></data>
+  <data name="Flow_Number" xml:space="preserve"><value>ตัวเลข</value></data>
+  <data name="Flow_IfElse" xml:space="preserve"><value>ถ้า / มิฉะนั้น</value></data>
+  <data name="Flow_Condition" xml:space="preserve"><value>เงื่อนไข</value></data>
+  <data name="Flow_Then" xml:space="preserve"><value>เมื่อเป็นจริง</value></data>
+  <data name="Flow_Else" xml:space="preserve"><value>มิฉะนั้น</value></data>
+  <data name="Flow_WaitMs" xml:space="preserve"><value>รอคลิปบอร์ด (มิลลิวินาที)</value></data>
+  <data name="Flow_Trim" xml:space="preserve"><value>ตัดช่องว่างหัวท้าย</value></data>
+  <data name="Flow_StopIfFail" xml:space="preserve"><value>หยุดเมื่อไม่สำเร็จ</value></data>
+  <data name="Flow_Success" xml:space="preserve"><value>สำเร็จ</value></data>
+  <data name="Flow_Encoded" xml:space="preserve"><value>เนื้อหาที่เข้ารหัส URL</value></data>
+  <data name="Flow_BindingHint" xml:space="preserve"><value>ป้อนค่าโดยตรงหรือเลือกตัวแปรเพื่อใช้ผลจากขั้นตอนก่อนหน้า เริ่มด้วย $$ เพื่อใส่ตัวแปรในข้อความ เช่น $$สวัสดี {name} เริ่มด้วย $= เพื่อคำนวณค่า เช่น $= {count} + 1</value></data>
+  <data name="Flow_BindingShortcuts" xml:space="preserve"><value>F1: ค่าดิบ → การแทรกค่า $$ → นิพจน์ $= Ctrl+Shift+C: คัดลอกข้อความทั้งหมดรวมคำนำหน้า</value></data>
+  <data name="Flow_SelectionFailed" xml:space="preserve"><value>อ่านข้อความที่เลือกไม่ได้ โปรดตรวจสอบโฟกัสของหน้าต่างเป้าหมายและการรองรับการคัดลอก</value></data>
+  <data name="Flow_Repeat" xml:space="preserve"><value>ทำซ้ำ</value></data>
+  <data name="Flow_Count" xml:space="preserve"><value>จำนวนครั้ง (-1 ไม่จำกัด)</value></data>
+  <data name="Flow_StartIndex" xml:space="preserve"><value>ดัชนีเริ่มต้น</value></data>
+  <data name="Flow_StopCondition" xml:space="preserve"><value>เงื่อนไขหยุด (ไม่บังคับ)</value></data>
+  <data name="Flow_Interval" xml:space="preserve"><value>ช่วงเวลา (มิลลิวินาที)</value></data>
+  <data name="Flow_Index" xml:space="preserve"><value>ดัชนี</value></data>
+  <data name="Flow_List" xml:space="preserve"><value>รายการ</value></data>
+  <data name="Flow_Item" xml:space="preserve"><value>รายการปัจจุบัน</value></data>
+  <data name="Flow_Break" xml:space="preserve"><value>ออกจากลูป</value></data>
+  <data name="Flow_Continue" xml:space="preserve"><value>รอบถัดไป</value></data>
+  <data name="Flow_Stop" xml:space="preserve"><value>หยุดและส่งกลับ</value></data>
+  <data name="Flow_StopMethod" xml:space="preserve"><value>วิธี (default / forcestop)</value></data>
+  <data name="Flow_IsError" xml:space="preserve"><value>ทำเครื่องหมายข้อผิดพลาด</value></data>
+  <data name="Flow_Return" xml:space="preserve"><value>ค่าส่งกลับ</value></data>
+  <data name="Flow_Message" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="Flow_Any" xml:space="preserve"><value>ค่าใดก็ได้</value></data>
+  <data name="Flow_Body" xml:space="preserve"><value>เนื้อหาลูป</value></data>
+  <data name="Flow_ExpressionError" xml:space="preserve"><value>{0} — {1} (บรรทัด {2} คอลัมน์ {3})
+{4}
+{5}</value></data>
+  <data name="Flow_ExpressionParse" xml:space="preserve"><value>ข้อผิดพลาดการแยกวิเคราะห์</value></data>
+  <data name="Flow_ExpressionCompile" xml:space="preserve"><value>ข้อผิดพลาดการคอมไพล์</value></data>
+  <data name="Flow_ExpressionRuntime" xml:space="preserve"><value>ข้อผิดพลาดการทำงาน</value></data>
+  <data name="Flow_ExpressionConversion" xml:space="preserve"><value>ข้อผิดพลาดการแปลงชนิด</value></data>
+  <data name="Flow_Subprogram" xml:space="preserve"><value>เรียกใช้โปรแกรมย่อย</value></data>
+  <data name="Flow_Subprograms" xml:space="preserve"><value>โปรแกรมย่อยภายในแอ็กชัน</value></data>
+  <data name="Flow_SubprogramInput" xml:space="preserve"><value>อินพุต</value></data>
+  <data name="Flow_SubprogramOutput" xml:space="preserve"><value>เอาต์พุต</value></data>
+  <data name="Flow_CallDepth" xml:space="preserve"><value>เกินขีดจำกัดความลึกของการเรียกโปรแกรมย่อย</value></data>
+  <data name="Flow_RunAction" xml:space="preserve"><value>เรียกใช้หรือหยุดแอ็กชัน</value></data>
+  <data name="Flow_ActionTarget" xml:space="preserve"><value>แอ็กชันเป้าหมาย (ID หรือชื่อเต็ม)</value></data>
+  <data name="Flow_ActionParameter" xml:space="preserve"><value>พารามิเตอร์คำสั่ง</value></data>
+  <data name="Flow_WaitForAction" xml:space="preserve"><value>รอจนเสร็จ</value></data>
+  <data name="Flow_HideStopMessage" xml:space="preserve"><value>ซ่อนข้อความหยุด</value></data>
+  <data name="Flow_ActionOutput" xml:space="preserve"><value>เอาต์พุตแอ็กชัน</value></data>
+  <data name="Flow_RunningCount" xml:space="preserve"><value>จำนวนอินสแตนซ์ที่ทำงาน</value></data>
+  <data name="Flow_StartCurrentAction" xml:space="preserve"><value>เรียกใช้แอ็กชันปัจจุบัน</value></data>
+  <data name="Flow_StopAction" xml:space="preserve"><value>หยุดแอ็กชัน</value></data>
+  <data name="Flow_StopOtherInstances" xml:space="preserve"><value>หยุดอินสแตนซ์อื่นของแอ็กชันนี้</value></data>
+  <data name="Flow_CountActionRuns" xml:space="preserve"><value>รับจำนวนอินสแตนซ์ที่ทำงาน</value></data>
+  <data name="Flow_ActionMissing" xml:space="preserve"><value>ไม่พบแอ็กชัน: {0}</value></data>
+  <data name="Flow_ActionAmbiguous" xml:space="preserve"><value>ชื่อแอ็กชันกำกวม: {0}</value></data>
+  <data name="Flow_ActionCallDepth" xml:space="preserve"><value>เกินขีดจำกัดความลึกของการเรียกแอ็กชัน</value></data>
+  <data name="Flow_ActionHostMissing" xml:space="preserve"><value>โฮสต์นี้ไม่มีคลังแอ็กชัน</value></data>
+  <data name="Flow_ActionStopped" xml:space="preserve"><value>ขอหยุดแอ็กชันแล้ว: {0}</value></data>
+  <data name="Flow_StartAction" xml:space="preserve"><value>เรียกใช้แอ็กชัน</value></data>
+  <data name="Flow_PublicSubprograms" xml:space="preserve"><value>โปรแกรมย่อยสาธารณะ</value></data>
+  <data name="Flow_References" xml:space="preserve"><value>ค้นหาการอ้างอิง</value></data>
+  <data name="Flow_PromotePublic" xml:space="preserve"><value>เปลี่ยนเป็นสาธารณะ</value></data>
+  <data name="Flow_CopyToLocal" xml:space="preserve"><value>คัดลอกเข้าแอ็กชัน</value></data>
+  <data name="Flow_LocalDependency" xml:space="preserve"><value>เปลี่ยนโปรแกรมย่อยภายในที่พึ่งพาให้เป็นสาธารณะก่อน</value></data>
+  <data name="Flow_ReferencedCannotDelete" xml:space="preserve"><value>รายการนี้ยังมีการอ้างอิงที่ยืนยันแล้ว โปรดลบทางเข้าหรือการเรียกใช้เหล่านั้นก่อน</value></data>
+  <data name="Flow_DynamicReferences" xml:space="preserve"><value>เป้าหมายแบบไดนามิกหรือกำกวมทำให้ตรวจสอบแบบคงที่ได้ไม่ครบ โดยจะไม่เรียกใช้นิพจน์</value></data>
+  <data name="Flow_NoReferences" xml:space="preserve"><value>ไม่พบการอ้างอิง</value></data>
+  <data name="Flow_ReferenceDynamic" xml:space="preserve"><value>เป้าหมายขณะทำงาน</value></data>
+  <data name="Flow_ReferenceAmbiguous" xml:space="preserve"><value>ชื่อกำกวม</value></data>
+  <data name="Flow_ReferenceConfirmed" xml:space="preserve"><value>การอ้างอิงที่ยืนยันแล้ว</value></data>
+  <data name="Flow_ReferenceIndirect" xml:space="preserve"><value>การอ้างอิงทางอ้อม</value></data>
+  <data name="Flow_UseActionParam" xml:space="preserve"><value>ใช้พารามิเตอร์ของการกระทำเมื่อระบุ</value></data>
+  <data name="Flow_StartupActions" xml:space="preserve"><value>การกระทำเมื่อเริ่มต้น</value></data>
+  <data name="Flow_StartupHint" xml:space="preserve"><value>รายการที่เปิดใช้งานจะทำงานตามลำดับเมื่อเข้าสู่ระบบหรือเรียกใช้รายการอีกครั้ง เปิดการเริ่มแอปอัตโนมัติได้ในการตั้งค่า</value></data>
+  <data name="Flow_StartupDelay" xml:space="preserve"><value>หน่วงเวลาก่อนทำงาน (มิลลิวินาที)</value></data>
+  <data name="Startup_BeforeDelayValue" xml:space="preserve"><value>ก่อนทำงาน {0} {1}</value></data>
+  <data name="Startup_AfterDelayValue" xml:space="preserve"><value>หลังทำงาน {0} {1}</value></data>
+  <data name="Flow_StartupTarget" xml:space="preserve"><value>เลือกการกระทำ</value></data>
+  <data name="Flow_GestureRules" xml:space="preserve"><value>กฎท่าทาง</value></data>
+  <data name="Flow_GestureShapes" xml:space="preserve"><value>รูปร่างท่าทาง</value></data>
+  <data name="Flow_GestureScenes" xml:space="preserve"><value>ฉากของโปรแกรม</value></data>
+  <data name="Flow_GestureGlobal" xml:space="preserve"><value>ส่วนกลาง</value></data>
+  <data name="Flow_GestureBlocked" xml:space="preserve"><value>บล็อกท่าทางนี้ในฉากและไม่สืบทอด</value></data>
+  <data name="Flow_GestureHint" xml:space="preserve"><value>รูปทรงใช้ร่วมกันระหว่างฉาก ลบกฎของโปรแกรมเพื่อใช้กฎส่วนกลาง หรือบล็อกเพื่อไม่ให้สืบทอด บันทึกเพื่อใช้กฎ</value></data>
+  <data name="Flow_GesturePath" xml:space="preserve"><value>ลำดับทิศทาง (L/U/R/D/7/9/1/3 หรือลูกศร)</value></data>
+  <data name="Flow_GestureProcess" xml:space="preserve"><value>ชื่อกระบวนการ (เช่น notepad.exe)</value></data>
+  <data name="Flow_ReminderAction" xml:space="preserve"><value>เรียกใช้การทำงาน</value></data>
+  <data name="Flow_ScheduleAction" xml:space="preserve"><value>ตั้งเวลาแอ็กชัน (Clockwork)</value></data>
+  <data name="Flow_ScheduleMode" xml:space="preserve"><value>รูปแบบเวลา</value></data>
+  <data name="Flow_ScheduleAfter" xml:space="preserve"><value>หลังจาก (นาที)</value></data>
+  <data name="Flow_ScheduleAt" xml:space="preserve"><value>เวลาท้องถิ่น (yyyy-MM-dd HH:mm[:ss])</value></data>
+  <data name="Flow_FreezeAction" xml:space="preserve"><value>บันทึกสำเนาเนื้อหาแยกต่างหาก</value></data>
+  <data name="Flow_AppointmentId" xml:space="preserve"><value>ID การนัดหมาย</value></data>
+  <data name="Flow_Snapshot" xml:space="preserve"><value>สำเนาเนื้อหาแอ็กชัน</value></data>
+  <data name="Flow_EditSnapshot" xml:space="preserve"><value>แก้ไขสำเนาเนื้อหา</value></data>
+  <data name="Flow_Delay" xml:space="preserve"><value>รอ</value></data>
+  <data name="Flow_DelayMs" xml:space="preserve"><value>เวลารอ (มิลลิวินาที)</value></data>
+  <data name="Flow_ScheduleUnavailable" xml:space="preserve"><value>โฮสต์นี้บันทึกการนัดหมายไม่ได้</value></data>
+  <data name="Flow_PanelLocations" xml:space="preserve"><value>ตำแหน่งบนแผง</value></data>
+  <data name="Flow_PanelGroups" xml:space="preserve"><value>กลุ่มบนแผง</value></data>
+  <data name="Flow_DefaultPanelGroup" xml:space="preserve"><value>ไม่มีกลุ่ม</value></data>
+  <data name="Flow_PositionLastUsed" xml:space="preserve"><value>คลิกล่าสุด: {0}</value></data>
+  <data name="Flow_DeletePanelGroup" xml:space="preserve"><value>ลบกลุ่ม «{0}» และตำแหน่งทั้ง {1} รายการหรือไม่? จะคงนิยามแอ็กชันและตำแหน่งอื่นไว้</value></data>
+  <data name="Flow_PanelLabel" xml:space="preserve"><value>ชื่อตำแหน่ง (ว่างเพื่อใช้ชื่อแอ็กชัน)</value></data>
+  <data name="Flow_ScheduleSteps" xml:space="preserve"><value>ตั้งเวลาขั้นตอน (Clockwork)</value></data>
+  <data name="Flow_CaptureVariables" xml:space="preserve"><value>ชื่อตัวแปรที่จะบันทึก (รายการ)</value></data>
+  <data name="Flow_ScheduleStepsHint" xml:space="preserve"><value>บล็อกทำงานแยกเมื่อถึงเวลา บันทึกเฉพาะตัวแปรที่ระบุ ส่วนที่เหลือเริ่มต้นใหม่ การอ้างอิงร่วมยังใช้คำนิยามปัจจุบัน</value></data>
+  <data name="Flow_CapturedInputs" xml:space="preserve"><value>ข้อมูลป้อนเข้าที่บันทึก: {0}</value></data>
+  <data name="Flow_ClearCaptured" xml:space="preserve"><value>ล้างข้อมูลป้อนเข้าที่บันทึก</value></data>
+  <data name="Flow_ClearCapturedTip" xml:space="preserve"><value>ใช้ค่าเริ่มต้นของตัวแปรในสำเนาแทน มีผลเมื่อบันทึกงาน</value></data>
+  <data name="Flow_ScheduleRule" xml:space="preserve"><value>กฎเวลา การเกิดซ้ำ และเหตุการณ์</value></data>
+  <data name="Flow_ScheduleAsk" xml:space="preserve"><value>เลือกเวลาทุกครั้งที่เรียกใช้</value></data>
+  <data name="Flow_EditTiming" xml:space="preserve"><value>ตั้งกฎเวลา…</value></data>
+  <data name="Flow_ScheduleNoInteraction" xml:space="preserve"><value>การเรียกนี้ไม่สามารถถามเวลานัดหมายได้เนื่องจากโต้ตอบไม่ได้</value></data>
+  <data name="Flow_SplitText" xml:space="preserve"><value>แยกข้อความเป็นรายการ</value></data>
+  <data name="Flow_JoinText" xml:space="preserve"><value>รวมรายการเป็นข้อความ</value></data>
+  <data name="Flow_TextResult" xml:space="preserve"><value>ผลลัพธ์</value></data>
+  <data name="Flow_EscapeSeparator" xml:space="preserve"><value>แปลงอักขระหลีกในตัวคั่น</value></data>
+  <data name="Flow_MultiSeparator" xml:space="preserve"><value>ตัวคั่นหลายตัว (หนึ่งตัวต่อบรรทัด)</value></data>
+  <data name="Flow_RemoveEmpty" xml:space="preserve"><value>ลบรายการว่าง</value></data>
+  <data name="Flow_FindText" xml:space="preserve"><value>ข้อความที่ค้นหา</value></data>
+  <data name="Flow_BatchReplacements" xml:space="preserve"><value>คู่ข้อความค้นหาและแทนที่</value></data>
+  <data name="Flow_ReplaceSingle" xml:space="preserve"><value>แทนที่รายการเดียว</value></data>
+  <data name="Flow_ReplaceBatch" xml:space="preserve"><value>แทนที่หลายรายการ</value></data>
+  <data name="Flow_EscapeFind" xml:space="preserve"><value>แปลงอักขระหลีกในข้อความค้นหา</value></data>
+  <data name="Flow_EscapeReplacement" xml:space="preserve"><value>แปลงอักขระหลีกในข้อความแทนที่</value></data>
+  <data name="Flow_UseRegex" xml:space="preserve"><value>ใช้นิพจน์ปรกติ</value></data>
+  <data name="Flow_IgnoreCase" xml:space="preserve"><value>ไม่แยกตัวพิมพ์ใหญ่เล็ก</value></data>
+  <data name="Flow_SingleLine" xml:space="preserve"><value>โหมดบรรทัดเดียวของนิพจน์ปรกติ</value></data>
+  <data name="Flow_MultiLine" xml:space="preserve"><value>โหมดหลายบรรทัดของนิพจน์ปรกติ</value></data>
+  <data name="Flow_RightToLeft" xml:space="preserve"><value>จากขวาไปซ้าย</value></data>
+  <data name="Flow_RegexMode" xml:space="preserve"><value>วิธีสกัด</value></data>
+  <data name="Flow_RegexValues" xml:space="preserve"><value>ค่าของผลตรงกันทั้งหมด</value></data>
+  <data name="Flow_RegexFirstGroups" xml:space="preserve"><value>กลุ่มของผลตรงกันแรก</value></data>
+  <data name="Flow_RegexAllGroups" xml:space="preserve"><value>กลุ่มของผลตรงกันทั้งหมด</value></data>
+  <data name="Flow_RegexMatches" xml:space="preserve"><value>ผลตรงกันทั้งหมด</value></data>
+  <data name="Flow_RegexMatch" xml:space="preserve"><value>ผลตรงกัน {0}</value></data>
+  <data name="Flow_RegexMatchObject" xml:space="preserve"><value>วัตถุ Match</value></data>
+  <data name="Flow_RegexCollection" xml:space="preserve"><value>วัตถุ MatchCollection</value></data>
+  <data name="Flow_StringProcess" xml:space="preserve"><value>ประมวลผลข้อความ</value></data>
+  <data name="Flow_StringMethod" xml:space="preserve"><value>การทำงาน</value></data>
+  <data name="Flow_SourceEncoding" xml:space="preserve"><value>การเข้ารหัสต้นทาง</value></data>
+  <data name="Flow_TargetEncoding" xml:space="preserve"><value>การเข้ารหัสปลายทาง</value></data>
+  <data name="Flow_TextStart" xml:space="preserve"><value>ตำแหน่งเริ่ม (นับจาก 0; ใช้ค่าลบได้)</value></data>
+  <data name="Flow_TextLength" xml:space="preserve"><value>ความยาว (ข้อความย่อย: 0 ถึงท้าย; ค่าลบเว้นส่วนท้าย)</value></data>
+  <data name="Flow_TextWidth" xml:space="preserve"><value>ความกว้างรวม</value></data>
+  <data name="Flow_PaddingChar" xml:space="preserve"><value>อักขระเติม</value></data>
+  <data name="Flow_Str_toUpper" xml:space="preserve"><value>เปลี่ยนเป็นตัวพิมพ์ใหญ่</value></data>
+  <data name="Flow_Str_toLower" xml:space="preserve"><value>เปลี่ยนเป็นตัวพิมพ์เล็ก</value></data>
+  <data name="Flow_Str_reverse" xml:space="preserve"><value>กลับข้อความ</value></data>
+  <data name="Flow_Str_substring" xml:space="preserve"><value>ตัดข้อความย่อย</value></data>
+  <data name="Flow_Str_trimStart" xml:space="preserve"><value>ลบช่องว่างด้านหน้า</value></data>
+  <data name="Flow_Str_trimEnd" xml:space="preserve"><value>ลบช่องว่างด้านท้าย</value></data>
+  <data name="Flow_Str_trim" xml:space="preserve"><value>ลบช่องว่างทั้งสองด้าน</value></data>
+  <data name="Flow_Str_urlEncode" xml:space="preserve"><value>เข้ารหัส URL</value></data>
+  <data name="Flow_Str_urlDecode" xml:space="preserve"><value>ถอดรหัส URL (+ เป็นช่องว่าง)</value></data>
+  <data name="Flow_Str_urlDataDecode" xml:space="preserve"><value>ถอดรหัสข้อมูล URL (คง +)</value></data>
+  <data name="Flow_Str_htmlEncode" xml:space="preserve"><value>เข้ารหัส HTML</value></data>
+  <data name="Flow_Str_htmlDecode" xml:space="preserve"><value>ถอดรหัส HTML</value></data>
+  <data name="Flow_Str_intercappedToSentence" xml:space="preserve"><value>แยกคำแบบ camelCase</value></data>
+  <data name="Flow_Str_base64Encode" xml:space="preserve"><value>เข้ารหัส Base64</value></data>
+  <data name="Flow_Str_base64Decode" xml:space="preserve"><value>ถอดรหัส Base64</value></data>
+  <data name="Flow_Str_removeEmptyLine" xml:space="preserve"><value>ลบบรรทัดว่าง</value></data>
+  <data name="Flow_Str_mergeEmptyLine" xml:space="preserve"><value>รวมบรรทัดว่าง</value></data>
+  <data name="Flow_Str_sortLinesAsc" xml:space="preserve"><value>เรียงบรรทัดจากน้อยไปมาก</value></data>
+  <data name="Flow_Str_sortLinesDesc" xml:space="preserve"><value>เรียงบรรทัดจากมากไปน้อย</value></data>
+  <data name="Flow_Str_reverseLines" xml:space="preserve"><value>กลับลำดับบรรทัด</value></data>
+  <data name="Flow_Str_toTitleCase" xml:space="preserve"><value>ขึ้นต้นคำด้วยตัวพิมพ์ใหญ่</value></data>
+  <data name="Flow_Str_formatJson" xml:space="preserve"><value>จัดรูปแบบ JSON</value></data>
+  <data name="Flow_Str_md5" xml:space="preserve"><value>คำนวณ MD5</value></data>
+  <data name="Flow_Str_sha256Hash" xml:space="preserve"><value>คำนวณ SHA256</value></data>
+  <data name="Flow_Str_sha1Hash" xml:space="preserve"><value>คำนวณ SHA1</value></data>
+  <data name="Flow_Str_escapeJson" xml:space="preserve"><value>เอสเคปเป็นค่าสตริง JSON</value></data>
+  <data name="Flow_Str_DecodeUnicode" xml:space="preserve"><value>ถอดรหัสเอสเคป Unicode</value></data>
+  <data name="Flow_Str_convertEncoding" xml:space="preserve"><value>แปลงการเข้ารหัส</value></data>
+  <data name="Flow_Str_toCnNum" xml:space="preserve"><value>ตัวเลขการเงินจีน</value></data>
+  <data name="Flow_Str_cn2num" xml:space="preserve"><value>ภาษาจีนเป็นตัวเลข</value></data>
+  <data name="Flow_Str_num2cn" xml:space="preserve"><value>ตัวเลขเป็นภาษาจีน</value></data>
+  <data name="Flow_Str_ExpandEnvironmentVariables" xml:space="preserve"><value>ขยายตัวแปรสภาพแวดล้อม</value></data>
+  <data name="Flow_Str_padLeft" xml:space="preserve"><value>เติมด้านซ้าย</value></data>
+  <data name="Flow_Str_padRight" xml:space="preserve"><value>เติมด้านขวา</value></data>
+  <data name="Flow_Str_insert" xml:space="preserve"><value>แทรกข้อความ</value></data>
+  <data name="Flow_Str_append" xml:space="preserve"><value>ต่อท้ายข้อความ</value></data>
+  <data name="Flow_Str_remove" xml:space="preserve"><value>ลบข้อความ</value></data>
+  <data name="Flow_Str_removeZeroWidthChars" xml:space="preserve"><value>ลบอักขระความกว้างศูนย์</value></data>
+  <data name="Flow_Str_html2text" xml:space="preserve"><value>HTML เป็นข้อความธรรมดา</value></data>
+  <data name="Flow_Integer" xml:space="preserve"><value>จำนวนเต็ม</value></data>
+  <data name="Flow_DateTime" xml:space="preserve"><value>วันที่และเวลา</value></data>
+  <data name="Flow_FormatText" xml:space="preserve"><value>จัดรูปแบบข้อความ</value></data>
+  <data name="Flow_FormatTemplate" xml:space="preserve"><value>สตริงรูปแบบ</value></data>
+  <data name="Flow_FormatParameter" xml:space="preserve"><value>พารามิเตอร์ {0}</value></data>
+  <data name="Flow_TextCounter" xml:space="preserve"><value>นับข้อความ</value></data>
+  <data name="Flow_LineCount" xml:space="preserve"><value>จำนวนบรรทัด</value></data>
+  <data name="Flow_CharCount" xml:space="preserve"><value>จำนวนอักขระ</value></data>
+  <data name="Flow_VisibleCount" xml:space="preserve"><value>อักขระที่มองเห็น</value></data>
+  <data name="Flow_HanCount" xml:space="preserve"><value>อักขระฮั่น</value></data>
+  <data name="Flow_JsonExtract" xml:space="preserve"><value>แยกข้อมูล JSON</value></data>
+  <data name="Flow_JsonPath" xml:space="preserve"><value>เส้นทางแยกข้อมูล {0}</value></data>
+  <data name="Flow_JsonValue" xml:space="preserve"><value>ค่า {0}</value></data>
+  <data name="Flow_JsonRoot" xml:space="preserve"><value>ออบเจ็กต์ราก (JToken)</value></data>
+  <data name="Flow_JsonDateText" xml:space="preserve"><value>จัดการวันที่เป็นข้อความ</value></data>
+  <data name="Flow_Dictionary" xml:space="preserve">
+    <value>พจนานุกรม</value>
+  </data>
+  <data name="Flow_DictOperations" xml:space="preserve">
+    <value>การดำเนินการพจนานุกรม</value>
+  </data>
+  <data name="Flow_QueryString" xml:space="preserve">
+    <value>สตริงคิวรี</value>
+  </data>
+  <data name="Flow_DictKey" xml:space="preserve">
+    <value>คีย์</value>
+  </data>
+  <data name="Flow_DictValue" xml:space="preserve">
+    <value>ค่า</value>
+  </data>
+  <data name="Flow_DictMissingEmpty" xml:space="preserve">
+    <value>คืนค่า null เมื่อไม่พบคีย์</value>
+  </data>
+  <data name="Flow_Dict_get" xml:space="preserve">
+    <value>อ่านค่า</value>
+  </data>
+  <data name="Flow_Dict_set" xml:space="preserve">
+    <value>ตั้งค่าข้อความ</value>
+  </data>
+  <data name="Flow_Dict_setOriginValue" xml:space="preserve">
+    <value>ตั้งค่าด้วยชนิดเดิม</value>
+  </data>
+  <data name="Flow_Dict_remove" xml:space="preserve">
+    <value>ลบรายการ</value>
+  </data>
+  <data name="Flow_Dict_clear" xml:space="preserve">
+    <value>ล้างทั้งหมด</value>
+  </data>
+  <data name="Flow_Dict_keyList" xml:space="preserve">
+    <value>อ่านรายการคีย์</value>
+  </data>
+  <data name="Flow_Dict_valueList" xml:space="preserve">
+    <value>อ่านรายการค่าข้อความ</value>
+  </data>
+  <data name="Flow_Dict_reverse" xml:space="preserve">
+    <value>สลับคีย์และค่า</value>
+  </data>
+  <data name="Flow_Dict_queryStringToDict" xml:space="preserve">
+    <value>สตริงคิวรีเป็นพจนานุกรม</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryString" xml:space="preserve">
+    <value>พจนานุกรมเป็นสตริงคิวรี</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryStringNoEncode" xml:space="preserve">
+    <value>พจนานุกรมเป็นสตริงคิวรี (ไม่เข้ารหัส)</value>
+  </data>
+  <data name="Flow_Assign" xml:space="preserve">
+    <value>กำหนดค่า</value>
+  </data>
+  <data name="Flow_ReadClipboard" xml:space="preserve">
+    <value>อ่านข้อความคลิปบอร์ด</value>
+  </data>
+  <data name="Flow_ClipboardFormat" xml:space="preserve">
+    <value>รูปแบบข้อมูลข้อความ</value>
+  </data>
+  <data name="Flow_ClipboardCustom" xml:space="preserve">
+    <value>ชื่อรูปแบบกำหนดเอง</value>
+  </data>
+  <data name="Flow_ClipboardEncoding" xml:space="preserve">
+    <value>การเข้ารหัสข้อความ</value>
+  </data>
+  <data name="Flow_ClipboardRetry" xml:space="preserve">
+    <value>ระยะเวลาลองใหม่ (มิลลิวินาที)</value>
+  </data>
+  <data name="Flow_ClipboardFullText" xml:space="preserve">
+    <value>ข้อความผลลัพธ์ทั้งหมด</value>
+  </data>
+  <data name="Flow_ClipboardFragment" xml:space="preserve">
+    <value>ส่วน HTML</value>
+  </data>
+  <data name="Flow_ClipboardDocument" xml:space="preserve">
+    <value>เอกสาร HTML ทั้งหมด</value>
+  </data>
+  <data name="Flow_ClipboardSourceUrl" xml:space="preserve">
+    <value>URL ต้นทาง</value>
+  </data>
+  <data name="Flow_ClipboardAge" xml:space="preserve">
+    <value>มิลลิวินาทีจากการเปลี่ยนแปลงที่สังเกต (-1 ไม่ทราบ)</value>
+  </data>
+  <data name="Flow_ClipboardMissing" xml:space="preserve">
+    <value>ไม่มีรูปแบบข้อความที่เลือกในคลิปบอร์ด</value>
+  </data>
+  <data name="Flow_ClipboardUnavailable" xml:space="preserve">
+    <value>ไม่สามารถใช้โฮสต์อ่านคลิปบอร์ดได้</value>
+  </data>
+  <data name="Flow_ClipboardSystemEncoding" xml:space="preserve">
+    <value>โค้ดเพจเริ่มต้นของระบบ</value>
+  </data>
+  <data name="Flow_ClipFormat_UnicodeText" xml:space="preserve">
+    <value>ข้อความธรรมดา Unicode</value>
+  </data>
+  <data name="Flow_ClipFormat_Custom" xml:space="preserve">
+    <value>รูปแบบกำหนดเอง</value>
+  </data>
+  <data name="Flow_ClipFormat_Rtf" xml:space="preserve">
+    <value>RTF</value>
+  </data>
+  <data name="Flow_ClipFormat_Html" xml:space="preserve">
+    <value>HTML</value>
+  </data>
+  <data name="Flow_ClipFormat_CommaSeparatedValue" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_8" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16" xml:space="preserve">
+    <value>UTF-16 LE</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16BE" xml:space="preserve">
+    <value>UTF-16 BE</value>
+  </data>
+  <data name="Flow_ClipEncoding_us_ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_7" xml:space="preserve">
+    <value>UTF-7</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_32" xml:space="preserve">
+    <value>UTF-32</value>
+  </data>
+  <data name="Flow_WaitWindow" xml:space="preserve">
+    <value>แสดงหน้าต่างรอ</value>
+  </data>
+  <data name="Flow_WaitMode" xml:space="preserve">
+    <value>การดำเนินการ</value>
+  </data>
+  <data name="Flow_WaitTitle" xml:space="preserve">
+    <value>ชื่อหน้าต่าง</value>
+  </data>
+  <data name="Flow_WaitPrompt" xml:space="preserve">
+    <value>ข้อความแนะนำ</value>
+  </data>
+  <data name="Flow_WaitButton" xml:space="preserve">
+    <value>ข้อความปุ่มเริ่มต้น</value>
+  </data>
+  <data name="Flow_WaitLocation" xml:space="preserve">
+    <value>ตำแหน่งหน้าต่าง</value>
+  </data>
+  <data name="Flow_WaitProgress" xml:space="preserve">
+    <value>ความคืบหน้า (ปัจจุบัน/สูงสุด; ลบเพื่อนับถอยหลัง)</value>
+  </data>
+  <data name="Flow_WaitOperations" xml:space="preserve">
+    <value>ปุ่มเพิ่มเติม (บรรทัดละ: ข้อความ หรือ ข้อความ|ค่า)</value>
+  </data>
+  <data name="Flow_WaitIconSize" xml:space="preserve">
+    <value>ขนาดไอคอน (DIP)</value>
+  </data>
+  <data name="Flow_WaitFontSize" xml:space="preserve">
+    <value>ขนาดอักษรปุ่ม (DIP)</value>
+  </data>
+  <data name="Flow_WaitStopClose" xml:space="preserve">
+    <value>หยุดการทำงานนี้หลังยืนยัน ×</value>
+  </data>
+  <data name="Flow_WaitAutoClose" xml:space="preserve">
+    <value>ปิดอัตโนมัติในกี่วินาที (0 เพื่อปิดใช้)</value>
+  </data>
+  <data name="Flow_WaitActivate" xml:space="preserve">
+    <value>โหมดการเปิดใช้งาน</value>
+  </data>
+  <data name="Flow_WaitHelp" xml:space="preserve">
+    <value>ความช่วยเหลือ (Markdown พื้นฐาน)</value>
+  </data>
+  <data name="Flow_WaitIsClosed" xml:space="preserve">
+    <value>ปิดแล้วหรือไม่</value>
+  </data>
+  <data name="Flow_WaitSelected" xml:space="preserve">
+    <value>ค่าปุ่มที่เลือก</value>
+  </data>
+  <data name="Flow_WaitClipboard" xml:space="preserve">
+    <value>รอคลิปบอร์ดเปลี่ยน</value>
+  </data>
+  <data name="Flow_WaitSeconds" xml:space="preserve">
+    <value>เวลารอสูงสุด (วินาที)</value>
+  </data>
+  <data name="Flow_RecentChange" xml:space="preserve">
+    <value>รวมการเปลี่ยนก่อนหน้า (มิลลิวินาที)</value>
+  </data>
+  <data name="Flow_MonitorWait" xml:space="preserve">
+    <value>ยกเลิกเมื่อปิดหน้าต่างรอ</value>
+  </data>
+  <data name="Flow_ClipboardChanged" xml:space="preserve">
+    <value>เปลี่ยนแล้วหรือไม่</value>
+  </data>
+  <data name="Flow_WaitUnavailable" xml:space="preserve">
+    <value>บริการหน้าต่างรอไม่พร้อมใช้งาน</value>
+  </data>
+  <data name="Flow_WaitNoInteraction" xml:space="preserve">
+    <value>ทางเข้านี้ไม่สามารถแสดงหน้าต่างรอได้</value>
+  </data>
+  <data name="Flow_WaitClosed" xml:space="preserve">
+    <value>หน้าต่างรอถูกปิดแล้ว</value>
+  </data>
+  <data name="Flow_WaitTimeout" xml:space="preserve">
+    <value>หมดเวลารอคลิปบอร์ดเปลี่ยน</value>
+  </data>
+  <data name="Flow_WaitStopQuestion" xml:space="preserve">
+    <value>หยุดการทำงานนี้หรือไม่? เลือกไม่เพื่อคงหน้าต่างรอไว้</value>
+  </data>
+  <data name="Flow_Wait_show" xml:space="preserve">
+    <value>แสดง</value>
+  </data>
+  <data name="Flow_Wait_update" xml:space="preserve">
+    <value>อัปเดต</value>
+  </data>
+  <data name="Flow_Wait_check" xml:space="preserve">
+    <value>ตรวจสอบว่าปิดหรือยัง</value>
+  </data>
+  <data name="Flow_Wait_close" xml:space="preserve">
+    <value>ปิด</value>
+  </data>
+  <data name="Flow_Wait_waitClose" xml:space="preserve">
+    <value>รอจนปิด</value>
+  </data>
+  <data name="Flow_Wait_showAndWaitClose" xml:space="preserve">
+    <value>แสดงและรอจนปิด</value>
+  </data>
+  <data name="Flow_Wait_NotActivatable" xml:space="preserve">
+    <value>เปิดใช้งานไม่ได้ (เมาส์เท่านั้น)</value>
+  </data>
+  <data name="Flow_Wait_NotActivated" xml:space="preserve">
+    <value>เปิดใช้งานได้ แต่เปิดโดยไม่รับโฟกัส</value>
+  </data>
+  <data name="Flow_Wait_AutoActivate" xml:space="preserve">
+    <value>เปิดแล้วรับโฟกัส</value>
+  </data>
+  <data name="Flow_Wait_WithMouse1" xml:space="preserve">
+    <value>รอบตัวชี้</value>
+  </data>
+  <data name="Flow_Wait_WithMouse2" xml:space="preserve">
+    <value>ด้านล่างขวาของตัวชี้</value>
+  </data>
+  <data name="Flow_Wait_LastPosition" xml:space="preserve">
+    <value>ตำแหน่งล่าสุด</value>
+  </data>
+  <data name="Flow_Wait_TopLeft" xml:space="preserve">
+    <value>บน · ซ้าย</value>
+  </data>
+  <data name="Flow_Wait_TopCenter" xml:space="preserve">
+    <value>บน · กลาง</value>
+  </data>
+  <data name="Flow_Wait_TopRight" xml:space="preserve">
+    <value>บน · ขวา</value>
+  </data>
+  <data name="Flow_Wait_LeftCenter" xml:space="preserve">
+    <value>กลาง · ซ้าย</value>
+  </data>
+  <data name="Flow_Wait_RightCenter" xml:space="preserve">
+    <value>กลาง · ขวา</value>
+  </data>
+  <data name="Flow_Wait_BottomLeft" xml:space="preserve">
+    <value>ล่าง · ซ้าย</value>
+  </data>
+  <data name="Flow_Wait_BottomCenter" xml:space="preserve">
+    <value>ล่าง · กลาง</value>
+  </data>
+  <data name="Flow_Wait_BottomRight" xml:space="preserve">
+    <value>ล่าง · ขวา</value>
+  </data>
+  <data name="Flow_Wait_CenterScreen" xml:space="preserve">
+    <value>กลางหน้าจอ</value>
+  </data>
+  <data name="Flow_WriteClipboard" xml:space="preserve">
+    <value>เขียนไปยังคลิปบอร์ด</value>
+  </data>
+  <data name="Flow_Image" xml:space="preserve">
+    <value>รูปภาพ</value>
+  </data>
+  <data name="Flow_ImageNoDefault" xml:space="preserve">
+    <value>ตัวแปรรูปภาพไม่รองรับค่าเริ่มต้น</value>
+  </data>
+  <data name="Flow_ClipboardFastImage" xml:space="preserve">
+    <value>โหมดเร็ว (ไม่สนใจความโปร่งใส)</value>
+  </data>
+  <data name="Flow_ClipboardSuccessMessage" xml:space="preserve">
+    <value>ข้อความเมื่อสำเร็จ (ไม่บังคับ)</value>
+  </data>
+  <data name="Flow_ClipboardWriteUnavailable" xml:space="preserve">
+    <value>บริการเขียนคลิปบอร์ดไม่พร้อมใช้งาน</value>
+  </data>
+  <data name="Flow_ClipboardNotifyUnavailable" xml:space="preserve">
+    <value>บริการแจ้งเตือนไม่พร้อมใช้งาน แต่เขียนคลิปบอร์ดแล้ว</value>
+  </data>
+  <data name="Flow_ClipboardHistoryFailed" xml:space="preserve">
+    <value>ระบบไม่สามารถล้างประวัติคลิปบอร์ดได้</value>
+  </data>
+  <data name="Flow_ClipboardWrite_auto" xml:space="preserve">
+    <value>อัตโนมัติ (ข้อความหรือรูปภาพ)</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clear" xml:space="preserve">
+    <value>ล้างคลิปบอร์ดปัจจุบัน</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clearHistory" xml:space="preserve">
+    <value>ล้างประวัติคลิปบอร์ด (เก็บรายการที่ปักหมุด)</value>
+  </data>
+  <data name="Flow_ReadClipboardImage" xml:space="preserve">
+    <value>อ่านรูปภาพคลิปบอร์ด</value>
+  </data>
+  <data name="Flow_ClipboardNoImage" xml:space="preserve">
+    <value>ไม่มีรูปภาพที่ใช้ได้ในคลิปบอร์ด</value>
+  </data>
+  <data name="Flow_ClipboardImageHint" xml:space="preserve">
+    <value>การผูกผลสำเร็จจะซ่อนการแจ้งเตือนเมื่ออ่านไม่สำเร็จ ปิดหยุดเมื่อผิดพลาดเพื่อจัดการด้วย If</value>
+  </data>
+  <data name="Flow_WaitKeyboard" xml:space="preserve">
+    <value>รอปุ่ม</value>
+  </data>
+  <data name="Flow_KeyOperation" xml:space="preserve">
+    <value>การทำงาน</value>
+  </data>
+  <data name="Flow_KeyTargets" xml:space="preserve">
+    <value>ปุ่มที่รอ</value>
+  </data>
+  <data name="Flow_KeyModifiers" xml:space="preserve">
+    <value>ปุ่มปรับแต่ง</value>
+  </data>
+  <data name="Flow_KeyFilter" xml:space="preserve">
+    <value>บล็อกเหตุการณ์แป้นพิมพ์ต้นฉบับ</value>
+  </data>
+  <data name="Flow_KeyRelease" xml:space="preserve">
+    <value>รอปล่อยปุ่ม</value>
+  </data>
+  <data name="Flow_KeyIgnoreSimulated" xml:space="preserve">
+    <value>ละเว้นอินพุตจำลอง</value>
+  </data>
+  <data name="Flow_KeyHelp" xml:space="preserve">
+    <value>ข้อความแจ้ง</value>
+  </data>
+  <data name="Flow_KeyFont" xml:space="preserve">
+    <value>แบบอักษรข้อความ</value>
+  </data>
+  <data name="Flow_KeyMouseThrough" xml:space="preserve">
+    <value>คลิกทะลุข้อความ</value>
+  </data>
+  <data name="Flow_KeyName" xml:space="preserve">
+    <value>ชื่อปุ่ม</value>
+  </data>
+  <data name="Flow_KeyValue" xml:space="preserve">
+    <value>ค่าปุ่ม</value>
+  </data>
+  <data name="Flow_KeyHold" xml:space="preserve">
+    <value>ระยะเวลากด (มิลลิวินาที)</value>
+  </data>
+  <data name="Flow_Key_waitKeyDown" xml:space="preserve">
+    <value>รอการกด</value>
+  </data>
+  <data name="Flow_Key_waitAllKeyUp" xml:space="preserve">
+    <value>รอปล่อยปุ่มแป้นพิมพ์ทั้งหมด</value>
+  </data>
+  <data name="Flow_KeyUnavailable" xml:space="preserve">
+    <value>โฮสต์รอปุ่มไม่พร้อมใช้งาน</value>
+  </data>
+  <data name="Flow_KeyHint" xml:space="preserve">
+    <value>คั่นชื่อหรือค่าด้วยจุลภาค ช่องว่างหมายถึงแป้นพิมพ์เท่านั้น ปุ่มเมาส์และ wheel จะไม่ถูกบล็อก เวลา 0 หมายถึงไม่จำกัด</value>
+  </data>
+  <data name="Flow_KeyNoInteraction" xml:space="preserve">
+    <value>ทางเข้านี้ไม่สามารถแสดงข้อความแจ้งปุ่มได้ ล้างข้อความเพื่อรอโดยไม่มีหน้าต่าง</value>
+  </data>
+  <data name="Flow_NativeWindowWait" xml:space="preserve">
+    <value>รอเหตุการณ์หน้าต่าง</value>
+  </data>
+  <data name="Flow_WindowCondition" xml:space="preserve">
+    <value>เงื่อนไขการรอ</value>
+  </data>
+  <data name="Flow_WindowTarget" xml:space="preserve">
+    <value>ชนิดเป้าหมาย</value>
+  </data>
+  <data name="Flow_WindowHandle" xml:space="preserve">
+    <value>แฮนเดิลหน้าต่าง</value>
+  </data>
+  <data name="Flow_WindowTitleContains" xml:space="preserve">
+    <value>ชื่อหน้าต่างมีข้อความ</value>
+  </data>
+  <data name="Flow_WindowClass" xml:space="preserve">
+    <value>คลาสหน้าต่าง</value>
+  </data>
+  <data name="Flow_WindowIncludeHidden" xml:space="preserve">
+    <value>รวมหน้าต่างที่ซ่อน</value>
+  </data>
+  <data name="Flow_WindowOutcome" xml:space="preserve">
+    <value>ผลการรอ</value>
+  </data>
+  <data name="Flow_WindowCount" xml:space="preserve">
+    <value>จำนวนหน้าต่างที่ตรงกัน</value>
+  </data>
+  <data name="Flow_WindowVisible" xml:space="preserve">
+    <value>หน้าต่างมองเห็นได้</value>
+  </data>
+  <data name="Flow_WindowForeground" xml:space="preserve">
+    <value>หน้าต่างอยู่ด้านหน้า</value>
+  </data>
+  <data name="Flow_WindowMinimized" xml:space="preserve">
+    <value>หน้าต่างย่อเล็กสุด</value>
+  </data>
+  <data name="Flow_WindowElapsed" xml:space="preserve">
+    <value>เวลาที่ผ่านไป (มิลลิวินาที)</value>
+  </data>
+  <data name="Flow_WindowAttempts" xml:space="preserve">
+    <value>จำนวนการตรวจสอบ</value>
+  </data>
+  <data name="Flow_WindowBadProcess" xml:space="preserve">
+    <value>ป้อนชื่อไฟล์กระบวนการ จะมี .exe หรือไม่ก็ได้ ไม่รับพาธ</value>
+  </data>
+  <data name="Flow_WindowLost" xml:space="preserve">
+    <value>หน้าต่างเป้าหมายหายไปหรือแฮนเดิลถูกใช้ซ้ำ</value>
+  </data>
+  <data name="Flow_WindowInvalid" xml:space="preserve">
+    <value>เป้าหมายหน้าต่างหรือคำค้นไม่ถูกต้อง</value>
+  </data>
+  <data name="Flow_WindowUnavailable" xml:space="preserve">
+    <value>โฮสต์ค้นหาหน้าต่างไม่พร้อมใช้งาน</value>
+  </data>
+  <data name="Flow_WindowIdentityFailed" xml:space="preserve">
+    <value>ไม่สามารถสร้างตัวตนที่เสถียรของหน้าต่างเป้าหมาย</value>
+  </data>
+  <data name="Flow_WindowQueryFailed" xml:space="preserve">
+    <value>ไม่สามารถอ่านสถานะหน้าต่างได้อย่างเชื่อถือ</value>
+  </data>
+  <data name="Flow_WindowHint" xml:space="preserve">
+    <value>ตัวกรองใช้ AND ชื่อหน้าต่างจับคู่แบบมีข้อความ คลาสตรงกันพอดีโดยไม่แยกตัวพิมพ์ 0 วินาทีไม่จำกัด ปิดหน้าต่างรอที่เชื่อมโยงเพื่อยกเลิก</value>
+  </data>
+  <data name="Flow_Window_appeared" xml:space="preserve">
+    <value>ปรากฏ</value>
+  </data>
+  <data name="Flow_Window_disappeared" xml:space="preserve">
+    <value>หายไป</value>
+  </data>
+  <data name="Flow_Window_foreground" xml:space="preserve">
+    <value>อยู่ด้านหน้า</value>
+  </data>
+  <data name="Flow_Window_minimized" xml:space="preserve">
+    <value>ย่อเล็กสุด</value>
+  </data>
+  <data name="Flow_Window_restored" xml:space="preserve">
+    <value>คืนค่า (ไม่ย่อเล็กสุด)</value>
+  </data>
+  <data name="Flow_Window_query" xml:space="preserve">
+    <value>ค้นหาตามเงื่อนไข</value>
+  </data>
+  <data name="Flow_Window_handle" xml:space="preserve">
+    <value>ระบุแฮนเดิลหน้าต่าง</value>
+  </data>
+  <data name="Flow_WindowInfo" xml:space="preserve">
+    <value>ข้อมูลหน้าต่าง / ค้นหาหน้าต่าง</value>
+  </data>
+  <data name="Flow_InfoWhich" xml:space="preserve">
+    <value>หน้าต่างเป้าหมาย</value>
+  </data>
+  <data name="Flow_InfoProcessFilter" xml:space="preserve">
+    <value>ชื่อกระบวนการหรือ PID</value>
+  </data>
+  <data name="Flow_InfoVisibility" xml:space="preserve">
+    <value>ตัวกรองการมองเห็น</value>
+  </data>
+  <data name="Flow_InfoRequireTitle" xml:space="preserve">
+    <value>ต้องมีชื่อที่ไม่ว่าง</value>
+  </data>
+  <data name="Flow_InfoRegex" xml:space="preserve">
+    <value>ใช้ Regex กับคลาสและชื่อ</value>
+  </data>
+  <data name="Flow_InfoInvisibleBorder" xml:space="preserve">
+    <value>รวมกรอบที่มองไม่เห็นในตำแหน่ง</value>
+  </data>
+  <data name="Flow_InfoPid" xml:space="preserve">
+    <value>ID กระบวนการ</value>
+  </data>
+  <data name="Flow_InfoPath" xml:space="preserve">
+    <value>พาธโปรแกรม</value>
+  </data>
+  <data name="Flow_InfoParent" xml:space="preserve">
+    <value>แฮนเดิลหน้าต่างแม่</value>
+  </data>
+  <data name="Flow_InfoRoot" xml:space="preserve">
+    <value>แฮนเดิลราก</value>
+  </data>
+  <data name="Flow_InfoRootOwner" xml:space="preserve">
+    <value>แฮนเดิลเจ้าของราก</value>
+  </data>
+  <data name="Flow_InfoRect" xml:space="preserve">
+    <value>ตำแหน่งและขนาด</value>
+  </data>
+  <data name="Flow_InfoRectNoSize" xml:space="preserve">
+    <value>ขอบหน้าต่าง (สี่ด้าน)</value>
+  </data>
+  <data name="Flow_InfoRectDict" xml:space="preserve">
+    <value>พจนานุกรมขอบหน้าต่าง</value>
+  </data>
+  <data name="Flow_InfoTopmost" xml:space="preserve">
+    <value>อยู่ด้านบนเสมอ</value>
+  </data>
+  <data name="Flow_InfoShowState" xml:space="preserve">
+    <value>สถานะการแสดง</value>
+  </data>
+  <data name="Flow_InfoAlpha" xml:space="preserve">
+    <value>ความทึบ (0–255)</value>
+  </data>
+  <data name="Flow_InfoBorderColor" xml:space="preserve">
+    <value>สีกรอบที่ตั้งโดยการทำงาน</value>
+  </data>
+  <data name="Flow_InfoAllChildren" xml:space="preserve">
+    <value>หน้าต่างลูกทั้งหมด</value>
+  </data>
+  <data name="Flow_InfoChildDetails" xml:space="preserve">
+    <value>รายละเอียดลูกที่ตรงกัน</value>
+  </data>
+  <data name="Flow_InfoTopWindows" xml:space="preserve">
+    <value>หน้าต่างระดับบนทั้งหมด</value>
+  </data>
+  <data name="Flow_InfoNoInteraction" xml:space="preserve">
+    <value>ทางเข้านี้ไม่สามารถเลือกหน้าต่างแบบโต้ตอบ</value>
+  </data>
+  <data name="Flow_InfoNoPointer" xml:space="preserve">
+    <value>ไม่มีเป้าหมายก่อนเปิดแผง ใช้โหมดตัวชี้ปัจจุบัน</value>
+  </data>
+  <data name="Flow_InfoNotFound" xml:space="preserve">
+    <value>ไม่พบหน้าต่างที่ถูกต้อง</value>
+  </data>
+  <data name="Flow_InfoPickFailed" xml:space="preserve">
+    <value>ไม่สามารถเริ่มหรือเสร็จสิ้นอินพุตการเลือกหน้าต่าง</value>
+  </data>
+  <data name="Flow_InfoPickHint" xml:space="preserve">
+    <value>คลิกหน้าต่างเป้าหมาย กด Esc เพื่อยกเลิก</value>
+  </data>
+  <data name="Flow_InfoHint" xml:space="preserve">
+    <value>ผลลัพธ์ขึ้นกับโหมด แฮนเดิลว่างหรือ 0 ใช้หน้าต่างด้านหน้า เป้าหมายก่อนแผงต้องเรียกจากแผง</value>
+  </data>
+  <data name="Flow_Info_which_foreground" xml:space="preserve">
+    <value>หน้าต่างด้านหน้าปัจจุบัน</value>
+  </data>
+  <data name="Flow_Info_which_selectWindow" xml:space="preserve">
+    <value>เลือกหน้าต่าง</value>
+  </data>
+  <data name="Flow_Info_which_pointing" xml:space="preserve">
+    <value>หน้าต่างใต้ตัวชี้ก่อนเปิดแผง</value>
+  </data>
+  <data name="Flow_Info_which_pointing_root" xml:space="preserve">
+    <value>รากใต้ตัวชี้ก่อนเปิดแผง</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now" xml:space="preserve">
+    <value>หน้าต่างใต้ตัวชี้ตอนนี้</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now_root" xml:space="preserve">
+    <value>รากใต้ตัวชี้ตอนนี้</value>
+  </data>
+  <data name="Flow_Info_which_fromHwnd" xml:space="preserve">
+    <value>แฮนเดิลที่ระบุ</value>
+  </data>
+  <data name="Flow_Info_which_findWindow" xml:space="preserve">
+    <value>ค้นหาหน้าต่างระดับบนหนึ่งบาน</value>
+  </data>
+  <data name="Flow_Info_which_top_windows" xml:space="preserve">
+    <value>แสดงหน้าต่างระดับบน</value>
+  </data>
+  <data name="Flow_Info_which_findChildWindow" xml:space="preserve">
+    <value>ค้นหาลูกโดยตรงหนึ่งบาน</value>
+  </data>
+  <data name="Flow_Info_which_child_windows" xml:space="preserve">
+    <value>ค้นหาหน้าต่างลูกหลานที่ตรงกัน</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_default" xml:space="preserve">
+    <value>กฎเริ่มต้น</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_1" xml:space="preserve">
+    <value>เฉพาะที่มองเห็น</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_0" xml:space="preserve">
+    <value>รวมที่ซ่อน</value>
+  </data>
+  <data name="Flow_WindowOperations" xml:space="preserve">
+    <value>การทำงานกับหน้าต่าง</value>
+  </data>
+  <data name="Flow_OpX" xml:space="preserve">
+    <value>พิกัด X</value>
+  </data>
+  <data name="Flow_OpY" xml:space="preserve">
+    <value>พิกัด Y</value>
+  </data>
+  <data name="Flow_OpWidth" xml:space="preserve">
+    <value>ความกว้าง (ค่าลบ: คงเดิม)</value>
+  </data>
+  <data name="Flow_OpHeight" xml:space="preserve">
+    <value>ความสูง (ค่าลบ: คงเดิม)</value>
+  </data>
+  <data name="Flow_OpArea" xml:space="preserve">
+    <value>พื้นที่ (ซ้าย,บน,ขวา,ล่าง)</value>
+  </data>
+  <data name="Flow_OpMove" xml:space="preserve">
+    <value>ย้ายหน้าต่าง</value>
+  </data>
+  <data name="Flow_OpMoveEx" xml:space="preserve">
+    <value>ย้ายหน้าต่าง (ขั้นสูง)</value>
+  </data>
+  <data name="Flow_OpTop" xml:space="preserve">
+    <value>อยู่บนสุดเสมอ</value>
+  </data>
+  <data name="Flow_OpUntop" xml:space="preserve">
+    <value>ยกเลิกอยู่บนสุด</value>
+  </data>
+  <data name="Flow_OpBottom" xml:space="preserve">
+    <value>ส่งหน้าต่างไปด้านหลัง</value>
+  </data>
+  <data name="Flow_OpKill" xml:space="preserve">
+    <value>บังคับหยุดกระบวนการ</value>
+  </data>
+  <data name="Flow_OpTransparency" xml:space="preserve">
+    <value>ตั้งหรือปรับความทึบ</value>
+  </data>
+  <data name="Flow_OpHide" xml:space="preserve">
+    <value>ซ่อน</value>
+  </data>
+  <data name="Flow_OpShow" xml:space="preserve">
+    <value>แสดง</value>
+  </data>
+  <data name="Flow_OpToggleMax" xml:space="preserve">
+    <value>สลับขยายเต็ม/คืนค่า</value>
+  </data>
+  <data name="Flow_OpUnsupported" xml:space="preserve">
+    <value>การทำงานนี้ยังไม่ได้พัฒนาหรือระบุในเอกสาร:</value>
+  </data>
+  <data name="Flow_OpUnavailable" xml:space="preserve">
+    <value>บริการทำงานกับหน้าต่างไม่พร้อมใช้งาน</value>
+  </data>
+  <data name="Flow_OpLost" xml:space="preserve">
+    <value>หน้าต่างเป้าหมายหายไปหรือข้อมูลระบุตัวตนเปลี่ยน</value>
+  </data>
+  <data name="Flow_OpFailed" xml:space="preserve">
+    <value>การทำงานกับหน้าต่างไม่มีผล</value>
+  </data>
+  <data name="Flow_OpOwnWindow" xml:space="preserve">
+    <value>ไม่สามารถใช้การทำงานนี้กับหน้าต่างของกระบวนการนี้</value>
+  </data>
+  <data name="Flow_OpHint" xml:space="preserve">
+    <value>แฮนเดิลว่างใช้หน้าต่างด้านหน้าขณะทำงาน พิกัดเป็นพิกเซล เปอร์เซ็นต์อิงพื้นที่ทำงานของจอนั้น การบังคับปิดจะหยุดทั้งกระบวนการและอาจทำให้ข้อมูลสูญหาย การซ่อนยังทำงานหลังจบคำสั่ง ปิดใช้เพื่อคืนค่าหน้าต่าง</value>
+  </data>
+  <data name="Flow_OpKeepCurrent" xml:space="preserve">
+    <value>เก็บหน้าต่างปัจจุบันไว้</value>
+  </data>
+  <data name="Flow_OpDirection" xml:space="preserve">
+    <value>ทิศทางการสลับ</value>
+  </data>
+  <data name="Flow_OpRequested" xml:space="preserve">
+    <value>จำนวนคำขอปิดที่ส่งแล้ว</value>
+  </data>
+  <data name="Flow_OpRequestFailed" xml:space="preserve">
+    <value>จำนวนคำขอปิดที่ล้มเหลว</value>
+  </data>
+  <data name="Flow_OpDenied" xml:space="preserve">
+    <value>จำนวนการปฏิเสธสิทธิ์</value>
+  </data>
+  <data name="Flow_OpSkipped" xml:space="preserve">
+    <value>จำนวนหน้าต่างที่ข้าม</value>
+  </data>
+  <data name="Flow_OpAffected" xml:space="preserve">
+    <value>จำนวนหน้าต่างที่ดำเนินการแล้ว</value>
+  </data>
+  <data name="Flow_OpFailedCount" xml:space="preserve">
+    <value>จำนวนการทำงานที่ล้มเหลว</value>
+  </data>
+  <data name="Flow_OpSwitchSimilar" xml:space="preserve">
+    <value>สลับหน้าต่างที่คล้ายกัน</value>
+  </data>
+  <data name="Flow_OpCloseSimilar" xml:space="preserve">
+    <value>ปิดหน้าต่างที่คล้ายกัน</value>
+  </data>
+  <data name="Flow_OpMinimizeSimilar" xml:space="preserve">
+    <value>ย่อหน้าต่างที่คล้ายกัน</value>
+  </data>
+  <data name="Flow_OpRestoreSimilar" xml:space="preserve">
+    <value>คืนค่าหน้าต่างที่คล้ายกัน</value>
+  </data>
+  <data name="Flow_OpNext" xml:space="preserve">
+    <value>ถัดไป</value>
+  </data>
+  <data name="Flow_OpPrevious" xml:space="preserve">
+    <value>ก่อนหน้า</value>
+  </data>
+  <data name="Flow_OpIdentity" xml:space="preserve">
+    <value>ไม่สามารถระบุแอปของหน้าต่างได้อย่างน่าเชื่อถือ</value>
+  </data>
+  <data name="Flow_EdgeAutoHide" xml:space="preserve">
+    <value>ซ่อนอัตโนมัติที่ขอบ</value>
+  </data>
+  <data name="Flow_EdgeAction" xml:space="preserve">
+    <value>การทำงานที่ขอบ</value>
+  </data>
+  <data name="Flow_EdgeSide" xml:space="preserve">
+    <value>ขอบ</value>
+  </data>
+  <data name="Flow_EdgeReveal" xml:space="preserve">
+    <value>ความกว้างที่แสดง (DIP, 2–16)</value>
+  </data>
+  <data name="Flow_EdgeDelay" xml:space="preserve">
+    <value>เวลาหน่วงก่อนซ่อน (ms, 100–5000)</value>
+  </data>
+  <data name="Flow_EdgeEnabled" xml:space="preserve">
+    <value>เปิดใช้การซ่อนที่ขอบแล้วหรือไม่</value>
+  </data>
+  <data name="Flow_EdgeToggle" xml:space="preserve">
+    <value>สลับ</value>
+  </data>
+  <data name="Flow_EdgeDisable" xml:space="preserve">
+    <value>ปิดใช้และคืนค่า</value>
+  </data>
+  <data name="Flow_EdgeAuto" xml:space="preserve">
+    <value>อัตโนมัติ</value>
+  </data>
+  <data name="Flow_EdgeLeft" xml:space="preserve">
+    <value>ซ้าย</value>
+  </data>
+  <data name="Flow_EdgeTop" xml:space="preserve">
+    <value>บน</value>
+  </data>
+  <data name="Flow_EdgeRight" xml:space="preserve">
+    <value>ขวา</value>
+  </data>
+  <data name="Flow_EdgeBottom" xml:space="preserve">
+    <value>ล่าง</value>
+  </data>
+  <data name="Flow_EdgeUnsupported" xml:space="preserve">
+    <value>หน้าต่างเป้าหมายไม่รองรับการซ่อนที่ขอบ</value>
+  </data>
+  <data name="Flow_EdgeBusy" xml:space="preserve">
+    <value>หน้าต่างนี้อยู่ภายใต้ตัวควบคุมอื่นแล้ว</value>
+  </data>
+  <data name="Flow_EdgePending" xml:space="preserve">
+    <value>หน้าต่างยังคืนค่าหรือเปลี่ยนสถานะไม่เสร็จ</value>
+  </data>
+  <data name="Flow_EdgeRegionRecovery" xml:space="preserve">
+    <value>หน้าต่างกลับมาแสดงแล้ว แต่ข้อมูลสำรองพื้นที่กำหนดเองเดิมสูญหายหรือเสียหาย</value>
+  </data>
+  <data name="Action_OpenFile" xml:space="preserve">
+    <value>เปิดไฟล์</value>
+  </data>
+  <data name="Action_OpenFolder" xml:space="preserve">
+    <value>เปิดโฟลเดอร์</value>
+  </data>
+  <data name="Flow_OutputText" xml:space="preserve">
+    <value>ส่งข้อความไปยังหน้าต่าง</value>
+  </data>
+  <data name="Flow_OutputMethod" xml:space="preserve">
+    <value>วิธี</value>
+  </data>
+  <data name="Flow_OutputPaste" xml:space="preserve">
+    <value>วาง (Ctrl+V)</value>
+  </data>
+  <data name="Flow_OutputInput" xml:space="preserve">
+    <value>พิมพ์ทีละอักขระ</value>
+  </data>
+  <data name="Flow_OutputBefore" xml:space="preserve">
+    <value>หน่วงก่อนวาง (ms)</value>
+  </data>
+  <data name="Flow_OutputAfter" xml:space="preserve">
+    <value>หน่วงหลังวาง (ms)</value>
+  </data>
+  <data name="Flow_OutputBetween" xml:space="preserve">
+    <value>หน่วงระหว่างอักขระ (ms)</value>
+  </data>
+  <data name="Flow_OutputReturn" xml:space="preserve">
+    <value>เพิ่ม Enter ท้ายข้อความ</value>
+  </data>
+  <data name="Flow_OutputHistory" xml:space="preserve">
+    <value>ซ่อนจากประวัติคลิปบอร์ด</value>
+  </data>
+  <data name="Flow_OutputTarget" xml:space="preserve">
+    <value>หน้าต่างเป้าหมายเปลี่ยนไป ใช้ไม่ได้ หรือเป็นของ Clockwork</value>
+  </data>
+  <data name="Flow_OutputModifiers" xml:space="preserve">
+    <value>ปล่อยปุ่ม Ctrl, Shift, Alt และ Win ก่อนส่ง</value>
+  </data>
+  <data name="Flow_OutputBusy" xml:space="preserve">
+    <value>ช่องป้อนข้อมูลไม่ว่าง จึงยังไม่ส่ง</value>
+  </data>
+  <data name="Flow_OutputFailed" xml:space="preserve">
+    <value>ส่งข้อมูลไม่ครบหรือคลิปบอร์ดเปลี่ยนไป</value>
+  </data>
+  <data name="Flow_SendKeys" xml:space="preserve">
+    <value>ส่งปุ่มตามลำดับ</value>
+  </data>
+  <data name="Flow_SendKeysSequence" xml:space="preserve">
+    <value>ลำดับปุ่ม</value>
+  </data>
+  <data name="Flow_SendKeysHint" xml:space="preserve"><value>ป้อนลำดับปุ่ม เช่น ^f{ENTER} จะกด Ctrl+F แล้วกด Enter</value></data>
+  <data name="Flow_SendKeysFailed" xml:space="preserve">
+    <value>เกิดข้อผิดพลาดในการส่งปุ่ม</value>
+  </data>
+  <data name="Flow_SendKeysSyntax" xml:space="preserve">
+    <value>ลำดับปุ่มไม่ถูกต้องที่อักขระ {0}</value>
+  </data>
+  <data name="Flow_KeyInput" xml:space="preserve">
+    <value>ส่งปุ่มพร้อมกันเป็นชุด</value>
+  </data>
+  <data name="Flow_KeyInputRepeat" xml:space="preserve">
+    <value>จำนวนครั้งที่ทำซ้ำ</value>
+  </data>
+  <data name="Flow_KeyInputInterval" xml:space="preserve">
+    <value>ช่วงเวลาทำซ้ำ (ms)</value>
+  </data>
+  <data name="Flow_KeyInputHold" xml:space="preserve">
+    <value>ระยะเวลากดค้าง (ms)</value>
+  </data>
+  <data name="Flow_KeyInputExample" xml:space="preserve"><value>บันทึกหรือเลือกปุ่มที่จะกดพร้อมกัน เช่น Ctrl+F ตั้งให้กดซ้ำหรือกดค้างได้</value></data>
+  <data name="Flow_KeyInputHint" xml:space="preserve">
+    <value>ชุดปุ่มที่บันทึกเป็นค่าคงที่ ตัวเลขรองรับตัวแปรและนิพจน์ Esc ยกเลิกการบันทึก และรายการเลือกได้หลายปุ่ม -1 ใช้เวลากดค้างเริ่มต้น (0 ms)</value>
+  </data>
+  <data name="Flow_KeyInputHeld" xml:space="preserve">
+    <value>ปล่อยปุ่มที่จะจำลองก่อน</value>
+  </data>
+  <data name="Flow_KeyInputCleanup" xml:space="preserve">
+    <value>ไม่สามารถปล่อยปุ่มทั้งหมดที่ขั้นตอนนี้กดไว้ได้</value>
+  </data>
+  <data name="Flow_KeyInputKeys" xml:space="preserve">
+    <value>ปุ่ม</value>
+  </data>
+  <data name="Flow_KeyControl" xml:space="preserve">
+    <value>ตรวจสอบหรือควบคุมปุ่มเดียว</value>
+  </data>
+  <data name="Flow_KeyControl_get_key_state" xml:space="preserve">
+    <value>อ่านสถานะปุ่ม</value>
+  </data>
+  <data name="Flow_KeyControl_key_down" xml:space="preserve">
+    <value>กดปุ่มลง</value>
+  </data>
+  <data name="Flow_KeyControl_key_up" xml:space="preserve">
+    <value>ปล่อยปุ่ม</value>
+  </data>
+  <data name="Flow_KeyControl_key_keydown_v1" xml:space="preserve">
+    <value>กดปุ่มเสมือน V1</value>
+  </data>
+  <data name="Flow_KeyControl_key_keyup_v1" xml:space="preserve">
+    <value>ปล่อยปุ่มเสมือน V1</value>
+  </data>
+  <data name="Flow_KeyActualState" xml:space="preserve">
+    <value>อ่านสถานะจริง (อาจใช้ไม่ได้จากระยะไกล)</value>
+  </data>
+  <data name="Flow_KeyKeepMs" xml:space="preserve">
+    <value>กดค้าง (ms)</value>
+  </data>
+  <data name="Flow_KeyIsDown" xml:space="preserve">
+    <value>กำลังกด</value>
+  </data>
+  <data name="Flow_KeyIsToggled" xml:space="preserve">
+    <value>ล็อกอยู่</value>
+  </data>
+  <data name="Flow_KeyVirtualUnavailable" xml:space="preserve">
+    <value>โฮสต์นี้ยังไม่รองรับปุ่มเสมือน V1 และจะไม่ใช้ปุ่มอื่นแทน</value>
+  </data>
+  <data name="Flow_KeyControlHint" xml:space="preserve">
+    <value>จับคู่การกดกับการปล่อย ค่าเริ่มต้นอ่านสถานะเชิงตรรกะ สถานะจริงอาจใช้ไม่ได้จากระยะไกลหรือบนเดสก์ท็อปที่ปลอดภัย V1 ยังไม่เชื่อมต่อ</value>
+  </data>
+  <data name="Flow_MouseXy" xml:space="preserve"><value>พิกัด</value></data>
+  <data name="Flow_MouseSlow" xml:space="preserve"><value>ค่อย ๆ เลื่อน</value></data>
+  <data name="Flow_MouseAfter" xml:space="preserve"><value>หลังเลื่อน</value></data>
+  <data name="Flow_MouseReturn" xml:space="preserve"><value>คืนตำแหน่งก่อนขั้นตอนเมื่อสำเร็จ</value></data>
+  <data name="Flow_MouseCursor" xml:space="preserve"><value>ชนิดเคอร์เซอร์</value></data>
+  <data name="Flow_MouseNoOrigin" xml:space="preserve"><value>ไม่ได้บันทึกตำแหน่งเริ่มการกระทำ</value></data>
+  <data name="Flow_MouseClipped" xml:space="preserve"><value>ตัวชี้ไม่ถึงตำแหน่งที่ระบุ</value></data>
+  <data name="Flow_Mouse_restore" xml:space="preserve"><value>คืนตำแหน่งเริ่มต้น</value></data>
+  <data name="Flow_Mouse_move" xml:space="preserve"><value>เลื่อนตามระยะ</value></data>
+  <data name="Flow_Mouse_moveTo" xml:space="preserve"><value>เลื่อนไปยัง X และ Y แยกกัน</value></data>
+  <data name="Flow_Mouse_moveToXy" xml:space="preserve"><value>เลื่อนไปยัง X,Y หรือเปอร์เซ็นต์</value></data>
+  <data name="Flow_Mouse_getMouseOriginPosition" xml:space="preserve"><value>อ่านตำแหน่งเริ่มต้น</value></data>
+  <data name="Flow_Mouse_getMouseCurrentPosition" xml:space="preserve"><value>อ่านตำแหน่งปัจจุบันและเคอร์เซอร์</value></data>
+  <data name="Flow_MouseHint" xml:space="preserve"><value>สั่งปล่อยปุ่มและปุ่มตัวปรับอย่างชัดเจน การจบหรือยกเลิกไม่ปล่อย เว้นอย่างน้อย 10 ms ระหว่างขั้นตอนแป้นพิมพ์กับเมาส์ พิกัดอิงกรอบหน้าต่างภายนอก ค่าว่าง/0 ใช้หน้าต่างด้านหน้าขณะทำงาน คืนตำแหน่งเมื่อสำเร็จเท่านั้น ยังไม่มีค้นหารูปและตัวบอกตำแหน่ง</value></data>
+  <data name="Flow_MouseX" xml:space="preserve"><value>X</value></data>
+  <data name="Flow_MouseY" xml:space="preserve"><value>Y</value></data>
+  <data name="Flow_MouseButton" xml:space="preserve"><value>ปุ่ม</value></data>
+  <data name="Flow_MouseButton_left" xml:space="preserve"><value>ปุ่มซ้าย</value></data>
+  <data name="Flow_MouseButton_right" xml:space="preserve"><value>ปุ่มขวา</value></data>
+  <data name="Flow_MouseButton_middle" xml:space="preserve"><value>ปุ่มกลาง</value></data>
+  <data name="Flow_Mouse_click" xml:space="preserve"><value>คลิก</value></data>
+  <data name="Flow_Mouse_dbclick" xml:space="preserve"><value>ดับเบิลคลิก</value></data>
+  <data name="Flow_Mouse_down" xml:space="preserve"><value>กดลง</value></data>
+  <data name="Flow_Mouse_up" xml:space="preserve"><value>ปล่อย</value></data>
+  <data name="Flow_Mouse_scroll" xml:space="preserve"><value>เลื่อนล้อ</value></data>
+  <data name="Flow_MouseButton_x1" xml:space="preserve"><value>X1</value></data>
+  <data name="Flow_MouseButton_x2" xml:space="preserve"><value>X2</value></data>
+  <data name="Flow_MouseWindowXy" xml:space="preserve"><value>พิกัดสัมพันธ์กับหน้าต่าง</value></data>
+  <data name="Flow_Mouse_ctrlDown" xml:space="preserve"><value>กด Ctrl</value></data>
+  <data name="Flow_Mouse_ctrlUp" xml:space="preserve"><value>ปล่อย Ctrl</value></data>
+  <data name="Flow_Mouse_shiftDown" xml:space="preserve"><value>กด Shift</value></data>
+  <data name="Flow_Mouse_shiftUp" xml:space="preserve"><value>ปล่อย Shift</value></data>
+  <data name="Flow_Mouse_toWinTL" xml:space="preserve"><value>มุมซ้ายบนหน้าต่าง + ระยะเลื่อน</value></data>
+  <data name="Flow_Mouse_toWinTR" xml:space="preserve"><value>มุมขวาบนหน้าต่าง + ระยะเลื่อน</value></data>
+  <data name="Flow_Mouse_toWinBL" xml:space="preserve"><value>มุมซ้ายล่างหน้าต่าง + ระยะเลื่อน</value></data>
+  <data name="Flow_Mouse_toWinBR" xml:space="preserve"><value>มุมขวาล่างหน้าต่าง + ระยะเลื่อน</value></data>
+  <data name="Flow_Mouse_toWinCenter" xml:space="preserve"><value>กึ่งกลางหน้าต่าง + ระยะเลื่อน</value></data>
+  <data name="Flow_Mouse_moveToWinXy" xml:space="preserve"><value>เลื่อนไปพิกัดหน้าต่างหรือเปอร์เซ็นต์</value></data>
+  <data name="Flow_StepGroup" xml:space="preserve"><value>กลุ่มขั้นตอน</value></data>
+  <data name="Flow_GroupIgnore" xml:space="preserve"><value>ละเว้นข้อผิดพลาดภายใน</value></data>
+  <data name="Flow_GroupSkipDebug" xml:space="preserve"><value>ซ่อนเนื้อหากลุ่มขณะดีบัก</value></data>
+  <data name="Flow_GroupError" xml:space="preserve"><value>ข้อความผิดพลาด</value></data>
+  <data name="Flow_GroupHint" xml:space="preserve"><value>รอทุกสาขาที่ทำงานพร้อมกันหรือทำต่อเมื่อสาขาแรกสิ้นสุด การยกเลิกเป็นแบบร่วมมือ และยังหยุดอินสแตนซ์ได้จนกว่างานเบื้องหลังจะจบ หลีกเลี่ยงการเขียนตัวแปรที่ขัดแย้งกัน ระบบซ่อนบันทึกดีบักแบบพร้อมกัน</value></data>
+  <data name="Flow_GroupParallel" xml:space="preserve"><value>เรียกใช้ขั้นตอนลูกโดยตรงพร้อมกัน</value></data>
+  <data name="Flow_GroupLoopControl" xml:space="preserve"><value>สาขาที่ทำงานพร้อมกันไม่สามารถข้ามไปยังลูปของเธรดแม่ได้ โปรดวางลูปไว้ภายในสาขา</value></data>
+  <data name="Flow_GroupWaitAny" xml:space="preserve"><value>WaitAny: ทำต่อเมื่อสาขาแรกสิ้นสุด</value></data>
+  <data name="Flow_GroupCancelRemaining" xml:space="preserve"><value>ยกเลิกสาขาที่เหลือหลัง WaitAny</value></data>
+  <data name="Flow_EachMode" xml:space="preserve"><value>โหมดเธรด</value></data>
+  <data name="Flow_EachSerial" xml:space="preserve"><value>เธรดเดียว (ตามลำดับ)</value></data>
+  <data name="Flow_EachParallel" xml:space="preserve"><value>หลายเธรด (พร้อมกัน)</value></data>
+  <data name="Flow_EachThreadDelay" xml:space="preserve"><value>ช่วงเริ่มเธรด (มิลลิวินาที)</value></data>
+  <data name="Flow_EachConcurrency" xml:space="preserve"><value>จำนวนเธรดพร้อมกัน</value></data>
+  <data name="Flow_EachTimeout" xml:space="preserve"><value>หมดเวลาหลังเริ่มทุกเธรด (มิลลิวินาที, -1 ไม่จำกัด)</value></data>
+  <data name="Flow_EachLocalContext" xml:space="preserve"><value>สร้างบริบทเฉพาะแต่ละเธรด</value></data>
+  <data name="Flow_EachProgressTitle" xml:space="preserve"><value>ชื่อความคืบหน้า</value></data>
+  <data name="Flow_EachHint" xml:space="preserve"><value>การเปลี่ยนค่าสเกลาร์อยู่ในสำเนาของเธรด แต่คอนเทนเนอร์ยังใช้ร่วมกัน หลัง WaitAny หรือหมดเวลายังหยุดสาขาที่เหลือได้</value></data>
+  <data name="Flow_EachTimedOut" xml:space="preserve"><value>รอลูปแบบขนานเกิน {0} มิลลิวินาที</value></data>
+  <data name="Flow_RequiredInput" xml:space="preserve"><value>ต้องระบุค่าสำหรับ: {0}</value></data>
+  <data name="Trace_Title" xml:space="preserve"><value>บันทึกการทำงาน</value></data>
+  <data name="Trace_ShowHidden" xml:space="preserve"><value>แสดงขั้นตอนที่ไม่รวมในการดีบัก</value></data>
+  <data name="Trace_Event" xml:space="preserve"><value>เหตุการณ์</value></data>
+  <data name="Trace_State" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="Trace_Duration" xml:space="preserve"><value>ระยะเวลา (มิลลิวินาที)</value></data>
+  <data name="Trace_Detail" xml:space="preserve"><value>รายละเอียด</value></data>
+  <data name="Trace_Action" xml:space="preserve"><value>การกระทำ</value></data>
+  <data name="Trace_Start" xml:space="preserve"><value>เริ่มแล้ว</value></data>
+  <data name="Trace_LinearEnd" xml:space="preserve"><value>โฟลว์หลักส่งกลับ</value></data>
+  <data name="Trace_End" xml:space="preserve"><value>สิ้นสุดแล้ว</value></data>
+  <data name="Trace_Skipped" xml:space="preserve"><value>ข้ามแล้ว</value></data>
+  <data name="Trace_Input" xml:space="preserve"><value>อินพุต</value></data>
+  <data name="Trace_Output" xml:space="preserve"><value>เอาต์พุต</value></data>
+  <data name="Trace_Running" xml:space="preserve"><value>กำลังทำงาน</value></data>
+  <data name="Trace_Completed" xml:space="preserve"><value>เสร็จสมบูรณ์</value></data>
+  <data name="Trace_Handled" xml:space="preserve"><value>จัดการความล้มเหลวแล้ว</value></data>
+  <data name="Trace_Cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
+  <data name="Trace_Stopped" xml:space="preserve"><value>หยุดแล้ว</value></data>
+  <data name="Trace_Failed" xml:space="preserve"><value>ล้มเหลว</value></data>
+  <data name="Trace_Run" xml:space="preserve"><value>ทดลองพร้อมบันทึกพารามิเตอร์</value></data>
+  <data name="Trace_Last" xml:space="preserve"><value>ดูบันทึกล่าสุด</value></data>
+  <data name="Trace_Privacy" xml:space="preserve"><value>การทดลองทั่วไปบันทึกข้อมูลเมตา เช่น ชนิดและความยาว การบันทึกพารามิเตอร์จะเรียกใช้การกระทำจริงและเก็บเนื้อหาที่อาจละเอียดอ่อนไว้ในหน่วยความจำ บันทึกจะไม่ถูกบันทึกลงไฟล์หรือส่งออกโดยอัตโนมัติ</value></data>
+  <data name="Trace_Count" xml:space="preserve"><value>รายการ: {0}; ละเว้นเมื่อเต็ม: {1}; ข้อผิดพลาดในการบันทึก: {2}</value></data>
+  <data name="Debug_Title" xml:space="preserve"><value>ดีบัก</value></data>
+  <data name="Debug_Start" xml:space="preserve"><value>เริ่มดีบัก</value></data>
+  <data name="Debug_Continue" xml:space="preserve"><value>ย่อและดำเนินการต่อ</value></data>
+  <data name="Debug_Over" xml:space="preserve"><value>ข้าม F10</value></data>
+  <data name="Debug_Into" xml:space="preserve"><value>เข้า F11</value></data>
+  <data name="Debug_Out" xml:space="preserve"><value>ออก Shift+F11</value></data>
+  <data name="Debug_Pause" xml:space="preserve"><value>ขอหยุดชั่วคราว</value></data>
+  <data name="Debug_Stop" xml:space="preserve"><value>หยุดดีบัก</value></data>
+  <data name="Debug_Breakpoint" xml:space="preserve"><value>สลับจุดพักของเซสชันแก้ไขนี้</value></data>
+  <data name="Debug_Paused" xml:space="preserve"><value>หยุดก่อนขั้นตอนปัจจุบัน</value></data>
+  <data name="Debug_Stopping" xml:space="preserve"><value>กำลังหยุดและรอการล้างข้อมูล</value></data>
+  <data name="Debug_Ready" xml:space="preserve"><value>เริ่มดีบักจากตัวแก้ไขการกระทำแบบผสมในไลบรารี</value></data>
+  <data name="Debug_Degraded" xml:space="preserve"><value>พื้นที่ขนานหรือที่ไม่รวมจะทำงานต่อโดยไม่หยุดหรือทำทีละขั้น สรุปตัวแปรไม่ได้หมายความว่าทุกสาขาหยุดพร้อมกัน</value></data>
+  <data name="Debug_Hint" xml:space="preserve"><value>การดีบักเรียกใช้การกระทำจริงและเก็บสรุปพารามิเตอร์กับตัวแปรในหน่วยความจำ เมื่อเริ่มหรือทำต่อจะย่อตัวแก้ไขเพื่อคืนพื้นที่เบื้องหน้า ขั้นตอนตามลำดับแรกที่รองรับจะหยุดก่อนทำงาน จุดพักมีผลเฉพาะหน้าต่างแก้ไขนี้และไม่บันทึกลงในการกระทำ</value></data>
+  <data name="Debug_Help" xml:space="preserve"><value>ความช่วยเหลือการดีบัก</value></data>
+  <data name="Flow_DebugAction" xml:space="preserve"><value>เรียกใช้ดีบัก (บันทึกพารามิเตอร์)</value></data>
+  <data name="ActionMenu_Definition" xml:space="preserve"><value>คำจำกัดความเมนูบริบท</value></data>
+  <data name="ActionMenu_Show" xml:space="preserve"><value>แสดงเมนูบริบทของการกระทำ</value></data>
+  <data name="ActionMenu_OnlyCustom" xml:space="preserve"><value>เฉพาะรายการที่กำหนดเอง</value></data>
+  <data name="ActionMenu_InvalidLine" xml:space="preserve"><value>รูปแบบเมนูบริบทไม่ถูกต้องที่บรรทัด {0}</value></data>
+  <data name="ActionMenu_Empty" xml:space="preserve"><value>การกระทำนี้ไม่มีรายการเมนูที่กำหนดเองที่เรียกใช้ได้</value></data>
+  <data name="Script_Error" xml:space="preserve"><value>สคริปต์บรรทัด {0} คอลัมน์ {1}: {2}: {3}</value></data>
+  <data name="Script_Required" xml:space="preserve"><value>{0} ต้องไม่ว่าง</value></data>
+  <data name="Script_ParameterType" xml:space="preserve"><value>ค่าหรือชนิดของ {0} ไม่ถูกต้อง</value></data>
+  <data name="Script_InvalidEntry" xml:space="preserve"><value>จุดเข้าไม่ถูกต้อง: ต้องมี Main ที่ไม่ใช่เจเนอริกหนึ่งรายการ พารามิเตอร์ไม่เกิน 64 รายการ และสงวนชื่อ __cw_</value></data>
+  <data name="Script_UnsupportedSyntax" xml:space="preserve"><value>ยังไม่รองรับไวยากรณ์สคริปต์นี้</value></data>
+  <data name="Script_InvalidParameter" xml:space="preserve"><value>การประกาศสคริปต์หรือการตั้งค่าพารามิเตอร์ไม่ถูกต้อง</value></data>
+  <data name="Script_UnsupportedOutput" xml:space="preserve"><value>ค่าที่ส่งกลับไม่ใช่ชนิดข้อมูลที่รองรับ</value></data>
+  <data name="Script_LimitExceeded" xml:space="preserve"><value>เกินขีดจำกัดการเรียกใช้สคริปต์หรือข้อมูล</value></data>
+  <data name="Script_CleanupDenied" xml:space="preserve"><value>ไม่อนุญาตการดำเนินการนี้ระหว่างล้างข้อมูลหลังหยุด</value></data>
+  <data name="Script_Title" xml:space="preserve"><value>การกระทำสคริปต์</value></data>
+  <data name="Script_Edit" xml:space="preserve"><value>แก้ไขสคริปต์</value></data>
+  <data name="Script_New" xml:space="preserve"><value>สคริปต์ใหม่</value></data>
+  <data name="Script_Parameters" xml:space="preserve"><value>พารามิเตอร์การกระทำ</value></data>
+  <data name="Script_InputHint" xml:space="preserve"><value>ใช้จุดทศนิยม ใช้ JSON สำหรับอาร์เรย์และออบเจ็กต์ ใช้วันที่ ISO และรูปแบบ TimeSpan มาตรฐานสำหรับระยะเวลา</value></data>
+  <data name="Script_Timeout" xml:space="preserve"><value>หมดเวลา (วินาที, 0 = ไม่จำกัด)</value></data>
+  <data name="Script_Prompt" xml:space="preserve"><value>ถามพารามิเตอร์</value></data>
+  <data name="Script_Check" xml:space="preserve"><value>ตรวจสอบ</value></data>
+  <data name="Script_Code" xml:space="preserve"><value>ซอร์ส</value></data>
+  <data name="Script_Logs" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="Script_Checked" xml:space="preserve"><value>ตรวจสอบผ่าน ยังไม่ได้เรียกใช้สคริปต์</value></data>
+  <data name="Script_DefaultHint" xml:space="preserve"><value>ตรวจสอบผ่าน พารามิเตอร์ทั้งหมดมีค่าเริ่มต้น จึงไม่เปิดแบบฟอร์มอัตโนมัติ เปิดการถามหรือใช้ Ask</value></data>
+  <data name="Script_Running" xml:space="preserve"><value>กำลังทำงาน…</value></data>
+  <data name="Script_Stop" xml:space="preserve"><value>หยุดการทำงาน</value></data>
+  <data name="Script_NoReturn" xml:space="preserve"><value>ไม่มีค่าที่ส่งกลับ</value></data>
+  <data name="Script_Unsaved" xml:space="preserve"><value>สคริปต์มีการเปลี่ยนแปลงที่ยังไม่บันทึก ต้องการบันทึกก่อนปิดหรือทิ้งการเปลี่ยนแปลง?</value></data>
+  <data name="Script_SaveClose" xml:space="preserve"><value>บันทึกและปิด</value></data>
+  <data name="Script_Discard" xml:space="preserve"><value>ทิ้งการเปลี่ยนแปลง</value></data>
+  <data name="Script_ImageDisposed" xml:space="preserve"><value>ตัวจัดการรูปภาพถูกปล่อยแล้ว</value></data>
+  <data name="Script_ImageInvalid" xml:space="preserve"><value>ตัวจัดการรูปภาพไม่ได้เป็นของการทำงานครั้งนี้</value></data>
+  <data name="Script_ImageEncodeFailed" xml:space="preserve"><value>เข้ารหัสรูปภาพไม่สำเร็จ</value></data>
+  <data name="Script_ContextImageFailed" xml:space="preserve"><value>ไม่สามารถคัดลอกรูปภาพบริบทได้ จึงไม่มีตัวจัดการรูปภาพ</value></data>
+  <data name="Script_SelectionSnapshotSkipped" xml:space="preserve"><value>สแนปช็อตคลิปบอร์ดเดิมไม่พร้อมใช้งาน จึงจะไม่กู้คืนหลังอ่าน</value></data>
+  <data name="Script_SelectionRestoreFailed" xml:space="preserve"><value>ไม่สามารถกู้คืนเนื้อหาคลิปบอร์ดก่อนอ่านส่วนที่เลือกได้</value></data>
+  <data name="Script_SelectionOwnerUnknown" xml:space="preserve"><value>ยืนยันเจ้าของผลการคัดลอกไม่ได้ จึงไม่ใช้หรือกู้คืนเนื้อหาคลิปบอร์ด</value></data>
+  <data name="Flow_SelectionWithoutClipboard" xml:space="preserve"><value>ลองอ่านโดยไม่ใช้คลิปบอร์ด</value></data>
+  <data name="Flow_SelectionUiaFailed" xml:space="preserve"><value>ไม่สามารถอ่านข้อความที่เลือกผ่านอินเทอร์เฟซการช่วยการเข้าถึงได้</value></data>
+  <data name="Flow_SelectionTooLarge" xml:space="preserve"><value>ข้อความที่เลือกหรือจำนวนช่วงเกินขีดจำกัดการอ่านภายในเครื่อง</value></data>
+  <data name="Flow_SelectedFiles" xml:space="preserve">
+    <value>อ่านหรือตั้งค่าไฟล์ที่เลือก</value>
+  </data>
+  <data name="Flow_FileSort" xml:space="preserve">
+    <value>เรียงรายการไฟล์</value>
+  </data>
+  <data name="Flow_FileRules" xml:space="preserve">
+    <value>พาธหรือชื่อ (หนึ่งกฎต่อบรรทัด; regex: / pinyin:)</value>
+  </data>
+  <data name="Flow_FilePaths" xml:space="preserve">
+    <value>รายการพาธ</value>
+  </data>
+  <data name="Flow_FirstFile" xml:space="preserve">
+    <value>พาธแรก</value>
+  </data>
+  <data name="Flow_FileNames" xml:space="preserve">
+    <value>ชื่อไฟล์/โฟลเดอร์</value>
+  </data>
+  <data name="Flow_FirstFileName" xml:space="preserve">
+    <value>ชื่อไฟล์/โฟลเดอร์แรก</value>
+  </data>
+  <data name="Flow_FileCount" xml:space="preserve">
+    <value>จำนวนไฟล์</value>
+  </data>
+  <data name="Flow_FileSelectionFailed" xml:space="preserve">
+    <value>ไม่สามารถอ่านหรือเปลี่ยนการเลือกไฟล์ได้</value>
+  </data>
+  <data name="Flow_Files_getSelection" xml:space="preserve">
+    <value>อ่านไฟล์ที่เลือก</value>
+  </data>
+  <data name="Flow_Files_setSelection" xml:space="preserve">
+    <value>ตั้งค่าไฟล์ที่เลือก</value>
+  </data>
+  <data name="Flow_FileSort_Default" xml:space="preserve">
+    <value>ค่าเริ่มต้น (ชื่อตามธรรมชาติ)</value>
+  </data>
+  <data name="Flow_FileSort_Origin" xml:space="preserve">
+    <value>ลำดับเดิมของระบบ</value>
+  </data>
+  <data name="Flow_FileSort_FileName" xml:space="preserve">
+    <value>ชื่อ (ตามตัวอักษร)</value>
+  </data>
+  <data name="Flow_FileSort_FileNameNature" xml:space="preserve">
+    <value>ชื่อ (ตามธรรมชาติ)</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeAsc" xml:space="preserve">
+    <value>ขนาด (เล็กก่อน)</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeDesc" xml:space="preserve">
+    <value>ขนาด (ใหญ่ก่อน)</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeDesc" xml:space="preserve">
+    <value>สร้าง (ใหม่ก่อน)</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeAsc" xml:space="preserve">
+    <value>สร้าง (เก่าก่อน)</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeDesc" xml:space="preserve">
+    <value>เข้าถึง (ใหม่ก่อน)</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeAsc" xml:space="preserve">
+    <value>เข้าถึง (เก่าก่อน)</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeDesc" xml:space="preserve">
+    <value>เขียน (ใหม่ก่อน)</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeAsc" xml:space="preserve">
+    <value>เขียน (เก่าก่อน)</value>
+  </data>
+  <data name="Flow_ExplorerPaths" xml:space="preserve">
+    <value>พาธ Explorer / นำทาง</value>
+  </data>
+  <data name="Flow_ExplorerTarget" xml:space="preserve">
+    <value>พาธโฟลเดอร์ปลายทาง</value>
+  </data>
+  <data name="Flow_ExplorerCurrent" xml:space="preserve">
+    <value>พาธหน้าต่างปัจจุบัน</value>
+  </data>
+  <data name="Flow_ExplorerAll" xml:space="preserve">
+    <value>พาธที่เปิดทั้งหมด</value>
+  </data>
+  <data name="Flow_ExplorerLast" xml:space="preserve">
+    <value>พาธที่เยี่ยมชมล่าสุด</value>
+  </data>
+  <data name="Flow_ExplorerFailed" xml:space="preserve">
+    <value>ไม่สามารถอ่านหรือเปลี่ยนโฟลเดอร์ Explorer ได้</value>
+  </data>
+  <data name="Flow_Explorer_getPath" xml:space="preserve">
+    <value>รับพาธ</value>
+  </data>
+  <data name="Flow_Explorer_setPath" xml:space="preserve">
+    <value>ตั้งค่าพาธ</value>
+  </data>
+  <data name="Flow_ExplorerNotFound" xml:space="preserve">
+    <value>ไม่พบหน้าต่าง Explorer ที่ใช้งานได้</value>
+  </data>
+  <data name="Flow_ExplorerDirectoryMissing" xml:space="preserve">
+    <value>ไม่มีโฟลเดอร์ที่ระบุ</value>
+  </data>
+  <data name="Flow_MsgBox" xml:space="preserve"><value>ข้อความหรือการยืนยัน</value></data>
+  <data name="Flow_MsgTitle" xml:space="preserve"><value>ชื่อเรื่อง</value></data>
+  <data name="Flow_MsgIcon" xml:space="preserve"><value>ไอคอน</value></data>
+  <data name="Flow_MsgDefault" xml:space="preserve"><value>ค่าของปุ่มเริ่มต้น</value></data>
+  <data name="Flow_MsgRestore" xml:space="preserve"><value>คืนค่าหน้าต่างที่ใช้งาน</value></data>
+  <data name="Flow_MsgResult" xml:space="preserve"><value>ปุ่มที่เลือก</value></data>
+  <data name="Flow_MsgConfirmed" xml:space="preserve"><value>ยืนยันแล้ว</value></data>
+  <data name="Flow_MsgStandard" xml:space="preserve"><value>มาตรฐาน</value></data>
+  <data name="Flow_MsgCustom" xml:space="preserve"><value>กำหนดเอง</value></data>
+  <data name="Flow_MsgIcon_None" xml:space="preserve"><value>ไม่มี</value></data>
+  <data name="Flow_MsgIcon_Information" xml:space="preserve"><value>ข้อมูล</value></data>
+  <data name="Flow_MsgIcon_Question" xml:space="preserve"><value>คำถาม</value></data>
+  <data name="Flow_MsgIcon_Warning" xml:space="preserve"><value>คำเตือน</value></data>
+  <data name="Flow_MsgIcon_Error" xml:space="preserve"><value>ข้อผิดพลาด</value></data>
+  <data name="Flow_MsgButtons_OK" xml:space="preserve"><value>ตกลง</value></data>
+  <data name="Flow_MsgButtons_OKCancel" xml:space="preserve"><value>ตกลง / ยกเลิก</value></data>
+  <data name="Flow_MsgButtons_YesNo" xml:space="preserve"><value>ใช่ / ไม่ใช่</value></data>
+  <data name="Flow_UserInput" xml:space="preserve"><value>รับข้อมูลจากผู้ใช้</value></data>
+  <data name="Flow_InputTools" xml:space="preserve"><value>เครื่องมือเลือกข้อความ</value></data>
+  <data name="Flow_InputExtra" xml:space="preserve"><value>การตั้งค่าเพิ่มเติม</value></data>
+  <data name="Flow_InputPattern" xml:space="preserve"><value>รูปแบบตรวจสอบ</value></data>
+  <data name="Flow_InputRequired" xml:space="preserve"><value>จำเป็น</value></data>
+  <data name="Flow_InputDeactivate" xml:space="preserve"><value>ปิดเมื่อเสียโฟกัส</value></data>
+  <data name="Flow_InputReturn" xml:space="preserve"><value>Enter ส่งข้อมูล Shift+Enter ขึ้นบรรทัดใหม่</value></data>
+  <data name="Flow_InputIme" xml:space="preserve"><value>สถานะ IME</value></data>
+  <data name="Flow_InputTopMost" xml:space="preserve"><value>อยู่ด้านบนเสมอ</value></data>
+  <data name="Flow_InputEmpty" xml:space="preserve"><value>ว่างหรือไม่</value></data>
+  <data name="Flow_InputRequiredError" xml:space="preserve"><value>กรุณาป้อนค่า</value></data>
+  <data name="Flow_InputNumberError" xml:space="preserve"><value>กรุณาป้อนจำนวนจำกัดที่ถูกต้อง</value></data>
+  <data name="Flow_InputDateError" xml:space="preserve"><value>กรุณาป้อนวันที่และเวลาที่ถูกต้อง</value></data>
+  <data name="Flow_InputPatternError" xml:space="preserve"><value>ข้อมูลไม่ตรงกับรูปแบบหรือหมดเวลาตรวจสอบ</value></data>
+  <data name="Flow_Input_text" xml:space="preserve"><value>ข้อความบรรทัดเดียว</value></data>
+  <data name="Flow_Input_multiline" xml:space="preserve"><value>ข้อความหลายบรรทัด</value></data>
+  <data name="Flow_Input_number" xml:space="preserve"><value>ตัวเลข</value></data>
+  <data name="Flow_Input_date_time" xml:space="preserve"><value>วันที่และเวลา</value></data>
+  <data name="Flow_Input_NO_CONTROL" xml:space="preserve"><value>ไม่ควบคุม</value></data>
+  <data name="Flow_Input_ON" xml:space="preserve"><value>เปิด</value></data>
+  <data name="Flow_Input_OFF" xml:space="preserve"><value>ปิด</value></data>
+  <data name="Flow_InputSeed" xml:space="preserve"><value>กรุณาป้อนค่า</value></data>
+  <data name="Flow_Tool_EditInCodeWindow" xml:space="preserve"><value>แก้ไขในตัวแก้ไข</value></data>
+  <data name="Flow_Tool_SelectSingleFile" xml:space="preserve"><value>เลือกหนึ่งไฟล์</value></data>
+  <data name="Flow_Tool_SelectMultiFile" xml:space="preserve"><value>เลือกหลายไฟล์</value></data>
+  <data name="Flow_Tool_SelectSingleFolder" xml:space="preserve"><value>เลือกโฟลเดอร์</value></data>
+  <data name="Flow_Tool_SelectSavePath" xml:space="preserve"><value>เลือกเส้นทางบันทึก</value></data>
+  <data name="Flow_Tool_ExtraSelectMenu" xml:space="preserve"><value>เครื่องมือเลือกเพิ่มเติม</value></data>
+  <data name="Flow_ToolUnavailable" xml:space="preserve"><value>เครื่องมือข้อความยังไม่พร้อมใช้งาน: {0}</value></data>
+  <data name="Flow_ToolContentChanged" xml:space="preserve"><value>ข้อมูลเปลี่ยนไปแล้ว จึงไม่ใช้ผลลัพธ์เก่าของเครื่องมือ</value></data>
+  <data name="Flow_Notify" xml:space="preserve"><value>การแจ้งเตือน</value></data>
+  <data name="Flow_NotifyMaxLines" xml:space="preserve"><value>จำนวนบรรทัดสูงสุด (0: ไม่จำกัด)</value></data>
+  <data name="Flow_NotifyDuration" xml:space="preserve"><value>ระยะเวลาเป็นวินาที</value></data>
+  <data name="Flow_NotifyTime" xml:space="preserve"><value>แสดงเวลาที่ส่ง</value></data>
+  <data name="Flow_NotifyDuplicate" xml:space="preserve"><value>ควบคุมรายการซ้ำ</value></data>
+  <data name="Flow_NotifyClick" xml:space="preserve"><value>การทำงานเมื่อคลิก</value></data>
+  <data name="Flow_NotifyWindows" xml:space="preserve"><value>การแจ้งเตือน Windows</value></data>
+  <data name="Flow_NotifyDefault" xml:space="preserve"><value>ตำแหน่งเริ่มต้น (การตั้งค่ารวม)</value></data>
+  <data name="Flow_NotifyClose" xml:space="preserve"><value>ปิดการแจ้งเตือน</value></data>
+  <data name="Flow_NotifyFull" xml:space="preserve"><value>ตำแหน่งแจ้งเตือนนี้เต็มแล้ว โปรดปิดการแจ้งเตือนก่อน</value></data>
+  <data name="Flow_NotifyDefaultDuration" xml:space="preserve"><value>ระยะเวลาเริ่มต้นเป็นวินาที (0: อัตโนมัติ)</value></data>
+  <data name="Flow_NotifyDefaultsTip" xml:space="preserve"><value>ตำแหน่งและระยะเวลาเริ่มต้นของการแจ้งเตือนการทำงาน 0 คำนวณตามความยาวข้อความ ส่วน 1–30 กำหนดจำนวนวินาทีคงที่</value></data>
+  <data name="Flow_SelectItems" xml:space="preserve"><value>ตัวเลือก</value></data>
+  <data name="Flow_SelectSize" xml:space="preserve"><value>ขนาดสูงสุด / ตำแหน่ง</value></data>
+  <data name="Flow_SelectKeep" xml:space="preserve"><value>คงตำแหน่งล่าสุด</value></data>
+  <data name="Flow_SelectNoKeyboard" xml:space="preserve"><value>ไม่รับโฟกัส</value></data>
+  <data name="Flow_SelectFilter" xml:space="preserve"><value>เปิดใช้ตัวกรอง</value></data>
+  <data name="Flow_SelectQuery" xml:space="preserve"><value>ข้อความตัวกรอง</value></data>
+  <data name="Flow_SelectEmpty" xml:space="preserve"><value>อนุญาตให้ยืนยันโดยไม่เลือก</value></data>
+  <data name="Flow_SelectQuick" xml:space="preserve"><value>ยืนยันด่วน</value></data>
+  <data name="Flow_SelectStop" xml:space="preserve"><value>หยุดเมื่อยกเลิก</value></data>
+  <data name="Flow_SelectWindowKey" xml:space="preserve"><value>รหัสหน้าต่าง</value></data>
+  <data name="Flow_SelectIndices" xml:space="preserve"><value>ดัชนีที่เลือก</value></data>
+  <data name="Flow_SelectValues" xml:space="preserve"><value>ค่าที่เลือก</value></data>
+  <data name="Flow_SelectFull" xml:space="preserve"><value>รายการที่เลือกฉบับเต็ม</value></data>
+  <data name="Flow_SelectSingle" xml:space="preserve"><value>เลือกหนึ่งรายการ</value></data>
+  <data name="Flow_SelectMulti" xml:space="preserve"><value>เลือกหลายรายการ</value></data>
+  <data name="Flow_SelectManual" xml:space="preserve"><value>ตำแหน่งกำหนดเอง</value></data>
+  <data name="Flow_SelectSeed" xml:space="preserve"><value>โปรดเลือก</value></data>
+  <data name="Flow_SelectKeep_0" xml:space="preserve"><value>ไม่คงค่า</value></data>
+  <data name="Flow_SelectKeep_3" xml:space="preserve"><value>การทำงานนี้: ตำแหน่ง</value></data>
+  <data name="Flow_SelectKeep_1" xml:space="preserve"><value>การทำงานนี้: ตำแหน่งและความกว้าง</value></data>
+  <data name="Flow_SelectKeep_5" xml:space="preserve"><value>การทำงานนี้: ตำแหน่งและขนาด</value></data>
+  <data name="Flow_SelectKeep_7" xml:space="preserve"><value>การทำงานนี้: ขนาด</value></data>
+  <data name="Flow_SelectKeep_4" xml:space="preserve"><value>ระหว่างการทำงาน: ตำแหน่ง</value></data>
+  <data name="Flow_SelectKeep_2" xml:space="preserve"><value>ระหว่างการทำงาน: ตำแหน่งและความกว้าง</value></data>
+  <data name="Flow_SelectKeep_6" xml:space="preserve"><value>ระหว่างการทำงาน: ตำแหน่งและขนาด</value></data>
+  <data name="Flow_SelectKeep_8" xml:space="preserve"><value>ระหว่างการทำงาน: ขนาด</value></data>
+  <data name="Flow_SelectFilterOff" xml:space="preserve"><value>ปิดใช้</value></data>
+  <data name="Flow_SelectFilterOn" xml:space="preserve"><value>เปิดใช้</value></data>
+  <data name="Flow_SelectFilterAuto" xml:space="preserve"><value>อัตโนมัติ (มากกว่า 10 รายการ)</value></data>
+  <data name="Flow_BrowserUrlFailed" xml:space="preserve"><value>ไม่สามารถอ่าน URL ปัจจุบันของเบราว์เซอร์ได้ ตรวจสอบว่าเบราว์เซอร์เป้าหมายอยู่ด้านหน้าและรองรับการคัดลอกแถบที่อยู่</value></data>
+  <data name="Flow_SiteMapPath" xml:space="preserve"><value>เส้นทางภายในเครื่อง</value></data>
+  <data name="Warn_SiteMapRule" xml:space="preserve"><value>กฎเส้นทางของไซต์ «{0}» ลำดับ {1} ไม่ถูกต้องหรือหมดเวลา</value></data>
+  <data name="Warn_SiteMapPath" xml:space="preserve"><value>เส้นทางที่ได้ไม่ถูกต้องหรืออยู่นอกโฟลเดอร์รากของซอร์ส</value></data>
+  <data name="Flow_Audio" xml:space="preserve"><value>อุปกรณ์เสียง</value></data>
+  <data name="Flow_AudioId" xml:space="preserve"><value>ID อุปกรณ์</value></data>
+  <data name="Flow_AudioVolume" xml:space="preserve"><value>ระดับเสียง (0–1)</value></data>
+  <data name="Flow_AudioAll" xml:space="preserve"><value>รวมอุปกรณ์ที่ยังไม่พร้อม</value></data>
+  <data name="Flow_AudioName" xml:space="preserve"><value>ชื่ออุปกรณ์</value></data>
+  <data name="Flow_AudioList" xml:space="preserve"><value>รายการข้อมูลอุปกรณ์</value></data>
+  <data name="Flow_AudioState" xml:space="preserve"><value>สถานะอุปกรณ์</value></data>
+  <data name="Flow_AudioPlaying" xml:space="preserve"><value>กำลังเล่น</value></data>
+  <data name="Flow_AudioPeak" xml:space="preserve"><value>ระดับสูงสุดปัจจุบัน (0–1)</value></data>
+  <data name="Flow_AudioObject" xml:space="preserve"><value>ออบเจ็กต์อุปกรณ์ต้นฉบับ</value></data>
+  <data name="Flow_AudioObjects" xml:space="preserve"><value>รายการออบเจ็กต์อุปกรณ์ต้นฉบับ</value></data>
+  <data name="Flow_AudioToggle" xml:space="preserve"><value>สลับปิดเสียง</value></data>
+  <data name="Flow_AudioFailed" xml:space="preserve"><value>ไม่สามารถดำเนินการกับอุปกรณ์เสียงได้</value></data>
+  <data name="Flow_AudioDefaultUnavailable" xml:space="preserve"><value>ไม่สามารถใช้อินเทอร์เฟซ Windows สำหรับตั้งค่าอุปกรณ์เสียงเริ่มต้นได้</value></data>
+  <data name="Flow_AudioNoDevice" xml:space="preserve"><value>ไม่มีอุปกรณ์เสียงเริ่มต้นที่พร้อมใช้งาน</value></data>
+  <data name="Flow_Audio_GetOutputDeviceList" xml:space="preserve"><value>รับอุปกรณ์เอาต์พุต</value></data>
+  <data name="Flow_Audio_GetOutputDefaultDevice" xml:space="preserve"><value>รับอุปกรณ์เอาต์พุตเริ่มต้น</value></data>
+  <data name="Flow_Audio_GetInputDeviceList" xml:space="preserve"><value>รับอุปกรณ์อินพุต</value></data>
+  <data name="Flow_Audio_GetInputDefaultDevice" xml:space="preserve"><value>รับอุปกรณ์อินพุตเริ่มต้น</value></data>
+  <data name="Flow_Audio_GetDeviceById" xml:space="preserve"><value>รับอุปกรณ์ตาม ID</value></data>
+  <data name="Flow_Audio_SetDefaultDeviceById" xml:space="preserve"><value>ตั้งค่าอุปกรณ์เริ่มต้น</value></data>
+  <data name="Flow_Audio_SetDeviceMute" xml:space="preserve"><value>ตั้งค่าปิดเสียงอุปกรณ์</value></data>
+  <data name="Flow_Audio_SetDeviceVolume" xml:space="preserve"><value>ตั้งค่าระดับเสียงอุปกรณ์</value></data>
+  <data name="Flow_Sound" xml:space="preserve"><value>เล่นเสียง</value></data>
+  <data name="Flow_SoundLocal" xml:space="preserve"><value>เสียงแจ้งเตือน</value></data>
+  <data name="Flow_SoundUri" xml:space="preserve"><value>เส้นทางไฟล์</value></data>
+  <data name="Flow_SoundGain" xml:space="preserve"><value>ตัวคูณระดับเสียง (0–4)</value></data>
+  <data name="Flow_SoundWait" xml:space="preserve"><value>รอให้เล่นเสร็จ</value></data>
+  <data name="Flow_SoundFailed" xml:space="preserve"><value>เล่นเสียงไม่สำเร็จ</value></data>
+  <data name="Flow_SoundOffline" xml:space="preserve"><value>เสียงจากเครือข่ายใช้ไม่ได้ในโหมดออฟไลน์</value></data>
+  <data name="Flow_SoundSpeech" xml:space="preserve"><value>เสียงพูดของระบบไม่พร้อมใช้งาน</value></data>
+  <data name="Flow_Sound_LOCAL" xml:space="preserve"><value>เสียงแจ้งเตือนในตัว</value></data>
+  <data name="Flow_Sound_EXTERN" xml:space="preserve"><value>ไฟล์เสียงในเครื่อง</value></data>
+  <data name="Flow_Sound_TTS" xml:space="preserve"><value>อ่านข้อความออกเสียง</value></data>
+  <data name="Flow_Sound_info" xml:space="preserve"><value>ข้อมูล</value></data>
+  <data name="Flow_Sound_snip" xml:space="preserve"><value>ภาพหน้าจอ</value></data>
+  <data name="Flow_Sound_succeed" xml:space="preserve"><value>สำเร็จ</value></data>
+  <data name="Flow_Sound_warning" xml:space="preserve"><value>คำเตือน</value></data>
+  <data name="Flow_Sound_wrong" xml:space="preserve"><value>ข้อผิดพลาด</value></data>
+  <data name="Flow_Sound_dim" xml:space="preserve"><value>การแจ้งเตือนเบา</value></data>
+  <data name="Flow_Table" xml:space="preserve"><value>ตาราง</value></data>
+  <data name="Flow_TableColumns" xml:space="preserve"><value>การตั้งค่าตาราง…</value></data>
+  <data name="Flow_TableNoDefault" xml:space="preserve"><value>ตารางไม่รองรับนิพจน์หรือข้อมูลเริ่มต้น ให้ใช้การตั้งค่าคอลัมน์</value></data>
+  <data name="Flow_TableNoAssign" xml:space="preserve"><value>ไม่สามารถแทนที่ตารางด้วยการกำหนดค่าทั่วไป</value></data>
+  <data name="Flow_TableNoCapture" xml:space="preserve"><value>ไม่สามารถบันทึกหรือคืนค่าตารางเป็นสถานะนัดหมายได้ ให้แปลงเป็นข้อความ JSON ก่อน</value></data>
+  <data name="Flow_TableColumnHint" xml:space="preserve"><value>คอลัมน์จำนวนเต็มเพิ่มค่าอัตโนมัติได้ ความยาวข้อความ 0 คือไม่จำกัด สูตรใช้ DataColumn.Expression และเว้นว่างสำหรับค่าที่จัดเก็บ</value></data>
+  <data name="Flow_TableNull" xml:space="preserve"><value>อนุญาตค่าว่าง</value></data>
+  <data name="Flow_TableUnique" xml:space="preserve"><value>ค่าไม่ซ้ำ</value></data>
+  <data name="Flow_TableAuto" xml:space="preserve"><value>เพิ่มค่าอัตโนมัติ</value></data>
+  <data name="Flow_TableLength" xml:space="preserve"><value>ความยาวข้อความสูงสุด</value></data>
+  <data name="Flow_TableExpression" xml:space="preserve"><value>นิพจน์คำนวณ</value></data>
+  <data name="Flow_Monitor" xml:space="preserve"><value>จอภาพ</value></data>
+  <data name="Flow_MonitorTarget" xml:space="preserve"><value>จอภาพเป้าหมาย</value></data>
+  <data name="Flow_MonitorId" xml:space="preserve"><value>รหัสจอภาพ</value></data>
+  <data name="Flow_MonitorBrightness" xml:space="preserve"><value>ความสว่าง (0–100)</value></data>
+  <data name="Flow_MonitorStep" xml:space="preserve"><value>การปรับ (จุดเปอร์เซ็นต์)</value></data>
+  <data name="Flow_MonitorOsd" xml:space="preserve"><value>แสดง OSD ความสว่าง</value></data>
+  <data name="Flow_MonitorResults" xml:space="preserve"><value>ผลลัพธ์แต่ละจอภาพ</value></data>
+  <data name="Flow_MonitorMissing" xml:space="preserve"><value>ไม่พบจอภาพเป้าหมาย</value></data>
+  <data name="Flow_MonitorAmbiguous" xml:space="preserve"><value>ไม่สามารถจับคู่เป้าหมายกับจอภาพจริงเพียงจอเดียว</value></data>
+  <data name="Flow_MonitorOsdUnavailable" xml:space="preserve"><value>OSD ความสว่างยังไม่ได้เชื่อมต่อ</value></data>
+  <data name="Flow_MonitorUnsupported" xml:space="preserve"><value>ความสว่างฮาร์ดแวร์ไม่พร้อมใช้งานสำหรับอุปกรณ์นี้</value></data>
+  <data name="Flow_MonitorFailed" xml:space="preserve"><value>การทำงานกับจอภาพไม่สำเร็จ</value></data>
+  <data name="Flow_Monitor_get" xml:space="preserve"><value>อ่านความสว่าง</value></data>
+  <data name="Flow_Monitor_set" xml:space="preserve"><value>ตั้งค่าความสว่าง</value></data>
+  <data name="Flow_Monitor_increase" xml:space="preserve"><value>เพิ่มความสว่าง</value></data>
+  <data name="Flow_Monitor_decrease" xml:space="preserve"><value>ลดความสว่าง</value></data>
+  <data name="Flow_Monitor_listMonitors" xml:space="preserve"><value>แสดงรายการจอภาพ</value></data>
+  <data name="Flow_Monitor_getMonitor" xml:space="preserve"><value>อ่านข้อมูลจอภาพ</value></data>
+  <data name="Flow_Monitor_showBrightnessOsd" xml:space="preserve"><value>แสดง OSD ความสว่าง</value></data>
+  <data name="Flow_Monitor_mouse" xml:space="preserve"><value>จอภาพที่ตัวชี้อยู่</value></data>
+  <data name="Flow_Monitor_primary" xml:space="preserve"><value>จอภาพหลัก</value></data>
+  <data name="Flow_Monitor_specified" xml:space="preserve"><value>จอภาพที่ระบุ</value></data>
+  <data name="Flow_Monitor_all" xml:space="preserve"><value>จอภาพทั้งหมด</value></data>
+  <data name="Flow_MonitorPick" xml:space="preserve"><value>เลือกจอภาพ…</value></data>
+  <data name="Flow_ProcessCheck" xml:space="preserve"><value>ตรวจสอบการทำงาน / ข้อมูลกระบวนการ</value></data>
+  <data name="Flow_ProcessQuery" xml:space="preserve"><value>ชื่อกระบวนการ / PID</value></data>
+  <data name="Flow_ProcessExists" xml:space="preserve"><value>กำลังทำงาน</value></data>
+  <data name="Flow_ProcessIds" xml:space="preserve"><value>ID กระบวนการทั้งหมด</value></data>
+  <data name="Flow_ProcessStartTime" xml:space="preserve"><value>เวลาเริ่มต้น</value></data>
+  <data name="Flow_ProcessActive" xml:space="preserve"><value>ข้อมูลกระบวนการเบื้องหน้า</value></data>
+  <data name="Flow_ProcessUnavailable" xml:space="preserve"><value>ไม่สามารถอ่านกระบวนการเป้าหมายได้ หรือข้อมูลระบุตัวตนเปลี่ยนไป</value></data>
+  <data name="Flow_RunOpen" xml:space="preserve"><value>เรียกใช้หรือเปิด</value></data>
+  <data name="Flow_RunWaitIdle" xml:space="preserve"><value>รอจนพร้อมรับข้อมูล</value></data>
+  <data name="Flow_RunWaitExit" xml:space="preserve"><value>รอให้กระบวนการสิ้นสุด</value></data>
+  <data name="Flow_RunActivateHotkey" xml:space="preserve"><value>ปุ่มลัดเปิดใช้งานหน้าต่าง</value></data>
+  <data name="Flow_RunUsername" xml:space="preserve"><value>ชื่อผู้ใช้</value></data>
+  <data name="Flow_RunPassword" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="Flow_RunEncoding" xml:space="preserve"><value>การเข้ารหัสเอาต์พุตคอนโซล</value></data>
+  <data name="Flow_RunEnvironment" xml:space="preserve"><value>ตัวแปรสภาพแวดล้อม</value></data>
+  <data name="Flow_RunConsole" xml:space="preserve"><value>เอาต์พุตคอนโซล</value></data>
+  <data name="Flow_RunStdout" xml:space="preserve"><value>เอาต์พุต stdout</value></data>
+  <data name="Flow_RunStderr" xml:space="preserve"><value>เอาต์พุต stderr</value></data>
+  <data name="Flow_RunExitCode" xml:space="preserve"><value>รหัสออก</value></data>
+  <data name="Flow_RunOem" xml:space="preserve"><value>OEM</value></data>
+  <data name="Flow_RunCaptureElevation" xml:space="preserve"><value>การจับเอาต์พุตคอนโซลไม่สามารถขอสิทธิ์ผู้ดูแลระบบได้ การเริ่มครั้งนี้จะไม่ยกระดับสิทธิ์</value></data>
+  <data name="Flow_RunOptionsUnavailable" xml:space="preserve"><value>โหมดเริ่มต้นนี้ไม่รองรับชุดตัวเลือกที่เลือก</value></data>
+  <data name="Flow_RunNoProcess" xml:space="preserve"><value>ระบบไม่ได้ส่งคืนกระบวนการสำหรับรอหรือตรวจสอบ</value></data>
+  <data name="Flow_RunOutputLimit" xml:space="preserve"><value>เอาต์พุตคอนโซลที่เก็บไว้ยาวเกินขีดจำกัดภายใน</value></data>
+  <data name="Flow_RunAmbiguous" xml:space="preserve"><value>พบหลายกระบวนการที่ตรงกัน จึงเลือกหน้าต่างเดียวเพื่อเปิดใช้งานไม่ได้</value></data>
+  <data name="Flow_SystemAttempted" xml:space="preserve"><value>พยายามดำเนินการแล้ว</value></data>
+  <data name="Flow_SystemUnattended" xml:space="preserve"><value>การออกจากระบบ เริ่มใหม่ หรือปิดเครื่องต้องได้รับการยืนยัน โปรดอนุญาตการทำงานแบบไม่มีผู้ดูแลอย่างชัดเจน</value></data>
+  <data name="Flow_SystemCanceled" xml:space="preserve"><value>ยกเลิกการทำงานของระบบแล้ว</value></data>
+  <data name="Flow_SystemFailed" xml:space="preserve"><value>คำขอระบบล้มเหลว</value></data>
+  <data name="Flow_SystemExitFailed" xml:space="preserve"><value>คำสั่งระบบส่งคืนรหัสออก {0}</value></data>
+  <data name="Flow_SmartOpen" xml:space="preserve"><value>เปิดข้อความอย่างชาญฉลาด</value></data>
+  <data name="Flow_SmartUnrecognized" xml:space="preserve"><value>ไม่รู้จักข้อความนี้ว่าเป็น URL เส้นทาง ลิงก์แมกเน็ต หรือคีย์รีจิสทรี</value></data>
+  <data name="Flow_SmartRegistryInteractive" xml:space="preserve"><value>การเปิดคีย์รีจิสทรีต้องเรียกใช้แบบโต้ตอบ</value></data>
+  <data name="Flow_SmartRegistryBusy" xml:space="preserve"><value>ตัวแก้ไขรีจิสทรียังทำงานอยู่ ตำแหน่งที่บันทึกไว้ไม่ได้เปลี่ยน โปรดปิดด้วยตนเองแล้วลองอีกครั้ง</value></data>
+  <data name="Flow_ActionHotkeys" xml:space="preserve">
+    <value>ปุ่มลัดการทำงาน</value>
+  </data>
+  <data name="Flow_HotkeyReleaseFailed" xml:space="preserve">
+    <value>ไม่สามารถปล่อยปุ่มลัด {0} ได้ ปุ่มอาจยังถูกจองอยู่ แต่หยุดเรียกใช้การทำงานแล้ว</value>
+  </data>
+  <data name="Flow_HotkeyRegisterFailed" xml:space="preserve">
+    <value>ไม่สามารถลงทะเบียนปุ่มลัด {0} ได้ อาจมีการใช้งานอยู่หรือขัดแย้งกับปุ่มลัดของฟังก์ชัน</value>
+  </data>
+  <data name="Flow_EntryChanged" xml:space="preserve"><value>การทำงานหรือรายการนี้เปลี่ยนแปลงหรือถูกนำออกแล้ว โปรดรีเฟรชแล้วลองอีกครั้ง</value></data>
+  <data name="Flow_ActionListHint" xml:space="preserve"><value>การแก้ไขการทำงานที่ใช้ร่วมกันมีผลกับทุกการอ้างอิง แสดงในเมนูถาดจะเพิ่มรายการ ยกเลิกการเลือกยังคงเก็บนิยามไว้ ตรวจสอบการอ้างอิงก่อนลบ</value></data>
+  <data name="Flow_GesturePreferencesHint" xml:space="preserve"><value>สวิตช์หลักและการตั้งค่าท่าทางมีผลทันที การยกเลิกจะไม่ย้อนคืนการตั้งค่าส่วนกลางเหล่านี้</value></data>
+  <data name="Config_ImportRecovery" xml:space="preserve">
+    <value>กู้คืนไฟล์เดิมไม่สำเร็จ แอปจะปิด โปรดกู้คืนข้อมูลจาก clockwork.before-import.zip</value>
+  </data>
+  <data name="Config_BackupUnavailable" xml:space="preserve">
+    <value>อ่านข้อมูลปัจจุบันได้ไม่ครบ จึงไม่สามารถส่งออกข้อมูลสำรองที่สมบูรณ์ได้</value>
+  </data>
+  <data name="Flow_Compute" xml:space="preserve">
+    <value>คำนวณ</value>
+  </data>
+  <data name="Flow_ComputeExpression" xml:space="preserve">
+    <value>นิพจน์</value>
+  </data>
+  <data name="Flow_ComputeEnhanced" xml:space="preserve">
+    <value>โหมดขั้นสูง</value>
+  </data>
+  <data name="Flow_VariableRenameHint" xml:space="preserve"><value>เมื่อยืนยันชื่อ ระบบจะอัปเดตการผูกค่า การแทรกค่า และนิพจน์ในส่วนนี้ ตัวแปรของโปรแกรมย่อยเป็นอิสระ ต้องผูกอินเทอร์เฟซที่เปลี่ยนชื่อใหม่ โปรดตรวจข้อความธรรมดาและชื่อหรือสูตรที่สร้างขณะทำงาน</value></data>
+  <data name="Flow_SelectReplaceBlocked" xml:space="preserve"><value>ไม่สามารถปิดหน้าต่างการเลือกที่มีตัวระบุนี้ได้</value></data>
+  <data name="Flow_Tool_SelectActionId" xml:space="preserve"><value>เลือก ID ของการทำงาน</value></data>
+  <data name="Flow_Tool_SelectActionName" xml:space="preserve"><value>เลือกชื่อการทำงาน</value></data>
+  <data name="Flow_TextSelectTools" xml:space="preserve"><value>เครื่องมือเลือก</value></data>
+  <data name="Flow_ToolSelector" xml:space="preserve"><value>ตัวเลือก</value></data>
+  <data name="Flow_ToolCurrentValue" xml:space="preserve"><value>ค่าปัจจุบัน</value></data>
+  <data name="Flow_PublicInterfaceImpact" xml:space="preserve"><value>ชื่อหรือพารามิเตอร์ของโปรแกรมย่อยสาธารณะ {0} รายการมีการเปลี่ยนแปลง พบการอ้างอิงหรือการเรียกใช้ที่เป็นไปได้ {1} แห่ง</value></data>
+  <data name="Flow_ReviewInterfaceChanges" xml:space="preserve"><value>ดูการเรียกใช้ที่ได้รับผลกระทบ</value></data>
+  <data name="Flow_SingleInstance" xml:space="preserve"><value>ป้องกันการทำงานหลายอินสแตนซ์พร้อมกัน</value></data>
+  <data name="Flow_ActionAlreadyRunning" xml:space="preserve"><value>การทำงาน «{0}» กำลังทำงานอยู่ จึงไม่ได้เริ่มอินสแตนซ์ใหม่</value></data>
+  <data name="Flow_IgnoreGlobalStop" xml:space="preserve"><value>ละเว้นเมื่อหยุดการทำงานที่กำลังรัน</value></data>
+  <data name="Script_Entry" xml:space="preserve"><value>จุดเริ่มการทำงาน</value></data>
+  <data name="Script_MenuSourceChanged" xml:space="preserve"><value>ซอร์สโค้ดเปลี่ยนแล้ว โปรดเปิดเมนูบริบทอีกครั้ง</value></data>
+  <data name="Script_InvalidMenu" xml:space="preserve"><value>การประกาศเมนูไม่ถูกต้อง โปรดตรวจสอบลายเซ็นเมธอดและเส้นทางเมนู</value></data>
+  <data name="Script_Find" xml:space="preserve"><value>ค้นหา</value></data>
+  <data name="Script_ReplaceAll" xml:space="preserve"><value>แทนที่ทั้งหมด</value></data>
+  <data name="Script_MatchCase" xml:space="preserve"><value>ตรงตามตัวพิมพ์</value></data>
+  <data name="Script_Complete" xml:space="preserve"><value>เติมโค้ด</value></data>
+  <data name="Flow_StateStorage" xml:space="preserve"><value>ที่เก็บสถานะ</value></data>
+  <data name="Flow_StateRead" xml:space="preserve"><value>อ่านสถานะการทำงาน</value></data>
+  <data name="Flow_StateSave" xml:space="preserve"><value>เขียนสถานะการทำงาน</value></data>
+  <data name="Flow_StateBadge" xml:space="preserve"><value>ข้อความป้าย</value></data>
+  <data name="Flow_StateOverlay" xml:space="preserve"><value>ไอคอนซ้อนทับ</value></data>
+  <data name="Flow_StateMenu" xml:space="preserve"><value>เมนูคลิกขวาเพิ่มเติม</value></data>
+  <data name="Flow_StateGlobalRead" xml:space="preserve"><value>อ่านสถานะส่วนกลาง (ระวัง)</value></data>
+  <data name="Flow_StateGlobalSave" xml:space="preserve"><value>เขียนสถานะส่วนกลาง (ระวัง)</value></data>
+  <data name="Flow_StateBadgeColor" xml:space="preserve"><value>พื้นหลังป้าย</value></data>
+  <data name="Flow_StateBadgeTextColor" xml:space="preserve"><value>สีข้อความป้าย</value></data>
+  <data name="Flow_StateAskEmpty" xml:space="preserve"><value>ถามเมื่อว่าง</value></data>
+  <data name="Flow_StateUsage" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="Flow_StateUsageHint" xml:space="preserve"><value>อ่าน $var:name เมื่อเริ่ม อัปเดตเมื่อขั้นตอนส่งออกและเมื่อจบตามปกติ การเปลี่ยนชื่อไม่ย้ายสถานะเดิม</value></data>
+  <data name="Flow_StateVariableType" xml:space="preserve"><value>ตัวแปรสถานะรองรับเฉพาะข้อความ บูลีน ตัวเลข จำนวนเต็ม วันและเวลา รายการ และพจนานุกรม</value></data>
+  <data name="Flow_StateVariableMarker" xml:space="preserve"><value>ข้อความสถานะต้องไม่ตรงกับเครื่องหมายลบที่สงวนไว้ {0}</value></data>
+  <data name="Action_Information" xml:space="preserve"><value>ข้อมูล</value></data>
+  <data name="Action_Data" xml:space="preserve"><value>ข้อมูลการกระทำ</value></data>
+  <data name="Action_DeleteData" xml:space="preserve"><value>ลบข้อมูลการกระทำ</value></data>
+  <data name="Action_DataHint" xml:space="preserve"><value>คีย์แคชของการกระทำนี้ รวมตัวแปรที่บันทึกเป็นสถานะ คีย์ส่วนกลางและรูปตกแต่งปุ่มแยกต่างหาก การกระทำที่กำลังทำงานอาจเขียนซ้ำ</value></data>
+  <data name="Action_DataFileHint" xml:space="preserve"><value>กด Shift ค้างแล้วคลิกลบเพื่อบันทึกแคชและเปิดไฟล์ของทุกการกระทำและคีย์ส่วนกลาง โปรดเริ่มใหม่หลังแก้ไขเอง</value></data>
+  <data name="Action_DataEmpty" xml:space="preserve"><value>การกระทำนี้ไม่มีข้อมูลสถานะ</value></data>
+  <data name="Flow_SpecifiedType" xml:space="preserve"><value>ชนิดที่ระบุ</value></data>
+  <data name="Flow_CSharpType" xml:space="preserve"><value>ชนิด C#…</value></data>
+  <data name="Flow_CSharpTypePrompt" xml:space="preserve"><value>ระบุชนิด C# เช่น int, System.DateTime หรือ List&lt;string&gt; ค่าเริ่มต้นว่างใช้ default(T) ส่วนข้อความธรรมดายังคงเป็นสตริง</value></data>
+  <data name="Flow_SpecifiedRequired" xml:space="preserve"><value>ระบุชนิด C# ของตัวแปร {0}</value></data>
+  <data name="Flow_SpecifiedUnsupported" xml:space="preserve"><value>ไม่สามารถใช้ชนิด {0} เป็นตัวแปรขณะทำงาน</value></data>
+  <data name="Flow_SpecifiedMismatch" xml:space="preserve"><value>ตัวแปร {0} ต้องการ {1} แต่ชนิดค่าจริงคือ {2}</value></data>
+  <data name="Flow_CSharpTypeHintPrompt" xml:space="preserve"><value>ชนิด C# สำหรับช่วยเติมโค้ด เช่น Newtonsoft.Json.Linq.JToken เว้นว่างเพื่อล้างคำใบ้ โดยจะไม่ตรวจสอบหรือแปลงค่าขณะทำงาน</value></data>
+  <data name="Flow_ExpressionCompletionHint" xml:space="preserve"><value>Ctrl+Space ขอคำแนะนำในเครื่อง ใช้ปุ่มลูกศรเลือก Tab/Enter ยอมรับ และ Esc ปิด ปุ่มเว้นวรรคใช้ยอมรับชื่อตัวแปรได้ด้วย</value></data>
+  <data name="Flow_NewVariable" xml:space="preserve"><value>สร้างตัวแปร…</value></data>
+  <data name="Flow_VariableConfirmHint" xml:space="preserve"><value>การยืนยันจะอัปเดตฉบับร่างของโปรแกรมนี้ บันทึกแอ็กชันเพื่อเขียนลงคลัง การยกเลิกตัวแก้ไขแอ็กชันทั้งหมดจะทิ้งฉบับร่าง</value></data>
+  <data name="Script_RunTo" xml:space="preserve"><value>เรียกใช้ถึงเคอร์เซอร์ Ctrl+F10</value></data>
+  <data name="Script_RestoreTarget" xml:space="preserve"><value>คืนค่าเป้าหมายแล้วลองใหม่</value></data>
+  <data name="Script_DebugScope" xml:space="preserve"><value>ภาพข้อมูลแบบอ่านอย่างเดียวของเมธอดที่หยุด จุดวงกลมโปร่งยังไม่ผูก ฟังก์ชันนิรนาม แอ็กชันและเธรดอื่นจะไม่หยุด คลิกขวาเพื่อตั้งเงื่อนไขหรือข้อความบันทึก</value></data>
+  <data name="Script_CallStack" xml:space="preserve"><value>สแตกการเรียก</value></data>
+  <data name="Script_ForegroundBlocked" xml:space="preserve"><value>ไม่สามารถคืนค่าหน้าต่างเป้าหมายได้ คืนค่าแล้วลองใหม่หรือหยุด สคริปต์ยังคงรออยู่</value></data>
+  <data name="Script_ValueUnavailable" xml:space="preserve"><value>ไม่พร้อมใช้งาน</value></data>
+  <data name="Script_SourcePaused" xml:space="preserve"><value>หยุดชั่วคราว</value></data>
+  <data name="Script_BreakpointCondition" xml:space="preserve"><value>เงื่อนไขจุดหยุด…</value></data>
+  <data name="Script_BreakpointConditionHint" xml:space="preserve"><value>ใช้ภาษานิพจน์บูลีน $= เช่น $= {index} == 2; เว้นว่างเพื่อให้ตรงเสมอ</value></data>
+  <data name="Script_BreakpointLog" xml:space="preserve"><value>ข้อความบันทึก…</value></data>
+  <data name="Script_BreakpointLogHint" xml:space="preserve"><value>ข้อความที่ไม่ว่างจะถูกบันทึกเมื่อเงื่อนไขตรงโดยไม่หยุด ล้างข้อความเพื่อกลับมาหยุด ข้อความถูกพิมพ์ตามตัวอักษร</value></data>
+  <data name="Script_BreakpointError" xml:space="preserve"><value>เงื่อนไขจุดหยุดล้มเหลว: {0}</value></data>
+  <data name="Script_BreakpointBoolean" xml:space="preserve"><value>เงื่อนไขจุดหยุดต้องคืนค่าบูลีน</value></data>
+  <data name="Script_ProcessTimeout" xml:space="preserve"><value>หมดเวลารอการทำงานของกระบวนการ</value></data>
+  <data name="Script_ProcessNormal" xml:space="preserve"><value>ไม่สามารถรับบริบทการเริ่มทำงานของผู้ใช้เดสก์ท็อปสิทธิ์ทั่วไปที่ผ่านการตรวจสอบได้</value></data>
+  <data name="Script_ProcessProtected" xml:space="preserve"><value>ไม่อนุญาตให้ยุติกระบวนการของเซสชันเข้าสู่ระบบอื่น Clockwork และกระบวนการช่วยเหลือ Windows Explorer หรือกระบวนการระบบที่สำคัญ</value></data>
+  <data name="Flow_AudioDefaultInactive" xml:space="preserve"><value>ตั้งเป็นค่าเริ่มต้นได้เฉพาะอุปกรณ์เสียงที่พร้อมใช้งาน (Active) เท่านั้น</value></data>
+  <data name="Flow_InputScript" xml:space="preserve"><value>ลำดับการป้อนข้อมูล</value></data>
+  <data name="Flow_InputScriptData" xml:space="preserve"><value>สคริปต์ขั้นตอน</value></data>
+  <data name="Flow_InputScriptPending" xml:space="preserve"><value>กำลังรอให้การป้อนข้อมูลเสร็จสิ้น</value></data>
+  <data name="Builder_New" xml:space="preserve"><value>แอ็กชันใหม่</value></data>
+  <data name="Builder_More" xml:space="preserve"><value>เพิ่มเติม</value></data>
+  <data name="Builder_LibraryEmpty" xml:space="preserve"><value>ยังไม่มีแอ็กชัน เลือกแอ็กชันใหม่เพื่อเริ่มจากขั้นตอนว่าง หรือใช้แม่แบบ</value></data>
+  <data name="Builder_EditSteps" xml:space="preserve"><value>แก้ไขขั้นตอน…</value></data>
+  <data name="Builder_Triggers" xml:space="preserve"><value>วิธีเรียกใช้แอ็กชันนี้</value></data>
+  <data name="Builder_Advanced" xml:space="preserve"><value>การตั้งค่าขั้นสูง</value></data>
+  <data name="Builder_StepCount" xml:space="preserve"><value>ขั้นตอนหลัก {0} ขั้น</value></data>
+  <data name="Builder_AddStep" xml:space="preserve"><value>เพิ่มขั้นตอน</value></data>
+  <data name="Builder_Search" xml:space="preserve"><value>ค้นหาขั้นตอนหรือตัวเลือก</value></data>
+  <data name="Builder_NoResults" xml:space="preserve"><value>ไม่พบขั้นตอนที่ตรงกัน ลองคำอื่น</value></data>
+  <data name="Builder_StepsEmpty" xml:space="preserve"><value>เลือกขั้นตอนทางซ้ายแล้วกดเพิ่มขั้นตอนเพื่อเริ่ม</value></data>
+  <data name="Builder_Parameters" xml:space="preserve"><value>พารามิเตอร์ขั้นตอน</value></data>
+  <data name="Builder_All" xml:space="preserve"><value>ทุกขั้นตอน</value></data>
+  <data name="Builder_Common" xml:space="preserve"><value>ใช้บ่อย</value></data>
+  <data name="Builder_AdvancedValue" xml:space="preserve"><value>พารามิเตอร์นี้ใช้ตัวแปร นิพจน์ หรือชนิดขั้นสูง เปิดการตั้งค่าขั้นสูงเพื่อดูและแก้ไข</value></data>
+  <data name="Builder_SelectStep" xml:space="preserve"><value>เลือกขั้นตอนในลำดับเพื่อแก้ไขพารามิเตอร์ที่นี่</value></data>
+  <data name="Builder_ActionSettings" xml:space="preserve"><value>การตั้งค่าการทำงาน</value></data>
+  <data name="Builder_EditStepHint" xml:space="preserve"><value>ดับเบิลคลิกขั้นตอนหรือกด Enter / F2 เพื่อแก้ไขพารามิเตอร์ จัดการตัวแปรและการตั้งค่าการทำงานทางด้านขวา</value></data>
+  <data name="Builder_ActionOptions" xml:space="preserve"><value>ตัวเลือก</value></data>
+  <data name="Builder_FinishEditing" xml:space="preserve"><value>แก้ไขเสร็จสิ้น</value></data>
+  <data name="Builder_DragStepHint" xml:space="preserve"><value>ลากโมดูลจากด้านซ้ายเพื่อเพิ่มขั้นตอน หรือลากขั้นตอนเดิมเพื่อจัดลำดับใหม่ วางบนหัวข้อเนื้อหาหรือสาขาเพื่อย้ายเข้าไปด้านใน</value></data>
+  <data name="Builder_ClearSearch" xml:space="preserve"><value>ล้างการค้นหา</value></data>
+  <data name="Trigger_DraftHint" xml:space="preserve"><value>เลือก «บันทึกและปิด» ในหน้าต่างก่อนหน้าเพื่อใช้การเปลี่ยนแปลง</value></data>
+  <data name="Trigger_EmptyHint" xml:space="preserve"><value>ยังไม่มีรายการ เลือกเพิ่มเพื่อเริ่ม หากปุ่มใช้ไม่ได้ให้สร้างการกระทำก่อน</value></data>
+  <data name="Trigger_ParameterHint" xml:space="preserve"><value>ไม่บังคับ เว้นว่างไว้หากไม่ต้องใช้พารามิเตอร์คำสั่ง</value></data>
+  <data name="Trigger_HotkeyHint" xml:space="preserve"><value>{0} รายการ เรียกใช้การกระทำนี้ด้วยแป้นพิมพ์ลัด</value></data>
+  <data name="Trigger_StartupHint" xml:space="preserve"><value>{0} รายการ เรียกใช้อัตโนมัติเมื่อ Clockwork เริ่มทำงาน</value></data>
+  <data name="Trigger_PanelHint" xml:space="preserve"><value>{0} รายการ คลิกเพื่อเรียกใช้จากแผงการกระทำ</value></data>
+  <data name="Trigger_LabelHint" xml:space="preserve"><value>เว้นว่างไว้เพื่อใช้ชื่อการกระทำ</value></data>
+  <data name="Trigger_DelayHint" xml:space="preserve"><value>1000 มิลลิวินาที = 1 วินาที ใช้ 0 เพื่อไม่ต้องรอ</value></data>
+  <data name="Gesture_AddRule" xml:space="preserve"><value>เพิ่มท่าทาง</value></data>
+  <data name="Gesture_Copy" xml:space="preserve"><value>คัดลอก (Ctrl+C)</value></data>
+  <data name="Gesture_RuleGuide" xml:space="preserve"><value>เลือกเพิ่มท่าทาง วาดท่าทางในตัวแก้ไขกฎ แล้วเลือกโปรแกรมและการทำงานที่ต้องการ</value></data>
+  <data name="Gesture_ShapeGuide" xml:space="preserve"><value>เลือกเพิ่มเพื่อสร้างรูปแบบ แล้วกดปุ่มเมาส์ซ้ายค้างไว้และลากบนพื้นที่วาด</value></data>
+  <data name="Scene_EditGuide" xml:space="preserve"><value>หลังเพิ่มให้กรอกชื่อและโปรแกรม เช่น notepad.exe บริบทใช้ร่วมกันระหว่างท่าทาง แป้นพิมพ์ลัด และกลุ่มแผง</value></data>
+  <data name="Gesture_NoRules" xml:space="preserve"><value>ไม่พบกฎที่ตรงกัน ลองคำค้นอื่นหรือล้างการค้นหา</value></data>
+  <data name="Trigger_GestureHint" xml:space="preserve"><value>{0} รายการ เรียกใช้การกระทำนี้ด้วยท่าทางเมาส์</value></data>
+  <data name="Schedule_EmptyHint" xml:space="preserve"><value>ยังไม่มีงานตามกำหนดเวลา เลือกเพิ่มเพื่อตั้งการเตือน หรือเริ่มจากเทมเพลตสถานการณ์</value></data>
+  <data name="Settings_AutoSaveHint" xml:space="preserve"><value>การตั้งค่าที่มีปุ่มนำไปใช้ต้องกดปุ่มเพื่อยืนยัน การตั้งค่าอื่นจะบันทึกอัตโนมัติ สำหรับตัวเลข ให้กด Enter หรือออกจากช่องเพื่อบันทึก</value></data>
+  <data name="Scan_Failed" xml:space="preserve"><value>สแกนไม่สำเร็จ: {0} เลือกรีเฟรชเพื่อลองอีกครั้ง</value></data>
+  <data name="Btn_Help" xml:space="preserve"><value>ความช่วยเหลือ</value></data>
+  <data name="Flow_StartupAfterDelay" xml:space="preserve"><value>หน่วงเวลาหลังทำงาน (มิลลิวินาที)</value></data>
+  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
+    <value>สคริปต์ไม่ได้ทำงาน: PowerShell ที่มาพร้อม Windows อ่านการเข้ารหัสแบบนี้ไม่ออก บันทึกสคริปต์ใหม่เป็น UTF-8 แบบมี BOM หรือใช้ PowerShell 7 แทน</value>
+  </data>
+  <data name="Flow_StartupDays" xml:space="preserve"><value>วันที่ให้เริ่มทำงาน</value></data>
+  <data name="Flow_BasicMicMute" xml:space="preserve"><value>ปิดเสียงไมโครโฟน</value></data>
+  <data name="Flow_BasicMicUnmute" xml:space="preserve"><value>เปิดเสียงไมโครโฟน</value></data>
+  <data name="Flow_BasicWindowReadyDelay" xml:space="preserve"><value>รอหลังหน้าต่างปรากฏ (วินาที)</value></data>
+  <data name="Flow_BasicWindowReadyDelayMs" xml:space="preserve"><value>รอหลังหน้าต่างปรากฏ (มิลลิวินาที)</value></data>
+  <data name="ActionList_Overview" xml:space="preserve"><value>ภาพรวม</value></data>
+  <data name="ActionList_OverviewCount" xml:space="preserve"><value>แสดง {0} จากทั้งหมด {1} การทำงาน</value></data>
+  <data name="ActionList_ViewAll" xml:space="preserve"><value>ดูทั้งหมด</value></data>
+  <data name="ActionList_AllActions" xml:space="preserve"><value>การทำงานทั้งหมด</value></data>
+  <data name="ActionList_PanelCount" xml:space="preserve"><value>{0} ({1} รายการ)</value></data>
+  <data name="ActionList_OverviewEmpty" xml:space="preserve"><value>ภาพรวมว่างเปล่า เลือก «การทำงานทั้งหมด» เพื่อดูรายการทั้งหมด</value></data>
+  <data name="ActionList_Usage" xml:space="preserve"><value>ตำแหน่งที่ใช้</value></data>
+  <data name="ActionList_Tray" xml:space="preserve"><value>ถาดระบบ</value></data>
+  <data name="ActionList_Unbound" xml:space="preserve"><value>ยังไม่ได้ตั้งจุดเรียกใช้</value></data>
+  <data name="ActionList_NoMatches" xml:space="preserve"><value>ไม่มีการทำงานที่ตรงกับการค้นหาและตัวกรองปัจจุบัน</value></data>
+  <data name="ActionList_FlowCalls" xml:space="preserve"><value>ถูกเรียกโดยโฟลว์</value></data>
+  <data name="ActionList_BackToOverview" xml:space="preserve"><value>กลับไปที่ภาพรวม</value></data>
+  <data name="Builder_AdvancedTools" xml:space="preserve"><value>เครื่องมือขั้นสูง</value></data>
+  <data name="Builder_AdvancedToolsHint" xml:space="preserve"><value>ใช้ตัวแปรส่งผลลัพธ์จากขั้นตอนหนึ่งไปยังขั้นตอนถัดไป ใช้โปรแกรมย่อยเพื่อนำชุดขั้นตอนกลับมาใช้ซ้ำ ใช้การดีบักเพื่อเรียกใช้ทีละขั้นตอนและตรวจสอบผลลัพธ์</value></data>
+  <data name="Startup_Direct" xml:space="preserve"><value>ตั้งค่าโดยตรง</value></data>
+  <data name="Startup_Add" xml:space="preserve"><value>เลือกจากคลังการดำเนินการ…</value></data>
+  <data name="Startup_Empty" xml:space="preserve"><value>รายการเริ่มต้นว่างอยู่ ตั้งค่าสิ่งที่จะทำโดยตรงหรือเลือกจากคลังการดำเนินการ</value></data>
+  <data name="Startup_EmptyNoActions" xml:space="preserve"><value>รายการเริ่มต้นว่างอยู่ ตั้งค่าสิ่งที่จะทำเมื่อเริ่มต้น</value></data>
+  <data name="Startup_NoRun" xml:space="preserve"><value>ไม่มีการทำงานจากรายการเริ่มต้น โปรดตรวจสอบว่ารายการใดเปิดใช้งาน รวมถึงวันและเวลาที่ตั้งไว้</value></data>
+  <data name="Builder_BindField" xml:space="preserve"><value>สลับการผูกตัวแปรหรือนิพจน์</value></data>
+  <data name="Builder_PopoutParams" xml:space="preserve"><value>แก้ไขในหน้าต่างแยก</value></data>
+  <data name="Builder_AddToBranch" xml:space="preserve"><value>เพิ่มลงในสาขานี้</value></data>
+  <data name="Builder_OutputVars" xml:space="preserve"><value>ตัวแปรผลลัพธ์ ({0})</value></data>
+  <data name="Panel_LayoutBar" xml:space="preserve"><value>รูปแบบแผง</value></data>
+  <data name="Panel_EditAction" xml:space="preserve"><value>แก้ไขการกระทำ…</value></data>
+  <data name="Panel_NewSharedAction" xml:space="preserve"><value>สร้างการกระทำใหม่…</value></data>
+  <data name="Launch_CommonTargets" xml:space="preserve"><value>แอปที่ใช้บ่อย…</value></data>
+  <data name="Task_MoreActions" xml:space="preserve"><value>การทำงานอื่น ๆ…</value></data>
+  <data name="Task_ReplaceAction" xml:space="preserve"><value>เปลี่ยนการทำงาน…</value></data>
+  <data name="App_Notepad" xml:space="preserve"><value>แผ่นจดบันทึก</value></data>
+  <data name="App_Calculator" xml:space="preserve"><value>เครื่องคิดเลข</value></data>
+  <data name="App_FileExplorer" xml:space="preserve"><value>ตัวสำรวจไฟล์</value></data>
+  <data name="App_TaskManager" xml:space="preserve"><value>ตัวจัดการงาน</value></data>
+  <data name="App_ControlPanel" xml:space="preserve"><value>แผงควบคุม</value></data>
+  <data name="App_CommandPrompt" xml:space="preserve"><value>พร้อมท์คำสั่ง</value></data>
+  <data name="Panel_PickProgram" xml:space="preserve"><value>เลือกโปรแกรม…</value></data>
+  <data name="Panel_PickProcess" xml:space="preserve"><value>เลือกจากหน้าต่าง…</value></data>
+  <data name="Panel_AdvancedLaunch" xml:space="preserve"><value>ตัวเลือกการเปิดและขั้นสูง</value></data>
+  <data name="ActionList_PreviewSteps" xml:space="preserve"><value>ขั้นตอนในโฟลว์</value></data>
+  <data name="ActionList_FilterActions" xml:space="preserve"><value>กรองการกระทำ…</value></data>
+  <data name="Panel_Common" xml:space="preserve"><value>ทั่วไป</value></data>
+  <data name="Panel_GlobalImpact" xml:space="preserve"><value>ด้านบนของทุกแผง</value></data>
+  <data name="Panel_CommonImpact" xml:space="preserve"><value>เปิดเมื่อแอปไม่มีกลุ่มของตัวเอง และเลือกได้จากทุกแอป</value></data>
+  <data name="Panel_AddProgram" xml:space="preserve"><value>เพิ่มแอป</value></data>
+  <data name="Panel_AddPage" xml:space="preserve"><value>กลุ่มใหม่</value></data>
+  <data name="Panel_AddTile" xml:space="preserve"><value>เพิ่มไทล์</value></data>
+  <data name="Panel_GroupEmpty" xml:space="preserve"><value>กลุ่มนี้ยังไม่มีไทล์</value></data>
+  <data name="Panel_ScopeEmpty" xml:space="preserve"><value>ขอบเขตนี้ยังไม่มีกลุ่ม</value></data>
+  <data name="Panel_Group" xml:space="preserve"><value>กลุ่ม</value></data>
+  <data name="Panel_NewGroupName" xml:space="preserve"><value>กลุ่ม {0}</value></data>
+  <data name="Tpl_WindowKeys" xml:space="preserve"><value>นำหน้าต่างขึ้นด้านหน้าและส่งปุ่ม</value></data>
+  <data name="Flow_WindowKeysRecordHint" xml:space="preserve"><value>คลิกเพื่อบันทึกปุ่ม หรือดับเบิลคลิกเพื่อพิมพ์ เช่น Ctrl+F</value></data>
+  <data name="Help_CaptureKeys" xml:space="preserve"><value>คลิกแล้วกดปุ่มที่ต้องการจับ เช่น Ctrl+F กด Esc เพื่อยกเลิก</value></data>
+  <data name="Help_WindowHandle" xml:space="preserve"><value>หมายเลขที่ Windows กำหนดให้แต่ละหน้าต่างที่เปิดอยู่ ดูได้จากข้อมูลหน้าต่าง</value></data>
+  <data name="Help_ProcessName" xml:space="preserve"><value>ชื่อที่แอปใช้ขณะทำงาน เช่น WeChat ใช้ชื่อ Weixin</value></data>
+  <data name="Help_ProcessId" xml:space="preserve"><value>Windows กำหนดรหัสกระบวนการ (PID) ให้โปรแกรมแต่ละตัวที่กำลังทำงาน</value></data>
+  <data name="Help_Dictionary" xml:space="preserve"><value>ค้นหาค่าตามชื่อเหมือนในสมุดรายชื่อ หรือเพิ่มและแก้ไขรายการได้</value></data>
+  <data name="Help_JsonExtract" xml:space="preserve"><value>ดึงข้อมูลที่ต้องการจาก JSON เช่น ราคาสินค้า</value></data>
+  <data name="Help_Regex" xml:space="preserve"><value>ค้นหาข้อความตามรูปแบบ เช่น [0-9]+ ใช้ค้นหาตัวเลขที่ติดกัน</value></data>
+  <data name="Help_StoreState" xml:space="preserve"><value>บันทึกผลไว้ใช้ครั้งถัดไป เช่น รายการล่าสุดที่ประมวลผล</value></data>
+  <data name="Help_Assign" xml:space="preserve"><value>เก็บค่าไว้ในตัวแปรให้ขั้นตอนถัดไปนำไปใช้</value></data>
+  <data name="Help_InputScript" xml:space="preserve"><value>เขียนคำสั่งหนึ่งรายการต่อบรรทัดเพื่อกดปุ่ม คลิก หรือรอ เช่น keypress:Enter จะกด Enter หนึ่งครั้ง</value></data>
+  <data name="Help_StartupList" xml:space="preserve"><value>เรียกใช้การทำงานของ Clockwork ตามลำดับที่เลือกหลังเข้าสู่ระบบ</value></data>
+  <data name="Help_WindowsStartup" xml:space="preserve"><value>ดูและจัดการรายการที่ Windows เริ่มต้นโดยอัตโนมัติ</value></data>
+  <data name="Help_Ports" xml:space="preserve"><value>ดูว่าโปรแกรมใดใช้พอร์ตเครือข่ายในเครื่อง เช่น พอร์ต 3000</value></data>
+  <data name="Gesture_RetryStroke" xml:space="preserve"><value>ไม่พบรูปแบบท่าทางที่ใช้ได้ โปรดวาดเส้นอีกครั้ง</value></data>
+  <data name="ActionList_CopyRunCommand" xml:space="preserve"><value>คัดลอกคำสั่งเรียกใช้</value></data>
+  <data name="Task_ChooseFirstAction" xml:space="preserve"><value>เลือกการกระทำที่จะให้งานนี้ทำ</value></data>
+  <data name="Task_PickActions" xml:space="preserve"><value>เลือกหรือรวมการกระทำ…</value></data>
+  <data name="Task_PickActionsHint" xml:space="preserve"><value>เลือกหนึ่งการกระทำ หรือเลือกหลายการกระทำแล้วจัดลำดับ เมื่อถึงเวลา งานจะใช้การกระทำแต่ละรายการในเวอร์ชันล่าสุดที่บันทึกไว้</value></data>
+  <data name="Ed_NewTask" xml:space="preserve"><value>สร้างงานตามกำหนดเวลา</value></data>
+  <data name="Ed_ReminderMessage" xml:space="preserve"><value>ข้อความเตือน</value></data>
+  <data name="Ed_MoreTaskOptions" xml:space="preserve"><value>เสียง เงื่อนไขการเริ่มงาน และตัวเลือกอื่น ๆ</value></data>
+  <data name="Tpl_ProcessList" xml:space="preserve"><value>ชื่อกระบวนการ (หนึ่งชื่อต่อบรรทัด)</value></data>
+  <data name="Tpl_IntervalMinutes" xml:space="preserve"><value>ช่วงเวลา (นาที)</value></data>
+  <data name="Tpl_SearchEngine" xml:space="preserve"><value>เครื่องมือค้นหา</value></data>
+  <data name="Tpl_PowerNote" xml:space="preserve"><value>งานจะทำงานโดยอัตโนมัติเมื่อถึงเวลาที่กำหนด โปรดบันทึกงานก่อนถึงเวลาปิดเครื่องหรือรีสตาร์ต</value></data>
+  <data name="Tpl_LaunchOrSwitch" xml:space="preserve"><value>เปิดหรือสลับหน้าต่าง</value></data>
+  <data name="Flow_FindAppWindow" xml:space="preserve"><value>ค้นหาหน้าต่างแอป</value></data>
+  <data name="Flow_WindowFilterRequired" xml:space="preserve"><value>ป้อนชื่อกระบวนการหรือส่วนหนึ่งของชื่อหน้าต่าง</value></data>
+  <data name="Tpl_PreferSelection" xml:space="preserve"><value>ใช้ข้อความที่เลือก หรือถามหากไม่ได้เลือก</value></data>
+  <data name="Tpl_SearchUrlPrefix" xml:space="preserve"><value>คำนำหน้า URL สำหรับการค้นหาแบบกำหนดเอง</value></data>
+  <data name="Assist_Title" xml:space="preserve"><value>ตัวช่วยแป้นพิมพ์</value></data>
+  <data name="Assist_Caps" xml:space="preserve"><value>โหมดแก้ไขด้วย CapsLock สำหรับเคอร์เซอร์ การเลือก และหน้าต่าง</value></data>
+  <data name="Assist_Symbols" xml:space="preserve"><value>พิมพ์สัญลักษณ์ด้วย Ctrl/Win ซ้าย + แบ็กทิก หรือ Shift ซ้าย + 9</value></data>
+  <data name="Assist_Release" xml:space="preserve"><value>กด Esc สองครั้งเพื่อปล่อยปุ่มปรับค่า</value></data>
+  <data name="Assist_Released" xml:space="preserve"><value>ปล่อยปุ่ม Ctrl, Alt, Shift และ Win แล้ว</value></data>
+  <data name="Assist_Desktop" xml:space="preserve"><value>Ctrl+Alt+D จะสลับไปยังเดสก์ท็อปถัดไปหรือสร้างใหม่เมื่ออยู่ที่เดสก์ท็อปสุดท้าย</value></data>
+  <data name="Assist_WeChat" xml:space="preserve"><value>F5+W ปิดหรือเปิดหน้าต่าง WeChat</value></data>
+  <data name="Assist_KeePass" xml:space="preserve"><value>ย่อหน้าต่าง KeePass ที่ชื่อมีข้อความนี้ด้วย (ไม่บังคับ)</value></data>
+  <data name="Assist_Folder" xml:space="preserve"><value>โฟลเดอร์ทางลัดปุ่ม F (มีโฟลเดอร์ย่อย F1, F2 เป็นต้น)</value></data>
+  <data name="Assist_Reader" xml:space="preserve"><value>ข้อความในชื่อหน้าต่างโปรแกรมอ่าน (กด Enter เพื่อเปิดบทความถัดไป)</value></data>
+  <data name="Assist_Abbreviation" xml:space="preserve"><value>คำย่อที่จะขยายเมื่อกดแป้นเว้นวรรค</value></data>
+  <data name="Assist_ExpansionHint" xml:space="preserve"><value>ใช้ตัวอักษรหรือตัวเลข ASCII 1–48 ตัว กรอกทั้งคำย่อและข้อความแทนที่หรือเว้นว่างทั้งสองช่อง</value></data>
+  <data name="Tpl_QQGroup" xml:space="preserve"><value>เปิดกลุ่ม QQ</value></data>
+  <data name="Assist_QQGroupId" xml:space="preserve"><value>หมายเลขกลุ่ม QQ</value></data>
+  <data name="Assist_QQAccount" xml:space="preserve"><value>บัญชี QQ ผู้ส่ง (ไม่บังคับ)</value></data>
+  <data name="Trigger_PickKeys" xml:space="preserve"><value>เลือกปุ่ม…</value></data>
+  <data name="Trigger_HeldPrefix" xml:space="preserve"><value>ปุ่มนำหน้า (ไม่บังคับ)</value></data>
+  <data name="Trigger_PrefixCaptureHint" xml:space="preserve"><value>คลิกช่องปุ่มลัด กด F2 ค้างไว้แล้วกด 1 ปล่อยทั้งสองปุ่มเพื่อบันทึก F2+1 หรือเลือกปุ่มด้วยเมาส์ก็ได้</value></data>
+  <data name="Trigger_FindBinding" xml:space="preserve"><value>ค้นหาคีย์ลัดหรือการกระทำ</value></data>
+  <data name="Trigger_ManageHotkeys" xml:space="preserve"><value>จัดการปุ่มลัด</value></data>
+  <data name="Assist_TextExpansion" xml:space="preserve"><value>ขยายข้อความ</value></data>
+  <data name="Assist_Legacy" xml:space="preserve"><value>ปุ่มลัดที่เคยเปิดใช้</value></data>
+  <data name="Trigger_BindHint" xml:space="preserve"><value>เลือกการทำงานแล้วบันทึกคีย์ลัด การทำงานที่ตั้งค่าโดยตรงจะบันทึกไว้กับคีย์ลัดนี้เท่านั้น</value></data>
+  <data name="Settings_KeyboardInput" xml:space="preserve"><value>แป้นพิมพ์และการป้อนข้อมูล</value></data>
+  <data name="Trigger_AddForAction" xml:space="preserve"><value>เพิ่มแป้นพิมพ์ลัดสำหรับ «{0}»</value></data>
+  <data name="Trigger_InvalidShortcut" xml:space="preserve"><value>แป้นพิมพ์ลัดไม่ถูกต้อง บันทึกชุดปุ่มหรือพิมพ์ชุดปุ่ม เช่น F2+1 หรือ Ctrl+J</value></data>
+  <data name="Trigger_Disabled" xml:space="preserve"><value>ปิดใช้งาน</value></data>
+  <data name="Assist_DuplicateAbbreviation" xml:space="preserve"><value>มีคำย่อ «{0}» อยู่แล้ว โปรดใช้คำย่ออื่น</value></data>
+  <data name="Trigger_AllPrefixes" xml:space="preserve"><value>ปุ่มลัดทั้งหมด</value></data>
+  <data name="Trigger_NoPrefix" xml:space="preserve"><value>ไม่มีปุ่มนำหน้า</value></data>
+  <data name="Trigger_PressKey" xml:space="preserve"><value>กดปุ่มบนแป้นพิมพ์หนึ่งปุ่ม</value></data>
+  <data name="Trigger_KeyList" xml:space="preserve"><value>เลือกจากรายการ…</value></data>
+  <data name="Trigger_SaveToLibrary" xml:space="preserve"><value>บันทึกในคลังและเชื่อมโยง</value></data>
+  <data name="Template_Link" xml:space="preserve"><value>เปลี่ยนไปใช้เทมเพลต</value></data>
+  <data name="Builtin_Invoke" xml:space="preserve"><value>เรียกการทำงานในตัว</value></data>
+  <data name="Tpl_Use" xml:space="preserve"><value>ใช้แม่แบบการทำงาน</value></data>
+  <data name="Tpl_SaveAs" xml:space="preserve"><value>บันทึกเป็นแม่แบบการทำงาน</value></data>
+  <data name="Builtin_Title" xml:space="preserve"><value>การทำงานในตัว</value></data>
+  <data name="Catalog_DraftStale" xml:space="preserve"><value>คลังมีการเปลี่ยนแปลง กดนำไปใช้เพื่อบันทึกการแก้ไขในส่วนที่ไม่ขัดกัน หรือทิ้งการแก้ไขเพื่อโหลดหน้านี้จากฉบับที่บันทึกไว้</value></data>
+  <data name="Builder_LastTrial" xml:space="preserve"><value>การทดสอบล่าสุด: {0}</value></data>
+  <data name="Startup_TimeFrom" xml:space="preserve"><value>เวลาเริ่มต้น (รวมเวลานี้)</value></data>
+  <data name="Startup_TimeUntil" xml:space="preserve"><value>เวลาสิ้นสุด (ไม่รวมเวลานี้)</value></data>
+  <data name="Task_FixedDelay" xml:space="preserve"><value>เวลาหน่วงคงที่ (วินาที)</value></data>
+  <data name="Task_RandomDelay" xml:space="preserve"><value>เวลาหน่วงสุ่มเพิ่มเติมสูงสุด (วินาที)</value></data>
+  <data name="Task_NonnegativeDelay" xml:space="preserve"><value>ระบุเวลาหน่วงเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป</value></data>
+  <data name="Task_CommandAndDelay" xml:space="preserve"><value>พารามิเตอร์คำสั่งและเวลาหน่วงหลังทำงาน</value></data>
+  <data name="Startup_TimeOrder" xml:space="preserve"><value>เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่มต้น</value></data>
+  <data name="Tpl_Personal" xml:space="preserve"><value>เทมเพลตส่วนตัว</value></data>
+  <data name="Tpl_NewPersonal" xml:space="preserve"><value>เทมเพลตใหม่…</value></data>
+  <data name="Tpl_UseDefaults" xml:space="preserve"><value>คืนค่าเริ่มต้นของเทมเพลต</value></data>
+  <data name="Tpl_SearchBox" xml:space="preserve"><value>ค้นหาเทมเพลต</value></data>
+  <data name="Tpl_ResetConfirm" xml:space="preserve"><value>คืนค่า «{0}» เป็นเวอร์ชันในตัวหรือไม่ เมื่อบันทึกแล้ว รายการที่เชื่อมโยงจะใช้เทมเพลตที่คืนค่า</value></data>
+  <data name="Ref_Search" xml:space="preserve"><value>ค้นหารายการ ผู้เรียก หรือพารามิเตอร์</value></data>
+  <data name="Ref_SettingsInUse" xml:space="preserve"><value>รายการเหล่านี้ใช้พารามิเตอร์ที่กำลังจะลบ แก้ไขแต่ละรายการเพื่อคืนค่าเริ่มต้นของเทมเพลตหรือเปลี่ยนการกระทำ สำหรับงานที่กำหนดเวลาไว้อาจต้องล้างข้อมูลนำเข้าที่บันทึกไว้ด้วย</value></data>
+  <data name="Ref_ReminderSave" xml:space="preserve"><value>งานที่กำหนดเวลาไว้จะบันทึกแยกในตัวแก้ไขของงาน</value></data>
+  <data name="Ref_DraftSave" xml:space="preserve"><value>การเปลี่ยนแปลงรายการจะมีผลเมื่อบันทึกในตัวแก้ไขหลัก</value></data>
+  <data name="Ref_ResetParameters" xml:space="preserve"><value>คืนค่าเริ่มต้นของพารามิเตอร์ที่ได้รับผล</value></data>
+  <data name="Ref_ClearInputs" xml:space="preserve"><value>ล้างข้อมูลนำเข้าที่ได้รับผล</value></data>
+  <data name="Ref_Resolved" xml:space="preserve"><value>อัปเดตรายการที่ได้รับผลครบแล้ว ปิดหน้าต่างนี้เพื่อบันทึกเทมเพลตต่อ</value></data>
+  <data name="Call_Explain" xml:space="preserve"><value>โปรแกรมย่อยสาธารณะคือชุดขั้นตอนที่หลายการกระทำใช้ร่วมกันได้ เช่น ขั้นตอนเติมคำนำหน้าชื่อไฟล์รับคำว่า ตั๋ว แล้วส่งกลับเป็น ค่าใช้จ่าย-ตั๋ว</value></data>
+  <data name="Call_Ports" xml:space="preserve"><value>เลือกอินพุตเพื่อให้การกระทำส่งค่าเข้ามาได้ เลือกเอาต์พุตเพื่อให้รับค่ากลับไปได้</value></data>
+  <data name="Call_Insert" xml:space="preserve"><value>เพิ่มเป็นขั้นตอนเรียกใช้</value></data>
+  <data name="Call_Missing" xml:space="preserve"><value>ไม่พบพารามิเตอร์: {0}</value></data>
+  <data name="Call_RepairHint" xml:space="preserve"><value>พารามิเตอร์เหล่านี้ถูกเปลี่ยนชื่อหรือลบแล้ว ย้ายการผูกค่าไปยังพารามิเตอร์ใหม่ หรือนำการผูกค่าที่ไม่ใช้ออก</value></data>
+  <data name="Call_Rebind" xml:space="preserve"><value>ย้ายการผูกค่าไปที่…</value></data>
+  <data name="Call_Disconnect" xml:space="preserve"><value>นำการผูกค่าออก</value></data>
+  <data name="Call_OutputHint" xml:space="preserve"><value>เลือกตัวแปรสำหรับผลลัพธ์ที่ต้องการเก็บ เว้นผลลัพธ์ที่ไม่ใช้ให้ว่าง</value></data>
+  <data name="Call_Manage" xml:space="preserve"><value>จัดการโปรแกรมย่อย</value></data>
+  <data name="Call_Repaired" xml:space="preserve"><value>แก้ไขการผูกค่าที่ขาดของขั้นตอนนี้แล้ว กลับไปที่ตัวแก้ไขเพื่อบันทึกและลองเรียกใช้การกระทำ</value></data>
+  <data name="Call_ReviewSource" xml:space="preserve"><value>ตรวจสอบการอ้างอิงนี้ในการกระทำ เทมเพลต หรืองานตามกำหนดเวลาที่เรียกใช้</value></data>
+  <data name="Call_DraftHint" xml:space="preserve"><value>การแก้ไขการผูกค่าจะอยู่ในฉบับร่าง ปิดรายการแล้วยืนยันการเปลี่ยนแปลงในตัวแก้ไข</value></data>
 </root>

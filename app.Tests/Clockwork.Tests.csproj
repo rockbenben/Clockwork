@@ -33,10 +33,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\app\Clockwork.csproj" />
+    <!-- 主窗口 XAML 的相对图标地址由测试入口程序集解析。 -->
+    <Resource Include="..\assets\logo.ico" Link="logo.ico" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="4.0.2" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
   <ItemGroup>

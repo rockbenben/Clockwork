@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Clockwork.Core;
@@ -38,6 +38,16 @@ public static class ReminderEngine
     // 哪天有人写成 "yyyy/MM/dd" 或漏了 InvariantCulture，跳过就会在某些区域设置下静默失效。只此一份。
     public static string DateKey(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
+    // 「仅一次」那天的日期。空 / 解析不了 = **没定日子**，不是过期——与 IsRecurrenceDueToday 的兜底同一口径：
+    // 拦在输入处的是编辑器，运行期不该因为一个手改坏的字段把一条好提醒掐死。
+    //
+    // 只此一份：判「今天该不该触发」与判「那天是不是已经过去」必须读同一个日期，
+    // 两处各写一份解析的话，某天有人把格式改了一处，另一处就静默失灵
+    // （「该不该响」说响、「已经过期」说不 expired → 一条永远勾着的死行）。
+    public static bool TryGetOnceDate(Reminder r, out DateTime date)
+        => DateTime.TryParseExact(r.OnceDate ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                                  DateTimeStyles.None, out date);
+
     // 今天是否落在提醒周期上。daily=星期过滤(空=每天)；everyNDays=从 anchorDate 取模(防漂移)；monthly=每月第N天(夹月末)。
     public static bool IsRecurrenceDueToday(Reminder r, DateTime today)
     {
@@ -58,15 +68,53 @@ public static class ReminderEngine
                 return today.Day == eff;
             case "once":
                 // 空/非法日期按「今天」——新建未填日期的 once 应当天生效，而不是永不触发。
-                if (string.IsNullOrWhiteSpace(r.OnceDate)) return true;
-                if (!DateTime.TryParseExact(r.OnceDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var od)) return true;
+                if (!TryGetOnceDate(r, out var od)) return true;
                 return today.Date == od.Date;
             default:
                 var days = r.Days ?? new();
                 if (days.Count == 0) return true;
-                return days.Contains(StepCondition.IsoDayOfWeek(today));
+                return days.Contains(Weekdays.IsoDayOfWeek(today));
         }
     }
+
+    // 「到期日」判定：空 / 解析不了的日期 = 永不到期（与 AnchorDate、OnceDate 的宽容兜底同一条口径——
+    // 拦在输入处的是编辑器，运行期不该因为一个手改坏的字段把一条好提醒掐死）。
+    // 到期**当天仍算活着**：用户说的是「跑到这天为止」，与 OnceDate「那天触发」对称，也对得上文案里「到期后」那三个字。
+    public static bool IsExpired(Reminder r, DateTime today)
+        => !string.IsNullOrWhiteSpace(r.UntilDate)
+           && DurationText.TryParseDate(r.UntilDate, out var until)
+           && today.Date > until.Date;
+
+    // 「这条已经不会再响了」的**总判据**：失效了就该由 App 把那个勾撤掉（条目留着，想再用改个日期即可）——
+    // 沿用 ShouldDisableAfterOnce 那条先例，于是它在列表上就是一行没勾着的：看得见、改得回来，
+    // 不是一条悄悄失效的死行。
+    //
+    // 两种失效收在这里，别让它们散成两处各判各的：
+    //   · 到期日已过（UntilDate）——「跑到那天为止」已经跑完。与触发类型无关：事件与「登录时」同样认它。
+    //   · 「仅一次」的日期已过——那天没赶上（机器关着、程序没跑、过了宽限期）就再也不会响了。
+    //     这一条以前没人管：它勾着、永远不响，看上去却和一条活提醒一模一样。
+    //     「响过之后」的同一状态由 ShouldDisableAfterOnce 在**响完那一刻**就地判定，
+    //     不在这儿等——等明天「日期已过」才撤勾，中间那一整天它都勾着，像一条还能响的提醒。
+    //
+    // 「仅一次」那一条只对**按时间**的提醒成立：事件与「登录时」不看周期，
+    // recurType="once" 在它们身上只是编辑器为往返保真留着的历史值，
+    // 按它把一条还想要的事件提醒关掉，等于替用户悄悄做主。
+    //
+    // 「等尾巴走完才停」不是客气：Decide 开头那道 !Enabled 会把在途的稍后 / 催促 / 循环一起吞掉，
+    // 而那几支是当天欠下的一次投递（见 Decide 里把它们排在周期过滤之前的那段理由）。
+    public static bool ShouldDeactivate(Reminder r, DateTime today, ReminderState? st)
+        => r.Enabled
+           && !HasPendingTail(st)
+           && (IsExpired(r, today)
+               || (IsOnce(r) && TryGetOnceDate(r, out var od) && od.Date < today.Date));
+
+    // 「仅一次」对这条提醒真生效吗？只有按时间的提醒看周期（ReminderEvent.UsesRecurrence）。
+    private static bool IsOnce(Reminder r) => r.RecurType == "once" && ReminderEvent.UsesRecurrence(r.Trigger);
+
+    // 已排定的首次延迟投递，以及稍后 / 催促 / 循环，都要送完才停用。
+    // 那几支是当天欠下的一次投递，Decide 开头那道 !Enabled 会把它们一起吞掉。
+    private static bool HasPendingTail(ReminderState? st)
+        => st != null && (st.PendingFireAt != null || st.NextRepeatAt != null || st.SnoozeUntil != null || st.NextIntervalAt != null);
 
     // 登录时刻小时是否满足提醒的 startup 限制。before=登录小时<阈值; after=登录小时>=阈值; 其它=不限。
     public static bool IsStartupHourOk(Reminder r, DateTime startTime)
@@ -93,6 +141,20 @@ public static class ReminderEngine
     public static ReminderDecision Decide(Reminder r, DateTime now, DateTime startTime, ReminderState st, int uptimeMinutes = -1, bool existedAtStartup = true)
     {
         if (!r.Enabled) return new("none", null);
+        // 已排定的延时也算在预约时刻内。超出宽限的预约（包括电源操作）仍不能在长时间休眠后补执行。
+        if (IsOnce(r) && r.ScheduledAt is DateTime appointment)
+        {
+            var lateBy = now - (st.PendingFireAt ?? appointment);
+            // With zero extra minutes the timer still needs a polling window to observe the due time.
+            bool missed = r.GraceMinutes <= 0 ? lateBy >= TimeSpan.FromMinutes(1)
+                : lateBy > TimeSpan.FromMinutes(r.GraceMinutes);
+            if (missed)
+            {
+                st.PendingFireAt = null;
+                st.PendingForDate = "";
+                return new("none", null);
+            }
+        }
 
         // 手动「今天不再提醒」：挡在所有分支之前——稍后 / 催促 / 循环 / 已武装的延迟都算"今天的事"，
         // 用户说的是这一整天不想被这条打扰，不是只掐掉下一次。在途链已在 SkipToday 里一并清干净，
@@ -116,7 +178,7 @@ public static class ReminderEngine
             // 不丢的话，时间校回来之后这个未来时刻会把这条提醒的所有分支永久挡死——界面上看不出任何异常，
             // 编辑它也没用（迁移会把 SnoozeUntil 原样带到新 id），只能手删状态文件才能恢复。
             if (snooze > now.AddDays(1)) { st.SnoozeUntil = null; }
-            else if (snooze.Date < now.Date) { st.SnoozeUntil = null; if (r.CatchUpIfMissed && !ReminderEvent.IsEvent(r.Trigger)) return new("fire", null); }
+            else if (snooze.Date < now.Date) { st.SnoozeUntil = null; if (r.CatchUpIfMissed && ReminderEvent.HonoursCatchUp(r.Trigger)) return new("fire", null); }
             else if (now >= snooze) { st.SnoozeUntil = null; return new("fire", null); }
             else return new("none", null);
         }
@@ -177,6 +239,12 @@ public static class ReminderEngine
         // 永远不会到点——ReminderScheduler.FireEventNow 对带延迟的事件正是设 PendingFireAt、交给计时器来引爆的。
         if (ReminderEvent.IsEvent(r.Trigger)) return new("none", null);
 
+        // 到期：次日起不再产生**新的**触发。位置与周期过滤同一侧（四支在途尾巴之后）是承重的：
+        // 稍后 / 催促 / 循环 / 已武装的延迟都是到期当天排下的一次投递，掐掉它们就是丢投递。
+        // 事件型在上面已经返回，那边由 ReminderEvent.ShouldFire 里同一道门管住——两条入口都得有，
+        // 只放一侧的话另一侧照旧响（「登录时」也走 Decide 这一侧，它不受周期约束但受到期约束）。
+        if (IsExpired(r, now)) return new("none", null);
+
         // 周期过滤。走到这里 pending/repeat/snooze 都已在上面处理并返回，无需再清。
         // 只对「按时间」触发生效：事件在上一行已经返回，而「登录时」若也照周期过滤，就会被编辑器
         // 隐藏起来的旧 recurType 静默钉死（详见 ReminderEvent.UsesRecurrence）——而编辑器注释、
@@ -198,6 +266,12 @@ public static class ReminderEngine
         }
 
         if (st.LastFiredDate == today) return new("none", null);
+        // 相对预约保留秒级截止时间，不能在所在分钟刚开始时提前执行。
+        if (IsOnce(r) && r.ScheduledAt is DateTime due)
+        {
+            if (now < due) return new("none", null);
+            return Arm(st, due);
+        }
         // time 可能来自手改 json：单位数小时（"9:00"）宽容接受，其余非法格式按 none（该条不触发，其余提醒不受牵连）。
         if (!DateTime.TryParseExact($"{today} {r.Time}", new[] { "yyyy-MM-dd HH:mm", "yyyy-MM-dd H:mm" },
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var baseTime))
@@ -340,8 +414,8 @@ public static class ReminderEngine
     // 事件与「登录时」都不参与：编辑器为往返保真会把隐藏的周期原样存回，它们身上残留的 "once" 只是
     // 历史配置，若按它把「解锁时」/「登录时」提醒响一次就自动取消勾选，等于替用户悄悄关掉一条还想要的提醒。
     public static bool ShouldDisableAfterOnce(Reminder r, ReminderState st)
-        => r.RecurType == "once" && ReminderEvent.UsesRecurrence(r.Trigger) && r.Enabled && !string.IsNullOrEmpty(st.LastFiredDate)
-           && st.NextRepeatAt == null && st.SnoozeUntil == null && st.NextIntervalAt == null;
+        => IsOnce(r) && r.Enabled && !string.IsNullOrEmpty(st.LastFiredDate)
+           && !HasPendingTail(st);
 }
 
 // 触发决策结果：action ∈ none|arm|fire；base 在 arm 时为触发基准时刻，供上层据以算 pendingFireAt（含随机延迟）。

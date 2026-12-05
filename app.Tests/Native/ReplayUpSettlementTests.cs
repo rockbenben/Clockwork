@@ -27,6 +27,8 @@ public class ReplayUpSettlementTests
 {
     private const int WM_RBUTTONDOWN = 0x0204;
     private const int WM_RBUTTONUP = 0x0205;
+    private const int WM_MBUTTONDOWN = 0x0207;
+    private const int WM_MBUTTONUP = 0x0208;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct MSLLHOOKSTRUCT { public int X, Y; public uint MouseData, Flags, Time; public IntPtr DwExtraInfo; }
@@ -292,7 +294,7 @@ public class ReplayUpSettlementTests
         Assert.True(recheck >= 0 && take > recheck, "摘走引用必须在锁里问过判据之后");
         Assert.Contains("Dispose();", guard);
         // 4. 补发线程认领它自己那一笔（两档点击各一次）。
-        var loop = Body(src, "private void ReplayLoop()");
+        var loop = Body(src, "private void ReplayLoop(");
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(loop, @"TryClaimToken\(unit\.Token").Count);
         // 5. **认领之后再核一次配对闸**：认领与核之间补发线程可能刚好开始配对，
         //    这时这一笔属于它，不该由我们发——发出去就成了 0ms 的零长度点击
@@ -437,6 +439,52 @@ public class ReplayUpSettlementTests
 
         ClearOwedUps(hook);   // 别让 Dispose 去真的注入一次抬起
         gate.Reset();   // 别让 Dispose 走还键那一条注入路（那会真的注入一次右键按下）
+    }
+
+    [Theory]
+    [InlineData(WM_RBUTTONDOWN, WM_RBUTTONUP)]
+    [InlineData(WM_MBUTTONDOWN, WM_MBUTTONUP)]
+    public async Task New_presses_pass_through_while_the_replay_worker_is_stalled(int down, int up)
+    {
+        var gate = new GestureGate(_ => true, 40);
+        var sending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim();
+        using var hook = new MouseHook(60_000, () => { }, a => a(), gesture: gate,
+            mayEngage: _ => true, procNameForPid: _ => "notepad", canInject: () => false,
+            modifierHeld: () => false, sendUp: _ =>
+            {
+                sending.TrySetResult();
+                return release.Wait(TimeSpan.FromSeconds(10));
+            });
+
+        SetHandedAt(hook, Environment.TickCount64);
+        Assert.Equal(new IntPtr(1), Send(hook, WM_RBUTTONDOWN, 100, 100, IntPtr.Zero));
+        Send(hook, WM_RBUTTONUP, 100, 100, IntPtr.Zero);
+        typeof(MouseHook).GetMethod("StartReplayWorker", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(hook, null);
+        try
+        {
+            await sending.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            await Task.Delay(HookWatch.EffectiveHookTimeoutMs(Win32.LowLevelHooksTimeoutMs()) + 30);
+
+            Assert.NotEqual(new IntPtr(1), Send(hook, down, 100, 100, IntPtr.Zero));
+            release.Set();
+            await Task.Run(() => Assert.True(SpinWait.SpinUntil(
+                () => hook.UpLedger.InFlightCount == 0, TimeSpan.FromSeconds(2))));
+            Assert.NotEqual(new IntPtr(1), Send(hook, up, 100, 100, IntPtr.Zero));
+
+            // A press that passed through keeps its own release, even when the worker is free again.
+            bool intercepted = SpinWait.SpinUntil(
+                () => Send(hook, down, 100, 100, IntPtr.Zero) == new IntPtr(1),
+                TimeSpan.FromSeconds(2));
+            Send(hook, up, 100, 100, IntPtr.Zero);
+            Assert.True(intercepted);
+        }
+        finally
+        {
+            release.Set();
+            Send(hook, up, 100, 100, IntPtr.Zero);
+        }
     }
 
     // 队列已经收掉（装不进去了）时，那笔账必须**排下一次重试**（看门狗接手），

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="App_Subtitle" xml:space="preserve">
-    <value>起動アシスト · タイマー通知 · ワンタップ操作</value>
-  </data>
   <data name="Tab_Launch" xml:space="preserve">
     <value>起動リスト</value>
   </data>
@@ -22,7 +19,10 @@
     <value>定時タスク</value>
   </data>
   <data name="Tab_Group" xml:space="preserve">
-    <value>アクショングループ</value>
+    <value>アクション</value>
+  </data>
+  <data name="Tab_ActionLibrary" xml:space="preserve">
+    <value>アクションライブラリ</value>
   </data>
   <data name="Tab_System" xml:space="preserve">
     <value>システム起動項目</value>
@@ -30,19 +30,10 @@
   <data name="Tab_Ports" xml:space="preserve">
     <value>ポート</value>
   </data>
-  <data name="Launch_Hint" xml:space="preserve">
-    <value>ログイン時に一度だけ、上から順に実行 · 行はドラッグで並べ替え。時間やイベントで実行するなら → 定時タスク、いつでもワンタップなら → アクショングループ。</value>
-  </data>
   <data name="Reminder_Hint" xml:space="preserve">
     <value>時刻・ログイン・ロック解除や電源などのイベントで、リマインダーを出すかグループをサイレント実行。ログイン時にアプリを開くだけなら → 起動リスト、手動ワンタップなら → アクショングループ。</value>
   </data>
-  <data name="Group_Hint" xml:space="preserve">
-    <value>一連のアクションをグループにまとめ、ホットキー / トレイからいつでも実行。起動リストや定時タスクからも参照できます。ログイン時に一度だけなら、直接起動リストに書くほうが簡単です。</value>
-  </data>
 
-  <data name="Group_Empty" xml:space="preserve">
-    <value>（空）</value>
-  </data>
   <data name="System_Footer" xml:space="preserve">
     <value>チェックの切り替えは即時反映（削除ではなく無効化、復元可）。</value>
   </data>
@@ -124,9 +115,6 @@
   <data name="Col_Name" xml:space="preserve">
     <value>名前</value>
   </data>
-  <data name="Col_Steps" xml:space="preserve">
-    <value>ステップ</value>
-  </data>
   <data name="Col_Command" xml:space="preserve">
     <value>コマンド</value>
   </data>
@@ -178,20 +166,11 @@
   <data name="Gesture_ReleaseStuck" xml:space="preserve">
     <value>固まったマウスボタンを解除</value>
   </data>
-  <data name="Gesture_Hint" xml:space="preserve">
-    <value>右ボタンを押したまま軌跡を描くと、対応するアクションを実行します。ジェスチャーがなければ右ボタンは通常どおりです。</value>
-  </data>
-  <data name="Gesture_Track" xml:space="preserve">
-    <value>軌跡</value>
-  </data>
   <data name="Settings_GestureManage" xml:space="preserve">
     <value>ジェスチャーの管理…</value>
   </data>
   <data name="Settings_PanelManage" xml:space="preserve">
     <value>パネルの管理…</value>
-  </data>
-  <data name="Gesture_None" xml:space="preserve">
-    <value>ジェスチャーはまだありません。「追加」からアクションを選び、右側に軌跡を描いてください。</value>
   </data>
   <data name="Ed_GestureDrawHere" xml:space="preserve">
     <value>左ボタンを押したままここに描く</value>
@@ -223,9 +202,6 @@
   <data name="Btn_Edit" xml:space="preserve">
     <value>編集</value>
   </data>
-  <data name="Btn_Rename" xml:space="preserve">
-    <value>名前の変更</value>
-  </data>
   <data name="Btn_Delete" xml:space="preserve">
     <value>削除</value>
   </data>
@@ -241,20 +217,11 @@
   <data name="Btn_RunStep" xml:space="preserve">
     <value>▶ このステップを実行</value>
   </data>
-  <data name="Btn_RunGroup" xml:space="preserve">
-    <value>▶ グループ実行</value>
-  </data>
-  <data name="Btn_StopRun" xml:space="preserve">
-    <value>■ 停止</value>
-  </data>
   <data name="Btn_Run" xml:space="preserve">
     <value>▶ 実行</value>
   </data>
   <data name="Btn_Copy" xml:space="preserve">
     <value>複製</value>
-  </data>
-  <data name="Side_SelectedRow" xml:space="preserve">
-    <value>選択中</value>
   </data>
   <data name="Settings_StartupDelay" xml:space="preserve">
     <value>起動待機（秒）</value>
@@ -271,8 +238,20 @@
   <data name="Settings_LangRestart" xml:space="preserve">
     <value>言語を切り替えると Clockwork がすぐに再起動します。</value>
   </data>
+  <data name="Autostart_Mode" xml:space="preserve"><value>ログオン時に起動</value></data>
+  <data name="Autostart_Plain" xml:space="preserve"><value>通常の自動起動</value></data>
+  <data name="Autostart_Apply" xml:space="preserve"><value>適用</value></data>
+  <data name="Autostart_Repair" xml:space="preserve"><value>自動起動を修復</value></data>
+  <data name="Autostart_Applying" xml:space="preserve"><value>自動起動の設定を適用中…</value></data>
+  <data name="Autostart_NeedsRepair" xml:space="preserve"><value>自動起動項目の修復が必要です。</value></data>
+  <data name="Autostart_Account" xml:space="preserve"><value>管理者としての自動起動を変更するには、同じ管理者アカウントでの承認が必要です。</value></data>
+  <data name="Autostart_Unconfirmed" xml:space="preserve"><value>自動起動の状態を確認できません。更新ボタンでもう一度確認してください。ログ: {0}</value></data>
+  <data name="Autostart_ChangeFailed" xml:space="preserve"><value>自動起動の設定を変更できませんでした。ログ: {0}</value></data>
+  <data name="Autostart_AccessDenied" xml:space="preserve"><value>Windows が自動起動項目へのアクセスを拒否しました。ログ: {0}</value></data>
+  <data name="Autostart_Conflict" xml:space="preserve"><value>Clockwork の自動起動名は別の項目で使用されています。ログ: {0}</value></data>
+  <data name="Autostart_RollbackIncomplete" xml:space="preserve"><value>以前の自動起動設定に戻ったことを確認できません。更新ボタンで状態を確認してください。ログ: {0}</value></data>
   <data name="Autostart_Label" xml:space="preserve">
-    <value>自動起動</value>
+    <value>管理者として自動起動</value>
   </data>
   <data name="Tray_Show" xml:space="preserve">
     <value>メイン画面を表示</value>
@@ -305,13 +284,7 @@
     <value>アプリ起動</value>
   </data>
   <data name="Kind_keys" xml:space="preserve">
-    <value>キー送信</value>
-  </data>
-  <data name="Kind_volume" xml:space="preserve">
-    <value>音量</value>
-  </data>
-  <data name="Kind_window" xml:space="preserve">
-    <value>ウィンドウ操作</value>
+    <value>ショートカットキー送信</value>
   </data>
   <data name="Kind_system" xml:space="preserve">
     <value>システムコマンド</value>
@@ -331,78 +304,23 @@
   <data name="Kind_choice" xml:space="preserve">
     <value>ユーザーの選択</value>
   </data>
-  <data name="Sum_OpenUrl" xml:space="preserve">
-    <value>{0} を開く</value>
-  </data>
-  <data name="Sum_WaitClipboard" xml:space="preserve">
-    <value>クリップボード待機（最大 {0} 秒）</value>
-  </data>
-  <data name="Warn_WaitClipboard" xml:space="preserve">
-    <value>{0} 秒待ってもクリップボードは変わりませんでした。そのまま続行します</value>
-  </data>
   <data name="Warn_AskNoUi" xml:space="preserve">
     <value>この手順では何かを確認する必要がありますが、このパス上には確認できる人がいません（この実行は無人で行われます）。スキップしました。</value>
-  </data>
-  <data name="Warn_DestructiveNoUi" xml:space="preserve">
-    <value>この手順は元に戻せない削除を行うため事前の確認が必要ですが、このパス上には確認できる人がいません（この実行は無人で行われます）。スキップしました。</value>
-  </data>
-  <data name="Warn_ChoiceNoOptions" xml:space="preserve">
-    <value>このステップには設定されたオプションがないため、選択できる項目はありません。スキップしました。</value>
   </data>
   <data name="Ed_Url" xml:space="preserve">
     <value>URL</value>
   </data>
-  <data name="Ed_WaitSeconds" xml:space="preserve">
-    <value>最大待機（秒）</value>
-  </data>
-  <data name="Ed_UrlHint" xml:space="preserve">
-    <value>{clipboard} に対応：実行時にクリップボードのテキスト（URL エスケープ済み）に置き換わります。「選択テキスト取得」と組み合わせると、選択したものをそのまま検索できます。</value>
-  </data>
-  <data name="Ed_CopySelectionHint" xml:space="preserve">
-    <value>コピーキーを代わりに押して、選択したテキストをクリップボードに入れます。後続のステップは {clipboard} で読み出します。</value>
-  </data>
-  <data name="Ed_AskText" xml:space="preserve">
-    <value>質問</value>
-  </data>
   <data name="Ed_AskDefault" xml:space="preserve">
     <value>デフォルトの回答</value>
   </data>
-  <data name="Ed_Options" xml:space="preserve">
-    <value>オプション</value>
-  </data>
-  <data name="Ed_OptionsHint" xml:space="preserve">
-    <value>1行につき1つずつ。実行時にこれらが一覧表示され、その中から1つを選択します。</value>
-  </data>
   <data name="Ed_OutputVar" xml:space="preserve">
     <value>回答をこの名前で保存</value>
-  </data>
-  <data name="Ed_OutputVarHint" xml:space="preserve">
-    <value>後のステップでは、これを {0} で参照します。空欄のままにすると、このステップでは何も生成されません。</value>
-  </data>
-  <data name="Ed_OutputVarSample" xml:space="preserve">
-    <value>名前</value>
-  </data>
-  <data name="Mig_PageMoved" xml:space="preserve">
-    <value>パネルページ「{0}」をアクションからパネルページへ移しました（タイル {1} 個）</value>
-  </data>
-  <data name="Mig_PageAndAction" xml:space="preserve">
-    <value>「{0}」はパネルページでありアクション（ホットキー/参照あり）でもあります。アクションはそのまま残し、ページにはそれを指すタイルを 1 つ置きました</value>
-  </data>
-  <data name="Mig_PageTrayDropped" xml:space="preserve">
-    <value>パネルページ「{0}」はトレイメニューに表示されなくなりました（ページは実行できるアクションではありません）</value>
-  </data>
-  <data name="Mig_Title" xml:space="preserve">設定を移行しました</data>
-  <data name="Kind_group" xml:space="preserve">
-    <value>アクショングループを実行</value>
-  </data>
-  <data name="Kind_message" xml:space="preserve">
-    <value>メッセージ</value>
   </data>
   <data name="Kind_delay" xml:space="preserve">
     <value>待機</value>
   </data>
   <data name="Kind_text" xml:space="preserve">
-    <value>テキスト送信</value>
+    <value>テキスト入力のシミュレート</value>
   </data>
   <data name="Sys_showDesktop" xml:space="preserve">
     <value>デスクトップを表示</value>
@@ -449,9 +367,6 @@
   <data name="Vol_unmute" xml:space="preserve">
     <value>ミュート解除</value>
   </data>
-  <data name="Vol_set" xml:space="preserve">
-    <value>音量 {0}%</value>
-  </data>
   <data name="Win_close" xml:space="preserve">
     <value>ウィンドウを閉じる</value>
   </data>
@@ -461,77 +376,17 @@
   <data name="Win_maximize" xml:space="preserve">
     <value>最大化</value>
   </data>
-  <data name="Cmd_playPause" xml:space="preserve">
-    <value>再生 / 一時停止</value>
-  </data>
-  <data name="Cmd_prevTrack" xml:space="preserve">
-    <value>前の曲</value>
-  </data>
-  <data name="Cmd_nextTrack" xml:space="preserve">
-    <value>次の曲</value>
-  </data>
-  <data name="Cmd_volUp" xml:space="preserve">
-    <value>音量を上げる</value>
-  </data>
-  <data name="Cmd_volDown" xml:space="preserve">
-    <value>音量を下げる</value>
-  </data>
   <data name="Win_topmost" xml:space="preserve">
     <value>ウィンドウの最前面固定を切り替え</value>
   </data>
-  <data name="Win_topmostFg" xml:space="preserve">
-    <value>現在のウィンドウの最前面固定を切り替え</value>
-  </data>
-  <data name="Ed_TopmostHint" xml:space="preserve">
-    <value>これは各ウィンドウごとに個別に適用されます。特定のウィンドウでこの機能を再び無効にするには、まずそのウィンドウを最前面に表示してください。</value>
-  </data>
-  <data name="Win_activate" xml:space="preserve">
-    <value>最前面へ</value>
-  </data>
-  <data name="Win_sendkey" xml:space="preserve">
-    <value>最前面にしてキー送信</value>
-  </data>
-  <data name="Win_restore" xml:space="preserve">
-    <value>前のウィンドウに戻る</value>
-  </data>
-  <data name="Sum_SendKeys" xml:space="preserve">
-    <value>送信 {0}</value>
-  </data>
-  <data name="Sum_Delay_Sec" xml:space="preserve">
-    <value>待機 {0} 秒</value>
-  </data>
-  <data name="Sum_Delay_Ms" xml:space="preserve">
-    <value>待機 {0} ミリ秒</value>
-  </data>
-  <data name="Sum_RunGroup" xml:space="preserve">
-    <value>グループ実行：{0}</value>
-  </data>
   <data name="Sum_Unset" xml:space="preserve">
     <value>(未指定)</value>
-  </data>
-  <data name="Sum_Text" xml:space="preserve">
-    <value>入力 {0}</value>
-  </data>
-  <data name="Sum_Ask" xml:space="preserve">
-    <value>質問：{0}</value>
-  </data>
-  <data name="Sum_ToVar" xml:space="preserve">
-    <value> → {0}</value>
-  </data>
-  <data name="Sum_MsgCard" xml:space="preserve">
-    <value>カード通知：{0}</value>
-  </data>
-  <data name="Sum_Before" xml:space="preserve">
-    <value>（{0}前のみ）</value>
-  </data>
-  <data name="Sum_DaysSuffix" xml:space="preserve">
-    <value>（{0}）</value>
   </data>
   <data name="Days_EveryDay" xml:space="preserve">
     <value>毎日</value>
   </data>
   <data name="Days_Sep" xml:space="preserve">
-    <value></value>
+    <value />
   </data>
   <data name="Days_RangeSep" xml:space="preserve">
     <value>〜</value>
@@ -611,15 +466,6 @@
   <data name="Ed_Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
-  <data name="Ed_Title_Step" xml:space="preserve">
-    <value>ステップを編集</value>
-  </data>
-  <data name="Ed_Type" xml:space="preserve">
-    <value>種類</value>
-  </data>
-  <data name="Ed_Label" xml:space="preserve">
-    <value>ラベル</value>
-  </data>
   <data name="Ed_Target" xml:space="preserve">
     <value>ターゲット</value>
   </data>
@@ -632,29 +478,8 @@
   <data name="Ed_Elevated" xml:space="preserve">
     <value>管理者として実行</value>
   </data>
-  <data name="Ed_AppHint" xml:space="preserve">
-    <value>対象にはプログラム（フルパスまたは名前のみ）/ ショートカット / スクリプト / フォルダー / URL / ドキュメント / ms-settings: などのプロトコルを指定できます。</value>
-  </data>
-  <data name="Ed_Combo" xml:space="preserve">
-    <value>ショートカット</value>
-  </data>
   <data name="Ed_KeysHint" xml:space="preserve">
     <value>例：Win+D / Alt+K / Ctrl+Enter / F5。フォーカス中のウィンドウへ送信されます。対象を最前面にしてください。Win+D / Win+6 など Windows が占有する組み合わせはキャプチャできません。ダブルクリックで手入力できます。修飾キー付きのマウス操作もここで記録します：欄内でホイールを回すと記録されます（Ctrl でズーム、Shift で横スクロール）。単純なスクロールやクリックは「マウス」ステップが簡単です。</value>
-  </data>
-  <data name="Ed_MouseHint" xml:space="preserve">
-    <value>スクロールはポインターの下のウィンドウへ。クリックはポインターの現在位置で起こります（本アプリはポインターを動かしません）。クリック系は「ウィンドウ操作 → 最前面へ」で対象を整えてから使うか、位置に依存しない「戻る/進む」に留めてください。N 回・N 目盛りは下の「繰り返し回数」で、間隔は「実行後待機」で調整します。</value>
-  </data>
-  <data name="Wheel_down" xml:space="preserve">
-    <value>下にスクロール</value>
-  </data>
-  <data name="Wheel_right" xml:space="preserve">
-    <value>右にスクロール</value>
-  </data>
-  <data name="Mouse_forward" xml:space="preserve">
-    <value>進む（サイドボタン）</value>
-  </data>
-  <data name="Mouse_back" xml:space="preserve">
-    <value>戻る（サイドボタン）</value>
   </data>
   <data name="Mouse_middleClick" xml:space="preserve">
     <value>中クリック</value>
@@ -668,56 +493,17 @@
   <data name="Mouse_leftClick" xml:space="preserve">
     <value>左クリック</value>
   </data>
-  <data name="Wheel_left" xml:space="preserve">
-    <value>左にスクロール</value>
-  </data>
-  <data name="Wheel_up" xml:space="preserve">
-    <value>上にスクロール</value>
-  </data>
   <data name="Kind_mouse" xml:space="preserve">
     <value>マウス</value>
   </data>
   <data name="Ed_Action" xml:space="preserve">
     <value>アクション</value>
   </data>
-  <data name="Ed_Level" xml:space="preserve">
-    <value>音量(0-100)</value>
-  </data>
   <data name="Ed_Process" xml:space="preserve">
     <value>プロセス名</value>
   </data>
-  <data name="Ed_SendKey" xml:space="preserve">
-    <value>キー送信</value>
-  </data>
-  <data name="Ed_WaitWin" xml:space="preserve">
-    <value>ウィンドウ待機（秒）</value>
-  </data>
-  <data name="Ed_PostDelay" xml:space="preserve">
-    <value>出現後待機（秒）</value>
-  </data>
-  <data name="Ed_WindowHint" xml:space="preserve">
-    <value>プロセス名は .exe なし（例 Weixin / msedge）。最前面化 / キー送信はフォーカス取得が必要で、起動時は効かない場合があります。</value>
-  </data>
-  <data name="Ed_RestoreHint" xml:space="preserve">
-    <value>このアクションが実行された時点で使用していたウィンドウを元に戻します。このアクションには選択する対象はありません。</value>
-  </data>
-  <data name="Ed_Command" xml:space="preserve">
-    <value>コマンド</value>
-  </data>
   <data name="Ed_Text" xml:space="preserve">
     <value>テキスト</value>
-  </data>
-  <data name="Ed_TextProcess" xml:space="preserve">
-    <value>対象プロセス</value>
-  </data>
-  <data name="Ed_TextHint" xml:space="preserve">
-    <value>1文字ずつ入力（改行=Enter）。対象プロセスを空にするとフォーカス中のウィンドウへ送信（最も安定）。</value>
-  </data>
-  <data name="Ed_Message" xml:space="preserve">
-    <value>メッセージ</value>
-  </data>
-  <data name="Ed_Speak" xml:space="preserve">
-    <value>読み上げ</value>
   </data>
   <data name="Snd_Both" xml:space="preserve">
     <value>通知音 + 読み上げ</value>
@@ -734,86 +520,17 @@
   <data name="Ed_SoundMode" xml:space="preserve">
     <value>音</value>
   </data>
-  <data name="Ed_Confirm" xml:space="preserve">
-    <value>はい/いいえ確認（はい=続行、いいえ=グループ中止）</value>
-  </data>
   <data name="Ed_OnYes" xml:space="preserve">
     <value>はいの後</value>
-  </data>
-  <data name="Ed_Present" xml:space="preserve">
-    <value>表示方法</value>
-  </data>
-  <data name="Present_Dialog" xml:space="preserve">
-    <value>ダイアログ（要操作）</value>
-  </data>
-  <data name="Present_Card" xml:space="preserve">
-    <value>カード（中断しない）</value>
-  </data>
-  <data name="Ed_Group" xml:space="preserve">
-    <value>アクショングループ</value>
-  </data>
-  <data name="Ed_DelayMs" xml:space="preserve">
-    <value>実行後待機（ミリ秒）</value>
-  </data>
-  <data name="Ed_Repeat" xml:space="preserve">
-    <value>繰り返し回数</value>
   </data>
   <data name="Ed_Note" xml:space="preserve">
     <value>メモ</value>
   </data>
-  <data name="Ed_DaysHeader" xml:space="preserve">
-    <value>これらの曜日のみ実行（未選択=毎日）</value>
-  </data>
-  <data name="Ed_OnlyBefore" xml:space="preserve">
-    <value>実行期限</value>
-  </data>
-  <data name="Ed_BeforeTimeHint" xml:space="preserve">
-    <value>形式は H:mm、例: 08:30。時のみ（例: 8）の入力も可。既定は 08:00。</value>
-  </data>
-  <data name="Ed_HourBefore" xml:space="preserve">
-    <value>前のみ</value>
-  </data>
-  <data name="Ed_Vol_Set" xml:space="preserve">
-    <value>音量設定</value>
-  </data>
   <data name="Ed_OnYes_None" xml:space="preserve">
     <value>なし</value>
   </data>
-  <data name="Ed_OnYes_Run" xml:space="preserve">
-    <value>実行 / ファイルを開く</value>
-  </data>
-  <data name="Ed_OnYes_Url" xml:space="preserve">
-    <value>URL を開く</value>
-  </data>
-  <data name="Ed_Group_None" xml:space="preserve">
-    <value>（なし）</value>
-  </data>
-  <data name="Ed_GroupMissing" xml:space="preserve">
-    <value>（対象が削除済み）</value>
-  </data>
-  <data name="Warn_SendKeyFail" xml:space="preserve">
-    <value>「{0}」へのキー送信に失敗：ウィンドウが出現しない、または最前面にできませんでした（バックグラウンド/起動時に多い）</value>
-  </data>
-  <data name="Warn_WindowNotFound" xml:space="preserve">
-    <value>「{0}」のウィンドウが見つかりません（プロセス未実行/未準備？）。{1} は無効でした</value>
-  </data>
-  <data name="Warn_WindowActionFailed" xml:space="preserve">
-    <value>「{0}」のウィンドウは見つかりましたが、{1} が効きませんでした（フォアグラウンドロック、ウィンドウが閉じるのを拒否、または管理者として実行中）</value>
-  </data>
   <data name="Warn_RestoreFailed" xml:space="preserve">
     <value>前のウィンドウに戻ることができませんでした：最前面のウィンドウがロックされているか、そのウィンドウが閉じられています。</value>
-  </data>
-  <data name="Warn_UnknownWindowAction" xml:space="preserve">
-    <value>不明なウィンドウ操作：{0}</value>
-  </data>
-  <data name="Warn_NotForCurrentWindow" xml:space="preserve">
-    <value>「現在のウィンドウ」はこのアクション（{0}）を受け付けません：前面化は無意味で、キーを送るには「キー送信」手順を使ってください。スキップしました。</value>
-  </data>
-  <data name="Warn_UnknownVolume" xml:space="preserve">
-    <value>不明な音量アクション：{0}</value>
-  </data>
-  <data name="Warn_UnknownKind" xml:space="preserve">
-    <value>不明なステップの種類：{0}</value>
   </data>
   <data name="Warn_SelfSkip" xml:space="preserve">
     <value>「{0}」をスキップ：ターゲットが Clockwork 自身のため（自動起動ループ回避）</value>
@@ -821,20 +538,11 @@
   <data name="Warn_LaunchFail" xml:space="preserve">
     <value>起動失敗：{0} — {1}</value>
   </data>
-  <data name="Warn_QuickExit" xml:space="preserve">
-    <value>「{0}」は起動後 0.5 秒以内に終了（終了コード {1}）、起動失敗の可能性</value>
-  </data>
   <data name="Warn_ConfigUnreadable" xml:space="preserve">
-    <value>設定ファイルを読み込めませんでした（JSON の破損の可能性）。今回は既定値で起動しました。元のファイルは {0} にバックアップ済みです。修正後に再起動すると復元されます。</value>
+    <value>設定ファイルを読み込めませんでした（JSON の破損の可能性）。今回は既定値で起動しました。元のファイルは {0} にバックアップ済みです。修正後に再起動すると復元されます。変更はメモリ内でのみ有効です。元のファイルを修復するか有効な設定をインポートして再起動してください。</value>
   </data>
   <data name="Err_ScriptMissing" xml:space="preserve">
     <value>スクリプトファイルが見つかりません（フルパスを入力してください）</value>
-  </data>
-  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
-    <value>スクリプトは実行されませんでした：Windows に同梱の PowerShell はこのエンコーディングを読み込めません。スクリプトを BOM 付き UTF-8 で保存し直すか、PowerShell 7 を使ってください。</value>
-  </data>
-  <data name="Mark_Unverified" xml:space="preserve">
-    <value>~ 送信済み（未検証）</value>
   </data>
   <data name="Mark_Exception" xml:space="preserve">
     <value>例外：{0}</value>
@@ -850,13 +558,6 @@
   </data>
   <data name="Note_ActiveSetup" xml:space="preserve">
     <value>Active Setup</value>
-  </data>
-  <data name="Ed_Title_Group" xml:space="preserve">
-    <value>アクショングループを編集</value>
-  </data>
-
-  <data name="Val_GroupName" xml:space="preserve">
-    <value>グループ名を入力してください。</value>
   </data>
   <data name="Ed_Title_Reminder" xml:space="preserve">
     <value>定時タスクを編集</value>
@@ -928,13 +629,7 @@
     <value>ポップアップ通知</value>
   </data>
   <data name="Ed_ActSilent" xml:space="preserve">
-    <value>アクショングループを静かに実行</value>
-  </data>
-  <data name="Ed_SilentGroup" xml:space="preserve">
-    <value>アクショングループ実行</value>
-  </data>
-  <data name="Ed_OnYes_Group" xml:space="preserve">
-    <value>アクショングループ実行</value>
+    <value>アクションを静かに実行</value>
   </data>
   <data name="Ed_AutoDismiss" xml:space="preserve">
     <value>自動クローズ(秒)</value>
@@ -987,9 +682,6 @@
   <data name="Ed_TrigDelay" xml:space="preserve">
     <value>トリガー後の遅延</value>
   </data>
-  <data name="Ed_DelaySecPlus" xml:space="preserve">
-    <value>秒、さらにランダムで 0~</value>
-  </data>
   <data name="Ed_Sec" xml:space="preserve">
     <value>秒</value>
   </data>
@@ -1026,9 +718,6 @@
   <data name="Val_OnceDatePast" xml:space="preserve">
     <value>その日付は過ぎています — 保存してもこのタスクは発火しません（日付を変更して再度有効にすると使えます）</value>
   </data>
-  <data name="Val_SilentNoGroup" xml:space="preserve">
-    <value>「アクショングループを静かに実行」を選びましたが、まだグループが選択されていません</value>
-  </data>
   <data name="Confirm_Title" xml:space="preserve">
     <value>Clockwork · 確認</value>
   </data>
@@ -1039,7 +728,7 @@
     <value>「{0}」を実行してもよろしいですか？</value>
   </data>
   <data name="Confirm_RerunLaunchList" xml:space="preserve">
-    <value>起動リストを再実行しますか？次の項目がもう一度実行されます：</value>
+    <value>起動リストを再実行しますか？以下は有効なアクションです。それぞれ設定された曜日と時間帯にのみ実行されます。</value>
   </data>
   <data name="Confirm_RerunLaunchListMore" xml:space="preserve">
     <value>…他 {0} 件</value>
@@ -1054,17 +743,14 @@
 
 ログ：{1}</value>
   </data>
-  <data name="Run_Title" xml:space="preserve">
-    <value>Clockwork · 実行</value>
-  </data>
   <data name="Tray_ReminderTitle" xml:space="preserve">
     <value>定時タスク</value>
   </data>
   <data name="Tray_LaunchStopped" xml:space="preserve">
-    <value>起動リストを手動停止：{0} ステップ実行、残りは未実行</value>
+    <value>{0} 件のアクションを処理後、起動一覧を停止しました。</value>
   </data>
   <data name="Tray_LaunchWarn" xml:space="preserve">
-    <value>起動リスト完了：{0} ステップ、{1} 件の警告（トレイ右クリック→前回のログ）</value>
+    <value>起動アクション {0} 件を処理し、{1} 件が失敗しました。ログを確認してください。</value>
   </data>
   <data name="Hotkey_Unrecognized" xml:space="preserve">
     <value>緊急停止キー「{0}」を認識できません。メイン画面で変更してください。トレイ右クリック「停止」は使用可能です。</value>
@@ -1098,6 +784,15 @@
   </data>
   <data name="Settings_CheckUpdatesTip" xml:space="preserve">
     <value>オンにすると起動時に 1 回だけ GitHub に接続して新しいバージョンを確認します。他の機能はすべてこの端末内で完結します。</value>
+  </data>
+  <data name="Update_SetupAvailable" xml:space="preserve">
+    <value>バージョン {0} が利用できます。更新するには Clockwork を終了し、リリース ページの Setup インストーラーを実行してください。</value>
+  </data>
+  <data name="Update_SetupUnavailable" xml:space="preserve">
+    <value>バージョン {0} が公開されていますが、Setup インストーラーはまだ利用できません。</value>
+  </data>
+  <data name="Update_OpenRelease" xml:space="preserve">
+    <value>リリース ページを開く</value>
   </data>
   <data name="Update_Ready" xml:space="preserve">
     <value>バージョン {0} をダウンロードしました。新しいプログラムは {1} にあります。更新するには実行中のプログラムを終了してから、新しいプログラムをコピーして置き換えてください。</value>
@@ -1135,12 +830,6 @@
   <data name="Confirm_Keep" xml:space="preserve">
     <value>残す</value>
   </data>
-  <data name="Confirm_DeletePage" xml:space="preserve">
-    <value>ページ「{0}」を削除しますか？そのページにある{1}個のタイルも一緒に削除されます。アクションを指しているタイルを削除しても、その参照が削除されるだけで、アクション自体は残ります。</value>
-  </data>
-  <data name="Confirm_DeleteCategory" xml:space="preserve">
-    <value>カテゴリ「{0}」を削除しますか？このカテゴリに含まれる {1} ページは削除されず、「{2}」に戻ります。</value>
-  </data>
   <data name="Confirm_DeleteSysItem" xml:space="preserve">
     <value>スタートアップ項目「{0}」をシステムから完全に削除しますか？この操作は元に戻せません（起動時の実行を止めるだけならチェックを外してください）。</value>
   </data>
@@ -1157,13 +846,7 @@
     <value>「{0}」の削除に失敗：{1}</value>
   </data>
   <data name="Config_ExportSamePath" xml:space="preserve">
-    <value>エクスポート先に設定ファイル自身は指定できません。別の名前または場所を選んでください。</value>
-  </data>
-  <data name="Val_SendKeys" xml:space="preserve">
-    <value>送信キーの内容が有効なキー列ではありません。波括弧の閉じ忘れやキー名の誤りを確認してください（例：{ENTER}。字面の { は {{}、} は {}} と書きます）。</value>
-  </data>
-  <data name="Val_SearchUrl" xml:space="preserve">
-    <value>検索 URL には {0} が必要です。そこに検索語が入ります。無いと、この手順は毎回同じページを開くだけになります。</value>
+    <value>使用中のデータや復元用コピーには上書きできません。別の名前か場所を選んでください。</value>
   </data>
   <data name="Ed_CatchUp" xml:space="preserve">
     <value>逃したら後で通知（スリープ/電源オフ後も）</value>
@@ -1192,44 +875,8 @@
   <data name="Warn_SaveConfigFail" xml:space="preserve">
     <value>設定の保存に失敗：{0}（変更はメモリ上のみで、再起動で失われます）</value>
   </data>
-  <data name="Warn_SilentGroupMissing" xml:space="preserve">
-    <value>リマインダー「{0}」が参照するアクショングループが存在しないため、今回は何も実行されませんでした</value>
-  </data>
-  <data name="Warn_SilentGroupDisabled" xml:space="preserve">
-    <value>リマインダー「{0}」が参照するアクショングループが無効のため、今回は何も実行されませんでした</value>
-  </data>
-  <data name="Skip_GroupNotFound" xml:space="preserve">
-    <value>参照先のアクショングループが見つかりません</value>
-  </data>
-  <data name="Skip_GroupDisabled" xml:space="preserve">
-    <value>アクショングループ「{0}」は無効のため、スキップしました</value>
-  </data>
-  <data name="Skip_GroupReentrant" xml:space="preserve">
-    <value>アクショングループへの再入（循環参照または実行中）のため、スキップしました</value>
-  </data>
-  <data name="Toast_GroupStepSkipped" xml:space="preserve">
-    <value>{0}、{1}</value>
-  </data>
-  <data name="Toast_GroupCancelled" xml:space="preserve">
-    <value>アクショングループ「{0}」の取り消しを要求しました。</value>
-  </data>
-  <data name="Toast_GroupStarted" xml:space="preserve">
-    <value>アクショングループ「{0}」を開始しました。</value>
-  </data>
-  <data name="Toast_GroupBusy" xml:space="preserve">
-    <value>アクショングループ「{0}」は実行中です（別の経路で開始）。このキーでは停止できません。緊急停止キーをお使いください。</value>
-  </data>
   <data name="Warn_RunBudget" xml:space="preserve">
     <value>実行は5000ステップの上限に達したため停止し、残りのステップはスキップされました（繰り返し回数が大きすぎないか確認してください）</value>
-  </data>
-  <data name="Warn_OnYesGroupMissing" xml:space="preserve">
-    <value>「はい」で実行するアクショングループが存在しないため、スキップしました</value>
-  </data>
-  <data name="Warn_OnYesGroupDisabled" xml:space="preserve">
-    <value>「はい」で実行するアクショングループが無効のため、スキップしました</value>
-  </data>
-  <data name="Warn_OnYesFailed" xml:space="preserve">
-    <value>「はいの後」のアクションを実行できませんでした：{0}</value>
   </data>
   <data name="Warn_TakeoverUnsupported" xml:space="preserve">
     <value>この項目は取り込めません — 取り込めるのはレジストリ Run キーとスタートアップフォルダーの項目だけです。</value>
@@ -1259,10 +906,7 @@
     <value>時刻：{0}</value>
   </data>
   <data name="Log_Summary" xml:space="preserve">
-    <value>全 {0} ステップ：{1} 件が失敗または警告、{2} 件は送信したが確認できず、残りは成功</value>
-  </data>
-  <data name="Log_UnverNote" xml:space="preserve">
-    <value>（~ はキー入力やホットキーを送ったものの、相手が反応したかは確認できないことを示します）</value>
+    <value>起動アクション {0} 件を処理、{1} 件が失敗</value>
   </data>
   <data name="Log_ReadyGate" xml:space="preserve">
     <value>準備待ち：{0} 秒待機（シェル={1} ネットワーク={2}）</value>
@@ -1275,24 +919,6 @@
   </data>
   <data name="Log_BudgetHit" xml:space="preserve">
     <value>今回の実行は {0} ステップの上限に達し、残りは実行していません</value>
-  </data>
-  <data name="Log_Nth" xml:space="preserve">
-    <value>（{0}/{1} 回目）</value>
-  </data>
-  <data name="Log_GroupBusy" xml:space="preserve">
-    <value>アクショングループ「{0}」は既に実行中（別の場所から起動）のため、今回はスキップしました</value>
-  </data>
-  <data name="Log_GroupMissing" xml:space="preserve">
-    <value>アクショングループが見つかりません</value>
-  </data>
-  <data name="Log_GroupDisabled" xml:space="preserve">
-    <value>アクショングループ「{0}」は無効のため、スキップしました</value>
-  </data>
-  <data name="Log_GroupCycle" xml:space="preserve">
-    <value>循環参照のため、スキップしました</value>
-  </data>
-  <data name="Log_RunGroup" xml:space="preserve">
-    <value>アクショングループを実行：{0}</value>
   </data>
   <data name="Log_Stopped" xml:space="preserve">
     <value>手動で停止したため、以降のステップは実行していません</value>
@@ -1375,26 +1001,11 @@
   <data name="Tpl_SearchAsk" xml:space="preserve">
     <value>何を検索しますか？</value>
   </data>
-  <data name="Tpl_SearchVar" xml:space="preserve">
-    <value>キーワード</value>
-  </data>
   <data name="Tpl_SedentaryMsg" xml:space="preserve">
     <value>立って少し体を動かしましょう</value>
   </data>
   <data name="Smp_Mute" xml:space="preserve">
     <value>起動時にミュート（サンプル・ページの自動再生対策）</value>
-  </data>
-  <data name="Smp_OpenApp" xml:space="preserve">
-    <value>ブラウザを開いてください（例：普段使っているアプリにアクセスしてみてください）</value>
-  </data>
-  <data name="Smp_OpenSite" xml:space="preserve">
-    <value>よく使うサイトを開く（サンプル・平日のみ、メールや ToDo に変更）</value>
-  </data>
-  <data name="Smp_OpenChat" xml:space="preserve">
-    <value>チャットアプリを開く（サンプル・最小化してバックグラウンドで常駐）</value>
-  </data>
-  <data name="Smp_ShowDesktop" xml:space="preserve">
-    <value>Win+D でデスクトップ表示（サンプル・キー操作を送信）</value>
   </data>
   <data name="Smp_RemWater" xml:space="preserve">
     <value>少し立って水を飲みましょう（サンプル）</value>
@@ -1410,9 +1021,6 @@
   </data>
   <data name="Confirm_RelaunchAdmin" xml:space="preserve">
     <value>この操作には管理者権限が必要です。Clockwork を管理者として再起動しますか？</value>
-  </data>
-  <data name="Confirm_DeleteGroupRefs" xml:space="preserve">
-    <value>アクショングループ「{0}」は {1} 件のリマインダーと {2} 件のステップから参照されています。削除するとこれらの参照も消去されます（リマインダーはポップアップのみに、参照するステップは削除）。削除しますか？</value>
   </data>
   <data name="Btn_Browse" xml:space="preserve">
     <value>参照…</value>
@@ -1447,14 +1055,8 @@
   <data name="Ed_ActivateIfRunning" xml:space="preserve">
     <value>実行中ならウィンドウをアクティブ化（再起動しない）</value>
   </data>
-  <data name="Ed_ActivateProcess" xml:space="preserve">
-    <value>アクティブ化するプロセス</value>
-  </data>
   <data name="Ed_AltTargets" xml:space="preserve">
     <value>代替パス</value>
-  </data>
-  <data name="Ed_AltTargetsHint" xml:space="preserve">
-    <value>1 行に 1 つの完全パス。「ターゲット」が存在しない場合、最初に存在するものを使用（端末ごとにパスが異なる場合に）</value>
   </data>
   <data name="Picker_Process" xml:space="preserve">
     <value>プロセスを選択</value>
@@ -1468,10 +1070,6 @@
   <data name="Capture_Key" xml:space="preserve">
     <value>キーをキャプチャ</value>
   </data>
-  <data name="Ed_GroupHotkey" xml:space="preserve">
-    <value>グローバルホットキー</value>
-  </data>
-
   <data name="Hotkey_GroupRegisterFail" xml:space="preserve">
     <value>アクショングループ「{0}」のホットキー {1} を登録できませんでした：既に使用されている可能性があります</value>
   </data>
@@ -1481,17 +1079,8 @@
   <data name="Hotkey_Reserved" xml:space="preserve">
     <value>{0} はシステム予約の組み合わせです（登録するとシステムキーを奪ってしまうため）ホットキーには使えません</value>
   </data>
-  <data name="Ed_GroupRepeat" xml:space="preserve">
-    <value>グループ全体を繰り返す</value>
-  </data>
   <data name="Ed_GroupShowInTray" xml:space="preserve">
     <value>トレイメニューに表示</value>
-  </data>
-  <data name="Ed_GroupRepeatDelay" xml:space="preserve">
-    <value>ラウンド間の間隔（ミリ秒）</value>
-  </data>
-  <data name="Val_GroupCycle" xml:space="preserve">
-    <value>グループの循環参照があります（{0}）。保存する前に参照チェーンを解消してください</value>
   </data>
   <data name="Btn_ExportConfig" xml:space="preserve">
     <value>設定エクスポート</value>
@@ -1509,10 +1098,10 @@
     <value>インポート失敗：{0}</value>
   </data>
   <data name="Config_ImportConfirm" xml:space="preserve">
-    <value>インポートすると現在のすべての設定（起動リスト / リマインダー / アクショングループ / 設定）が上書きされます。続行しますか？</value>
+    <value>通知、設定、サイトの対応表、アクションとすべての起動項目を置き換え、再起動します。続行しますか？</value>
   </data>
   <data name="Config_Filter" xml:space="preserve">
-    <value>Clockwork 設定|*.json|すべてのファイル|*.*</value>
+    <value>Clockwork バックアップ|*.json|すべてのファイル|*.*</value>
   </data>
   <data name="Config_ExportFail" xml:space="preserve">
     <value>エクスポートに失敗しました：{0}</value>
@@ -1523,44 +1112,11 @@
   <data name="Relaunch_Fail" xml:space="preserve">
     <value>自動的に再起動できませんでした。Clockwork を手動で開き直してください（{0}）。</value>
   </data>
-  <data name="Vol_micMute" xml:space="preserve">
-    <value>マイクをミュート</value>
-  </data>
-  <data name="Vol_micUnmute" xml:space="preserve">
-    <value>マイクのミュート解除</value>
-  </data>
   <data name="Sys_setClipboard" xml:space="preserve">
     <value>クリップボードにテキストを設定</value>
   </data>
-  <data name="Menu_SecCommon" xml:space="preserve">
-    <value>よく使う</value>
-  </data>
-  <data name="Cmd_copy" xml:space="preserve">
-    <value>コピー</value>
-  </data>
-  <data name="Cmd_paste" xml:space="preserve">
-    <value>貼り付け</value>
-  </data>
-  <data name="Cmd_back" xml:space="preserve">
-    <value>戻る</value>
-  </data>
-  <data name="Cmd_forward" xml:space="preserve">
-    <value>進む</value>
-  </data>
-  <data name="Cmd_toBottom" xml:space="preserve">
-    <value>いちばん下へ</value>
-  </data>
   <data name="Win_current" xml:space="preserve">
     <value>現在のウィンドウ</value>
-  </data>
-  <data name="Win_minimizeFg" xml:space="preserve">
-    <value>現在のウィンドウを最小化</value>
-  </data>
-  <data name="Win_maximizeFg" xml:space="preserve">
-    <value>現在のウィンドウを最大化</value>
-  </data>
-  <data name="Win_closeFg" xml:space="preserve">
-    <value>現在のウィンドウを閉じる</value>
   </data>
   <data name="Sys_searchSelection" xml:space="preserve">
     <value>選択したテキストを検索</value>
@@ -1568,32 +1124,11 @@
   <data name="Sys_playSound" xml:space="preserve">
     <value>音を再生（システム音または .wav ファイル）</value>
   </data>
-  <data name="Ed_SearchUrl" xml:space="preserve">
-    <value>検索 URL</value>
-  </data>
-  <data name="Ed_SearchEngine" xml:space="preserve">
-    <value>検索エンジン</value>
-  </data>
-  <data name="Ed_SearchCustom" xml:space="preserve">
-    <value>カスタム…</value>
-  </data>
   <data name="Err_NoSelection" xml:space="preserve">
     <value>テキストが選択されていません。検索したい部分を選択してから、この手順を実行してください。</value>
   </data>
   <data name="Warn_NoForegroundWindow" xml:space="preserve">
     <value>操作できるウィンドウが今ありません（手前にあるのは Clockwork 自身かデスクトップです）</value>
-  </data>
-  <data name="Ed_ProcessHint" xml:space="preserve">
-    <value>* と入力すると現在のウィンドウ、つまりジェスチャーを描く前・パネルを開く前に使っていたものになります。空のままだとこの手順は何もしません。</value>
-  </data>
-  <data name="Ed_SearchUrlHint" xml:space="preserve">
-    <value>{0} は検索される語です（自動でエスケープされます）。</value>
-  </data>
-  <data name="Ed_SoundFile" xml:space="preserve">
-    <value>音声ファイル</value>
-  </data>
-  <data name="Ed_SoundHint" xml:space="preserve">
-    <value>システムの通知音を使用する場合は、この欄を空欄のままにしてください。または、.wav ファイルのフルパスを指定してください。</value>
   </data>
   <data name="Sys_brightness" xml:space="preserve">
     <value>画面の明るさ</value>
@@ -1621,72 +1156,6 @@
   </data>
   <data name="Err_PowerStateUnavailable" xml:space="preserve">
     <value>この PC はその電源状態に対応していないか、無効化されています（powercfg /a で確認できます）</value>
-  </data>
-  <data name="Sum_SysArg" xml:space="preserve">
-    <value>{0}：{1}</value>
-  </data>
-  <data name="Ed_ClipText" xml:space="preserve">
-    <value>クリップボードのテキスト</value>
-  </data>
-  <data name="Ed_Brightness" xml:space="preserve">
-    <value>明るさ(0-100)</value>
-  </data>
-  <data name="Ed_BrightnessHint" xml:space="preserve">
-    <value>システムが制御するディスプレイ（ノート PC の内蔵画面など）のみ有効。外付けモニターには効きません。</value>
-  </data>
-  <data name="Ed_OnlyAfter" xml:space="preserve">
-    <value>実行開始</value>
-  </data>
-  <data name="Ed_HourAfter" xml:space="preserve">
-    <value>以降のみ</value>
-  </data>
-  <data name="Ed_AfterTimeHint" xml:space="preserve">
-    <value>形式は H:mm（例 18:30）。時だけ（例 18）でも可、既定は 18:00。</value>
-  </data>
-  <data name="Ed_Cond_Any" xml:space="preserve">
-    <value>制限なし</value>
-  </data>
-  <data name="Ed_IfProcess" xml:space="preserve">
-    <value>プロセス条件</value>
-  </data>
-  <data name="Ed_IfProc_Running" xml:space="preserve">
-    <value>プロセスが実行中</value>
-  </data>
-  <data name="Ed_IfProc_Not" xml:space="preserve">
-    <value>プロセスが実行中でない</value>
-  </data>
-  <data name="Ed_IfPower" xml:space="preserve">
-    <value>電源条件</value>
-  </data>
-  <data name="Ed_IfPower_Ac" xml:space="preserve">
-    <value>電源接続中のみ</value>
-  </data>
-  <data name="Ed_IfPower_Battery" xml:space="preserve">
-    <value>バッテリー駆動中のみ</value>
-  </data>
-  <data name="Ed_IfPath" xml:space="preserve">
-    <value>パスが存在</value>
-  </data>
-  <data name="Ed_IfPathHint" xml:space="preserve">
-    <value>入力すると、そのファイル / フォルダーが存在するときだけ実行します。空欄なら制限なし。</value>
-  </data>
-  <data name="Sum_After" xml:space="preserve">
-    <value>（{0}以降のみ）</value>
-  </data>
-  <data name="Sum_IfProcRunning" xml:space="preserve">
-    <value>（{0} 実行中）</value>
-  </data>
-  <data name="Sum_IfProcNot" xml:space="preserve">
-    <value>（{0} 未実行）</value>
-  </data>
-  <data name="Sum_IfAc" xml:space="preserve">
-    <value>（電源接続時）</value>
-  </data>
-  <data name="Sum_IfBattery" xml:space="preserve">
-    <value>（バッテリー駆動時）</value>
-  </data>
-  <data name="Sum_IfPath" xml:space="preserve">
-    <value>（{0} が存在）</value>
   </data>
   <data name="Ed_Trig_Idle" xml:space="preserve">
     <value>操作がないとき</value>
@@ -1722,7 +1191,7 @@
     <value>バッテリー駆動中に残量がこの値を下回ると 1 回だけ実行します。充電するか電源に接続すると再び有効になります。</value>
   </data>
   <data name="Ed_EventHint" xml:space="preserve">
-    <value>イベントが起きた瞬間に実行します。下の曜日で有効な日を絞れます。「猶予」と「逃したら後で通知」はイベントには意味がないため非表示です。</value>
+    <value>許可された曜日にイベントが発生すると、設定した待ち時間の後にタスクを実行します。</value>
   </data>
   <data name="Period_OnEvent" xml:space="preserve">
     <value>発生のたび</value>
@@ -1754,9 +1223,6 @@
   <data name="Tpl_Restore" xml:space="preserve">
     <value>通常に戻す</value>
   </data>
-  <data name="Settings_Boot" xml:space="preserve">
-    <value>起動</value>
-  </data>
   <data name="Settings_Backup" xml:space="preserve">
     <value>設定のバックアップ</value>
   </data>
@@ -1764,7 +1230,7 @@
     <value>1 つの json ファイルに書き出します。読み込むと現在の設定はすべて置き換わります。</value>
   </data>
   <data name="Settings_StartupDelayTip" xml:space="preserve">
-    <value>0〜600 秒。「自動起動」がオンのときだけ有効です。ログオン後この時間だけ待ってからリストを実行し、ログオン直後の混雑を避けます。手動の再実行には影響しません。</value>
+    <value>0〜600 秒。どちらの自動起動モードでも、リストの実行前に待機します。手動実行では待機しません。</value>
   </data>
   <data name="Settings_WaitReady" xml:space="preserve">
     <value>システムの準備が整うまで待つ（デスクトップ / ネットワーク）</value>
@@ -1777,15 +1243,6 @@
 
   <data name="Ed_LoginSilentHint" xml:space="preserve">
     <value>ログイン時に順序や遅延つきでアプリを開くなら起動リストのほうが向いています。「起動後 N 分以内のみ」「午前のみ」のような条件付きなら、ここが適切です。</value>
-  </data>
-  <data name="Ed_NoGroupsHint" xml:space="preserve">
-    <value>アクショングループがまだありません。先に「アクショングループ」タブでテンプレートから作成し、ここで参照してください。</value>
-  </data>
-  <data name="Ed_CondHeader" xml:space="preserve">
-    <value>条件と繰り返し：{0}</value>
-  </data>
-  <data name="Ed_CondAlways" xml:space="preserve">
-    <value>常に実行</value>
   </data>
   <data name="Ed_AdvHeader" xml:space="preserve">
     <value>詳細：{0}</value>
@@ -1850,12 +1307,6 @@
   <data name="Warn_StartupSkippedShift" xml:space="preserve">
     <value>起動時に Shift が押されていたため、起動リストをスキップしました。今回だけで、次回は通常どおり実行します。</value>
   </data>
-  <data name="Warn_GroupNotFound" xml:space="preserve">
-    <value>「{0}」というアクショングループが見つかりません。何も実行していません。</value>
-  </data>
-  <data name="Warn_GroupDisabled" xml:space="preserve">
-    <value>アクショングループ「{0}」は無効です。何も実行していません。</value>
-  </data>
   <data name="Unit_Ms" xml:space="preserve">
     <value>ミリ秒</value>
   </data>
@@ -1879,18 +1330,6 @@
   </data>
   <data name="Settings_UsePanelTip" xml:space="preserve">
     <value>オフにすると、ホットキーは他のアプリに戻り、中ボタンのフックは組み込まれず、トレイの項目も消えます。パネルページはそのまま残るので、「パネルの管理…」から整理できます。</value>
-  </data>
-  <data name="Settings_UseGestures" xml:space="preserve">
-    <value>マウスジェスチャーを使う</value>
-  </data>
-  <data name="Settings_UseGesturesTip" xml:space="preserve">
-    <value>オフにすると右ボタンをまったく監視しないので、右クリックは元の動きに戻ります。ジェスチャー自体は「アクショングループ」タブのサイドバーにあるジェスチャー管理で描きます。</value>
-  </data>
-  <data name="Settings_PanelLayout" xml:space="preserve">
-    <value>レイアウト</value>
-  </data>
-  <data name="Settings_PanelLayoutTip" xml:space="preserve">
-    <value>列数 × 画面あたりの行数で、1 画面に何個収まるか、パネルの幅が決まります。上段の行数は分割の位置です（画面あたりの行数と同じなら 1 段になります）。行数は上限です — 小さい画面では少なく表示され、残りはスクロールして見ます。</value>
   </data>
   <data name="Settings_PanelColumns" xml:space="preserve">
     <value>1 行あたりのタイル数</value>
@@ -1916,19 +1355,13 @@
   <data name="Settings_PanelIconOnlyTip" xml:space="preserve">
     <value>名前はツールチップに残り、一画面に入るアクションがぐっと増えます。</value>
   </data>
-  <data name="Ed_GroupPanelForProcess" xml:space="preserve">
-    <value>このアプリでのみ表示</value>
-  </data>
   <data name="Settings_PanelTopRows" xml:space="preserve">
-    <value>上段の行数</value>
+    <value>グローバル領域の最大行数</value>
   </data>
   <data name="Settings_PanelRowsPerScreen" xml:space="preserve">
     <value>画面あたりの行数</value>
   </data>
   <data name="Ed_Icon" xml:space="preserve">アイコン</data>
-  <data name="Ed_IconHint" xml:space="preserve">
-    <value>空のままにすると自動で決まります。「アプリ起動」は対象そのもののアイコンを、それ以外は種類に応じた線画アイコンを使います。</value>
-  </data>
   <data name="Btn_Close" xml:space="preserve">
     <value>閉じる</value>
   </data>
@@ -1936,53 +1369,16 @@
     <value>パネルを管理</value>
   </data>
   <data name="Panel_Global" xml:space="preserve">
-    <value>すべてのアプリ</value>
-  </data>
-  <data name="Panel_AddPage" xml:space="preserve">
-    <value>ページを追加</value>
-  </data>
-  <data name="Panel_NewPage" xml:space="preserve">
-    <value>新しいページ</value>
-  </data>
-  <data name="Panel_BelowFold" xml:space="preserve">
-    <value>↓ 下にあと {0} 件 · パネル内でスクロールすると見えます</value>
-  </data>
-  <data name="Panel_ScreenRows" xml:space="preserve">
-    <value>この画面には {0} 行入ります。設定は {1} 行です — パネルは画面に収まる分だけを表示し、残りはスクロールして見ます。</value>
-  </data>
-  <data name="Panel_NoPages" xml:space="preserve">
-    <value>まだページはありません。ページタブレールの末尾にある「+」をクリックするとページが作成されます。その後、そのページにアクションを追加してください。</value>
+    <value>全アプリに固定</value>
   </data>
   <data name="Panel_Uncategorized" xml:space="preserve">
     <value>未分類</value>
   </data>
-  <data name="Panel_NewCategory" xml:space="preserve">
-    <value>分類を追加</value>
-  </data>
-  <data name="Panel_NewCategoryTip" xml:space="preserve">
-    <value>新しい分類 — 空のページから始まります</value>
-  </data>
-  <data name="Panel_Category" xml:space="preserve">
-    <value>分類</value>
-  </data>
-  <data name="Panel_Pages" xml:space="preserve">
-    <value>ページ</value>
-  </data>
-  <data name="Panel_CategoryHint" xml:space="preserve">
-    <value>このページの分類。上の列は分類ごとに 1 タブで、選ぶとその分類のページだけが並びます。</value>
-  </data>
-  <data name="Panel_ManagerHint" xml:space="preserve">上は分類、左はページを選びます。中央にいま編集中のページ、右に外観の設定（すぐ反映されます）。タイルを左のページのタブへドラッグするとそのページへ移動します。カード名をクリックするとその場で名前が変わり、ページの行を右クリックすると名前変更・削除ができます。</data>
   <data name="Panel_ShowLeftTabs" xml:space="preserve">
-    <value>左のタブを表示</value>
+    <value>グループ切り替えを表示</value>
   </data>
   <data name="Panel_ShowTopTabs" xml:space="preserve">
-    <value>分類の列を表示</value>
-  </data>
-  <data name="Panel_BarsHint" xml:space="preserve">
-    <value>上で分類を選び、左にその分類のページが並びます。分類がひとつなら上の列は描かれず、いまの分類にページがひとつなら左の列も描かれません。このチェックは複数あるときにも強制的に隠すためのものです。管理画面では分類の列が常に残ります——そこにある「+」が分類を作る入口です。</value>
-  </data>
-  <data name="Panel_SceneHint" xml:space="preserve">
-    <value>空にすると常に出ます。プロセス名を入れると、パネルを呼び出した瞬間にそのアプリが前面だったときだけ出ます。</value>
+    <value>適用範囲タブを表示</value>
   </data>
   <data name="Icon_Pick" xml:space="preserve">
     <value>アイコンを選ぶ</value>
@@ -2021,32 +1417,14 @@
     <value>Windows に合わせる</value>
   </data>
   <data name="Settings_ThemeTip" xml:space="preserve">
-    <value>新しいテーマを反映するため Clockwork をすぐに再起動します。「Windows に合わせる」は Windows のアプリ モードを見ます。</value>
+    <value>「Windows に合わせる」は Windows のアプリ モードの変更をすぐに反映します。</value>
   </data>
-  <!-- ===== 3.0.1: quick open / path step / gesture sensitivity & trail / variable picker sections ===== -->
-  <data name="Btn_InsertVar" xml:space="preserve">
-    <value>変数を挿入</value>
-  </data>
-  <data name="Ed_Path" xml:space="preserve">
-    <value>パス</value>
-  </data>
-  <data name="Ed_PathHint" xml:space="preserve">
-    <value>%APPDATA% などの環境変数に対応し、実行時に自動展開されます。{ } をクリックするとよく使うフォルダーを挿入できます。</value>
-  </data>
+
   <data name="Kind_path" xml:space="preserve">
     <value>ファイルまたはフォルダーを開く</value>
   </data>
-  <data name="Sum_OpenPath" xml:space="preserve">
-    <value>{0} を開く</value>
-  </data>
   <data name="Sys_quickOpen" xml:space="preserve">
     <value>クイックオープン（選択テキストから URL・ファイル パス・マグネットリンク・レジストリキーを自動判定）</value>
-  </data>
-  <data name="Err_QuickOpenUnrecognized" xml:space="preserve">
-    <value>選択したテキストを認識できませんでした: {0}</value>
-  </data>
-  <data name="Err_RegEditBusy" xml:space="preserve">
-    <value>レジストリ エディターは既に起動中で、自動的に閉じられませんでした。ウィンドウを手前に表示しましたので、手動で閉じてからもう一度お試しください。</value>
   </data>
   <data name="Settings_QuickOpenHotkey" xml:space="preserve">
     <value>クイックオープンのホットキー</value>
@@ -2081,18 +1459,6 @@
   <data name="Gesture_Trail_Thick" xml:space="preserve">
     <value>太い</value>
   </data>
-  <data name="Gesture_App" xml:space="preserve">
-    <value>アプリを選択</value>
-  </data>
-  <data name="Gesture_AppHint" xml:space="preserve">
-    <value>このアプリが前面にあるときだけジェスチャーが発動します。すべてのアプリで有効にするには空欄のままにしてください。</value>
-  </data>
-  <data name="Var_SecFolders" xml:space="preserve">
-    <value>よく使うフォルダー</value>
-  </data>
-  <data name="Var_SecEnv" xml:space="preserve">
-    <value>環境変数</value>
-  </data>
   <data name="Panel_UsageCount" xml:space="preserve">
     <value>クリック {0} 回</value>
   </data>
@@ -2105,128 +1471,35 @@
   <data name="Confirm_ResetUsage" xml:space="preserve">
     <value>すべてのパネルタイルのクリック統計を消去しますか？この操作は元に戻せません。</value>
   </data>
-  <data name="Kind_step" xml:space="preserve">
-    <value>起動項目を実行</value>
-  </data>
-  <data name="Sum_RunRef" xml:space="preserve">
-    <value>起動項目を実行：{0}</value>
-  </data>
-  <data name="Ed_RefTarget" xml:space="preserve">
-    <value>起動項目</value>
-  </data>
-  <data name="Ed_RefMissing" xml:space="preserve">
-    <value>（対象は削除されました）</value>
-  </data>
-  <data name="Skip_RefNotFound" xml:space="preserve">
-    <value>起動項目が見つかりません</value>
-  </data>
-  <data name="Skip_RefDisabled" xml:space="preserve">
-    <value>起動項目「{0}」は無効のためスキップ</value>
-  </data>
-  <data name="Ed_NoRefsHint" xml:space="preserve">
-    <value>起動リストが空です。まず「起動リスト」で項目を追加し、ここで参照してください。</value>
-  </data>
-  <data name="Confirm_DeleteStepRefs" xml:space="preserve">
-    <value>「{0}」は {1} 個のパネルタイルから参照されています。削除するとこれらのタイルも除去されます。削除しますか？</value>
-  </data>
   <data name="Kind_browserUrl" xml:space="preserve">ブラウザのアドレスを読み取る</data>
-  <data name="Kind_siteMap" xml:space="preserve">サイトのソースファイルを開く</data>
+  <data name="Kind_siteMap" xml:space="preserve">
+    <value>URLからローカルファイルを特定</value>
+  </data>
   <data name="Kind_regex" xml:space="preserve">正規表現で抽出</data>
   <data name="Kind_replace" xml:space="preserve">テキストを置換</data>
-  <data name="Kind_urlDecode" xml:space="preserve">URL デコード</data>
-  <data name="Menu_SecText" xml:space="preserve">テキスト処理</data>
-  <data name="Sum_OpenSource" xml:space="preserve">ソースファイルを開く：{0}</data>
-  <data name="Sum_LocateSource" xml:space="preserve">ソースファイルの場所を開く：{0}</data>
-  <data name="Sum_CurrentUrl" xml:space="preserve">現在のアドレス</data>
-  <data name="Sum_UrlDecode" xml:space="preserve">デコード：{0}</data>
-  <data name="Sum_Regex" xml:space="preserve">「{0}」から {1} を抽出</data>
-  <data name="Sum_Replace" xml:space="preserve">{0} を {1} に置換</data>
-  <data name="Warn_BrowserUrlNone" xml:space="preserve">ブラウザのアドレスを読み取れませんでした。Chrome または Edge でページを開いているか確認してください（Firefox は未対応です）。</data>
   <data name="Warn_SiteMapBadUrl" xml:space="preserve">アドレスとして読めません：{0}</data>
   <data name="Warn_SiteMapNoMatch" xml:space="preserve">このアドレスのドメインがサイト設定にありません。サイトマップの手順で追加してください。</data>
   <data name="Warn_SiteMapBadRoot" xml:space="preserve">サイト「{0}」のローカルフォルダーが見つかりません。sourceRoot を確認してください。</data>
   <data name="Warn_SiteMapNotFound" xml:space="preserve">そのパスにマップしましたが、ローカルにファイルがありません：{0}</data>
   <data name="Warn_SiteMapOpenFail" xml:space="preserve">ファイルは見つかりましたが開けませんでした：{0}</data>
   <data name="Warn_RegexNoPattern" xml:space="preserve">この手順にはまだ正規表現が入力されていません。</data>
-  <data name="Warn_RegexBadPattern" xml:space="preserve">正規表現が不正です：{0}</data>
   <data name="Warn_RegexNoMatch" xml:space="preserve">正規表現に一致するものがありませんでした。</data>
-  <data name="Warn_RegexNoGroup" xml:space="preserve">その一致には第 {0} キャプチャグループがありません（最大は第 {1} 組です）。</data>
-  <data name="Warn_UrlDecodeBad" xml:space="preserve">この内容はデコードできません：{0}</data>
-  <data name="Ed_BrowserUrlHint" xml:space="preserve">現在のブラウザのアドレスバーを読み取り、以降のステップで使えるアドレスを生成します。Chrome / Edge などの Chromium 系ブラウザに対応。Firefox は未対応です。</data>
   <data name="Ed_SiteMapAction" xml:space="preserve">開く方法</data>
-  <data name="Ed_SiteMapUrlHint" xml:space="preserve">アドレスを入力します（{名前} のプレースホルダーも使えます）。表示中のページのアドレスに追従するには、先に「ブラウザーのアドレスを読み取る」手順を置き、アドレスを変数に書き出してから、ここに {その変数} を入れてください。</data>
   <data name="Ed_RegexPattern" xml:space="preserve">正規表現</data>
-  <data name="Ed_RegexGroup" xml:space="preserve">取得するグループ</data>
-  <data name="Ed_RegexHint" xml:space="preserve">0 = 的整体一致、1 以降 = 何番目の括弧の中身。.NET の正規表現構文です。</data>
   <data name="Ed_ReplaceWith" xml:space="preserve">置換先</data>
   <data name="Val_SiteMapOpen" xml:space="preserve">ファイルを開く</data>
   <data name="Val_SiteMapReveal" xml:space="preserve">エクスプローラーで場所を表示</data>
   <data name="Val_SiteMapNone" xml:space="preserve">パスのみ出力（開かない）</data>
-  <data name="Sum_SourcePath" xml:space="preserve">パスのみ出力：{0}</data>
-  <data name="Kind_waitKey" xml:space="preserve">キーを待つ</data>
-  <data name="Kind_splitLines" xml:space="preserve">行に分割</data>
-  <data name="Kind_math" xml:space="preserve">計算する</data>
-  <data name="Kind_skip" xml:space="preserve">スキップ</data>
-  <data name="Kind_each" xml:space="preserve">それぞれ（繰り返し）</data>
-  <data name="Sum_WaitKey" xml:space="preserve">キーを待つ：{0}</data>
-  <data name="Sum_SplitLines" xml:space="preserve">行に分割：{0}</data>
-  <data name="Sum_Math" xml:space="preserve">計算：{0}</data>
-  <data name="Sum_SkipBlock" xml:space="preserve">このブロックの残りをスキップ</data>
-  <data name="Sum_SkipRun" xml:space="preserve">このアクション全体を中止</data>
-  <data name="Sum_Each" xml:space="preserve">それぞれ：{0}</data>
-  <data name="Ed_WaitKeys" xml:space="preserve">待つキー（カンマ区切り）</data>
-  <data name="Ed_WaitKeyHint" xml:space="preserve">秒数は待つ上限。0 は無制限。出力されるキーは＂Insert＂＂Escape＂这样的名前で、次のステップの条件に直接書けます。</data>
-  <data name="Ed_SplitHint" xml:space="preserve">複数行のテキストをリストに分け、＂それぞれ＂ループで回します。空行は残ります——端末に1行ずつ入力するとき、空行そのものが送りたい行であることが多いからです。</data>
-  <data name="Ed_Expr" xml:space="preserve">式</data>
-  <data name="Ed_MathHint" xml:space="preserve">＂左 演算子 右＂の形で書きます（+ - * ÷）。左右どちらも {変数} を置けて、計算前に置換されます。例：{index}+1。</data>
-  <data name="Ed_SkipMode" xml:space="preserve">どこまでスキップ</data>
-  <data name="Ed_SkipHint" xml:space="preserve">＂このブロックの残りをスキップ＂はブロック内の残りを飛ばし、外側へ進みます（ループ内なら次の繰り返しへ）。＂アクション全体を中止＂はこの実行を終わり、以後のステップを全部止めます。</data>
-  <data name="Ed_EachList" xml:space="preserve">このリストを回す</data>
-  <data name="Ed_EachItem" xml:space="preserve">現在の項目の変数名</data>
-  <data name="Ed_EachIndex" xml:space="preserve">連番の変数名</data>
-  <data name="Ed_EachHint" xml:space="preserve">リスト名は前の手順の「変数へ出力」から来ます（リストと「行に分割」のどちらもリストを作ります）。2つの変数名を空にすると item と index になります。下にインデントして並ぶステップがループ本体です。</data>
-  <data name="Val_SkipBlock" xml:space="preserve">このブロックの残りをスキップ</data>
-  <data name="Val_SkipRun" xml:space="preserve">アクション全体を中止</data>
+  <data name="Kind_each" xml:space="preserve">
+    <value>繰り返し処理</value>
+  </data>
   <data name="Confirm_DeleteBlockWithSteps" xml:space="preserve">＂{0}＂の中に {1} ステップあります。まとめて削除しますか？</data>
-  <data name="Skip_EachNoList" xml:space="preserve">＂それぞれ＂が欲しいリスト {0} はリスト変数ではありません——先にそれを作るステップを実行してください（リストを作るのは＂行に分割＂だけです）。</data>
-  <data name="Warn_NoKeysAccepted" xml:space="preserve">このステップに待てるキーがありません：{0}</data>
-  <data name="Warn_WaitKeyTimeout" xml:space="preserve">{0} 秒待っても、そのキーは来ませんでした。</data>
-  <data name="Warn_SplitNoText" xml:space="preserve">分割するテキストがありません（欄が空で、変数の参照もありません）。</data>
-  <data name="Warn_MathBad" xml:space="preserve">計算できません：{0}</data>
-  <data name="Kind_list" xml:space="preserve">リスト（複数行入力）</data>
-  <data name="Kind_join" xml:space="preserve">結合（リストを文字列に）</data>
-  <data name="Sum_Join" xml:space="preserve">結合：{0}</data>
-  <data name="Ed_ListDefault" xml:space="preserve">初期値</data>
-  <data name="Ed_ListHint" xml:space="preserve">複数行入力の箱が出ます：Enter で改行、Ctrl+Enter で決定。行ごとにリストに分割して変数に入れ、空行も残します。</data>
-  <data name="Ed_JoinList" xml:space="preserve">このリスト</data>
   <data name="Ed_Separator" xml:space="preserve">区切り文字</data>
-  <data name="Ed_JoinHint" xml:space="preserve">リストの各項目をこの区切り文字でつないだ 1 本の文字列にし、変数に入れて保存します。空 = 何も挟まずにつなぎます。</data>
-  <data name="Warn_JoinNoName" xml:space="preserve">この手順にはまだリスト名がありません。</data>
-  <data name="Warn_JoinNoList" xml:space="preserve">＂{0}＂はリスト変数ではありません。先にリストを作る手順を実行してください（リストまたは行に分割）。</data>
   <data name="Tpl_TypeLines" xml:space="preserve">1 行ずつ入力</data>
   <data name="Tpl_TypeLinesAsk" xml:space="preserve">1 行ずつ入力したい内容を 1 行 1 件で入力してください。Insert で次の行、Esc で終了します。</data>
-  <data name="Tpl_LinesVar" xml:space="preserve">行</data>
-  <data name="Tpl_KeyVar" xml:space="preserve">キー</data>
   <data name="Tpl_SiteSource" xml:space="preserve">ローカルのソースファイルを開く</data>
 
-  <data name="Menu_SecCtrl" xml:space="preserve">実行の流れ</data>
-  <data name="Menu_SecUI" xml:space="preserve">画面操作</data>
-  <data name="Menu_SecClip" xml:space="preserve">クリップボード</data>
-  <data name="Menu_SecFile" xml:space="preserve">ファイルとパス</data>
-  <data name="Menu_SecSys" xml:space="preserve">システム</data>
-  <data name="Menu_SecCalc" xml:space="preserve">計算</data>
-  <data name="Menu_SecPreset" xml:space="preserve">プリセット</data>
   <data name="Warn_SiteMapNoUrl" xml:space="preserve">この手順にはまだアドレスがありません。上でアドレスを入力してください。現在のページに追従させたい場合は、まず「ブラウザのアドレスを読み取る」を追加して変数に書き出し、ここに {変数名} を入力します。</data>
-  <data name="Tpl_UrlVar" xml:space="preserve">アドレス</data>
-  <data name="Tbx_Title" xml:space="preserve">モジュールツールボックス</data>
-  <data name="Tbx_Search" xml:space="preserve">ステップを検索…</data>
-  <data name="Tbx_SearchTip" xml:space="preserve">ステップ名または種類を入力すると、その場で絞り込まれます。ダブルクリックまたは Enter で追加します。</data>
-  <data name="Tbx_Section" xml:space="preserve">分類</data>
-  <data name="Tbx_All" xml:space="preserve">すべて</data>
-  <data name="Tbx_Empty" xml:space="preserve">該当するステップはありません</data>
-  <data name="Ed_Vars" xml:space="preserve">変数</data>
-  <data name="Ed_VarsEmpty" xml:space="preserve">このグループにはまだ変数がありません。どのステップでも「変数へ出力」を設定すると、ここに現れます。ダブルクリックで {名前} をコピーできます。</data>
-  <data name="Ed_Appearance" xml:space="preserve">外観</data>
   <data name="Site_Title" xml:space="preserve">サイト対応表</data>
   <data name="Site_Hint" xml:space="preserve">「サイトのソースファイルを開く」手順はこの表でアドレスを引きます。サイトを追加して、ドメインとローカルソースルートを入力すれば使えます。</data>
   <data name="Site_Add" xml:space="preserve">サイトを追加</data>
@@ -2248,11 +1521,10 @@
   <data name="Site_Match" xml:space="preserve">一致（正規表現）</data>
   <data name="Site_Replace" xml:space="preserve">置換先</data>
   <data name="Site_Empty" xml:space="preserve">まだサイトがありません。「サイトを追加」をクリックして、ドメインとローカルソースルートを入力してください。</data>
-  <data name="Site_SettingsRow" xml:space="preserve">ドメイン → ローカルパス</data>
   <data name="Site_Open" xml:space="preserve">サイト対応表を開く…</data>
   <data name="Site_SettingsTip" xml:space="preserve">「サイトのソースファイルを開く」手順が使う表です。</data>
-  <data name="TplMgr_Title" xml:space="preserve">アクショングループのテンプレート</data>
-  <data name="TplMgr_Hint" xml:space="preserve">テンプレートはすぐ使える完成済みのアクションです。編集したテンプレートは保存され、以後はそれを使用します。「既定に戻す」で同梱版に戻せます。</data>
+  <data name="TplMgr_Title" xml:space="preserve">アクションテンプレート</data>
+  <data name="TplMgr_Hint" xml:space="preserve"><value>参照元には保存した設定が適用されます。新しいアクションとして追加すると、独立したコピーが作成されます。</value></data>
   <data name="TplMgr_Add" xml:space="preserve">新しいアクションとして追加</data>
   <data name="TplMgr_Edit" xml:space="preserve">テンプレートを編集</data>
   <data name="TplMgr_Reset" xml:space="preserve">既定に戻す</data>
@@ -2260,24 +1532,17 @@
   <data name="TplMgr_Detail" xml:space="preserve">{0} ステップ</data>
   <data name="TplMgr_DetailCustomized" xml:space="preserve">{0} ステップ・変更済み</data>
   <data name="TplMgr_Empty" xml:space="preserve">テンプレートがありません</data>
-  <data name="Ed_StepsEmpty" xml:space="preserve">この動作にはまだ手順がありません。左のモジュールツールボックスから選んで追加してください。</data>
-
-
-
-
-
-
   <data name="Btn_Combine" xml:space="preserve">1 つのアクションにまとめる</data>
-  <data name="Btn_CombineTip" xml:space="preserve">2 つ以上のアクションを選び、一覧の順にひとつの複雑なアクションへ連ねます。元のアクションを編集すると内容も追従します。</data>
+  <data name="Btn_CombineTip" xml:space="preserve"><value>2 つ以上のアクションにチェックを入れ、実行順を調整します。元のアクションを後から編集すると、組み合わせにも反映されます。</value></data>
+  <data name="Combine_Order" xml:space="preserve"><value>実行順（{0}）</value></data>
+  <data name="Combine_Uncheck" xml:space="preserve"><value>選択を解除</value></data>
   <data name="Group_CombinedName" xml:space="preserve">{0} 個のアクションの組合せ</data>
-  <data name="Panel_NewCompound" xml:space="preserve">複雑なアクションを新規作成…</data>
   <data name="Gesture_IgnoreApps" xml:space="preserve">無視するアプリ…</data>
   <data name="Gesture_IgnoreAppsN" xml:space="preserve">無視するアプリ（{0}）</data>
   <data name="Gesture_IgnoreHint" xml:space="preserve">これらのアプリではジェスチャーを使いません。右ボタンはそのままプログラムに渡ります。</data>
   <data name="Gesture_IgnoreTitle" xml:space="preserve">ジェスチャーを使わないアプリ</data>
   <data name="Gesture_IgnoreMessage" xml:space="preserve">1行に1つ、プロセス名（例：mstsc、vmware）。これらのアプリでは Clockwork は右ボタンに一切触れません。そのままプログラムに渡ります。</data>
   <data name="Gesture_ShowActionLabel" xml:space="preserve">軌跡を認識したときに実行する操作を表示する</data>
-  <data name="Mig_StepParams" xml:space="preserve">{0} つの手順が共有していたアクションと数値を、種類ごとの項目に分けました（各手順の動作は変わりません）</data>
 
   <data name="Gesture_Style" xml:space="preserve">スタイル</data>
   <data name="Gesture_Style_Classic" xml:space="preserve">ルーメン</data>
@@ -2292,6 +1557,1911 @@
   <data name="Gesture_IgnoreAdd" xml:space="preserve">プログラムを追加…</data>
   <data name="Gesture_IgnoreCurrent" xml:space="preserve">ジェスチャを無効にするプログラム:</data>
   <data name="Gesture_IgnoreEmpty" xml:space="preserve">（まだなし）</data>
-  <data name="Gesture_SearchNone" xml:space="preserve">一致するジェスチャーはありません。別の言葉で試してください。</data>
-  <data name="Ed_MoreOptions" xml:space="preserve">詳細設定</data>
+  <data name="Picker_ProgramTitle" xml:space="preserve">プログラムを選ぶ</data>
+  <data name="Picker_Scanning" xml:space="preserve">インストール済みのプログラムを一覧しています…</data>
+  <data name="Scn_Title" xml:space="preserve">シナリオ</data>
+  <data name="Scn_Button" xml:space="preserve">シナリオ…</data>
+  <data name="Scn_Hint" xml:space="preserve">シナリオを選ぶと、ステップと時刻がまとめて設定されます。</data>
+  <data name="Scn_RunCommand" xml:space="preserve">時刻にコマンドを実行</data>
+  <data name="Scn_RunCommand_Desc" xml:space="preserve">指定した時刻にコマンドを自動実行します（ビルドなど）。</data>
+  <data name="Scn_OpenThenRun" xml:space="preserve">プログラムを開いてコマンドを実行</data>
+  <data name="Scn_OpenThenRun_Desc" xml:space="preserve">プログラムを前面に出してから、コマンドを実行します。</data>
+  <data name="Scn_OpenSite" xml:space="preserve">時刻にウェブページを開く</data>
+  <data name="Scn_OpenSite_Desc" xml:space="preserve">指定した時刻にウェブページを自動で開きます（毎朝のダッシュボードなど）。</data>
+  <data name="Scn_MeetingMode" xml:space="preserve">時刻に会議モードへ</data>
+  <data name="Scn_MeetingMode_Desc" xml:space="preserve">通知を消音し、デスクトップを片づけて、音量を整えます。</data>
+  <data name="Scn_ProgPlaceholder" xml:space="preserve">開くプログラム</data>
+  <data name="Scn_CmdPlaceholder" xml:space="preserve">実行するコマンド</data>
+  <data name="Tray_NewReminder" xml:space="preserve">新しいスケジュールタスク…</data>
+  <data name="Ed_ScheduleHead" xml:space="preserve">
+    <value>実行日時</value>
+  </data>
+  <data name="Ed_Until" xml:space="preserve">
+    <value>終了日を設定</value>
+  </data>
+  <data name="Ed_UntilHint" xml:space="preserve">
+    <value>終了日を過ぎるとこのタスクは自動的に無効になり、新しい実行は始まりません（終了日当日は有効です）。</value>
+  </data>
+  <data name="Val_UntilDate" xml:space="preserve">
+    <value>終了日は yyyy-MM-dd 形式で入力してください（空欄可）</value>
+  </data>
+  <data name="Toast_ReminderExpired" xml:space="preserve">
+    <value>期限が切れたため自動で無効にしました: {0}</value>
+  </data>
+  <data name="Ed_Hhmm" xml:space="preserve">
+    <value>HH:mm</value>
+  </data>
+  <data name="Update_ErrNoAsset" xml:space="preserve">このリリースに自己完結型の win-x64 ZIP がありません</data>
+  <data name="Update_ErrNoSums" xml:space="preserve">このリリースに {0} がありません</data>
+  <data name="Update_ErrSumsNoEntry" xml:space="preserve">{0} にこのパッケージのエントリがありません</data>
+  <data name="Update_ErrNoExe" xml:space="preserve">ダウンロードした ZIP に実行ファイルがありません</data>
+  <data name="Toast_ReminderOncePassed" xml:space="preserve">日付が過ぎたため自動で無効にしました: {0}</data>
+  <data name="Sec_System" xml:space="preserve">
+    <value>ウィンドウとシステム</value>
+  </data>
+  <data name="Sec_Interact" xml:space="preserve">
+    <value>クリップボードと操作</value>
+  </data>
+  <data name="Sec_Text" xml:space="preserve">
+    <value>テキスト処理</value>
+  </data>
+  <data name="Sec_Logic" xml:space="preserve">
+    <value>フローとデータ</value>
+  </data>
+  <data name="Menu_NewAction" xml:space="preserve">アクションを新規作成…</data>
+  <data name="Ports_OwnerChanged" xml:space="preserve">
+    <value>プロセスが変わったか、ポートがまだ使用中です。更新して再試行してください。</value>
+  </data>
+  <data name="Ports_IdentityUnavailable" xml:space="preserve">
+    <value>元のプロセスを確認できません。更新して再試行してください。</value>
+  </data>
+  <data name="Ports_ExitTimeout" xml:space="preserve">
+    <value>プロセスの終了待ちがタイムアウトしました。ポートを更新してください。</value>
+  </data>
+  <data name="Warn_ConfigBackupFailed" xml:space="preserve">
+    <value>設定の読み取りとバックアップに失敗しました。元のファイル {0} は保持され、変更はメモリ内でのみ有効です。修復するか有効な設定をインポートして再起動してください。バックアップエラー：{1}</value>
+  </data>
+  <data name="Warn_TakeoverRollback" xml:space="preserve">
+    <value>起動リストの復元を保存できません。更新して両方の自動起動リストを確認し、二重起動を防いでください。</value>
+  </data>
+  <data name="Warn_TakeoverSaveFailed" xml:space="preserve">
+    <value>起動リストを保存できません。元のシステム自動起動項目は保持されます。</value>
+  </data>
+  <data name="Scn_Shutdown" xml:space="preserve"><value>指定時刻にシャットダウン</value></data>
+  <data name="Scn_Restart" xml:space="preserve"><value>指定時刻に再起動</value></data>
+  <data name="Scn_Sleep" xml:space="preserve"><value>指定時刻にスリープ</value></data>
+  <data name="Scn_LockScreen" xml:space="preserve"><value>指定時刻に画面をロック</value></data>
+  <data name="Scn_Power_Desc" xml:space="preserve"><value>確認なしで自動実行します。先にファイルを保存してください。初期設定では1回のみです。</value></data>
+  <data name="Scn_OneOff_Desc" xml:space="preserve"><value>時刻を選ぶだけです。初期設定では1回のみで、繰り返しも設定できます。</value></data>
+  <data name="Ed_AllowUnattended" xml:space="preserve"><value>無人実行を許可する（確認なし）</value></data>
+  <data name="Scn_Hibernate" xml:space="preserve"><value>指定時刻に休止状態</value></data>
+  <data name="Scn_Hibernate_Desc" xml:space="preserve"><value>セッションを保存して休止状態にします。システムで休止状態を有効にしてください。初期設定では1回のみです。</value></data>
+  <data name="Scn_MonitorOff" xml:space="preserve"><value>指定時刻に画面を消す</value></data>
+  <data name="Scn_MonitorOff_Desc" xml:space="preserve"><value>画面のみ消し、コンピューターは動作を続けます。初期設定では1回のみです。</value></data>
+  <data name="Scn_Mute" xml:space="preserve"><value>指定時刻にミュート</value></data>
+  <data name="Scn_Mute_Desc" xml:space="preserve"><value>再生音をミュートします。マイクには影響しません。初期設定では1回のみです。</value></data>
+  <data name="Scn_Unmute" xml:space="preserve"><value>指定時刻にミュート解除</value></data>
+  <data name="Scn_Unmute_Desc" xml:space="preserve"><value>元の音量で再生音のミュートを解除します。初期設定では1回のみです。</value></data>
+  <data name="Scn_OpenProgram" xml:space="preserve"><value>指定時刻にソフトを開く</value></data>
+  <data name="Scn_OpenProgram_Desc" xml:space="preserve"><value>ソフトやファイルを選び、時刻を設定するだけです。コマンドは不要です。</value></data>
+  <data name="Scn_CloseProgram" xml:space="preserve"><value>指定時刻にソフトを閉じる</value></data>
+  <data name="Scn_CloseProgram_Desc" xml:space="preserve"><value>ソフトを選んで時刻を設定します。強制終了はしません。未保存の内容があると閉じられない場合があります。</value></data>
+  <data name="Scn_Search" xml:space="preserve"><value>アクションを検索</value></data>
+  <data name="Scn_SearchNone" xml:space="preserve"><value>一致するアクションがありません。別の語句で検索してください。</value></data>
+  <data name="Delay_Invalid" xml:space="preserve"><value>1～10080 の整数で分数を入力してください。</value></data>
+  <data name="Panel_After" xml:space="preserve"><value>指定時間後</value></data>
+  <data name="Panel_At" xml:space="preserve"><value>日時を指定</value></data>
+  <data name="Panel_Minutes" xml:space="preserve"><value>分後</value></data>
+  <data name="Panel_Scheduled" xml:space="preserve"><value>{0}を{1}に予約しました。予約タスクで日時変更や取消ができます。</value></data>
+  <data name="Panel_Future" xml:space="preserve"><value>未来の日時を指定してください。</value></data>
+  <data name="Panel_Schedule" xml:space="preserve"><value>実行を予約…</value></data>
+  <data name="Run_Completed" xml:space="preserve"><value>完了</value></data>
+  <data name="Run_Cancelled" xml:space="preserve"><value>キャンセル済み</value></data>
+  <data name="Schedule_Invalid" xml:space="preserve"><value>予約時刻、子手順、入力変数を確認してください。</value></data>
+  <data name="Schedule_UnifiedHint" xml:space="preserve"><value>確定後、この予定は予約タスクの一覧に表示されます。</value></data>
+  <data name="Schedule_SaveTask" xml:space="preserve"><value>タスクを保存</value></data>
+  <data name="Input_Fixed" xml:space="preserve"><value>固定値</value></data>
+  <data name="Input_Invalid" xml:space="preserve"><value>パラメーターが無効か、取得元の結果がありません。</value></data>
+  <data name="ActionLibrary_SaveFailed" xml:space="preserve"><value>アクションを保存できませんでした。</value></data>
+  <data name="Flow_Title" xml:space="preserve"><value>複合アクション</value></data>
+  <data name="Flow_AddSearch" xml:space="preserve"><value>選択範囲を検索…</value></data>
+  <data name="Flow_Steps" xml:space="preserve"><value>ステップ</value></data>
+  <data name="Flow_Variables" xml:space="preserve"><value>変数</value></data>
+  <data name="Flow_Type" xml:space="preserve"><value>型</value></data>
+  <data name="Flow_Text" xml:space="preserve"><value>テキスト</value></data>
+  <data name="Flow_Boolean" xml:space="preserve"><value>真偽値</value></data>
+  <data name="Flow_Number" xml:space="preserve"><value>数値</value></data>
+  <data name="Flow_IfElse" xml:space="preserve"><value>条件分岐</value></data>
+  <data name="Flow_Condition" xml:space="preserve"><value>条件</value></data>
+  <data name="Flow_Then" xml:space="preserve"><value>成立</value></data>
+  <data name="Flow_Else" xml:space="preserve"><value>不成立</value></data>
+  <data name="Flow_WaitMs" xml:space="preserve"><value>クリップボード待機（ミリ秒）</value></data>
+  <data name="Flow_Trim" xml:space="preserve"><value>前後の空白を削除</value></data>
+  <data name="Flow_StopIfFail" xml:space="preserve"><value>失敗時に停止</value></data>
+  <data name="Flow_Success" xml:space="preserve"><value>成功</value></data>
+  <data name="Flow_Encoded" xml:space="preserve"><value>URL エンコード済みの内容</value></data>
+  <data name="Flow_BindingHint" xml:space="preserve"><value>値を直接入力するか、変数を選んで前のステップの結果を使います。$$ で始めると、$$こんにちは、{name} のように変数をテキストへ入れられます。$= で始めると、$= {count} + 1 のように計算できます。</value></data>
+  <data name="Flow_BindingShortcuts" xml:space="preserve"><value>F1：通常の値 → $$ 補間 → $= 式。Ctrl+Shift+C：接頭辞を含む入力全体をコピーします。</value></data>
+  <data name="Flow_SelectionFailed" xml:space="preserve"><value>選択範囲を取得できません。対象ウィンドウのフォーカスとコピー機能を確認してください。</value></data>
+  <data name="Flow_Repeat" xml:space="preserve"><value>繰り返し</value></data>
+  <data name="Flow_Count" xml:space="preserve"><value>回数（-1 は無制限）</value></data>
+  <data name="Flow_StartIndex" xml:space="preserve"><value>開始番号</value></data>
+  <data name="Flow_StopCondition" xml:space="preserve"><value>停止条件（任意）</value></data>
+  <data name="Flow_Interval" xml:space="preserve"><value>間隔（ミリ秒）</value></data>
+  <data name="Flow_Index" xml:space="preserve"><value>番号</value></data>
+  <data name="Flow_List" xml:space="preserve"><value>リスト</value></data>
+  <data name="Flow_Item" xml:space="preserve"><value>現在の項目</value></data>
+  <data name="Flow_Break" xml:space="preserve"><value>ループを抜ける</value></data>
+  <data name="Flow_Continue" xml:space="preserve"><value>次の反復へ</value></data>
+  <data name="Flow_Stop" xml:space="preserve"><value>停止して返す</value></data>
+  <data name="Flow_StopMethod" xml:space="preserve"><value>操作（default / forcestop）</value></data>
+  <data name="Flow_IsError" xml:space="preserve"><value>エラーとして扱う</value></data>
+  <data name="Flow_Return" xml:space="preserve"><value>戻り値</value></data>
+  <data name="Flow_Message" xml:space="preserve"><value>メッセージ</value></data>
+  <data name="Flow_Any" xml:space="preserve"><value>任意の値</value></data>
+  <data name="Flow_Body" xml:space="preserve"><value>ループ本体</value></data>
+  <data name="Flow_ExpressionError" xml:space="preserve"><value>{0} — {1}（{2} 行、{3} 列）
+{4}
+{5}</value></data>
+  <data name="Flow_ExpressionParse" xml:space="preserve"><value>構文解析エラー</value></data>
+  <data name="Flow_ExpressionCompile" xml:space="preserve"><value>コンパイルエラー</value></data>
+  <data name="Flow_ExpressionRuntime" xml:space="preserve"><value>実行エラー</value></data>
+  <data name="Flow_ExpressionConversion" xml:space="preserve"><value>型変換エラー</value></data>
+  <data name="Flow_Subprogram" xml:space="preserve"><value>サブプログラムを実行</value></data>
+  <data name="Flow_Subprograms" xml:space="preserve"><value>アクション内サブプログラム</value></data>
+  <data name="Flow_SubprogramInput" xml:space="preserve"><value>入力</value></data>
+  <data name="Flow_SubprogramOutput" xml:space="preserve"><value>出力</value></data>
+  <data name="Flow_CallDepth" xml:space="preserve"><value>サブプログラムの呼び出し階層の上限を超えました。</value></data>
+  <data name="Flow_RunAction" xml:space="preserve"><value>アクションの実行・停止</value></data>
+  <data name="Flow_ActionTarget" xml:space="preserve"><value>対象アクション（ID または完全な名前）</value></data>
+  <data name="Flow_ActionParameter" xml:space="preserve"><value>コマンド引数</value></data>
+  <data name="Flow_WaitForAction" xml:space="preserve"><value>完了まで待機</value></data>
+  <data name="Flow_HideStopMessage" xml:space="preserve"><value>停止メッセージを非表示</value></data>
+  <data name="Flow_ActionOutput" xml:space="preserve"><value>アクションの出力</value></data>
+  <data name="Flow_RunningCount" xml:space="preserve"><value>実行中の数</value></data>
+  <data name="Flow_StartCurrentAction" xml:space="preserve"><value>現在のアクションを実行</value></data>
+  <data name="Flow_StopAction" xml:space="preserve"><value>アクションを停止</value></data>
+  <data name="Flow_StopOtherInstances" xml:space="preserve"><value>現在のアクションの他のインスタンスを停止</value></data>
+  <data name="Flow_CountActionRuns" xml:space="preserve"><value>アクションの実行数を取得</value></data>
+  <data name="Flow_ActionMissing" xml:space="preserve"><value>アクションが見つかりません：{0}。</value></data>
+  <data name="Flow_ActionAmbiguous" xml:space="preserve"><value>アクション名が重複しています：{0}。</value></data>
+  <data name="Flow_ActionCallDepth" xml:space="preserve"><value>アクションの呼び出し階層の上限を超えました。</value></data>
+  <data name="Flow_ActionHostMissing" xml:space="preserve"><value>このホストはアクションライブラリを提供していません。</value></data>
+  <data name="Flow_ActionStopped" xml:space="preserve"><value>アクションの停止を要求しました：{0}。</value></data>
+  <data name="Flow_StartAction" xml:space="preserve"><value>アクションを実行</value></data>
+  <data name="Flow_PublicSubprograms" xml:space="preserve"><value>共通サブプログラム</value></data>
+  <data name="Flow_References" xml:space="preserve"><value>参照を検索</value></data>
+  <data name="Flow_PromotePublic" xml:space="preserve"><value>共通に変換</value></data>
+  <data name="Flow_CopyToLocal" xml:space="preserve"><value>アクション内へコピー</value></data>
+  <data name="Flow_LocalDependency" xml:space="preserve"><value>依存するローカルサブプログラムを先に共通化してください。</value></data>
+  <data name="Flow_ReferencedCannotDelete" xml:space="preserve"><value>この項目は参照されています（先に該当する入口や呼び出しを削除してください）。</value></data>
+  <data name="Flow_DynamicReferences" xml:space="preserve"><value>動的な対象や重複名があるため全参照を静的に確定できません（式は実行しません）。</value></data>
+  <data name="Flow_NoReferences" xml:space="preserve"><value>参照は見つかりませんでした。</value></data>
+  <data name="Flow_ReferenceDynamic" xml:space="preserve"><value>実行時に決定</value></data>
+  <data name="Flow_ReferenceAmbiguous" xml:space="preserve"><value>名前が重複</value></data>
+  <data name="Flow_ReferenceConfirmed" xml:space="preserve"><value>確定した参照</value></data>
+  <data name="Flow_ReferenceIndirect" xml:space="preserve"><value>間接参照</value></data>
+  <data name="Flow_UseActionParam" xml:space="preserve"><value>指定されたアクション引数を優先する</value></data>
+  <data name="Flow_StartupActions" xml:space="preserve"><value>起動時のアクション</value></data>
+  <data name="Flow_StartupHint" xml:space="preserve"><value>ログイン時や手動での再実行時は、有効な項目を上から順に実行します。アプリの自動起動は設定で有効にできます。</value></data>
+  <data name="Flow_StartupDelay" xml:space="preserve"><value>実行前の待機時間（ミリ秒）</value></data>
+  <data name="Startup_BeforeDelayValue" xml:space="preserve"><value>実行前 {0} {1}</value></data>
+  <data name="Startup_AfterDelayValue" xml:space="preserve"><value>実行後 {0} {1}</value></data>
+  <data name="Flow_StartupTarget" xml:space="preserve"><value>アクションを選択</value></data>
+  <data name="Flow_GestureRules" xml:space="preserve"><value>ジェスチャールール</value></data>
+  <data name="Flow_GestureShapes" xml:space="preserve"><value>ジェスチャー図形</value></data>
+  <data name="Flow_GestureScenes" xml:space="preserve"><value>プログラムのシーン</value></data>
+  <data name="Flow_GestureGlobal" xml:space="preserve"><value>グローバル</value></data>
+  <data name="Flow_GestureBlocked" xml:space="preserve"><value>このシーンのジェスチャーを無効にし、継承を防ぐ</value></data>
+  <data name="Flow_GestureHint" xml:space="preserve"><value>図形はシーン間で共通です。プログラムのルールを削除するとグローバルルールを継承し、無効化すると継承を防ぎます。保存してルールを適用します。</value></data>
+  <data name="Flow_GesturePath" xml:space="preserve"><value>方向列（L/U/R/D/7/9/1/3 または矢印）</value></data>
+  <data name="Flow_GestureProcess" xml:space="preserve"><value>プロセス名（例：notepad.exe）</value></data>
+  <data name="Flow_ReminderAction" xml:space="preserve"><value>アクションを実行</value></data>
+  <data name="Flow_ScheduleAction" xml:space="preserve"><value>アクションを予約（Clockwork）</value></data>
+  <data name="Flow_ScheduleMode" xml:space="preserve"><value>時刻の指定方法</value></data>
+  <data name="Flow_ScheduleAfter" xml:space="preserve"><value>何分後</value></data>
+  <data name="Flow_ScheduleAt" xml:space="preserve"><value>ローカル時刻（yyyy-MM-dd HH:mm[:ss]）</value></data>
+  <data name="Flow_FreezeAction" xml:space="preserve"><value>独立した内容のコピーを保存</value></data>
+  <data name="Flow_AppointmentId" xml:space="preserve"><value>予約 ID</value></data>
+  <data name="Flow_Snapshot" xml:space="preserve"><value>アクション内容のコピー</value></data>
+  <data name="Flow_EditSnapshot" xml:space="preserve"><value>内容のコピーを編集</value></data>
+  <data name="Flow_Delay" xml:space="preserve"><value>待機時間</value></data>
+  <data name="Flow_DelayMs" xml:space="preserve"><value>待機時間（ミリ秒）</value></data>
+  <data name="Flow_ScheduleUnavailable" xml:space="preserve"><value>このホストは予約を保存できません。</value></data>
+  <data name="Flow_PanelLocations" xml:space="preserve"><value>パネルの配置</value></data>
+  <data name="Flow_PanelGroups" xml:space="preserve"><value>パネルのグループ</value></data>
+  <data name="Flow_DefaultPanelGroup" xml:space="preserve"><value>グループなし</value></data>
+  <data name="Flow_PositionLastUsed" xml:space="preserve"><value>最終クリック：{0}</value></data>
+  <data name="Flow_DeletePanelGroup" xml:space="preserve"><value>グループ「{0}」とその {1} 個の配置を削除しますか？アクション定義と他の配置は保持されます。</value></data>
+  <data name="Flow_PanelLabel" xml:space="preserve"><value>配置のタイトル（空欄はアクション名）</value></data>
+  <data name="Flow_ScheduleSteps" xml:space="preserve"><value>ステップを予約（Clockwork）</value></data>
+  <data name="Flow_CaptureVariables" xml:space="preserve"><value>保存する変数名（リスト）</value></data>
+  <data name="Flow_ScheduleStepsHint" xml:space="preserve"><value>ブロックは実行時刻に独立して動作します。指定した変数のみ保存し、他の変数は再初期化します。共有の依存先は実行時の定義を使います。</value></data>
+  <data name="Flow_CapturedInputs" xml:space="preserve"><value>保存済み入力：{0}</value></data>
+  <data name="Flow_ClearCaptured" xml:space="preserve"><value>保存済み入力を消去</value></data>
+  <data name="Flow_ClearCapturedTip" xml:space="preserve"><value>コピー内の変数の既定値を使用します。このタスクの保存後に反映されます。</value></data>
+  <data name="Flow_ScheduleRule" xml:space="preserve"><value>時刻・繰り返し・イベントの規則</value></data>
+  <data name="Flow_ScheduleAsk" xml:space="preserve"><value>実行ごとに時刻を選択</value></data>
+  <data name="Flow_EditTiming" xml:space="preserve"><value>時刻の規則を設定…</value></data>
+  <data name="Flow_ScheduleNoInteraction" xml:space="preserve"><value>この呼び出しでは対話できないため、予約時刻を尋ねられません。</value></data>
+  <data name="Flow_SplitText" xml:space="preserve"><value>テキストをリストに分割</value></data>
+  <data name="Flow_JoinText" xml:space="preserve"><value>リストをテキストに結合</value></data>
+  <data name="Flow_TextResult" xml:space="preserve"><value>結果</value></data>
+  <data name="Flow_EscapeSeparator" xml:space="preserve"><value>区切り文字のエスケープを展開</value></data>
+  <data name="Flow_MultiSeparator" xml:space="preserve"><value>複数の区切り文字（1行に1つ）</value></data>
+  <data name="Flow_RemoveEmpty" xml:space="preserve"><value>空の項目を除去</value></data>
+  <data name="Flow_FindText" xml:space="preserve"><value>検索文字列</value></data>
+  <data name="Flow_BatchReplacements" xml:space="preserve"><value>検索と置換の組</value></data>
+  <data name="Flow_ReplaceSingle" xml:space="preserve"><value>単一の置換</value></data>
+  <data name="Flow_ReplaceBatch" xml:space="preserve"><value>一括置換</value></data>
+  <data name="Flow_EscapeFind" xml:space="preserve"><value>検索文字列のエスケープを展開</value></data>
+  <data name="Flow_EscapeReplacement" xml:space="preserve"><value>置換文字列のエスケープを展開</value></data>
+  <data name="Flow_UseRegex" xml:space="preserve"><value>正規表現を使用</value></data>
+  <data name="Flow_IgnoreCase" xml:space="preserve"><value>大文字と小文字を区別しない</value></data>
+  <data name="Flow_SingleLine" xml:space="preserve"><value>正規表現の単一行モード</value></data>
+  <data name="Flow_MultiLine" xml:space="preserve"><value>正規表現の複数行モード</value></data>
+  <data name="Flow_RightToLeft" xml:space="preserve"><value>右から左へ</value></data>
+  <data name="Flow_RegexMode" xml:space="preserve"><value>抽出方法</value></data>
+  <data name="Flow_RegexValues" xml:space="preserve"><value>すべての一致の値</value></data>
+  <data name="Flow_RegexFirstGroups" xml:space="preserve"><value>最初の一致のグループ</value></data>
+  <data name="Flow_RegexAllGroups" xml:space="preserve"><value>すべての一致のグループ</value></data>
+  <data name="Flow_RegexMatches" xml:space="preserve"><value>すべての一致</value></data>
+  <data name="Flow_RegexMatch" xml:space="preserve"><value>一致{0}</value></data>
+  <data name="Flow_RegexMatchObject" xml:space="preserve"><value>Match オブジェクト</value></data>
+  <data name="Flow_RegexCollection" xml:space="preserve"><value>MatchCollection オブジェクト</value></data>
+  <data name="Flow_StringProcess" xml:space="preserve"><value>テキスト処理</value></data>
+  <data name="Flow_StringMethod" xml:space="preserve"><value>処理</value></data>
+  <data name="Flow_SourceEncoding" xml:space="preserve"><value>変換元の文字コード</value></data>
+  <data name="Flow_TargetEncoding" xml:space="preserve"><value>変換先の文字コード</value></data>
+  <data name="Flow_TextStart" xml:space="preserve"><value>開始位置（0 起点、負数可）</value></data>
+  <data name="Flow_TextLength" xml:space="preserve"><value>長さ（部分文字列：0 は末尾まで、負数は末尾を除外）</value></data>
+  <data name="Flow_TextWidth" xml:space="preserve"><value>全体の幅</value></data>
+  <data name="Flow_PaddingChar" xml:space="preserve"><value>埋め込み文字</value></data>
+  <data name="Flow_Str_toUpper" xml:space="preserve"><value>大文字に変換</value></data>
+  <data name="Flow_Str_toLower" xml:space="preserve"><value>小文字に変換</value></data>
+  <data name="Flow_Str_reverse" xml:space="preserve"><value>テキストを逆順にする</value></data>
+  <data name="Flow_Str_substring" xml:space="preserve"><value>部分文字列</value></data>
+  <data name="Flow_Str_trimStart" xml:space="preserve"><value>先頭の空白を削除</value></data>
+  <data name="Flow_Str_trimEnd" xml:space="preserve"><value>末尾の空白を削除</value></data>
+  <data name="Flow_Str_trim" xml:space="preserve"><value>前後の空白を削除</value></data>
+  <data name="Flow_Str_urlEncode" xml:space="preserve"><value>URL エンコード</value></data>
+  <data name="Flow_Str_urlDecode" xml:space="preserve"><value>URL デコード（+ は空白）</value></data>
+  <data name="Flow_Str_urlDataDecode" xml:space="preserve"><value>URL データをデコード（+ を保持）</value></data>
+  <data name="Flow_Str_htmlEncode" xml:space="preserve"><value>HTML エンコード</value></data>
+  <data name="Flow_Str_htmlDecode" xml:space="preserve"><value>HTML デコード</value></data>
+  <data name="Flow_Str_intercappedToSentence" xml:space="preserve"><value>キャメルケースの単語を分割</value></data>
+  <data name="Flow_Str_base64Encode" xml:space="preserve"><value>Base64 エンコード</value></data>
+  <data name="Flow_Str_base64Decode" xml:space="preserve"><value>Base64 デコード</value></data>
+  <data name="Flow_Str_removeEmptyLine" xml:space="preserve"><value>空行を削除</value></data>
+  <data name="Flow_Str_mergeEmptyLine" xml:space="preserve"><value>連続する空行をまとめる</value></data>
+  <data name="Flow_Str_sortLinesAsc" xml:space="preserve"><value>行を昇順に並べ替え</value></data>
+  <data name="Flow_Str_sortLinesDesc" xml:space="preserve"><value>行を降順に並べ替え</value></data>
+  <data name="Flow_Str_reverseLines" xml:space="preserve"><value>行の順序を反転</value></data>
+  <data name="Flow_Str_toTitleCase" xml:space="preserve"><value>単語の先頭を大文字にする</value></data>
+  <data name="Flow_Str_formatJson" xml:space="preserve"><value>JSON を整形</value></data>
+  <data name="Flow_Str_md5" xml:space="preserve"><value>MD5 を計算</value></data>
+  <data name="Flow_Str_sha256Hash" xml:space="preserve"><value>SHA256 を計算</value></data>
+  <data name="Flow_Str_sha1Hash" xml:space="preserve"><value>SHA1 を計算</value></data>
+  <data name="Flow_Str_escapeJson" xml:space="preserve"><value>JSON 文字列としてエスケープ</value></data>
+  <data name="Flow_Str_DecodeUnicode" xml:space="preserve"><value>Unicode エスケープをデコード</value></data>
+  <data name="Flow_Str_convertEncoding" xml:space="preserve"><value>文字コードを変換</value></data>
+  <data name="Flow_Str_toCnNum" xml:space="preserve"><value>中国語の大字による金額表記</value></data>
+  <data name="Flow_Str_cn2num" xml:space="preserve"><value>中国語から数値に変換</value></data>
+  <data name="Flow_Str_num2cn" xml:space="preserve"><value>数値から中国語に変換</value></data>
+  <data name="Flow_Str_ExpandEnvironmentVariables" xml:space="preserve"><value>環境変数を展開</value></data>
+  <data name="Flow_Str_padLeft" xml:space="preserve"><value>左側を埋める</value></data>
+  <data name="Flow_Str_padRight" xml:space="preserve"><value>右側を埋める</value></data>
+  <data name="Flow_Str_insert" xml:space="preserve"><value>テキストを挿入</value></data>
+  <data name="Flow_Str_append" xml:space="preserve"><value>テキストを追加</value></data>
+  <data name="Flow_Str_remove" xml:space="preserve"><value>テキストを削除</value></data>
+  <data name="Flow_Str_removeZeroWidthChars" xml:space="preserve"><value>ゼロ幅文字を削除</value></data>
+  <data name="Flow_Str_html2text" xml:space="preserve"><value>HTML をプレーンテキストに変換</value></data>
+  <data name="Flow_Integer" xml:space="preserve"><value>整数</value></data>
+  <data name="Flow_DateTime" xml:space="preserve"><value>日時</value></data>
+  <data name="Flow_FormatText" xml:space="preserve"><value>テキストを整形</value></data>
+  <data name="Flow_FormatTemplate" xml:space="preserve"><value>書式文字列</value></data>
+  <data name="Flow_FormatParameter" xml:space="preserve"><value>パラメーター{0}</value></data>
+  <data name="Flow_TextCounter" xml:space="preserve"><value>文字数を集計</value></data>
+  <data name="Flow_LineCount" xml:space="preserve"><value>行数</value></data>
+  <data name="Flow_CharCount" xml:space="preserve"><value>文字数</value></data>
+  <data name="Flow_VisibleCount" xml:space="preserve"><value>表示文字数</value></data>
+  <data name="Flow_HanCount" xml:space="preserve"><value>漢字数</value></data>
+  <data name="Flow_JsonExtract" xml:space="preserve"><value>JSON を抽出</value></data>
+  <data name="Flow_JsonPath" xml:space="preserve"><value>抽出パス{0}</value></data>
+  <data name="Flow_JsonValue" xml:space="preserve"><value>値{0}</value></data>
+  <data name="Flow_JsonRoot" xml:space="preserve"><value>ルートオブジェクト（JToken）</value></data>
+  <data name="Flow_JsonDateText" xml:space="preserve"><value>日時をテキストとして扱う</value></data>
+  <data name="Flow_Dictionary" xml:space="preserve">
+    <value>辞書</value>
+  </data>
+  <data name="Flow_DictOperations" xml:space="preserve">
+    <value>辞書操作</value>
+  </data>
+  <data name="Flow_QueryString" xml:space="preserve">
+    <value>クエリ文字列</value>
+  </data>
+  <data name="Flow_DictKey" xml:space="preserve">
+    <value>キー</value>
+  </data>
+  <data name="Flow_DictValue" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="Flow_DictMissingEmpty" xml:space="preserve">
+    <value>キーがない場合は null を返す</value>
+  </data>
+  <data name="Flow_Dict_get" xml:space="preserve">
+    <value>値を取得</value>
+  </data>
+  <data name="Flow_Dict_set" xml:space="preserve">
+    <value>文字列値を設定</value>
+  </data>
+  <data name="Flow_Dict_setOriginValue" xml:space="preserve">
+    <value>元の型の値を設定</value>
+  </data>
+  <data name="Flow_Dict_remove" xml:space="preserve">
+    <value>項目を削除</value>
+  </data>
+  <data name="Flow_Dict_clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="Flow_Dict_keyList" xml:space="preserve">
+    <value>キー一覧を取得</value>
+  </data>
+  <data name="Flow_Dict_valueList" xml:space="preserve">
+    <value>文字列値一覧を取得</value>
+  </data>
+  <data name="Flow_Dict_reverse" xml:space="preserve">
+    <value>キーと値を反転</value>
+  </data>
+  <data name="Flow_Dict_queryStringToDict" xml:space="preserve">
+    <value>クエリ文字列を辞書に変換</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryString" xml:space="preserve">
+    <value>辞書をクエリ文字列に変換</value>
+  </data>
+  <data name="Flow_Dict_dictToQueryStringNoEncode" xml:space="preserve">
+    <value>辞書をクエリ文字列に変換（エンコードなし）</value>
+  </data>
+  <data name="Flow_Assign" xml:space="preserve">
+    <value>代入</value>
+  </data>
+  <data name="Flow_ReadClipboard" xml:space="preserve">
+    <value>クリップボードのテキストを取得</value>
+  </data>
+  <data name="Flow_ClipboardFormat" xml:space="preserve">
+    <value>テキストデータ形式</value>
+  </data>
+  <data name="Flow_ClipboardCustom" xml:space="preserve">
+    <value>カスタム形式名</value>
+  </data>
+  <data name="Flow_ClipboardEncoding" xml:space="preserve">
+    <value>テキストの文字コード</value>
+  </data>
+  <data name="Flow_ClipboardRetry" xml:space="preserve">
+    <value>再試行時間（ミリ秒）</value>
+  </data>
+  <data name="Flow_ClipboardFullText" xml:space="preserve">
+    <value>結果の全文</value>
+  </data>
+  <data name="Flow_ClipboardFragment" xml:space="preserve">
+    <value>HTML フラグメント</value>
+  </data>
+  <data name="Flow_ClipboardDocument" xml:space="preserve">
+    <value>完全な HTML 文書</value>
+  </data>
+  <data name="Flow_ClipboardSourceUrl" xml:space="preserve">
+    <value>コピー元 URL</value>
+  </data>
+  <data name="Flow_ClipboardAge" xml:space="preserve">
+    <value>観測した更新からのミリ秒数（不明 -1）</value>
+  </data>
+  <data name="Flow_ClipboardMissing" xml:space="preserve">
+    <value>選択したテキスト形式がクリップボードにありません</value>
+  </data>
+  <data name="Flow_ClipboardUnavailable" xml:space="preserve">
+    <value>クリップボード読み取りホストを利用できません</value>
+  </data>
+  <data name="Flow_ClipboardSystemEncoding" xml:space="preserve">
+    <value>システム既定のコードページ</value>
+  </data>
+  <data name="Flow_ClipFormat_UnicodeText" xml:space="preserve">
+    <value>Unicode プレーンテキスト</value>
+  </data>
+  <data name="Flow_ClipFormat_Custom" xml:space="preserve">
+    <value>カスタム形式</value>
+  </data>
+  <data name="Flow_ClipFormat_Rtf" xml:space="preserve">
+    <value>RTF</value>
+  </data>
+  <data name="Flow_ClipFormat_Html" xml:space="preserve">
+    <value>HTML</value>
+  </data>
+  <data name="Flow_ClipFormat_CommaSeparatedValue" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_8" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16" xml:space="preserve">
+    <value>UTF-16 LE</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_16BE" xml:space="preserve">
+    <value>UTF-16 BE</value>
+  </data>
+  <data name="Flow_ClipEncoding_us_ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_7" xml:space="preserve">
+    <value>UTF-7</value>
+  </data>
+  <data name="Flow_ClipEncoding_utf_32" xml:space="preserve">
+    <value>UTF-32</value>
+  </data>
+  <data name="Flow_WaitWindow" xml:space="preserve">
+    <value>待機ウィンドウを表示</value>
+  </data>
+  <data name="Flow_WaitMode" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Flow_WaitTitle" xml:space="preserve">
+    <value>ウィンドウのタイトル</value>
+  </data>
+  <data name="Flow_WaitPrompt" xml:space="preserve">
+    <value>案内文</value>
+  </data>
+  <data name="Flow_WaitButton" xml:space="preserve">
+    <value>既定ボタンの文字</value>
+  </data>
+  <data name="Flow_WaitLocation" xml:space="preserve">
+    <value>ウィンドウの位置</value>
+  </data>
+  <data name="Flow_WaitProgress" xml:space="preserve">
+    <value>進捗（現在値/最大値、負号で逆算）</value>
+  </data>
+  <data name="Flow_WaitOperations" xml:space="preserve">
+    <value>追加ボタン（各行：表示文字または表示文字|値）</value>
+  </data>
+  <data name="Flow_WaitIconSize" xml:space="preserve">
+    <value>アイコンサイズ（DIP）</value>
+  </data>
+  <data name="Flow_WaitFontSize" xml:space="preserve">
+    <value>ボタンの文字サイズ（DIP）</value>
+  </data>
+  <data name="Flow_WaitStopClose" xml:space="preserve">
+    <value>× の確認後にこのアクションを停止</value>
+  </data>
+  <data name="Flow_WaitAutoClose" xml:space="preserve">
+    <value>自動で閉じる秒数（0 で無効）</value>
+  </data>
+  <data name="Flow_WaitActivate" xml:space="preserve">
+    <value>アクティブ化モード</value>
+  </data>
+  <data name="Flow_WaitHelp" xml:space="preserve">
+    <value>ヘルプ（基本的な Markdown）</value>
+  </data>
+  <data name="Flow_WaitIsClosed" xml:space="preserve">
+    <value>閉じているか</value>
+  </data>
+  <data name="Flow_WaitSelected" xml:space="preserve">
+    <value>選択したボタンの値</value>
+  </data>
+  <data name="Flow_WaitClipboard" xml:space="preserve">
+    <value>クリップボードの変更を待機</value>
+  </data>
+  <data name="Flow_WaitSeconds" xml:space="preserve">
+    <value>最大待機秒数</value>
+  </data>
+  <data name="Flow_RecentChange" xml:space="preserve">
+    <value>直前の変更も含める（ミリ秒）</value>
+  </data>
+  <data name="Flow_MonitorWait" xml:space="preserve">
+    <value>待機ウィンドウを閉じたら中断</value>
+  </data>
+  <data name="Flow_ClipboardChanged" xml:space="preserve">
+    <value>変更されたか</value>
+  </data>
+  <data name="Flow_WaitUnavailable" xml:space="preserve">
+    <value>待機ウィンドウのサービスを利用できません。</value>
+  </data>
+  <data name="Flow_WaitNoInteraction" xml:space="preserve">
+    <value>この入口では待機ウィンドウを表示できません。</value>
+  </data>
+  <data name="Flow_WaitClosed" xml:space="preserve">
+    <value>待機ウィンドウが閉じられました。</value>
+  </data>
+  <data name="Flow_WaitTimeout" xml:space="preserve">
+    <value>クリップボードの変更待機がタイムアウトしました。</value>
+  </data>
+  <data name="Flow_WaitStopQuestion" xml:space="preserve">
+    <value>このアクションを停止しますか？「いいえ」で待機ウィンドウを残します。</value>
+  </data>
+  <data name="Flow_Wait_show" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Flow_Wait_update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Flow_Wait_check" xml:space="preserve">
+    <value>閉じたか確認</value>
+  </data>
+  <data name="Flow_Wait_close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Flow_Wait_waitClose" xml:space="preserve">
+    <value>閉じるまで待機</value>
+  </data>
+  <data name="Flow_Wait_showAndWaitClose" xml:space="preserve">
+    <value>表示して閉じるまで待機</value>
+  </data>
+  <data name="Flow_Wait_NotActivatable" xml:space="preserve">
+    <value>アクティブ化不可（マウスのみ）</value>
+  </data>
+  <data name="Flow_Wait_NotActivated" xml:space="preserve">
+    <value>アクティブ化可能、開く時はフォーカスなし</value>
+  </data>
+  <data name="Flow_Wait_AutoActivate" xml:space="preserve">
+    <value>開く時にアクティブ化</value>
+  </data>
+  <data name="Flow_Wait_WithMouse1" xml:space="preserve">
+    <value>ポインター周辺</value>
+  </data>
+  <data name="Flow_Wait_WithMouse2" xml:space="preserve">
+    <value>ポインター右下</value>
+  </data>
+  <data name="Flow_Wait_LastPosition" xml:space="preserve">
+    <value>前回の位置</value>
+  </data>
+  <data name="Flow_Wait_TopLeft" xml:space="preserve">
+    <value>上 · 左</value>
+  </data>
+  <data name="Flow_Wait_TopCenter" xml:space="preserve">
+    <value>上 · 中央</value>
+  </data>
+  <data name="Flow_Wait_TopRight" xml:space="preserve">
+    <value>上 · 右</value>
+  </data>
+  <data name="Flow_Wait_LeftCenter" xml:space="preserve">
+    <value>中央 · 左</value>
+  </data>
+  <data name="Flow_Wait_RightCenter" xml:space="preserve">
+    <value>中央 · 右</value>
+  </data>
+  <data name="Flow_Wait_BottomLeft" xml:space="preserve">
+    <value>下 · 左</value>
+  </data>
+  <data name="Flow_Wait_BottomCenter" xml:space="preserve">
+    <value>下 · 中央</value>
+  </data>
+  <data name="Flow_Wait_BottomRight" xml:space="preserve">
+    <value>下 · 右</value>
+  </data>
+  <data name="Flow_Wait_CenterScreen" xml:space="preserve">
+    <value>画面中央</value>
+  </data>
+  <data name="Flow_WriteClipboard" xml:space="preserve">
+    <value>クリップボードに書き込む</value>
+  </data>
+  <data name="Flow_Image" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="Flow_ImageNoDefault" xml:space="preserve">
+    <value>画像変数は既定値に対応していません。</value>
+  </data>
+  <data name="Flow_ClipboardFastImage" xml:space="preserve">
+    <value>高速モード（透明度を無視）</value>
+  </data>
+  <data name="Flow_ClipboardSuccessMessage" xml:space="preserve">
+    <value>成功時の通知（任意）</value>
+  </data>
+  <data name="Flow_ClipboardWriteUnavailable" xml:space="preserve">
+    <value>クリップボード書き込みサービスを利用できません。</value>
+  </data>
+  <data name="Flow_ClipboardNotifyUnavailable" xml:space="preserve">
+    <value>通知サービスを利用できません。クリップボードには書き込み済みです。</value>
+  </data>
+  <data name="Flow_ClipboardHistoryFailed" xml:space="preserve">
+    <value>クリップボードの履歴を消去できませんでした。</value>
+  </data>
+  <data name="Flow_ClipboardWrite_auto" xml:space="preserve">
+    <value>自動（テキストまたは画像）</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clear" xml:space="preserve">
+    <value>現在のクリップボードを消去</value>
+  </data>
+  <data name="Flow_ClipboardWrite_clearHistory" xml:space="preserve">
+    <value>履歴を消去（ピン留めした項目を保持）</value>
+  </data>
+  <data name="Flow_ReadClipboardImage" xml:space="preserve">
+    <value>クリップボードの画像を取得</value>
+  </data>
+  <data name="Flow_ClipboardNoImage" xml:space="preserve">
+    <value>クリップボードに利用できる画像がありません。</value>
+  </data>
+  <data name="Flow_ClipboardImageHint" xml:space="preserve">
+    <value>成功結果を変数に保存すると読み取り失敗の通知を抑制します。If で失敗を処理する場合は失敗時の停止を無効にしてください。</value>
+  </data>
+  <data name="Flow_WaitKeyboard" xml:space="preserve">
+    <value>キー待機</value>
+  </data>
+  <data name="Flow_KeyOperation" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Flow_KeyTargets" xml:space="preserve">
+    <value>待機するキー</value>
+  </data>
+  <data name="Flow_KeyModifiers" xml:space="preserve">
+    <value>修飾キー</value>
+  </data>
+  <data name="Flow_KeyFilter" xml:space="preserve">
+    <value>元のキーボードイベントを遮断</value>
+  </data>
+  <data name="Flow_KeyRelease" xml:space="preserve">
+    <value>キーが離されるまで待機</value>
+  </data>
+  <data name="Flow_KeyIgnoreSimulated" xml:space="preserve">
+    <value>シミュレーション入力を無視</value>
+  </data>
+  <data name="Flow_KeyHelp" xml:space="preserve">
+    <value>案内</value>
+  </data>
+  <data name="Flow_KeyFont" xml:space="preserve">
+    <value>案内のフォント</value>
+  </data>
+  <data name="Flow_KeyMouseThrough" xml:space="preserve">
+    <value>案内をクリック透過</value>
+  </data>
+  <data name="Flow_KeyName" xml:space="preserve">
+    <value>キー名</value>
+  </data>
+  <data name="Flow_KeyValue" xml:space="preserve">
+    <value>キー値</value>
+  </data>
+  <data name="Flow_KeyHold" xml:space="preserve">
+    <value>押下時間（ミリ秒）</value>
+  </data>
+  <data name="Flow_Key_waitKeyDown" xml:space="preserve">
+    <value>押下を待機</value>
+  </data>
+  <data name="Flow_Key_waitAllKeyUp" xml:space="preserve">
+    <value>すべてのキーボードキーの解放を待機</value>
+  </data>
+  <data name="Flow_KeyUnavailable" xml:space="preserve">
+    <value>キー待機ホストを利用できません。</value>
+  </data>
+  <data name="Flow_KeyHint" xml:space="preserve">
+    <value>キー名または値を半角カンマで区切ります。空欄はキーボードのみです。マウスボタンとwheelは遮断しません。最大待機0は無制限です。</value>
+  </data>
+  <data name="Flow_KeyNoInteraction" xml:space="preserve">
+    <value>この入口ではキー案内を表示できません。案内を空にするとウィンドウなしで待機できます。</value>
+  </data>
+  <data name="Flow_NativeWindowWait" xml:space="preserve">
+    <value>ウィンドウイベント待機</value>
+  </data>
+  <data name="Flow_WindowCondition" xml:space="preserve">
+    <value>待機条件</value>
+  </data>
+  <data name="Flow_WindowTarget" xml:space="preserve">
+    <value>対象の種類</value>
+  </data>
+  <data name="Flow_WindowHandle" xml:space="preserve">
+    <value>ウィンドウハンドル</value>
+  </data>
+  <data name="Flow_WindowTitleContains" xml:space="preserve">
+    <value>タイトルに含む文字列</value>
+  </data>
+  <data name="Flow_WindowClass" xml:space="preserve">
+    <value>ウィンドウクラス</value>
+  </data>
+  <data name="Flow_WindowIncludeHidden" xml:space="preserve">
+    <value>非表示ウィンドウを含む</value>
+  </data>
+  <data name="Flow_WindowOutcome" xml:space="preserve">
+    <value>待機結果</value>
+  </data>
+  <data name="Flow_WindowCount" xml:space="preserve">
+    <value>一致ウィンドウ数</value>
+  </data>
+  <data name="Flow_WindowVisible" xml:space="preserve">
+    <value>表示中</value>
+  </data>
+  <data name="Flow_WindowForeground" xml:space="preserve">
+    <value>前面にある</value>
+  </data>
+  <data name="Flow_WindowMinimized" xml:space="preserve">
+    <value>最小化中</value>
+  </data>
+  <data name="Flow_WindowElapsed" xml:space="preserve">
+    <value>経過時間（ミリ秒）</value>
+  </data>
+  <data name="Flow_WindowAttempts" xml:space="preserve">
+    <value>確認回数</value>
+  </data>
+  <data name="Flow_WindowBadProcess" xml:space="preserve">
+    <value>プロセスのファイル名を入力してください。.exeは省略可能です。パスは指定できません。</value>
+  </data>
+  <data name="Flow_WindowLost" xml:space="preserve">
+    <value>対象ウィンドウが失われたか、ハンドルが再利用されました。</value>
+  </data>
+  <data name="Flow_WindowInvalid" xml:space="preserve">
+    <value>ウィンドウ対象または検索条件が無効です。</value>
+  </data>
+  <data name="Flow_WindowUnavailable" xml:space="preserve">
+    <value>ウィンドウ検索ホストを利用できません。</value>
+  </data>
+  <data name="Flow_WindowIdentityFailed" xml:space="preserve">
+    <value>対象ウィンドウの安定した識別情報を作成できません。</value>
+  </data>
+  <data name="Flow_WindowQueryFailed" xml:space="preserve">
+    <value>ウィンドウの状態を確実に取得できません。</value>
+  </data>
+  <data name="Flow_WindowHint" xml:space="preserve">
+    <value>条件はANDです。タイトルは部分一致、クラスは完全一致で、大文字小文字を区別しません。0秒は無制限です。関連する待機ウィンドウを閉じると中止します。</value>
+  </data>
+  <data name="Flow_Window_appeared" xml:space="preserve">
+    <value>出現</value>
+  </data>
+  <data name="Flow_Window_disappeared" xml:space="preserve">
+    <value>消失</value>
+  </data>
+  <data name="Flow_Window_foreground" xml:space="preserve">
+    <value>前面になった</value>
+  </data>
+  <data name="Flow_Window_minimized" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Flow_Window_restored" xml:space="preserve">
+    <value>復元（最小化でない）</value>
+  </data>
+  <data name="Flow_Window_query" xml:space="preserve">
+    <value>条件で検索</value>
+  </data>
+  <data name="Flow_Window_handle" xml:space="preserve">
+    <value>ハンドルを指定</value>
+  </data>
+  <data name="Flow_WindowInfo" xml:space="preserve">
+    <value>ウィンドウ情報 / 検索</value>
+  </data>
+  <data name="Flow_InfoWhich" xml:space="preserve">
+    <value>対象ウィンドウ</value>
+  </data>
+  <data name="Flow_InfoProcessFilter" xml:space="preserve">
+    <value>プロセス名またはPID</value>
+  </data>
+  <data name="Flow_InfoVisibility" xml:space="preserve">
+    <value>表示フィルター</value>
+  </data>
+  <data name="Flow_InfoRequireTitle" xml:space="preserve">
+    <value>空でないタイトルのみ</value>
+  </data>
+  <data name="Flow_InfoRegex" xml:space="preserve">
+    <value>クラスとタイトルを正規表現で照合</value>
+  </data>
+  <data name="Flow_InfoInvisibleBorder" xml:space="preserve">
+    <value>位置に不可視枠を含む</value>
+  </data>
+  <data name="Flow_InfoPid" xml:space="preserve">
+    <value>プロセスID</value>
+  </data>
+  <data name="Flow_InfoPath" xml:space="preserve">
+    <value>プログラムのパス</value>
+  </data>
+  <data name="Flow_InfoParent" xml:space="preserve">
+    <value>親ハンドル</value>
+  </data>
+  <data name="Flow_InfoRoot" xml:space="preserve">
+    <value>ルートハンドル</value>
+  </data>
+  <data name="Flow_InfoRootOwner" xml:space="preserve">
+    <value>ルート所有者ハンドル</value>
+  </data>
+  <data name="Flow_InfoRect" xml:space="preserve">
+    <value>位置とサイズ</value>
+  </data>
+  <data name="Flow_InfoRectNoSize" xml:space="preserve">
+    <value>位置（四辺）</value>
+  </data>
+  <data name="Flow_InfoRectDict" xml:space="preserve">
+    <value>位置の辞書</value>
+  </data>
+  <data name="Flow_InfoTopmost" xml:space="preserve">
+    <value>常に最前面</value>
+  </data>
+  <data name="Flow_InfoShowState" xml:space="preserve">
+    <value>表示状態</value>
+  </data>
+  <data name="Flow_InfoAlpha" xml:space="preserve">
+    <value>不透明度（0–255）</value>
+  </data>
+  <data name="Flow_InfoBorderColor" xml:space="preserve">
+    <value>アクションで設定した枠色</value>
+  </data>
+  <data name="Flow_InfoAllChildren" xml:space="preserve">
+    <value>すべての子ウィンドウ</value>
+  </data>
+  <data name="Flow_InfoChildDetails" xml:space="preserve">
+    <value>一致した子の詳細</value>
+  </data>
+  <data name="Flow_InfoTopWindows" xml:space="preserve">
+    <value>すべてのトップレベルウィンドウ</value>
+  </data>
+  <data name="Flow_InfoNoInteraction" xml:space="preserve">
+    <value>この入口では対話式のウィンドウ選択はできません。</value>
+  </data>
+  <data name="Flow_InfoNoPointer" xml:space="preserve">
+    <value>パネル表示前の対象がありません。現在のポインターモードを選んでください。</value>
+  </data>
+  <data name="Flow_InfoNotFound" xml:space="preserve">
+    <value>有効なウィンドウが見つかりません。</value>
+  </data>
+  <data name="Flow_InfoPickFailed" xml:space="preserve">
+    <value>ウィンドウ選択入力を開始または完了できませんでした。</value>
+  </data>
+  <data name="Flow_InfoPickHint" xml:space="preserve">
+    <value>対象をクリックしてください。Escでキャンセルします。</value>
+  </data>
+  <data name="Flow_InfoHint" xml:space="preserve">
+    <value>出力はモードで変わります。空または0のハンドルは前面を使用します。パネル表示前の対象はパネルからの起動が必要です。</value>
+  </data>
+  <data name="Flow_Info_which_foreground" xml:space="preserve">
+    <value>現在の前面ウィンドウ</value>
+  </data>
+  <data name="Flow_Info_which_selectWindow" xml:space="preserve">
+    <value>ウィンドウを選択</value>
+  </data>
+  <data name="Flow_Info_which_pointing" xml:space="preserve">
+    <value>パネル表示前のポインター下のウィンドウ</value>
+  </data>
+  <data name="Flow_Info_which_pointing_root" xml:space="preserve">
+    <value>パネル表示前のポインター下のルート</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now" xml:space="preserve">
+    <value>現在のポインター下のウィンドウ</value>
+  </data>
+  <data name="Flow_Info_which_pointing_now_root" xml:space="preserve">
+    <value>現在のポインター下のルート</value>
+  </data>
+  <data name="Flow_Info_which_fromHwnd" xml:space="preserve">
+    <value>指定ハンドル</value>
+  </data>
+  <data name="Flow_Info_which_findWindow" xml:space="preserve">
+    <value>トップレベルを1つ検索</value>
+  </data>
+  <data name="Flow_Info_which_top_windows" xml:space="preserve">
+    <value>トップレベルを一覧</value>
+  </data>
+  <data name="Flow_Info_which_findChildWindow" xml:space="preserve">
+    <value>直接の子を1つ検索</value>
+  </data>
+  <data name="Flow_Info_which_child_windows" xml:space="preserve">
+    <value>一致する子孫を検索</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_default" xml:space="preserve">
+    <value>既定の規則</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_1" xml:space="preserve">
+    <value>表示中のみ</value>
+  </data>
+  <data name="Flow_Info_onlyVisible_0" xml:space="preserve">
+    <value>非表示も含む</value>
+  </data>
+  <data name="Flow_WindowOperations" xml:space="preserve">
+    <value>ウィンドウ操作</value>
+  </data>
+  <data name="Flow_OpX" xml:space="preserve">
+    <value>X 座標</value>
+  </data>
+  <data name="Flow_OpY" xml:space="preserve">
+    <value>Y 座標</value>
+  </data>
+  <data name="Flow_OpWidth" xml:space="preserve">
+    <value>幅（負数で維持）</value>
+  </data>
+  <data name="Flow_OpHeight" xml:space="preserve">
+    <value>高さ（負数で維持）</value>
+  </data>
+  <data name="Flow_OpArea" xml:space="preserve">
+    <value>領域（左,上,右,下）</value>
+  </data>
+  <data name="Flow_OpMove" xml:space="preserve">
+    <value>ウィンドウを移動</value>
+  </data>
+  <data name="Flow_OpMoveEx" xml:space="preserve">
+    <value>ウィンドウを移動（拡張）</value>
+  </data>
+  <data name="Flow_OpTop" xml:space="preserve">
+    <value>最前面に固定</value>
+  </data>
+  <data name="Flow_OpUntop" xml:space="preserve">
+    <value>最前面固定を解除</value>
+  </data>
+  <data name="Flow_OpBottom" xml:space="preserve">
+    <value>ウィンドウを最背面へ</value>
+  </data>
+  <data name="Flow_OpKill" xml:space="preserve">
+    <value>プロセスを強制終了</value>
+  </data>
+  <data name="Flow_OpTransparency" xml:space="preserve">
+    <value>不透明度を設定・調整</value>
+  </data>
+  <data name="Flow_OpHide" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="Flow_OpShow" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Flow_OpToggleMax" xml:space="preserve">
+    <value>最大化/元に戻すを切替</value>
+  </data>
+  <data name="Flow_OpUnsupported" xml:space="preserve">
+    <value>このウィンドウ操作は未実装または仕様未定義です：</value>
+  </data>
+  <data name="Flow_OpUnavailable" xml:space="preserve">
+    <value>ウィンドウ操作ホストを利用できません。</value>
+  </data>
+  <data name="Flow_OpLost" xml:space="preserve">
+    <value>対象ウィンドウが無効か識別情報が変わりました。</value>
+  </data>
+  <data name="Flow_OpFailed" xml:space="preserve">
+    <value>ウィンドウ操作が反映されませんでした。</value>
+  </data>
+  <data name="Flow_OpOwnWindow" xml:space="preserve">
+    <value>このプロセスのウィンドウには実行できません。</value>
+  </data>
+  <data name="Flow_OpHint" xml:space="preserve">
+    <value>空のハンドルは実行時の前面ウィンドウを使用。座標はピクセル、割合は対象モニターの作業領域です。強制終了はプロセス全体を終了し、データが失われる可能性があります。動作終了後も管理を続け、無効化するとウィンドウを元に戻します。</value>
+  </data>
+  <data name="Flow_OpKeepCurrent" xml:space="preserve">
+    <value>現在のウィンドウを残す</value>
+  </data>
+  <data name="Flow_OpDirection" xml:space="preserve">
+    <value>切替方向</value>
+  </data>
+  <data name="Flow_OpRequested" xml:space="preserve">
+    <value>送信済みの終了要求数</value>
+  </data>
+  <data name="Flow_OpRequestFailed" xml:space="preserve">
+    <value>失敗した終了要求数</value>
+  </data>
+  <data name="Flow_OpDenied" xml:space="preserve">
+    <value>アクセス拒否数</value>
+  </data>
+  <data name="Flow_OpSkipped" xml:space="preserve">
+    <value>スキップしたウィンドウ数</value>
+  </data>
+  <data name="Flow_OpAffected" xml:space="preserve">
+    <value>処理したウィンドウ数</value>
+  </data>
+  <data name="Flow_OpFailedCount" xml:space="preserve">
+    <value>失敗した操作数</value>
+  </data>
+  <data name="Flow_OpSwitchSimilar" xml:space="preserve">
+    <value>類似ウィンドウに切替</value>
+  </data>
+  <data name="Flow_OpCloseSimilar" xml:space="preserve">
+    <value>類似ウィンドウを閉じる</value>
+  </data>
+  <data name="Flow_OpMinimizeSimilar" xml:space="preserve">
+    <value>類似ウィンドウを最小化</value>
+  </data>
+  <data name="Flow_OpRestoreSimilar" xml:space="preserve">
+    <value>類似ウィンドウを復元</value>
+  </data>
+  <data name="Flow_OpNext" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="Flow_OpPrevious" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="Flow_OpIdentity" xml:space="preserve">
+    <value>ウィンドウのアプリ識別情報を確認できません。</value>
+  </data>
+  <data name="Flow_EdgeAutoHide" xml:space="preserve">
+    <value>画面端で自動的に隠す</value>
+  </data>
+  <data name="Flow_EdgeAction" xml:space="preserve">
+    <value>画面端の操作</value>
+  </data>
+  <data name="Flow_EdgeSide" xml:space="preserve">
+    <value>端</value>
+  </data>
+  <data name="Flow_EdgeReveal" xml:space="preserve">
+    <value>残す幅（DIP、2–16）</value>
+  </data>
+  <data name="Flow_EdgeDelay" xml:space="preserve">
+    <value>隠すまでの時間（ms、100–5000）</value>
+  </data>
+  <data name="Flow_EdgeEnabled" xml:space="preserve">
+    <value>画面端で隠す機能が有効</value>
+  </data>
+  <data name="Flow_EdgeToggle" xml:space="preserve">
+    <value>切り替え</value>
+  </data>
+  <data name="Flow_EdgeDisable" xml:space="preserve">
+    <value>無効化して元に戻す</value>
+  </data>
+  <data name="Flow_EdgeAuto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Flow_EdgeLeft" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="Flow_EdgeTop" xml:space="preserve">
+    <value>上</value>
+  </data>
+  <data name="Flow_EdgeRight" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="Flow_EdgeBottom" xml:space="preserve">
+    <value>下</value>
+  </data>
+  <data name="Flow_EdgeUnsupported" xml:space="preserve">
+    <value>対象ウィンドウは画面端で隠す機能に対応していません。</value>
+  </data>
+  <data name="Flow_EdgeBusy" xml:space="preserve">
+    <value>別の管理機能がこのウィンドウを管理中です。</value>
+  </data>
+  <data name="Flow_EdgePending" xml:space="preserve">
+    <value>ウィンドウの復元または状態変更が完了していません。</value>
+  </data>
+  <data name="Flow_EdgeRegionRecovery" xml:space="preserve">
+    <value>ウィンドウは再び表示されましたが、元のカスタム領域のバックアップが見つからないか破損しています。</value>
+  </data>
+  <data name="Action_OpenFile" xml:space="preserve">
+    <value>ファイルを開く</value>
+  </data>
+  <data name="Action_OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Flow_OutputText" xml:space="preserve">
+    <value>ウィンドウにテキストを送信</value>
+  </data>
+  <data name="Flow_OutputMethod" xml:space="preserve">
+    <value>方法</value>
+  </data>
+  <data name="Flow_OutputPaste" xml:space="preserve">
+    <value>貼り付け (Ctrl+V)</value>
+  </data>
+  <data name="Flow_OutputInput" xml:space="preserve">
+    <value>文字を入力</value>
+  </data>
+  <data name="Flow_OutputBefore" xml:space="preserve">
+    <value>貼り付け前の待機 (ms)</value>
+  </data>
+  <data name="Flow_OutputAfter" xml:space="preserve">
+    <value>貼り付け後の待機 (ms)</value>
+  </data>
+  <data name="Flow_OutputBetween" xml:space="preserve">
+    <value>文字間の待機 (ms)</value>
+  </data>
+  <data name="Flow_OutputReturn" xml:space="preserve">
+    <value>末尾に Enter を追加</value>
+  </data>
+  <data name="Flow_OutputHistory" xml:space="preserve">
+    <value>クリップボード履歴に残さない</value>
+  </data>
+  <data name="Flow_OutputTarget" xml:space="preserve">
+    <value>対象ウィンドウが変更されたか、使用できないか、Clockwork のウィンドウです。</value>
+  </data>
+  <data name="Flow_OutputModifiers" xml:space="preserve">
+    <value>送信前に Ctrl、Shift、Alt、Win を離してください。</value>
+  </data>
+  <data name="Flow_OutputBusy" xml:space="preserve">
+    <value>入力チャネルが使用中のため送信しませんでした。</value>
+  </data>
+  <data name="Flow_OutputFailed" xml:space="preserve">
+    <value>入力が完了しなかったか、クリップボードが変更されました。</value>
+  </data>
+  <data name="Flow_SendKeys" xml:space="preserve">
+    <value>キーを順番に送信</value>
+  </data>
+  <data name="Flow_SendKeysSequence" xml:space="preserve">
+    <value>キーシーケンス</value>
+  </data>
+  <data name="Flow_SendKeysHint" xml:space="preserve"><value>キーの並びを入力します。たとえば ^f{ENTER} は Ctrl+F、Enter の順に押します。</value></data>
+  <data name="Flow_SendKeysFailed" xml:space="preserve">
+    <value>キーの送信中にエラーが発生しました。</value>
+  </data>
+  <data name="Flow_SendKeysSyntax" xml:space="preserve">
+    <value>キーシーケンスの {0} 文字目が無効です。</value>
+  </data>
+  <data name="Flow_KeyInput" xml:space="preserve">
+    <value>キーの組み合わせを送信</value>
+  </data>
+  <data name="Flow_KeyInputRepeat" xml:space="preserve">
+    <value>繰り返し回数</value>
+  </data>
+  <data name="Flow_KeyInputInterval" xml:space="preserve">
+    <value>繰り返し間隔 (ms)</value>
+  </data>
+  <data name="Flow_KeyInputHold" xml:space="preserve">
+    <value>押下時間 (ms)</value>
+  </data>
+  <data name="Flow_KeyInputExample" xml:space="preserve"><value>Ctrl+F など、同時に押すキーを記録または選択します。繰り返しや長押しも設定できます。</value></data>
+  <data name="Flow_KeyInputHint" xml:space="preserve">
+    <value>記録したキーの組み合わせは固定です。数値は変数と式に対応します。Escで記録を中止し、一覧では複数キーを選択できます。-1は既定の保持時間（0 ms）です。</value>
+  </data>
+  <data name="Flow_KeyInputHeld" xml:space="preserve">
+    <value>先にシミュレートするキーを離してください。</value>
+  </data>
+  <data name="Flow_KeyInputCleanup" xml:space="preserve">
+    <value>このステップで押したキーをすべて離せませんでした。</value>
+  </data>
+  <data name="Flow_KeyInputKeys" xml:space="preserve">
+    <value>キー</value>
+  </data>
+  <data name="Flow_KeyControl" xml:space="preserve">
+    <value>単一キーの状態確認・操作</value>
+  </data>
+  <data name="Flow_KeyControl_get_key_state" xml:space="preserve">
+    <value>キー状態を取得</value>
+  </data>
+  <data name="Flow_KeyControl_key_down" xml:space="preserve">
+    <value>キーを押す</value>
+  </data>
+  <data name="Flow_KeyControl_key_up" xml:space="preserve">
+    <value>キーを離す</value>
+  </data>
+  <data name="Flow_KeyControl_key_keydown_v1" xml:space="preserve">
+    <value>仮想キーV1を押す</value>
+  </data>
+  <data name="Flow_KeyControl_key_keyup_v1" xml:space="preserve">
+    <value>仮想キーV1を離す</value>
+  </data>
+  <data name="Flow_KeyActualState" xml:space="preserve">
+    <value>実際の状態を取得（リモートでは利用できない場合あり）</value>
+  </data>
+  <data name="Flow_KeyKeepMs" xml:space="preserve">
+    <value>押下保持時間 (ms)</value>
+  </data>
+  <data name="Flow_KeyIsDown" xml:space="preserve">
+    <value>押下中</value>
+  </data>
+  <data name="Flow_KeyIsToggled" xml:space="preserve">
+    <value>ロック状態</value>
+  </data>
+  <data name="Flow_KeyVirtualUnavailable" xml:space="preserve">
+    <value>このホストは仮想キーV1にまだ対応していません。他のキーで代用しません。</value>
+  </data>
+  <data name="Flow_KeyControlHint" xml:space="preserve">
+    <value>押下と解放を対にしてください。既定は論理状態です。実際の状態はリモートやセキュアデスクトップで利用できない場合があります。V1は未接続です。</value>
+  </data>
+  <data name="Flow_MouseXy" xml:space="preserve"><value>座標</value></data>
+  <data name="Flow_MouseSlow" xml:space="preserve"><value>徐々に移動</value></data>
+  <data name="Flow_MouseAfter" xml:space="preserve"><value>移動後の操作</value></data>
+  <data name="Flow_MouseReturn" xml:space="preserve"><value>成功後にステップ前の位置に戻す</value></data>
+  <data name="Flow_MouseCursor" xml:space="preserve"><value>カーソルの種類</value></data>
+  <data name="Flow_MouseNoOrigin" xml:space="preserve"><value>アクション開始位置が記録されていません</value></data>
+  <data name="Flow_MouseClipped" xml:space="preserve"><value>指定位置にポインターが到達しませんでした</value></data>
+  <data name="Flow_Mouse_restore" xml:space="preserve"><value>開始位置に戻す</value></data>
+  <data name="Flow_Mouse_move" xml:space="preserve"><value>距離を指定して移動</value></data>
+  <data name="Flow_Mouse_moveTo" xml:space="preserve"><value>XとYを別々に指定して移動</value></data>
+  <data name="Flow_Mouse_moveToXy" xml:space="preserve"><value>X,Yまたは百分率で移動</value></data>
+  <data name="Flow_Mouse_getMouseOriginPosition" xml:space="preserve"><value>開始位置を取得</value></data>
+  <data name="Flow_Mouse_getMouseCurrentPosition" xml:space="preserve"><value>現在位置とカーソルを取得</value></data>
+  <data name="Flow_MouseHint" xml:space="preserve"><value>ボタンと修飾キーは明示的に離してください。終了やキャンセルでは離しません。キーボードとマウスのステップ間は10 ms以上を推奨します。座標はウィンドウ外枠基準で、空欄/0は実行時の前面ウィンドウです。成功時のみ位置を戻します。画像検索と位置表示は未実装です。</value></data>
+  <data name="Flow_MouseX" xml:space="preserve"><value>X</value></data>
+  <data name="Flow_MouseY" xml:space="preserve"><value>Y</value></data>
+  <data name="Flow_MouseButton" xml:space="preserve"><value>ボタン</value></data>
+  <data name="Flow_MouseButton_left" xml:space="preserve"><value>左ボタン</value></data>
+  <data name="Flow_MouseButton_right" xml:space="preserve"><value>右ボタン</value></data>
+  <data name="Flow_MouseButton_middle" xml:space="preserve"><value>中央ボタン</value></data>
+  <data name="Flow_Mouse_click" xml:space="preserve"><value>クリック</value></data>
+  <data name="Flow_Mouse_dbclick" xml:space="preserve"><value>ダブルクリック</value></data>
+  <data name="Flow_Mouse_down" xml:space="preserve"><value>押す</value></data>
+  <data name="Flow_Mouse_up" xml:space="preserve"><value>離す</value></data>
+  <data name="Flow_Mouse_scroll" xml:space="preserve"><value>スクロール</value></data>
+  <data name="Flow_MouseButton_x1" xml:space="preserve"><value>X1</value></data>
+  <data name="Flow_MouseButton_x2" xml:space="preserve"><value>X2</value></data>
+  <data name="Flow_MouseWindowXy" xml:space="preserve"><value>ウィンドウ相対座標</value></data>
+  <data name="Flow_Mouse_ctrlDown" xml:space="preserve"><value>Ctrlを押す</value></data>
+  <data name="Flow_Mouse_ctrlUp" xml:space="preserve"><value>Ctrlを離す</value></data>
+  <data name="Flow_Mouse_shiftDown" xml:space="preserve"><value>Shiftを押す</value></data>
+  <data name="Flow_Mouse_shiftUp" xml:space="preserve"><value>Shiftを離す</value></data>
+  <data name="Flow_Mouse_toWinTL" xml:space="preserve"><value>ウィンドウ左上 + オフセット</value></data>
+  <data name="Flow_Mouse_toWinTR" xml:space="preserve"><value>ウィンドウ右上 + オフセット</value></data>
+  <data name="Flow_Mouse_toWinBL" xml:space="preserve"><value>ウィンドウ左下 + オフセット</value></data>
+  <data name="Flow_Mouse_toWinBR" xml:space="preserve"><value>ウィンドウ右下 + オフセット</value></data>
+  <data name="Flow_Mouse_toWinCenter" xml:space="preserve"><value>ウィンドウ中央 + オフセット</value></data>
+  <data name="Flow_Mouse_moveToWinXy" xml:space="preserve"><value>ウィンドウ座標または百分率へ移動</value></data>
+  <data name="Flow_StepGroup" xml:space="preserve"><value>ステップグループ</value></data>
+  <data name="Flow_GroupIgnore" xml:space="preserve"><value>内部エラーを無視</value></data>
+  <data name="Flow_GroupSkipDebug" xml:space="preserve"><value>デバッグ時にグループ内容を隠す</value></data>
+  <data name="Flow_GroupError" xml:space="preserve"><value>エラーメッセージ</value></data>
+  <data name="Flow_GroupHint" xml:space="preserve"><value>並列分岐すべてを待つか、最初の分岐終了後に続行できます。キャンセルは協調式で、バックグラウンド処理が終わるまで実行を停止できます。変数への競合する書き込みを避けてください。並列デバッグ記録は非表示です。</value></data>
+  <data name="Flow_GroupParallel" xml:space="preserve"><value>直接の子ステップを並列実行</value></data>
+  <data name="Flow_GroupLoopControl" xml:space="preserve"><value>並列分岐から親スレッドのループへは移動できません。ループを分岐内に配置してください。</value></data>
+  <data name="Flow_GroupWaitAny" xml:space="preserve"><value>WaitAny：最初の分岐終了後に続行</value></data>
+  <data name="Flow_GroupCancelRemaining" xml:space="preserve"><value>WaitAny 後に残りの分岐をキャンセル</value></data>
+  <data name="Flow_EachMode" xml:space="preserve"><value>スレッドモード</value></data>
+  <data name="Flow_EachSerial" xml:space="preserve"><value>単一スレッド（順次実行）</value></data>
+  <data name="Flow_EachParallel" xml:space="preserve"><value>複数スレッド（同時実行）</value></data>
+  <data name="Flow_EachThreadDelay" xml:space="preserve"><value>スレッド開始間隔（ミリ秒）</value></data>
+  <data name="Flow_EachConcurrency" xml:space="preserve"><value>同時スレッド数</value></data>
+  <data name="Flow_EachTimeout" xml:space="preserve"><value>全スレッド開始後のタイムアウト（ミリ秒、-1 は無制限）</value></data>
+  <data name="Flow_EachLocalContext" xml:space="preserve"><value>スレッドごとに独立コンテキストを作成</value></data>
+  <data name="Flow_EachProgressTitle" xml:space="preserve"><value>進行状況のタイトル</value></data>
+  <data name="Flow_EachHint" xml:space="preserve"><value>ローカルなスカラー変更はスレッドのコピーに残り、コンテナーは共有されます。WaitAny またはタイムアウト後も残りの分岐を停止できます。</value></data>
+  <data name="Flow_EachTimedOut" xml:space="preserve"><value>並列ループの待機が {0} ミリ秒を超えました。</value></data>
+  <data name="Flow_RequiredInput" xml:space="preserve"><value>次のパラメーターには値が必要です：{0}</value></data>
+  <data name="Trace_Title" xml:space="preserve"><value>実行記録</value></data>
+  <data name="Trace_ShowHidden" xml:space="preserve"><value>デバッグ対象外のステップを表示</value></data>
+  <data name="Trace_Event" xml:space="preserve"><value>イベント</value></data>
+  <data name="Trace_State" xml:space="preserve"><value>状態</value></data>
+  <data name="Trace_Duration" xml:space="preserve"><value>所要時間（ミリ秒）</value></data>
+  <data name="Trace_Detail" xml:space="preserve"><value>詳細</value></data>
+  <data name="Trace_Action" xml:space="preserve"><value>アクション</value></data>
+  <data name="Trace_Start" xml:space="preserve"><value>開始</value></data>
+  <data name="Trace_LinearEnd" xml:space="preserve"><value>主処理が復帰</value></data>
+  <data name="Trace_End" xml:space="preserve"><value>終了</value></data>
+  <data name="Trace_Skipped" xml:space="preserve"><value>スキップ</value></data>
+  <data name="Trace_Input" xml:space="preserve"><value>入力</value></data>
+  <data name="Trace_Output" xml:space="preserve"><value>出力</value></data>
+  <data name="Trace_Running" xml:space="preserve"><value>実行中</value></data>
+  <data name="Trace_Completed" xml:space="preserve"><value>完了</value></data>
+  <data name="Trace_Handled" xml:space="preserve"><value>失敗を処理済み</value></data>
+  <data name="Trace_Cancelled" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Trace_Stopped" xml:space="preserve"><value>停止</value></data>
+  <data name="Trace_Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="Trace_Run" xml:space="preserve"><value>パラメーターを記録して試行</value></data>
+  <data name="Trace_Last" xml:space="preserve"><value>前回の記録を表示</value></data>
+  <data name="Trace_Privacy" xml:space="preserve"><value>通常の試行では型や長さなどのメタデータを記録します。パラメーター記録では実際にアクションが実行され、機密情報を含む可能性のある内容がメモリに保持されます。記録は自動保存・エクスポートされません。</value></data>
+  <data name="Trace_Count" xml:space="preserve"><value>記録：{0} 件、上限超過で省略：{1} 件、記録エラー：{2} 回。</value></data>
+  <data name="Debug_Title" xml:space="preserve"><value>デバッグ</value></data>
+  <data name="Debug_Start" xml:space="preserve"><value>デバッグ開始</value></data>
+  <data name="Debug_Continue" xml:space="preserve"><value>最小化して続行</value></data>
+  <data name="Debug_Over" xml:space="preserve"><value>ステップオーバー F10</value></data>
+  <data name="Debug_Into" xml:space="preserve"><value>ステップイン F11</value></data>
+  <data name="Debug_Out" xml:space="preserve"><value>ステップアウト Shift+F11</value></data>
+  <data name="Debug_Pause" xml:space="preserve"><value>一時停止を要求</value></data>
+  <data name="Debug_Stop" xml:space="preserve"><value>デバッグ停止</value></data>
+  <data name="Debug_Breakpoint" xml:space="preserve"><value>現在の編集セッションのブレークポイントを切り替え</value></data>
+  <data name="Debug_Paused" xml:space="preserve"><value>現在のステップの実行前に停止中</value></data>
+  <data name="Debug_Stopping" xml:space="preserve"><value>停止と後処理を待機中</value></data>
+  <data name="Debug_Ready" xml:space="preserve"><value>アクションライブラリの複合エディターから開始</value></data>
+  <data name="Debug_Degraded" xml:space="preserve"><value>並列または対象外の領域は一時停止やステップ実行を行いません。変数の要約は全分岐の同時停止を意味しません。</value></data>
+  <data name="Debug_Hint" xml:space="preserve"><value>デバッグは実際のアクションを実行し、パラメーターと変数の要約をメモリに保持します。開始・続行時はエディターを最小化して前面を解放します。最初の対象となる直列ステップの実行前に停止します。ブレークポイントは現在の編集ウィンドウだけに保持され、アクションには保存されません。</value></data>
+  <data name="Debug_Help" xml:space="preserve"><value>デバッグの説明</value></data>
+  <data name="Flow_DebugAction" xml:space="preserve"><value>デバッグ実行（パラメーターを記録）</value></data>
+  <data name="ActionMenu_Definition" xml:space="preserve"><value>コンテキストメニュー定義</value></data>
+  <data name="ActionMenu_Show" xml:space="preserve"><value>アクションのコンテキストメニューを表示</value></data>
+  <data name="ActionMenu_OnlyCustom" xml:space="preserve"><value>カスタム項目のみ</value></data>
+  <data name="ActionMenu_InvalidLine" xml:space="preserve"><value>コンテキストメニューの {0} 行目の形式が無効です。</value></data>
+  <data name="ActionMenu_Empty" xml:space="preserve"><value>このアクションには実行可能なカスタムメニュー項目がありません。</value></data>
+  <data name="Script_Error" xml:space="preserve"><value>スクリプト {0} 行、{1} 列: {2}: {3}</value></data>
+  <data name="Script_Required" xml:space="preserve"><value>{0} を空にすることはできません。</value></data>
+  <data name="Script_ParameterType" xml:space="preserve"><value>{0} の値または型が無効です。</value></data>
+  <data name="Script_InvalidEntry" xml:space="preserve"><value>無効なエントリです。非ジェネリック Main は1つ、引数は64個までです。__cw_ は予約済みです。</value></data>
+  <data name="Script_UnsupportedSyntax" xml:space="preserve"><value>このスクリプト構文はサポートされていません。</value></data>
+  <data name="Script_InvalidParameter" xml:space="preserve"><value>スクリプト宣言または引数設定が無効です。</value></data>
+  <data name="Script_UnsupportedOutput" xml:space="preserve"><value>戻り値はサポートされるデータ型ではありません。</value></data>
+  <data name="Script_LimitExceeded" xml:space="preserve"><value>スクリプト実行またはデータの上限を超えました。</value></data>
+  <data name="Script_CleanupDenied" xml:space="preserve"><value>停止後のクリーンアップ中はこの操作を実行できません。</value></data>
+  <data name="Script_Title" xml:space="preserve"><value>スクリプトアクション</value></data>
+  <data name="Script_Edit" xml:space="preserve"><value>スクリプトを編集</value></data>
+  <data name="Script_New" xml:space="preserve"><value>新しいスクリプト</value></data>
+  <data name="Script_Parameters" xml:space="preserve"><value>アクションの引数</value></data>
+  <data name="Script_InputHint" xml:space="preserve"><value>数値には小数点、配列とオブジェクトには JSON、日時には ISO、期間には標準の TimeSpan 形式を使用します。</value></data>
+  <data name="Script_Timeout" xml:space="preserve"><value>タイムアウト（秒、0は無制限）</value></data>
+  <data name="Script_Prompt" xml:space="preserve"><value>引数を確認する</value></data>
+  <data name="Script_Check" xml:space="preserve"><value>チェック</value></data>
+  <data name="Script_Code" xml:space="preserve"><value>ソース</value></data>
+  <data name="Script_Logs" xml:space="preserve"><value>ログ</value></data>
+  <data name="Script_Checked" xml:space="preserve"><value>チェック成功。スクリプトは未実行です。</value></data>
+  <data name="Script_DefaultHint" xml:space="preserve"><value>チェック成功。すべての引数に既定値があるため、フォームは自動表示されません。引数の確認を有効にするか Ask を使用してください。</value></data>
+  <data name="Script_Running" xml:space="preserve"><value>実行中…</value></data>
+  <data name="Script_Stop" xml:space="preserve"><value>実行を停止</value></data>
+  <data name="Script_NoReturn" xml:space="preserve"><value>戻り値なし</value></data>
+  <data name="Script_Unsaved" xml:space="preserve"><value>未保存の変更があります。保存して閉じますか、それとも破棄しますか？</value></data>
+  <data name="Script_SaveClose" xml:space="preserve"><value>保存して閉じる</value></data>
+  <data name="Script_Discard" xml:space="preserve"><value>変更を破棄</value></data>
+  <data name="Script_ImageDisposed" xml:space="preserve"><value>画像ハンドルは解放されています。</value></data>
+  <data name="Script_ImageInvalid" xml:space="preserve"><value>画像ハンドルは今回の実行に属していません。</value></data>
+  <data name="Script_ImageEncodeFailed" xml:space="preserve"><value>画像のエンコードに失敗しました。</value></data>
+  <data name="Script_ContextImageFailed" xml:space="preserve"><value>コンテキスト画像をコピーできなかったため、画像ハンドルは提供されませんでした。</value></data>
+  <data name="Script_SelectionSnapshotSkipped" xml:space="preserve"><value>元のクリップボードのスナップショットを取得できないため、読み取り後は復元しません。</value></data>
+  <data name="Script_SelectionRestoreFailed" xml:space="preserve"><value>選択範囲の読み取り前のクリップボード内容を復元できませんでした。</value></data>
+  <data name="Script_SelectionOwnerUnknown" xml:space="preserve"><value>コピー結果の所有元を確認できないため、クリップボード内容の使用と復元は行いませんでした。</value></data>
+  <data name="Flow_SelectionWithoutClipboard" xml:space="preserve"><value>クリップボードを使わずに取得する</value></data>
+  <data name="Flow_SelectionUiaFailed" xml:space="preserve"><value>アクセシビリティインターフェイスで選択テキストを読み取れませんでした。</value></data>
+  <data name="Flow_SelectionTooLarge" xml:space="preserve"><value>選択テキストまたは範囲数がローカルの読み取り上限を超えています。</value></data>
+  <data name="Flow_SelectedFiles" xml:space="preserve">
+    <value>選択ファイルの取得・設定</value>
+  </data>
+  <data name="Flow_FileSort" xml:space="preserve">
+    <value>ファイル一覧の並べ替え</value>
+  </data>
+  <data name="Flow_FileRules" xml:space="preserve">
+    <value>パスまたは名前（1行1規則、regex: / pinyin: 対応）</value>
+  </data>
+  <data name="Flow_FilePaths" xml:space="preserve">
+    <value>パス一覧</value>
+  </data>
+  <data name="Flow_FirstFile" xml:space="preserve">
+    <value>最初のパス</value>
+  </data>
+  <data name="Flow_FileNames" xml:space="preserve">
+    <value>ファイル・フォルダー名一覧</value>
+  </data>
+  <data name="Flow_FirstFileName" xml:space="preserve">
+    <value>最初のファイル・フォルダー名</value>
+  </data>
+  <data name="Flow_FileCount" xml:space="preserve">
+    <value>ファイル数</value>
+  </data>
+  <data name="Flow_FileSelectionFailed" xml:space="preserve">
+    <value>ファイルの選択を取得または変更できませんでした。</value>
+  </data>
+  <data name="Flow_Files_getSelection" xml:space="preserve">
+    <value>選択ファイルを取得</value>
+  </data>
+  <data name="Flow_Files_setSelection" xml:space="preserve">
+    <value>ファイルの選択を設定</value>
+  </data>
+  <data name="Flow_FileSort_Default" xml:space="preserve">
+    <value>既定（名前の自然順）</value>
+  </data>
+  <data name="Flow_FileSort_Origin" xml:space="preserve">
+    <value>システムの元の順序</value>
+  </data>
+  <data name="Flow_FileSort_FileName" xml:space="preserve">
+    <value>名前（文字順）</value>
+  </data>
+  <data name="Flow_FileSort_FileNameNature" xml:space="preserve">
+    <value>名前（自然順）</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeAsc" xml:space="preserve">
+    <value>サイズ（小さい順）</value>
+  </data>
+  <data name="Flow_FileSort_FileSizeDesc" xml:space="preserve">
+    <value>サイズ（大きい順）</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeDesc" xml:space="preserve">
+    <value>作成日時（新しい順）</value>
+  </data>
+  <data name="Flow_FileSort_CreationTimeAsc" xml:space="preserve">
+    <value>作成日時（古い順）</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeDesc" xml:space="preserve">
+    <value>アクセス日時（新しい順）</value>
+  </data>
+  <data name="Flow_FileSort_LastAccessTimeAsc" xml:space="preserve">
+    <value>アクセス日時（古い順）</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeDesc" xml:space="preserve">
+    <value>更新日時（新しい順）</value>
+  </data>
+  <data name="Flow_FileSort_LastWriteTimeAsc" xml:space="preserve">
+    <value>更新日時（古い順）</value>
+  </data>
+  <data name="Flow_ExplorerPaths" xml:space="preserve">
+    <value>エクスプローラーのパス／移動</value>
+  </data>
+  <data name="Flow_ExplorerTarget" xml:space="preserve">
+    <value>移動先フォルダーのパス</value>
+  </data>
+  <data name="Flow_ExplorerCurrent" xml:space="preserve">
+    <value>現在のウィンドウのパス</value>
+  </data>
+  <data name="Flow_ExplorerAll" xml:space="preserve">
+    <value>開いているすべてのパス</value>
+  </data>
+  <data name="Flow_ExplorerLast" xml:space="preserve">
+    <value>最後にアクセスしたパス</value>
+  </data>
+  <data name="Flow_ExplorerFailed" xml:space="preserve">
+    <value>エクスプローラーのフォルダーを取得または変更できませんでした。</value>
+  </data>
+  <data name="Flow_Explorer_getPath" xml:space="preserve">
+    <value>パスを取得</value>
+  </data>
+  <data name="Flow_Explorer_setPath" xml:space="preserve">
+    <value>パスを設定</value>
+  </data>
+  <data name="Flow_ExplorerNotFound" xml:space="preserve">
+    <value>操作できるエクスプローラーウィンドウが見つかりません。</value>
+  </data>
+  <data name="Flow_ExplorerDirectoryMissing" xml:space="preserve">
+    <value>指定されたフォルダーは存在しません。</value>
+  </data>
+  <data name="Flow_MsgBox" xml:space="preserve"><value>メッセージまたは確認</value></data>
+  <data name="Flow_MsgTitle" xml:space="preserve"><value>タイトル</value></data>
+  <data name="Flow_MsgIcon" xml:space="preserve"><value>アイコン</value></data>
+  <data name="Flow_MsgDefault" xml:space="preserve"><value>既定ボタンの値</value></data>
+  <data name="Flow_MsgRestore" xml:space="preserve"><value>アクティブウィンドウを復元</value></data>
+  <data name="Flow_MsgResult" xml:space="preserve"><value>選択したボタン</value></data>
+  <data name="Flow_MsgConfirmed" xml:space="preserve"><value>確認済み</value></data>
+  <data name="Flow_MsgStandard" xml:space="preserve"><value>標準</value></data>
+  <data name="Flow_MsgCustom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="Flow_MsgIcon_None" xml:space="preserve"><value>なし</value></data>
+  <data name="Flow_MsgIcon_Information" xml:space="preserve"><value>情報</value></data>
+  <data name="Flow_MsgIcon_Question" xml:space="preserve"><value>質問</value></data>
+  <data name="Flow_MsgIcon_Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Flow_MsgIcon_Error" xml:space="preserve"><value>エラー</value></data>
+  <data name="Flow_MsgButtons_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Flow_MsgButtons_OKCancel" xml:space="preserve"><value>OK / キャンセル</value></data>
+  <data name="Flow_MsgButtons_YesNo" xml:space="preserve"><value>はい / いいえ</value></data>
+  <data name="Flow_UserInput" xml:space="preserve"><value>ユーザー入力</value></data>
+  <data name="Flow_InputTools" xml:space="preserve"><value>テキスト選択ツール</value></data>
+  <data name="Flow_InputExtra" xml:space="preserve"><value>拡張設定</value></data>
+  <data name="Flow_InputPattern" xml:space="preserve"><value>検証パターン</value></data>
+  <data name="Flow_InputRequired" xml:space="preserve"><value>必須</value></data>
+  <data name="Flow_InputDeactivate" xml:space="preserve"><value>フォーカスを失ったら閉じる</value></data>
+  <data name="Flow_InputReturn" xml:space="preserve"><value>Enter で送信、Shift+Enter で改行</value></data>
+  <data name="Flow_InputIme" xml:space="preserve"><value>IME 状態</value></data>
+  <data name="Flow_InputTopMost" xml:space="preserve"><value>常に手前に表示</value></data>
+  <data name="Flow_InputEmpty" xml:space="preserve"><value>空かどうか</value></data>
+  <data name="Flow_InputRequiredError" xml:space="preserve"><value>値を入力してください。</value></data>
+  <data name="Flow_InputNumberError" xml:space="preserve"><value>有効な有限数を入力してください。</value></data>
+  <data name="Flow_InputDateError" xml:space="preserve"><value>有効な日時を入力してください。</value></data>
+  <data name="Flow_InputPatternError" xml:space="preserve"><value>入力がパターンに一致しないか、検証がタイムアウトしました。</value></data>
+  <data name="Flow_Input_text" xml:space="preserve"><value>単一行テキスト</value></data>
+  <data name="Flow_Input_multiline" xml:space="preserve"><value>複数行テキスト</value></data>
+  <data name="Flow_Input_number" xml:space="preserve"><value>数値</value></data>
+  <data name="Flow_Input_date_time" xml:space="preserve"><value>日時</value></data>
+  <data name="Flow_Input_NO_CONTROL" xml:space="preserve"><value>制御しない</value></data>
+  <data name="Flow_Input_ON" xml:space="preserve"><value>オン</value></data>
+  <data name="Flow_Input_OFF" xml:space="preserve"><value>オフ</value></data>
+  <data name="Flow_InputSeed" xml:space="preserve"><value>値を入力</value></data>
+  <data name="Flow_Tool_EditInCodeWindow" xml:space="preserve"><value>エディターで編集</value></data>
+  <data name="Flow_Tool_SelectSingleFile" xml:space="preserve"><value>ファイルを1つ選択</value></data>
+  <data name="Flow_Tool_SelectMultiFile" xml:space="preserve"><value>複数のファイルを選択</value></data>
+  <data name="Flow_Tool_SelectSingleFolder" xml:space="preserve"><value>フォルダーを選択</value></data>
+  <data name="Flow_Tool_SelectSavePath" xml:space="preserve"><value>保存先パスを選択</value></data>
+  <data name="Flow_Tool_ExtraSelectMenu" xml:space="preserve"><value>その他の選択ツール</value></data>
+  <data name="Flow_ToolUnavailable" xml:space="preserve"><value>テキストツールはまだ使用できません: {0}</value></data>
+  <data name="Flow_ToolContentChanged" xml:space="preserve"><value>入力が変更されたため、古いツール結果を適用しませんでした。</value></data>
+  <data name="Flow_Notify" xml:space="preserve"><value>通知</value></data>
+  <data name="Flow_NotifyMaxLines" xml:space="preserve"><value>最大行数（0：無制限）</value></data>
+  <data name="Flow_NotifyDuration" xml:space="preserve"><value>表示秒数</value></data>
+  <data name="Flow_NotifyTime" xml:space="preserve"><value>送信時刻を表示</value></data>
+  <data name="Flow_NotifyDuplicate" xml:space="preserve"><value>重複の制御</value></data>
+  <data name="Flow_NotifyClick" xml:space="preserve"><value>クリック時の操作</value></data>
+  <data name="Flow_NotifyWindows" xml:space="preserve"><value>Windows 通知</value></data>
+  <data name="Flow_NotifyDefault" xml:space="preserve"><value>既定の位置（全体設定）</value></data>
+  <data name="Flow_NotifyClose" xml:space="preserve"><value>通知を閉じる</value></data>
+  <data name="Flow_NotifyFull" xml:space="preserve"><value>この通知位置は満杯です。先に通知を閉じてください。</value></data>
+  <data name="Flow_NotifyDefaultDuration" xml:space="preserve"><value>既定の表示秒数（0：自動）</value></data>
+  <data name="Flow_NotifyDefaultsTip" xml:space="preserve"><value>アクション通知の既定位置と表示時間です。0 は文字数で計算し、1–30 は固定の秒数です。</value></data>
+  <data name="Flow_SelectItems" xml:space="preserve"><value>選択肢</value></data>
+  <data name="Flow_SelectSize" xml:space="preserve"><value>最大サイズ／位置</value></data>
+  <data name="Flow_SelectKeep" xml:space="preserve"><value>前回の位置を保持</value></data>
+  <data name="Flow_SelectNoKeyboard" xml:space="preserve"><value>フォーカスを取得しない</value></data>
+  <data name="Flow_SelectFilter" xml:space="preserve"><value>絞り込みを有効化</value></data>
+  <data name="Flow_SelectQuery" xml:space="preserve"><value>絞り込み文字列</value></data>
+  <data name="Flow_SelectEmpty" xml:space="preserve"><value>未選択での確定を許可</value></data>
+  <data name="Flow_SelectQuick" xml:space="preserve"><value>すぐに確定</value></data>
+  <data name="Flow_SelectStop" xml:space="preserve"><value>キャンセル時に停止</value></data>
+  <data name="Flow_SelectWindowKey" xml:space="preserve"><value>ウィンドウ識別子</value></data>
+  <data name="Flow_SelectIndices" xml:space="preserve"><value>選択したインデックス</value></data>
+  <data name="Flow_SelectValues" xml:space="preserve"><value>選択した値</value></data>
+  <data name="Flow_SelectFull" xml:space="preserve"><value>選択項目の完全な定義</value></data>
+  <data name="Flow_SelectSingle" xml:space="preserve"><value>単一選択</value></data>
+  <data name="Flow_SelectMulti" xml:space="preserve"><value>複数選択</value></data>
+  <data name="Flow_SelectManual" xml:space="preserve"><value>カスタム位置</value></data>
+  <data name="Flow_SelectSeed" xml:space="preserve"><value>選択してください</value></data>
+  <data name="Flow_SelectKeep_0" xml:space="preserve"><value>保持しない</value></data>
+  <data name="Flow_SelectKeep_3" xml:space="preserve"><value>今回の実行：位置</value></data>
+  <data name="Flow_SelectKeep_1" xml:space="preserve"><value>今回の実行：位置と幅</value></data>
+  <data name="Flow_SelectKeep_5" xml:space="preserve"><value>今回の実行：位置とサイズ</value></data>
+  <data name="Flow_SelectKeep_7" xml:space="preserve"><value>今回の実行：サイズ</value></data>
+  <data name="Flow_SelectKeep_4" xml:space="preserve"><value>実行をまたいで：位置</value></data>
+  <data name="Flow_SelectKeep_2" xml:space="preserve"><value>実行をまたいで：位置と幅</value></data>
+  <data name="Flow_SelectKeep_6" xml:space="preserve"><value>実行をまたいで：位置とサイズ</value></data>
+  <data name="Flow_SelectKeep_8" xml:space="preserve"><value>実行をまたいで：サイズ</value></data>
+  <data name="Flow_SelectFilterOff" xml:space="preserve"><value>無効</value></data>
+  <data name="Flow_SelectFilterOn" xml:space="preserve"><value>有効</value></data>
+  <data name="Flow_SelectFilterAuto" xml:space="preserve"><value>自動（10項目超）</value></data>
+  <data name="Flow_BrowserUrlFailed" xml:space="preserve"><value>現在のブラウザーの URL を読み取れません。対象のブラウザーが前面にあり、アドレスバーのコピーに対応していることを確認してください。</value></data>
+  <data name="Flow_SiteMapPath" xml:space="preserve"><value>ローカルパス</value></data>
+  <data name="Warn_SiteMapRule" xml:space="preserve"><value>サイト「{0}」のパス規則 {1} が無効か、タイムアウトしました。</value></data>
+  <data name="Warn_SiteMapPath" xml:space="preserve"><value>対応するパスが無効か、ソースルートの外にあります。</value></data>
+  <data name="Flow_Audio" xml:space="preserve"><value>オーディオデバイス</value></data>
+  <data name="Flow_AudioId" xml:space="preserve"><value>デバイス ID</value></data>
+  <data name="Flow_AudioVolume" xml:space="preserve"><value>音量（0–1）</value></data>
+  <data name="Flow_AudioAll" xml:space="preserve"><value>準備ができていないデバイスを含める</value></data>
+  <data name="Flow_AudioName" xml:space="preserve"><value>デバイス名</value></data>
+  <data name="Flow_AudioList" xml:space="preserve"><value>デバイス情報一覧</value></data>
+  <data name="Flow_AudioState" xml:space="preserve"><value>デバイスの状態</value></data>
+  <data name="Flow_AudioPlaying" xml:space="preserve"><value>再生中</value></data>
+  <data name="Flow_AudioPeak" xml:space="preserve"><value>現在のピーク（0–1）</value></data>
+  <data name="Flow_AudioObject" xml:space="preserve"><value>元のデバイスオブジェクト</value></data>
+  <data name="Flow_AudioObjects" xml:space="preserve"><value>元のデバイスオブジェクト一覧</value></data>
+  <data name="Flow_AudioToggle" xml:space="preserve"><value>ミュートを切り替え</value></data>
+  <data name="Flow_AudioFailed" xml:space="preserve"><value>オーディオデバイスの操作を完了できませんでした。</value></data>
+  <data name="Flow_AudioDefaultUnavailable" xml:space="preserve"><value>Windows の既定のオーディオデバイス設定インターフェイスを利用できません。</value></data>
+  <data name="Flow_AudioNoDevice" xml:space="preserve"><value>利用できる既定のオーディオデバイスがありません。</value></data>
+  <data name="Flow_Audio_GetOutputDeviceList" xml:space="preserve"><value>出力デバイスを取得</value></data>
+  <data name="Flow_Audio_GetOutputDefaultDevice" xml:space="preserve"><value>既定の出力デバイスを取得</value></data>
+  <data name="Flow_Audio_GetInputDeviceList" xml:space="preserve"><value>入力デバイスを取得</value></data>
+  <data name="Flow_Audio_GetInputDefaultDevice" xml:space="preserve"><value>既定の入力デバイスを取得</value></data>
+  <data name="Flow_Audio_GetDeviceById" xml:space="preserve"><value>ID でデバイスを取得</value></data>
+  <data name="Flow_Audio_SetDefaultDeviceById" xml:space="preserve"><value>既定のデバイスを設定</value></data>
+  <data name="Flow_Audio_SetDeviceMute" xml:space="preserve"><value>デバイスのミュートを設定</value></data>
+  <data name="Flow_Audio_SetDeviceVolume" xml:space="preserve"><value>デバイスの音量を設定</value></data>
+  <data name="Flow_Sound" xml:space="preserve"><value>サウンドを再生</value></data>
+  <data name="Flow_SoundLocal" xml:space="preserve"><value>通知音</value></data>
+  <data name="Flow_SoundUri" xml:space="preserve"><value>ファイルパス</value></data>
+  <data name="Flow_SoundGain" xml:space="preserve"><value>音量倍率（0–4）</value></data>
+  <data name="Flow_SoundWait" xml:space="preserve"><value>再生完了を待つ</value></data>
+  <data name="Flow_SoundFailed" xml:space="preserve"><value>サウンドの再生に失敗しました。</value></data>
+  <data name="Flow_SoundOffline" xml:space="preserve"><value>オフラインではネットワーク音声を再生できません。</value></data>
+  <data name="Flow_SoundSpeech" xml:space="preserve"><value>システム音声を使用できません。</value></data>
+  <data name="Flow_Sound_LOCAL" xml:space="preserve"><value>内蔵通知音</value></data>
+  <data name="Flow_Sound_EXTERN" xml:space="preserve"><value>ローカル音声ファイル</value></data>
+  <data name="Flow_Sound_TTS" xml:space="preserve"><value>テキストを読み上げ</value></data>
+  <data name="Flow_Sound_info" xml:space="preserve"><value>情報</value></data>
+  <data name="Flow_Sound_snip" xml:space="preserve"><value>スクリーンショット</value></data>
+  <data name="Flow_Sound_succeed" xml:space="preserve"><value>成功</value></data>
+  <data name="Flow_Sound_warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Flow_Sound_wrong" xml:space="preserve"><value>エラー</value></data>
+  <data name="Flow_Sound_dim" xml:space="preserve"><value>控えめな通知</value></data>
+  <data name="Flow_Table" xml:space="preserve"><value>テーブル</value></data>
+  <data name="Flow_TableColumns" xml:space="preserve"><value>テーブル設定…</value></data>
+  <data name="Flow_TableNoDefault" xml:space="preserve"><value>テーブルには既定の式やデータを指定できません。列設定を使用してください。</value></data>
+  <data name="Flow_TableNoAssign" xml:space="preserve"><value>汎用代入でテーブル全体を置き換えることはできません。</value></data>
+  <data name="Flow_TableNoCapture" xml:space="preserve"><value>テーブルを予約状態として保存または復元できません。先に JSON テキストに変換してください。</value></data>
+  <data name="Flow_TableColumnHint" xml:space="preserve"><value>整数列は自動増分に対応し、テキスト長 0 は無制限です。計算式は DataColumn.Expression を使用し、通常の値は空欄にします。</value></data>
+  <data name="Flow_TableNull" xml:space="preserve"><value>Null を許可</value></data>
+  <data name="Flow_TableUnique" xml:space="preserve"><value>一意</value></data>
+  <data name="Flow_TableAuto" xml:space="preserve"><value>自動増分</value></data>
+  <data name="Flow_TableLength" xml:space="preserve"><value>最大テキスト長</value></data>
+  <data name="Flow_TableExpression" xml:space="preserve"><value>計算式</value></data>
+  <data name="Flow_Monitor" xml:space="preserve"><value>モニター</value></data>
+  <data name="Flow_MonitorTarget" xml:space="preserve"><value>対象モニター</value></data>
+  <data name="Flow_MonitorId" xml:space="preserve"><value>モニター ID</value></data>
+  <data name="Flow_MonitorBrightness" xml:space="preserve"><value>明るさ（0–100）</value></data>
+  <data name="Flow_MonitorStep" xml:space="preserve"><value>調整幅（パーセントポイント）</value></data>
+  <data name="Flow_MonitorOsd" xml:space="preserve"><value>明るさ OSD を表示</value></data>
+  <data name="Flow_MonitorResults" xml:space="preserve"><value>モニター別の結果</value></data>
+  <data name="Flow_MonitorMissing" xml:space="preserve"><value>対象モニターが見つかりません。</value></data>
+  <data name="Flow_MonitorAmbiguous" xml:space="preserve"><value>対象と物理モニターを一意に対応付けできません。</value></data>
+  <data name="Flow_MonitorOsdUnavailable" xml:space="preserve"><value>明るさ OSD はまだ接続されていません。</value></data>
+  <data name="Flow_MonitorUnsupported" xml:space="preserve"><value>このデバイスではハードウェアの明るさを使用できません。</value></data>
+  <data name="Flow_MonitorFailed" xml:space="preserve"><value>モニター操作に失敗しました。</value></data>
+  <data name="Flow_Monitor_get" xml:space="preserve"><value>明るさを取得</value></data>
+  <data name="Flow_Monitor_set" xml:space="preserve"><value>明るさを設定</value></data>
+  <data name="Flow_Monitor_increase" xml:space="preserve"><value>明るさを上げる</value></data>
+  <data name="Flow_Monitor_decrease" xml:space="preserve"><value>明るさを下げる</value></data>
+  <data name="Flow_Monitor_listMonitors" xml:space="preserve"><value>モニター一覧を取得</value></data>
+  <data name="Flow_Monitor_getMonitor" xml:space="preserve"><value>モニター情報を取得</value></data>
+  <data name="Flow_Monitor_showBrightnessOsd" xml:space="preserve"><value>明るさ OSD を表示</value></data>
+  <data name="Flow_Monitor_mouse" xml:space="preserve"><value>ポインター位置のモニター</value></data>
+  <data name="Flow_Monitor_primary" xml:space="preserve"><value>プライマリモニター</value></data>
+  <data name="Flow_Monitor_specified" xml:space="preserve"><value>指定モニター</value></data>
+  <data name="Flow_Monitor_all" xml:space="preserve"><value>すべてのモニター</value></data>
+  <data name="Flow_MonitorPick" xml:space="preserve"><value>モニターを選択…</value></data>
+  <data name="Flow_ProcessCheck" xml:space="preserve"><value>起動済みプロセスの確認／情報の取得</value></data>
+  <data name="Flow_ProcessQuery" xml:space="preserve"><value>プロセス名／PID</value></data>
+  <data name="Flow_ProcessExists" xml:space="preserve"><value>実行中か</value></data>
+  <data name="Flow_ProcessIds" xml:space="preserve"><value>すべてのプロセス ID</value></data>
+  <data name="Flow_ProcessStartTime" xml:space="preserve"><value>開始時刻</value></data>
+  <data name="Flow_ProcessActive" xml:space="preserve"><value>前面のプロセス情報を取得</value></data>
+  <data name="Flow_ProcessUnavailable" xml:space="preserve"><value>対象プロセスを読み取れないか、識別情報が変更されました。</value></data>
+  <data name="Flow_RunOpen" xml:space="preserve"><value>実行または開く</value></data>
+  <data name="Flow_RunWaitIdle" xml:space="preserve"><value>入力可能になるまで待つ</value></data>
+  <data name="Flow_RunWaitExit" xml:space="preserve"><value>プロセス終了を待つ</value></data>
+  <data name="Flow_RunActivateHotkey" xml:space="preserve"><value>ウィンドウを有効化するホットキー</value></data>
+  <data name="Flow_RunUsername" xml:space="preserve"><value>ユーザー名</value></data>
+  <data name="Flow_RunPassword" xml:space="preserve"><value>パスワード</value></data>
+  <data name="Flow_RunEncoding" xml:space="preserve"><value>コンソール出力のエンコード</value></data>
+  <data name="Flow_RunEnvironment" xml:space="preserve"><value>環境変数</value></data>
+  <data name="Flow_RunConsole" xml:space="preserve"><value>コンソール出力</value></data>
+  <data name="Flow_RunStdout" xml:space="preserve"><value>stdout 出力</value></data>
+  <data name="Flow_RunStderr" xml:space="preserve"><value>stderr 出力</value></data>
+  <data name="Flow_RunExitCode" xml:space="preserve"><value>終了コード</value></data>
+  <data name="Flow_RunOem" xml:space="preserve"><value>OEM</value></data>
+  <data name="Flow_RunCaptureElevation" xml:space="preserve"><value>コンソール出力の取得時は管理者権限を要求できません。今回は昇格せずに起動します。</value></data>
+  <data name="Flow_RunOptionsUnavailable" xml:space="preserve"><value>この起動方式では、選択したオプションの組み合わせを使用できません。</value></data>
+  <data name="Flow_RunNoProcess" xml:space="preserve"><value>待機または情報取得の対象プロセスがシステムから返されませんでした。</value></data>
+  <data name="Flow_RunOutputLimit" xml:space="preserve"><value>保持するコンソール出力がローカルの文字数制限を超えました。</value></data>
+  <data name="Flow_RunAmbiguous" xml:space="preserve"><value>複数のプロセスが一致したため、有効化するウィンドウを一意に選択できません。</value></data>
+  <data name="Flow_SystemAttempted" xml:space="preserve"><value>実行を試行済み</value></data>
+  <data name="Flow_SystemUnattended" xml:space="preserve"><value>サインアウト、再起動、シャットダウンには確認が必要です。無人実行を明示的に許可してください。</value></data>
+  <data name="Flow_SystemCanceled" xml:space="preserve"><value>システム操作をキャンセルしました。</value></data>
+  <data name="Flow_SystemFailed" xml:space="preserve"><value>システム要求が失敗しました。</value></data>
+  <data name="Flow_SystemExitFailed" xml:space="preserve"><value>システムコマンドが終了コード {0} を返しました。</value></data>
+  <data name="Flow_SmartOpen" xml:space="preserve"><value>テキストをスマートに開く</value></data>
+  <data name="Flow_SmartUnrecognized" xml:space="preserve"><value>テキストをURL、パス、マグネットリンク、レジストリキーとして認識できません。</value></data>
+  <data name="Flow_SmartRegistryInteractive" xml:space="preserve"><value>レジストリキーを開くには対話的な実行が必要です。</value></data>
+  <data name="Flow_SmartRegistryBusy" xml:space="preserve"><value>レジストリエディターがまだ実行中です。保存された位置は変更していません。手動で閉じて再試行してください。</value></data>
+  <data name="Flow_ActionHotkeys" xml:space="preserve">
+    <value>アクションのホットキー</value>
+  </data>
+  <data name="Flow_HotkeyReleaseFailed" xml:space="preserve">
+    <value>ホットキー {0} を解放できませんでした。予約が残る可能性がありますが、アクションの実行は停止しています。</value>
+  </data>
+  <data name="Flow_HotkeyRegisterFailed" xml:space="preserve">
+    <value>ホットキー {0} を登録できませんでした。使用中か、機能ホットキーと競合している可能性があります。</value>
+  </data>
+  <data name="Flow_EntryChanged" xml:space="preserve"><value>このアクションまたは項目は変更または削除されました。更新して再試行してください。</value></data>
+  <data name="Flow_ActionListHint" xml:space="preserve"><value>共有アクションの編集はすべての参照に反映されます。トレイメニュー表示を有効にすると項目が追加され、解除しても定義は残ります。削除前に参照を確認してください。</value></data>
+  <data name="Flow_GesturePreferencesHint" xml:space="preserve"><value>全体スイッチとジェスチャー設定は即時に適用されます。キャンセルしても、これらの全体設定は元に戻りません。</value></data>
+  <data name="Config_ImportRecovery" xml:space="preserve">
+    <value>元のファイルを復元できませんでした。アプリを終了します。clockwork.before-import.zip からデータを復元してください。</value>
+  </data>
+  <data name="Config_BackupUnavailable" xml:space="preserve">
+    <value>現在のデータを完全に読み込めないため、完全なバックアップをエクスポートできません。</value>
+  </data>
+  <data name="Flow_Compute" xml:space="preserve">
+    <value>計算</value>
+  </data>
+  <data name="Flow_ComputeExpression" xml:space="preserve">
+    <value>式</value>
+  </data>
+  <data name="Flow_ComputeEnhanced" xml:space="preserve">
+    <value>拡張モード</value>
+  </data>
+  <data name="Flow_VariableRenameHint" xml:space="preserve"><value>名前を確定すると、この本体内のバインド、補間、式の参照を更新します。サブプログラムの変数は独立しているため、名前を変更した入出力は再設定してください。通常のテキストや実行時に生成する名前・式は確認が必要です。</value></data>
+  <data name="Flow_SelectReplaceBlocked" xml:space="preserve"><value>同じ識別子の選択ウィンドウを閉じることができませんでした。</value></data>
+  <data name="Flow_Tool_SelectActionId" xml:space="preserve"><value>アクションIDを選択</value></data>
+  <data name="Flow_Tool_SelectActionName" xml:space="preserve"><value>アクション名を選択</value></data>
+  <data name="Flow_TextSelectTools" xml:space="preserve"><value>選択ツール</value></data>
+  <data name="Flow_ToolSelector" xml:space="preserve"><value>選択ツール</value></data>
+  <data name="Flow_ToolCurrentValue" xml:space="preserve"><value>現在の値</value></data>
+  <data name="Flow_PublicInterfaceImpact" xml:space="preserve"><value>{0} 件の公開サブプログラムで名前またはパラメーターが変更されました。参照または呼び出し候補は {1} 件です。</value></data>
+  <data name="Flow_ReviewInterfaceChanges" xml:space="preserve"><value>影響を受ける呼び出しを確認</value></data>
+  <data name="Flow_SingleInstance" xml:space="preserve"><value>複数インスタンスの同時実行を禁止</value></data>
+  <data name="Flow_ActionAlreadyRunning" xml:space="preserve"><value>アクション「{0}」は実行中です。新しいインスタンスは開始されませんでした。</value></data>
+  <data name="Flow_IgnoreGlobalStop" xml:space="preserve"><value>実行中のアクションを停止するときに無視する</value></data>
+  <data name="Script_Entry" xml:space="preserve"><value>実行エントリ</value></data>
+  <data name="Script_MenuSourceChanged" xml:space="preserve"><value>ソースが更新されました。コンテキストメニューを開き直してください。</value></data>
+  <data name="Script_InvalidMenu" xml:space="preserve"><value>メニュー宣言が無効です。メソッドのシグネチャとメニューパスを確認してください。</value></data>
+  <data name="Script_Find" xml:space="preserve"><value>検索</value></data>
+  <data name="Script_ReplaceAll" xml:space="preserve"><value>すべて置換</value></data>
+  <data name="Script_MatchCase" xml:space="preserve"><value>大文字と小文字を区別</value></data>
+  <data name="Script_Complete" xml:space="preserve"><value>補完</value></data>
+  <data name="Flow_StateStorage" xml:space="preserve"><value>状態の保存</value></data>
+  <data name="Flow_StateRead" xml:space="preserve"><value>アクション状態を読み取る</value></data>
+  <data name="Flow_StateSave" xml:space="preserve"><value>アクション状態を書き込む</value></data>
+  <data name="Flow_StateBadge" xml:space="preserve"><value>バッジの文字</value></data>
+  <data name="Flow_StateOverlay" xml:space="preserve"><value>オーバーレイアイコン</value></data>
+  <data name="Flow_StateMenu" xml:space="preserve"><value>追加コンテキストメニュー</value></data>
+  <data name="Flow_StateGlobalRead" xml:space="preserve"><value>全体の状態を読み取る（注意）</value></data>
+  <data name="Flow_StateGlobalSave" xml:space="preserve"><value>全体の状態を書き込む（注意）</value></data>
+  <data name="Flow_StateBadgeColor" xml:space="preserve"><value>バッジの背景色</value></data>
+  <data name="Flow_StateBadgeTextColor" xml:space="preserve"><value>バッジの文字色</value></data>
+  <data name="Flow_StateAskEmpty" xml:space="preserve"><value>空の場合は入力を求める</value></data>
+  <data name="Flow_StateUsage" xml:space="preserve"><value>状態</value></data>
+  <data name="Flow_StateUsageHint" xml:space="preserve"><value>開始時に $var:変数名 を読み込み、ステップ出力時と正常終了時に更新します。名前を変えても以前の状態は移行されません。</value></data>
+  <data name="Flow_StateVariableType" xml:space="preserve"><value>状態変数はテキスト、真偽値、数値、整数、日時、リスト、辞書のみ対応しています。</value></data>
+  <data name="Flow_StateVariableMarker" xml:space="preserve"><value>状態テキストに予約削除マーカー {0} は使用できません。</value></data>
+  <data name="Action_Information" xml:space="preserve"><value>情報</value></data>
+  <data name="Action_Data" xml:space="preserve"><value>アクションデータ</value></data>
+  <data name="Action_DeleteData" xml:space="preserve"><value>データを削除</value></data>
+  <data name="Action_DataHint" xml:space="preserve"><value>このアクションのキャッシュキー（状態として保存した変数を含む）です。グローバルキーとボタン装飾は別です。実行中のアクションが再度書き込む場合があります。</value></data>
+  <data name="Action_DataFileHint" xml:space="preserve"><value>Shift を押しながら削除をクリックすると、キャッシュを保存して全アクションとグローバルキーのファイルを開きます。手動編集後は再起動してください。</value></data>
+  <data name="Action_DataEmpty" xml:space="preserve"><value>このアクションに状態データはありません。</value></data>
+  <data name="Flow_SpecifiedType" xml:space="preserve"><value>指定型</value></data>
+  <data name="Flow_CSharpType" xml:space="preserve"><value>C# の型…</value></data>
+  <data name="Flow_CSharpTypePrompt" xml:space="preserve"><value>int、System.DateTime、List&lt;string&gt; などの C# の型を入力します。空の既定値は default(T) を使い、通常のテキストは文字列のままです。</value></data>
+  <data name="Flow_SpecifiedRequired" xml:space="preserve"><value>変数 {0} の C# の型を入力してください。</value></data>
+  <data name="Flow_SpecifiedUnsupported" xml:space="preserve"><value>型 {0} は実行時変数として使用できません。</value></data>
+  <data name="Flow_SpecifiedMismatch" xml:space="preserve"><value>変数 {0} には {1} が必要です。実際の値の型は {2} です。</value></data>
+  <data name="Flow_CSharpTypeHintPrompt" xml:space="preserve"><value>補完用の任意の C# 型です（例：Newtonsoft.Json.Linq.JToken）。空欄でヒントを解除できます。実行時の値の検査や変換は行いません。</value></data>
+  <data name="Flow_ExpressionCompletionHint" xml:space="preserve"><value>Ctrl+Space でローカル補完、方向キーで選択、Tab／Enter で確定、Esc で閉じます。変数名はスペースでも確定できます。</value></data>
+  <data name="Flow_NewVariable" xml:space="preserve"><value>変数を作成…</value></data>
+  <data name="Flow_VariableConfirmHint" xml:space="preserve"><value>確定すると現在のプログラムの下書きが更新されます。ライブラリへの保存にはアクションの保存が必要です。アクション編集全体をキャンセルすると下書きは破棄されます。</value></data>
+  <data name="Script_RunTo" xml:space="preserve"><value>カーソルまで実行 Ctrl+F10</value></data>
+  <data name="Script_RestoreTarget" xml:space="preserve"><value>対象を復元して再試行</value></data>
+  <data name="Script_DebugScope" xml:space="preserve"><value>停止中のメソッドの読み取り専用スナップショットです。白抜きの点は未関連付けです。匿名関数、他のアクションとスレッドは停止しません。右クリックで条件やログを設定します。</value></data>
+  <data name="Script_CallStack" xml:space="preserve"><value>呼び出し履歴</value></data>
+  <data name="Script_ForegroundBlocked" xml:space="preserve"><value>対象ウィンドウを復元できません。対象を復元して再試行するか停止してください。スクリプトは待機中です。</value></data>
+  <data name="Script_ValueUnavailable" xml:space="preserve"><value>取得不可</value></data>
+  <data name="Script_SourcePaused" xml:space="preserve"><value>一時停止中。</value></data>
+  <data name="Script_BreakpointCondition" xml:space="preserve"><value>ブレークポイント条件…</value></data>
+  <data name="Script_BreakpointConditionHint" xml:space="preserve"><value>$= {index} == 2 などの $= 論理式を入力します。空欄なら常に一致します。</value></data>
+  <data name="Script_BreakpointLog" xml:space="preserve"><value>ログメッセージ…</value></data>
+  <data name="Script_BreakpointLogHint" xml:space="preserve"><value>空でないメッセージは一致時に停止せず記録します。消去すると停止に戻ります。文字列はそのまま出力します。</value></data>
+  <data name="Script_BreakpointError" xml:space="preserve"><value>ブレークポイント条件の評価に失敗しました：{0}</value></data>
+  <data name="Script_BreakpointBoolean" xml:space="preserve"><value>ブレークポイント条件は論理値を返す必要があります。</value></data>
+  <data name="Script_ProcessTimeout" xml:space="preserve"><value>プロセスの待機がタイムアウトしました。</value></data>
+  <data name="Script_ProcessNormal" xml:space="preserve"><value>検証済みの通常権限デスクトップユーザーの起動コンテキストを取得できません。</value></data>
+  <data name="Script_ProcessProtected" xml:space="preserve"><value>別のログインセッション、Clockwork 本体や補助プロセス、エクスプローラー、重要なシステムプロセスは終了できません。</value></data>
+  <data name="Flow_AudioDefaultInactive" xml:space="preserve"><value>使用可能（Active）なオーディオデバイスのみ既定に設定できます。</value></data>
+  <data name="Flow_InputScript" xml:space="preserve"><value>複数ステップの入力</value></data>
+  <data name="Flow_InputScriptData" xml:space="preserve"><value>ステップスクリプト</value></data>
+  <data name="Flow_InputScriptPending" xml:space="preserve"><value>入力の終了を待っています</value></data>
+  <data name="Builder_New" xml:space="preserve"><value>新しいアクション</value></data>
+  <data name="Builder_More" xml:space="preserve"><value>その他</value></data>
+  <data name="Builder_LibraryEmpty" xml:space="preserve"><value>アクションがありません。「新しいアクション」で空の手順から始めるか、テンプレートを使用してください。</value></data>
+  <data name="Builder_EditSteps" xml:space="preserve"><value>ステップを編集…</value></data>
+  <data name="Builder_Triggers" xml:space="preserve"><value>このアクションの起動方法</value></data>
+  <data name="Builder_Advanced" xml:space="preserve"><value>詳細設定</value></data>
+  <data name="Builder_StepCount" xml:space="preserve"><value>メインステップ {0} 個</value></data>
+  <data name="Builder_AddStep" xml:space="preserve"><value>ステップを追加</value></data>
+  <data name="Builder_Search" xml:space="preserve"><value>ステップやオプションを検索</value></data>
+  <data name="Builder_NoResults" xml:space="preserve"><value>一致するステップがありません。別の語句をお試しください。</value></data>
+  <data name="Builder_StepsEmpty" xml:space="preserve"><value>左でステップを選び、「ステップを追加」を押してください。</value></data>
+  <data name="Builder_Parameters" xml:space="preserve"><value>ステップのパラメーター</value></data>
+  <data name="Builder_All" xml:space="preserve"><value>すべてのステップ</value></data>
+  <data name="Builder_Common" xml:space="preserve"><value>よく使う</value></data>
+  <data name="Builder_AdvancedValue" xml:space="preserve"><value>このパラメーターは変数、式、または詳細な型を使用しています。詳細設定を開いて確認・編集してください。</value></data>
+  <data name="Builder_SelectStep" xml:space="preserve"><value>フロー内のステップを選択して、ここでパラメーターを編集します。</value></data>
+  <data name="Builder_ActionSettings" xml:space="preserve"><value>アクション設定</value></data>
+  <data name="Builder_EditStepHint" xml:space="preserve"><value>ステップをダブルクリックするか Enter / F2 を押してパラメーターを編集します。変数とアクション設定は右側で管理します。</value></data>
+  <data name="Builder_ActionOptions" xml:space="preserve"><value>オプション</value></data>
+  <data name="Builder_FinishEditing" xml:space="preserve"><value>編集を完了</value></data>
+  <data name="Builder_DragStepHint" xml:space="preserve"><value>左からモジュールをドラッグしてステップを追加できます。既存のステップはドラッグで並べ替え、本体や分岐の見出しにドロップするとその中へ移動できます。</value></data>
+  <data name="Builder_ClearSearch" xml:space="preserve"><value>検索をクリア</value></data>
+  <data name="Trigger_DraftHint" xml:space="preserve"><value>変更を反映するには、親ウィンドウで「保存して閉じる」を選択します。</value></data>
+  <data name="Trigger_EmptyHint" xml:space="preserve"><value>項目がありません。「追加」で開始します。利用できない場合は先にアクションを作成してください。</value></data>
+  <data name="Trigger_ParameterHint" xml:space="preserve"><value>任意。コマンド引数が不要な場合は空欄にします。</value></data>
+  <data name="Trigger_HotkeyHint" xml:space="preserve"><value>{0} 件。キーボードショートカットでアクションを実行します。</value></data>
+  <data name="Trigger_StartupHint" xml:space="preserve"><value>{0} 件。Clockwork の起動時に自動実行します。</value></data>
+  <data name="Trigger_PanelHint" xml:space="preserve"><value>{0} 件。アクションパネルからクリックして実行します。</value></data>
+  <data name="Trigger_LabelHint" xml:space="preserve"><value>空欄の場合はアクション名を使用します。</value></data>
+  <data name="Trigger_DelayHint" xml:space="preserve"><value>1000 ミリ秒 = 1 秒。待機しない場合は 0 にします。</value></data>
+  <data name="Gesture_AddRule" xml:space="preserve"><value>ジェスチャーを追加</value></data>
+  <data name="Gesture_Copy" xml:space="preserve"><value>コピー (Ctrl+C)</value></data>
+  <data name="Gesture_RuleGuide" xml:space="preserve"><value>「ジェスチャーを追加」を押し、ルール編集画面でジェスチャーを描いてから、対象のアプリと実行するアクションを選びます。</value></data>
+  <data name="Gesture_ShapeGuide" xml:space="preserve"><value>「追加」で図形を作成し、キャンバス上で左ボタンを押しながらドラッグします。</value></data>
+  <data name="Scene_EditGuide" xml:space="preserve"><value>追加後、名前と notepad.exe などのプログラム名を入力します。シーンはジェスチャー、ショートカット、パネルのグループで共有されます。</value></data>
+  <data name="Gesture_NoRules" xml:space="preserve"><value>一致するルールがありません。キーワードを変えるか検索をクリアしてください。</value></data>
+  <data name="Trigger_GestureHint" xml:space="preserve"><value>{0} 件。マウスジェスチャーでこのアクションを実行します。</value></data>
+  <data name="Schedule_EmptyHint" xml:space="preserve"><value>定期タスクはまだありません。「追加」でリマインダーを設定するか、シナリオテンプレートから始めてください。</value></data>
+  <data name="Settings_AutoSaveHint" xml:space="preserve"><value>「適用」ボタンがある設定はボタンで確定します。他の設定は自動保存されます。数値は Enter キーを押すか入力欄を離れると保存されます。</value></data>
+  <data name="Scan_Failed" xml:space="preserve"><value>スキャンに失敗しました：{0}。更新して再試行してください。</value></data>
+  <data name="Btn_Help" xml:space="preserve"><value>ヘルプ</value></data>
+  <data name="Flow_StartupAfterDelay" xml:space="preserve"><value>実行後の待機時間（ミリ秒）</value></data>
+  <data name="Err_ScriptNeedsPwsh" xml:space="preserve">
+    <value>スクリプトは実行されませんでした：Windows に同梱の PowerShell はこのエンコーディングを読み込めません。スクリプトを BOM 付き UTF-8 で保存し直すか、PowerShell 7 を使ってください。</value>
+  </data>
+  <data name="Flow_StartupDays" xml:space="preserve"><value>起動する曜日</value></data>
+  <data name="Flow_BasicMicMute" xml:space="preserve"><value>マイクをミュート</value></data>
+  <data name="Flow_BasicMicUnmute" xml:space="preserve"><value>マイクのミュートを解除</value></data>
+  <data name="Flow_BasicWindowReadyDelay" xml:space="preserve"><value>ウィンドウ表示後の待機時間（秒）</value></data>
+  <data name="Flow_BasicWindowReadyDelayMs" xml:space="preserve"><value>ウィンドウ表示後の待機時間（ミリ秒）</value></data>
+  <data name="ActionList_Overview" xml:space="preserve"><value>概要</value></data>
+  <data name="ActionList_OverviewCount" xml:space="preserve"><value>全 {1} 件のアクションのうち {0} 件を表示</value></data>
+  <data name="ActionList_ViewAll" xml:space="preserve"><value>すべて表示</value></data>
+  <data name="ActionList_AllActions" xml:space="preserve"><value>すべてのアクション</value></data>
+  <data name="ActionList_PanelCount" xml:space="preserve"><value>{0}（{1} 件）</value></data>
+  <data name="ActionList_OverviewEmpty" xml:space="preserve"><value>概要にはアクションがありません。「すべてのアクション」で一覧を表示できます。</value></data>
+  <data name="ActionList_Usage" xml:space="preserve"><value>使用先</value></data>
+  <data name="ActionList_Tray" xml:space="preserve"><value>トレイ</value></data>
+  <data name="ActionList_Unbound" xml:space="preserve"><value>起動元未設定</value></data>
+  <data name="ActionList_NoMatches" xml:space="preserve"><value>現在の検索と絞り込み条件に一致するアクションはありません。</value></data>
+  <data name="ActionList_FlowCalls" xml:space="preserve"><value>フローから呼び出される</value></data>
+  <data name="ActionList_BackToOverview" xml:space="preserve"><value>概要に戻る</value></data>
+  <data name="Builder_AdvancedTools" xml:space="preserve"><value>高度なツール</value></data>
+  <data name="Builder_AdvancedToolsHint" xml:space="preserve"><value>変数でステップの結果を次のステップに渡せます。サブプログラムで一連のステップを再利用できます。デバッグではアクションを一歩ずつ実行し、結果を確認できます。</value></data>
+  <data name="Startup_Direct" xml:space="preserve"><value>直接設定</value></data>
+  <data name="Startup_Add" xml:space="preserve"><value>ライブラリから選択…</value></data>
+  <data name="Startup_Empty" xml:space="preserve"><value>起動リストは空です。実行する操作を直接設定するか、ライブラリから選択してください。</value></data>
+  <data name="Startup_EmptyNoActions" xml:space="preserve"><value>起動リストは空です。実行する操作を直接設定してください。</value></data>
+  <data name="Startup_NoRun" xml:space="preserve"><value>起動アクションは実行されませんでした。有効な項目と、設定した曜日や時間帯を確認してください。</value></data>
+  <data name="Builder_BindField" xml:space="preserve"><value>変数・式のバインドを切り替え</value></data>
+  <data name="Builder_PopoutParams" xml:space="preserve"><value>別ウィンドウで編集</value></data>
+  <data name="Builder_AddToBranch" xml:space="preserve"><value>この分岐に追加</value></data>
+  <data name="Builder_OutputVars" xml:space="preserve"><value>出力変数（{0}）</value></data>
+  <data name="Panel_LayoutBar" xml:space="preserve"><value>パネルの外観</value></data>
+  <data name="Panel_EditAction" xml:space="preserve"><value>アクション本体を編集…</value></data>
+  <data name="Panel_NewSharedAction" xml:space="preserve"><value>新規アクション…</value></data>
+  <data name="Launch_CommonTargets" xml:space="preserve"><value>よく使うアプリ…</value></data>
+  <data name="Task_MoreActions" xml:space="preserve"><value>その他のアクション…</value></data>
+  <data name="Task_ReplaceAction" xml:space="preserve"><value>アクションを変更…</value></data>
+  <data name="App_Notepad" xml:space="preserve"><value>メモ帳</value></data>
+  <data name="App_Calculator" xml:space="preserve"><value>電卓</value></data>
+  <data name="App_FileExplorer" xml:space="preserve"><value>エクスプローラー</value></data>
+  <data name="App_TaskManager" xml:space="preserve"><value>タスク マネージャー</value></data>
+  <data name="App_ControlPanel" xml:space="preserve"><value>コントロール パネル</value></data>
+  <data name="App_CommandPrompt" xml:space="preserve"><value>コマンド プロンプト</value></data>
+  <data name="Panel_PickProgram" xml:space="preserve"><value>プログラムを選択…</value></data>
+  <data name="Panel_PickProcess" xml:space="preserve"><value>ウィンドウから選択…</value></data>
+  <data name="Panel_AdvancedLaunch" xml:space="preserve"><value>起動と詳細オプション</value></data>
+  <data name="ActionList_PreviewSteps" xml:space="preserve"><value>フローステップ一覧</value></data>
+  <data name="ActionList_FilterActions" xml:space="preserve"><value>アクションを絞り込む…</value></data>
+  <data name="Panel_Common" xml:space="preserve"><value>共通</value></data>
+  <data name="Panel_GlobalImpact" xml:space="preserve"><value>すべてのパネルの上部</value></data>
+  <data name="Panel_CommonImpact" xml:space="preserve"><value>アプリ専用のグループがないときに表示。どのアプリでも選択できます。</value></data>
+  <data name="Panel_AddProgram" xml:space="preserve"><value>アプリを追加</value></data>
+  <data name="Panel_AddPage" xml:space="preserve"><value>新しいグループ</value></data>
+  <data name="Panel_AddTile" xml:space="preserve"><value>タイルを追加</value></data>
+  <data name="Panel_GroupEmpty" xml:space="preserve"><value>このグループにはまだタイルがありません。</value></data>
+  <data name="Panel_ScopeEmpty" xml:space="preserve"><value>この適用範囲にはまだグループがありません。</value></data>
+  <data name="Panel_Group" xml:space="preserve"><value>グループ</value></data>
+  <data name="Panel_NewGroupName" xml:space="preserve"><value>グループ {0}</value></data>
+  <data name="Tpl_WindowKeys" xml:space="preserve"><value>ウィンドウを前面に出してキーを送信</value></data>
+  <data name="Flow_WindowKeysRecordHint" xml:space="preserve"><value>クリックでキーを記録し、ダブルクリックで Ctrl+F などを入力できます。</value></data>
+  <data name="Help_CaptureKeys" xml:space="preserve"><value>クリックしてから、Ctrl+F など記録したいキーを押します。Esc でキャンセルします。</value></data>
+  <data name="Help_WindowHandle" xml:space="preserve"><value>Windows が開いているウィンドウごとに割り当てる番号です。ウィンドウ情報を取得すると分かります。</value></data>
+  <data name="Help_ProcessName" xml:space="preserve"><value>アプリが実行中に使う名前です。たとえば WeChat は Weixin です。</value></data>
+  <data name="Help_ProcessId" xml:space="preserve"><value>PID は Windows が実行中のプログラムのインスタンスごとに割り当てる番号です。</value></data>
+  <data name="Help_Dictionary" xml:space="preserve"><value>連絡先のように名前から値を調べたり、項目を追加・変更したりします。</value></data>
+  <data name="Help_JsonExtract" xml:space="preserve"><value>商品情報の価格など、JSON データから必要な項目を取り出します。</value></data>
+  <data name="Help_Regex" xml:space="preserve"><value>パターンに合う文字列を探します。たとえば [0-9]+ は連続する数字を探します。</value></data>
+  <data name="Help_StoreState" xml:space="preserve"><value>最後に処理した項目などを保存し、次回の実行で使います。</value></data>
+  <data name="Help_Assign" xml:space="preserve"><value>値を変数に保存し、後のステップで使えるようにします。</value></data>
+  <data name="Help_InputScript" xml:space="preserve"><value>キー入力、クリック、待機などの指示を 1 行に 1 つ書きます。たとえば keypress:Enter は Enter を 1 回押します。</value></data>
+  <data name="Help_StartupList" xml:space="preserve"><value>サインイン後に、指定した順番で Clockwork のアクションを実行します。</value></data>
+  <data name="Help_WindowsStartup" xml:space="preserve"><value>Windows が自動で起動する項目を確認・管理します。</value></data>
+  <data name="Help_Ports" xml:space="preserve"><value>3000 番など、ローカルのネットワークポートを使っているプログラムを確認します。</value></data>
+  <data name="Gesture_RetryStroke" xml:space="preserve"><value>有効なジェスチャーを認識できませんでした。もう一度描いてください。</value></data>
+  <data name="ActionList_CopyRunCommand" xml:space="preserve"><value>実行コマンドをコピー</value></data>
+  <data name="Task_ChooseFirstAction" xml:space="preserve"><value>このタスクで実行するアクションを選んでください。</value></data>
+  <data name="Task_PickActions" xml:space="preserve"><value>アクションを選択・組み合わせ…</value></data>
+  <data name="Task_PickActionsHint" xml:space="preserve"><value>1 つのアクションを選ぶか、複数選んで実行順を調整します。タスクの実行時には、各アクションの最新の保存内容が使われます。</value></data>
+  <data name="Ed_NewTask" xml:space="preserve"><value>スケジュールタスクの新規作成</value></data>
+  <data name="Ed_ReminderMessage" xml:space="preserve"><value>リマインダーの内容</value></data>
+  <data name="Ed_MoreTaskOptions" xml:space="preserve"><value>通知音・実行条件などの設定</value></data>
+  <data name="Tpl_ProcessList" xml:space="preserve"><value>プロセス名（1 行に 1 つ）</value></data>
+  <data name="Tpl_IntervalMinutes" xml:space="preserve"><value>間隔（分）</value></data>
+  <data name="Tpl_SearchEngine" xml:space="preserve"><value>検索エンジン</value></data>
+  <data name="Tpl_PowerNote" xml:space="preserve"><value>指定した時刻になるとタスクが自動で実行されます。シャットダウンや再起動の前に作業内容を保存してください。</value></data>
+  <data name="Tpl_LaunchOrSwitch" xml:space="preserve"><value>起動またはウィンドウ切り替え</value></data>
+  <data name="Flow_FindAppWindow" xml:space="preserve"><value>アプリのウィンドウを検索</value></data>
+  <data name="Flow_WindowFilterRequired" xml:space="preserve"><value>プロセス名またはウィンドウタイトルの一部を入力してください。</value></data>
+  <data name="Tpl_PreferSelection" xml:space="preserve"><value>選択したテキストを使い、未選択時は入力する</value></data>
+  <data name="Tpl_SearchUrlPrefix" xml:space="preserve"><value>カスタム検索 URL の接頭辞</value></data>
+  <data name="Assist_Title" xml:space="preserve"><value>キーボードアシスタント</value></data>
+  <data name="Assist_Caps" xml:space="preserve"><value>CapsLock 編集レイヤー（カーソル、選択範囲、ウィンドウ操作）</value></data>
+  <data name="Assist_Symbols" xml:space="preserve"><value>左 Ctrl／左 Win + バッククォート、左 Shift + 9 で記号を入力</value></data>
+  <data name="Assist_Release" xml:space="preserve"><value>Esc を 2 回押して修飾キーを解除</value></data>
+  <data name="Assist_Released" xml:space="preserve"><value>Ctrl、Alt、Shift、Win を解除しました。</value></data>
+  <data name="Assist_Desktop" xml:space="preserve"><value>Ctrl+Alt+D で次のデスクトップに移動し、最後なら新規作成</value></data>
+  <data name="Assist_WeChat" xml:space="preserve"><value>F5+W で WeChat ウィンドウを閉じる／開く</value></data>
+  <data name="Assist_KeePass" xml:space="preserve"><value>一緒に最小化する KeePass ウィンドウのタイトルに含む文字（任意）</value></data>
+  <data name="Assist_Folder" xml:space="preserve"><value>F キーのショートカットフォルダー（F1、F2 などのサブフォルダーを含む）</value></data>
+  <data name="Assist_Reader" xml:space="preserve"><value>リーダーのウィンドウタイトルに含む文字（Enter で次の記事へ）</value></data>
+  <data name="Assist_Abbreviation" xml:space="preserve"><value>スペースで展開する略語</value></data>
+  <data name="Assist_ExpansionHint" xml:space="preserve"><value>略語には半角英数字を 1～48 文字使用してください。略語と展開するテキストは両方入力するか、両方空欄にしてください。</value></data>
+  <data name="Tpl_QQGroup" xml:space="preserve"><value>QQ グループを開く</value></data>
+  <data name="Assist_QQGroupId" xml:space="preserve"><value>QQ グループ番号</value></data>
+  <data name="Assist_QQAccount" xml:space="preserve"><value>送信元 QQ アカウント（任意）</value></data>
+  <data name="Trigger_PickKeys" xml:space="preserve"><value>キーを選択…</value></data>
+  <data name="Trigger_HeldPrefix" xml:space="preserve"><value>プレフィックスキー（任意）</value></data>
+  <data name="Trigger_PrefixCaptureHint" xml:space="preserve"><value>ショートカット欄をクリックし、F2 を押しながら 1 を押します。両方を離すと F2+1 が記録されます。マウスでキーを選ぶこともできます。</value></data>
+  <data name="Trigger_FindBinding" xml:space="preserve"><value>ショートカットまたはアクションを検索</value></data>
+  <data name="Trigger_ManageHotkeys" xml:space="preserve"><value>ショートカットの管理</value></data>
+  <data name="Assist_TextExpansion" xml:space="preserve"><value>テキスト展開</value></data>
+  <data name="Assist_Legacy" xml:space="preserve"><value>以前有効にした割り当て</value></data>
+  <data name="Trigger_BindHint" xml:space="preserve"><value>実行する操作を選び、ショートカットを記録します。直接設定した操作はこの割り当てにのみ保存されます。</value></data>
+  <data name="Settings_KeyboardInput" xml:space="preserve"><value>キーボードと入力</value></data>
+  <data name="Trigger_AddForAction" xml:space="preserve"><value>「{0}」にショートカットを追加してください。</value></data>
+  <data name="Trigger_InvalidShortcut" xml:space="preserve"><value>ショートカットの形式が正しくありません。キーの組み合わせを記録するか、F2+1 や Ctrl+J のように入力してください。</value></data>
+  <data name="Trigger_Disabled" xml:space="preserve"><value>無効</value></data>
+  <data name="Assist_DuplicateAbbreviation" xml:space="preserve"><value>略語「{0}」は既に使われています。別の略語を入力してください。</value></data>
+  <data name="Trigger_AllPrefixes" xml:space="preserve"><value>すべてのショートカット</value></data>
+  <data name="Trigger_NoPrefix" xml:space="preserve"><value>前置キーなし</value></data>
+  <data name="Trigger_PressKey" xml:space="preserve"><value>キーを1つ押してください</value></data>
+  <data name="Trigger_KeyList" xml:space="preserve"><value>一覧から選択…</value></data>
+  <data name="Trigger_SaveToLibrary" xml:space="preserve"><value>ライブラリに保存して関連付ける</value></data>
+  <data name="Template_Link" xml:space="preserve"><value>テンプレートに切り替え</value></data>
+  <data name="Builtin_Invoke" xml:space="preserve"><value>組み込みアクションを呼び出す</value></data>
+  <data name="Tpl_Use" xml:space="preserve"><value>アクションテンプレートを使用</value></data>
+  <data name="Tpl_SaveAs" xml:space="preserve"><value>アクションテンプレートとして保存</value></data>
+  <data name="Builtin_Title" xml:space="preserve"><value>組み込みアクション</value></data>
+  <data name="Catalog_DraftStale" xml:space="preserve"><value>ライブラリが更新されました。「適用」で別の項目への変更を保存できます。「変更を破棄」でこのページの保存済みの内容を読み込みます。</value></data>
+  <data name="Builder_LastTrial" xml:space="preserve"><value>前回の試行：{0}</value></data>
+  <data name="Startup_TimeFrom" xml:space="preserve"><value>開始時刻（含む）</value></data>
+  <data name="Startup_TimeUntil" xml:space="preserve"><value>終了時刻（含まない）</value></data>
+  <data name="Task_FixedDelay" xml:space="preserve"><value>固定の遅延（秒）</value></data>
+  <data name="Task_RandomDelay" xml:space="preserve"><value>ランダムに追加する遅延の上限（秒）</value></data>
+  <data name="Task_NonnegativeDelay" xml:space="preserve"><value>遅延には 0 以上の整数を入力してください。</value></data>
+  <data name="Task_CommandAndDelay" xml:space="preserve"><value>コマンド引数と実行後の遅延</value></data>
+  <data name="Startup_TimeOrder" xml:space="preserve"><value>終了時刻は開始時刻より後に設定してください。</value></data>
+  <data name="Tpl_Personal" xml:space="preserve"><value>個人用テンプレート</value></data>
+  <data name="Tpl_NewPersonal" xml:space="preserve"><value>新規テンプレート…</value></data>
+  <data name="Tpl_UseDefaults" xml:space="preserve"><value>テンプレートの既定値に戻す</value></data>
+  <data name="Tpl_SearchBox" xml:space="preserve"><value>テンプレートを検索</value></data>
+  <data name="Tpl_ResetConfirm" xml:space="preserve"><value>「{0}」を組み込みのテンプレートに戻しますか？ 保存すると、参照元には復元したテンプレートが適用されます。</value></data>
+  <data name="Ref_Search" xml:space="preserve"><value>項目、呼び出し元、パラメーターを検索</value></data>
+  <data name="Ref_SettingsInUse" xml:space="preserve"><value>削除するパラメーターがこれらの項目で使われています。各項目でテンプレートの既定値に戻すか、アクションを変更してください。スケジュールされたタスクでは取得済みの入力を消去する必要がある場合もあります。</value></data>
+  <data name="Ref_ReminderSave" xml:space="preserve"><value>スケジュールされたタスクは専用のエディターで個別に保存されます。</value></data>
+  <data name="Ref_DraftSave" xml:space="preserve"><value>元のエディターで保存すると、項目の変更が反映されます。</value></data>
+  <data name="Ref_ResetParameters" xml:space="preserve"><value>対象のパラメーターを既定値に戻す</value></data>
+  <data name="Ref_ClearInputs" xml:space="preserve"><value>対象の入力を消去</value></data>
+  <data name="Ref_Resolved" xml:space="preserve"><value>対象の項目をすべて更新しました。このウィンドウを閉じてテンプレートの保存を続けてください。</value></data>
+  <data name="Call_Explain" xml:space="preserve"><value>公開サブプログラムは、複数のアクションで共用できる一連の手順です。たとえばファイル名に接頭辞を付ける手順に「切符」を渡すと、「経費-切符」が返ります。</value></data>
+  <data name="Call_Ports" xml:space="preserve"><value>「入力」を選ぶとアクションから値を渡せます。「出力」を選ぶと値を受け取れます。</value></data>
+  <data name="Call_Insert" xml:space="preserve"><value>呼び出しステップを追加</value></data>
+  <data name="Call_Missing" xml:space="preserve"><value>見つからないパラメーター：{0}</value></data>
+  <data name="Call_RepairHint" xml:space="preserve"><value>名前が変更されたか、削除されたパラメーターです。新しいパラメーターに割り当て直すか、不要な割り当てを解除してください。</value></data>
+  <data name="Call_Rebind" xml:space="preserve"><value>割り当て先を変更…</value></data>
+  <data name="Call_Disconnect" xml:space="preserve"><value>割り当てを解除</value></data>
+  <data name="Call_OutputHint" xml:space="preserve"><value>残したい結果ごとに変数を選びます。使わない結果は空欄にできます。</value></data>
+  <data name="Call_Manage" xml:space="preserve"><value>サブプログラムを管理</value></data>
+  <data name="Call_Repaired" xml:space="preserve"><value>このステップの割り当てを修正しました。エディターに戻って保存し、アクションを試せます。</value></data>
+  <data name="Call_ReviewSource" xml:space="preserve"><value>この参照を含むアクション、テンプレート、またはスケジュール済みタスクで呼び出しを確認してください。</value></data>
+  <data name="Call_DraftHint" xml:space="preserve"><value>割り当ては下書きに反映されます。一覧を閉じてエディターで変更を確定してください。</value></data>
 </root>

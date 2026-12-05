@@ -1,7 +1,11 @@
 namespace Clockwork.Core;
 
 /// <summary>一格的尺寸（DIP）。<see cref="LabelFont"/> 为 0 表示不画文字（只显示图标）。</summary>
-public sealed record PanelTileMetrics(double Width, double Height, double GlyphFont, double LabelFont);
+public sealed record PanelTileMetrics(double Width, double Height, double GlyphFont, double LabelFont)
+{
+    public double IconSize => Math.Round(GlyphFont * 1.35);
+    public double LabelHeight => Math.Ceiling(LabelFont * 1.5);
+}
 
 // 面板格子的尺寸表。数字集中在这一处，而不是散在 XAML 与代码里——
 // 「紧凑 / 标准 / 宽松」三档要同时改宽、高、图标字号、文字字号四个数，
@@ -15,21 +19,14 @@ public static class PanelMetrics
     /// <summary>合法档位。顺序即设置页下拉的顺序。</summary>
     public static readonly string[] Sizes = { "compact", "normal", "roomy" };
 
-    /// <summary>格与格之间的空隙（每格四周各留这么多，所以相邻两格之间是它的两倍）。
-    /// 1 而不是 2：格子本身已经是透明无边框的，指到才亮——空隙的职责只是别让两块高亮连成一片，
-    /// 一个像素就够。空隙给多了，面板会比它装的东西宽出一大截。</summary>
+    /// <summary>格子布局占用的外边距，格子的描边在自己的尺寸以内。</summary>
     public const double TileGap = 1;
 
-    /// <summary>面板除格子区以外的那些高度（DIP）：表圈、底部开关带、窗口内边距与投影留白。
-    /// 格子区的上限就是「工作区高度 − 这个数」——面板因此正好待在屏幕里，不会顶出工作区。</summary>
-    //
-    // 这一个数此前散在两处：面板那边写死 110（当工作区边距用），管理器那边根本没有。
-    // 散着的后果是**设置说空话**：行数设了 4，小屏上实际只露得下 1 行，而界面从不说这件事。
-    // 现在两边共用这一份算式（ScreenRows），管理器就能如实告诉用户「这块屏放得下几行」。
-    public const double WindowChrome = 110;
+    /// <summary>搜索、导航、底栏和投影所需高度的保守估算，面板另外测量实际占用。</summary>
+    public const double WindowChrome = 126;
 
-    /// <summary>两坑自己那点高度（DIP）：各自的边框与内边距（各 8）+ 中间那道缝（6）。</summary>
-    public const double BandChrome = 23;
+    /// <summary>上下两组磁贴之间的空隙（DIP）。</summary>
+    public const double BandChrome = 7;
 
     /// <summary>面板一行有多高（DIP）：格子高 + 上下各一个空隙。</summary>
     public static double RowHeight(string? size, bool iconOnly)
@@ -51,7 +48,7 @@ public static class PanelMetrics
     /// <summary>一屏能看见多少格 = （上带行数 + 下带行数）× 列数。</summary>
     //
     // **这不是一页的上限。** 一页装多少由用户自己决定，装不下的在面板里往下滚——
-    // 一页就是一页，不再按容量切成好几屏（理由见 PanelLayout.BuildPages）。
+    // 一页就是一页，不再按容量切成好几屏。
     // 这个数只回答「一屏放得下吗」：搜索要不要装、搜索结果留多少、管理器里的读数。
     //
     // 两条带都为 0 时给一个兜底值而不是返回 0：0 会让「一屏放得下吗」这个问题没有答案。
@@ -121,7 +118,7 @@ public static class PanelMetrics
             ("roomy", false) => new(104, 90, 25, 12.5),
             ("roomy", true) => new(78, 70, 28, 0),
             (_, true) => new(64, 58, 23, 0),
-            _ => new(88, 76, 21, 11.5),
+            _ => new(82, 70, 21, 11.5),
         };
     }
 }

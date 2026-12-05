@@ -9,7 +9,7 @@ namespace Clockwork.Core;
 /// 之外的那些（Pause、ScrollLock、OEM 键……）不收：要用就换个键。
 ///
 /// 别名与 KeyCombo.NamedSendKeys 同一口径（ins/Insert 都认、esc/Escape 都认）——
-/// 两处对同一个词的看法不一样的话，用户在「发送按键」里能写的写法到了这一步就不认了。
+/// 两处对同一个词的看法不一样的话，用户在「发送快捷键」里能写的写法到了这一步就不认了。
 /// </summary>
 public static class KeyNames
 {

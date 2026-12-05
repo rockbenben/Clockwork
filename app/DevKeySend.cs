@@ -38,7 +38,7 @@ internal static class KeySendChecks
 {
     // 虚拟键码（只列这份矩阵用得上的）。
     private const ushort VK_CONTROL = 0x11, VK_SHIFT = 0x10, VK_MENU = 0x12;
-    private const ushort VK_RETURN = 0x0D, VK_F5 = 0x74, VK_A = 0x41, VK_C = 0x43;
+    private const ushort VK_RETURN = 0x0D, VK_F5 = 0x74, VK_F23 = 0x86, VK_C = 0x43;
     private const ushort VK_SPACE = 0x20, VK_ESCAPE = 0x1B, VK_TAB = 0x09, VK_LEFT = 0x25;
 
     // 一个场景：按着某些修饰键 → 发一个组合 → 目标程序应当收到什么键、带什么修饰键。
@@ -66,13 +66,11 @@ internal static class KeySendChecks
 
         // —— 这次组合自己带修饰键：**不能被误摘**（摘错了就是把 Ctrl+C 发成 C）——
         new("按着 Ctrl 发 Ctrl+C", "Ctrl+C", new[] { VK_CONTROL }, VK_C, ModifierKeys.Control),
-        new("按着 Ctrl+Shift 发 Ctrl+Shift+A", "Ctrl+Shift+A", new[] { VK_CONTROL, VK_SHIFT },
-            VK_A, ModifierKeys.Control | ModifierKeys.Shift),
+        new("按着 Ctrl+Shift 发 Ctrl+Shift+F23", "Ctrl+Shift+F23", new[] { VK_CONTROL, VK_SHIFT },
+            VK_F23, ModifierKeys.Control | ModifierKeys.Shift),
     };
 
-    // **Alt 那一格单独放最后跑**：Alt 一按，目标窗就进了菜单模式（Windows 的老规矩），
-    // 之后那扇窗**抢不回前台**——而矩阵里每一格的开头都要重新抢一次前台。
-    // 把它排在最后，它自己那格不受影响（它抢到前台时是好的），后面也不用再抢。
+    // Alt 单独列出，验证注入前摘除 Alt 后收到的仍是裸方向键。
     private static readonly Case AltCase =
         new("按着 Alt 发方向键", "Left", new[] { VK_MENU }, VK_LEFT, ModifierKeys.None);
 
@@ -80,7 +78,7 @@ internal static class KeySendChecks
     // （目标程序收到的是「输入法处理过的键」，不是那个字母），还会让输入法开始拼拼音。
     // 那是输入法的事，不是这条路的事——要打字母有「发送文本」那条路（按 Unicode 送进去，
     // 绕开输入法与键盘布局，见 Win32.SendUnicodeText 的说明）。
-    // 带 Ctrl 的字母不受影响（输入法不拦组合键），所以矩阵里留着 Ctrl+C 与 Ctrl+Shift+A。
+    // 多修饰键用 F23 验证：常用字母组合可能已被其他程序注册为全局热键，主键会被系统截走。
 
     /// <summary>跑一遍发键自查。返回是否全过；<paramref name="skipped"/> 为真表示「环境不具备，没验成」。</summary>
     //
@@ -91,6 +89,7 @@ internal static class KeySendChecks
     {
         var fails = new List<string>();
         var notes = new List<string>();
+        var unavailable = new List<string>();
         skipped = false;
 
         // CI / 无交互桌面直接跳过：SendInput / SendKeys 在无物理显示会话中受限或不可用。
@@ -147,10 +146,19 @@ internal static class KeySendChecks
         var raw = new List<string>();
         HwndSource.FromHwnd(hwnd)?.AddHook((h, msg, w, l, ref handled) =>
         {
+            // 前台辅助路径会注入 Alt，默认窗口过程因此进入系统菜单的原生模态循环。
+            // 那个循环会饿住 Dispatcher 的退出回调。靶窗只测按键，禁止打开它自己的系统菜单。
+            if (msg == 0x0112 && (w.ToInt64() & 0xFFF0) == 0xF100) // WM_SYSCOMMAND / SC_KEYMENU
+            {
+                Trace("suppressed target system menu");
+                handled = true;
+                return IntPtr.Zero;
+            }
             string? kind = msg switch
             {
                 0x0100 => "down", 0x0101 => "up",
                 0x0102 => "char", 0x0104 => "SYS-down", 0x0105 => "SYS-up",
+                0x0290 => "IME-down", 0x0291 => "IME-up",
                 _ => null,
             };
             if (kind != null) raw.Add($"{kind}:0x{w.ToInt64():X2}");
@@ -159,6 +167,22 @@ internal static class KeySendChecks
         try
         {
             Trace("开窗");
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            var processName = process.ProcessName;
+            Trace($"pid={Environment.ProcessId} target=0x{hwnd:X} foreground=0x{GetForegroundWindow():X} layout=0x{GetKeyboardLayout(0):X}");
+            if (WindowManager.Handles(processName).Any(h => h != hwnd))
+            {
+                unavailable.Add("同名进程还有其他可见窗口，不能保证置前并发送按键只命中自检靶窗");
+                return Summarize(notes, fails, unavailable, out log, out skipped);
+            }
+            // 立即释放探测用注册，实际发键时仍须由目标窗口接收原始消息。
+            const int probeHotkeyId = 0x43F3;
+            if (!HotKey.RegisterHotKey(hwnd, probeHotkeyId, 6, VK_F23))
+            {
+                unavailable.Add("Ctrl+Shift+F23 的全局热键注册被拒，无法排除其他程序拦截");
+                return Summarize(notes, fails, unavailable, out log, out skipped);
+            }
+            HotKey.UnregisterHotKey(hwnd, probeHotkeyId);
             if (!TakeForeground(host, hwnd))
             {
                 // 抢不到就**不跑**：注入会打到用户正在用的程序上。
@@ -185,7 +209,8 @@ internal static class KeySendChecks
                     HoldKeys(c.Hold);
                     try
                     {
-                        KeyInput.SendKeyCombo(c.Combo);
+                        var result = KeyInput.SendKeyCombo(c.Combo);
+                        Trace($"{c.Name}: injection warning={result.Warning ?? "none"}, foreground=0x{GetForegroundWindow():X}, held={string.Join(",", ModifierGuard.Held())}");
                         // **立刻抬起**：靶子还是我们的时候抬。抬到别的窗口（用户正在用的程序）
                         // 是一次误伤——那边会收到一个凭空而来的「修饰键抬起」。
                         ReleaseKeys(c.Hold);
@@ -198,6 +223,7 @@ internal static class KeySendChecks
                     if (got.Count == 0)
                     {
                         detail = $"目标程序没收到 0x{c.ExpectVk:X2}（收到 [{Show(seen)}]；原始消息 {rawText}）";
+                        Trace(c.Name + ": " + detail);
                         if (GetForegroundWindow() != hwnd) continue;   // 前台被抢走了 → 再来一次
                         return false;
                     }
@@ -223,7 +249,7 @@ internal static class KeySendChecks
                     // 别的窗口（多半是用户在切窗口，或输入法弹了什么）。
                     // 记成「没验成」，不算失败——否则这条自查会隔三差五地红。
                     if (detail is "抢不到前台" or "前台被抢走" or "前台一直被抢走")
-                    { notes.Add($"{c.Name} 没验成（{detail}）"); continue; }
+                    { unavailable.Add($"{c.Name} 没验成（{detail}）"); continue; }
                     fails.Add($"{c.Name}：{detail}");
                 }
                 else notes.Add($"{c.Name} → {detail}");
@@ -232,27 +258,39 @@ internal static class KeySendChecks
             // —— 置前并发送按键（SendKeys 序列那条路）——
             // 这条路发的是 **WM_CHAR**（SendKeys 的做法），WPF 那边只当文本输入、
             // 不派发 KeyDown——所以这里听**原始消息**，不听 WPF 的键事件。
-            if (!TakeForeground(host, hwnd)) { log = "中途失去前台"; skipped = true; return false; }
+            if (!TakeForeground(host, hwnd))
+            {
+                unavailable.Add("置前并发送按键之前失去前台");
+                return Summarize(notes, fails, unavailable, out log, out skipped);
+            }
             seen.Clear();
             raw.Clear();
+            bool loginOk;
             HoldKeys(new[] { VK_CONTROL });
             try
             {
                 // 目标进程就是本进程：目标窗是唯一可见的那扇窗。
                 // 必须在后台线程等待并由主线程泵消息，避免 SendKeys.SendWait 对同线程窗口发键时死锁。
-                var loginTask = System.Threading.Tasks.Task.Run(() => WindowManager.WindowLogin("Clockwork", "{ENTER}", 8));
+                var loginTask = System.Threading.Tasks.Task.Run(() => WindowManager.WindowLogin(processName, "{ENTER}", 8));
                 while (!loginTask.Wait(50)) Pump(host, 50);
+                loginOk = loginTask.Result;
+                Trace($"WindowLogin returned={loginTask.Result}, foreground=0x{GetForegroundWindow():X}, target=0x{hwnd:X}");
                 ReleaseKeys(new[] { VK_CONTROL });
             }
             finally { ReleaseKeys(new[] { VK_CONTROL }); }
             Pump(host, 250);
             bool winGot = raw.Any(r => r.EndsWith(":0x0D", StringComparison.OrdinalIgnoreCase))
                           || seen.Any(s => s.Vk == VK_RETURN);
-            if (!winGot) fails.Add($"置前并发送按键：目标程序没收到回车（原始消息 {string.Join(",", raw)}）");
+            if (GetForegroundWindow() != hwnd) unavailable.Add("置前并发送按键时失去前台");
+            else if (!loginOk || !winGot) fails.Add($"置前并发送按键：返回 {loginOk}，目标程序回车={winGot}（原始消息 {string.Join(",", raw)}）");
             else notes.Add("置前并发送按键（{ENTER}）→ 回车（原始消息 " + string.Join(",", raw) + "）");
 
             // —— 发送文本：字符按 Unicode 进去（不进键日志），末尾那个换行是真键 ——
-            if (!TakeForeground(host, hwnd)) { log = "中途失去前台"; skipped = true; return false; }
+            if (!TakeForeground(host, hwnd))
+            {
+                unavailable.Add("发送文本之前失去前台");
+                return Summarize(notes, fails, unavailable, out log, out skipped);
+            }
             seen.Clear();
             box.Clear();
             HoldKeys(new[] { VK_CONTROL });
@@ -263,6 +301,11 @@ internal static class KeySendChecks
             }
             finally { ReleaseKeys(new[] { VK_CONTROL }); }
             Pump(host, 250);
+            if (GetForegroundWindow() != hwnd)
+            {
+                unavailable.Add("发送文本时失去前台");
+                return Summarize(notes, fails, unavailable, out log, out skipped);
+            }
             if (box.Text != "ab") fails.Add($"发送文本：输入框里是「{box.Text}」（应当是 ab）");
             var textEnter = seen.Where(s => s.Vk == VK_RETURN).ToList();
             if (textEnter.Count == 0) fails.Add($"发送文本：没收到那个换行回车 [{Show(seen)}]");
@@ -270,23 +313,30 @@ internal static class KeySendChecks
                 fails.Add($"发送文本：修饰键跟着换行回车走了 [{Show(textEnter)}]");
             else notes.Add("发送文本（ab\\n）→ 文本 ab + 换行/无修饰键");
 
-            // —— Alt 那一格放最后：Alt 一按，目标窗就进了菜单模式、抢不回前台，
-            //    放最后它自己那格才抢得到（它抢到时是好的，见 AltCase 的说明）——
+            // —— Alt 修饰键释放后的方向键 ——
             if (!CaseOk(AltCase, out string altDetail))
             {
-                if (altDetail == "抢不到前台" || altDetail == "前台一直被抢走")
-                    notes.Add($"Alt 那一格没验成（{altDetail}）：Alt 会把窗推进菜单模式，抢不回前台");
+                if (altDetail is "抢不到前台" or "前台被抢走" or "前台一直被抢走")
+                    unavailable.Add($"Alt 那一格没验成（{altDetail}）");
                 else fails.Add($"{AltCase.Name}：{altDetail}");
             }
             else notes.Add($"{AltCase.Name} → {altDetail}");
 
-            log = fails.Count == 0
-                ? $"发键全对（{notes.Count} 种场景，目标程序收到的就是用户写下的那个键）"
-                : string.Join("；", fails);
-            return fails.Count == 0;
+            return Summarize(notes, fails, unavailable, out log, out skipped);
         }
         catch (Exception ex) { log = "发键自查抛了：" + ex.Message; return false; }
         finally { try { host.Close(); } catch { } }
+    }
+
+    internal static bool Summarize(IReadOnlyCollection<string> passed, IReadOnlyCollection<string> failed,
+                                  IReadOnlyCollection<string> unavailable, out string log, out bool skipped)
+    {
+        skipped = failed.Count == 0 && unavailable.Count > 0;
+        if (failed.Count > 0) log = string.Join("；", failed);
+        else if (skipped) log = $"通过 {passed.Count} 种场景，部分场景未验成";
+        else log = $"发键全对（{passed.Count} 种场景，目标程序收到的就是用户写下的那个键）";
+        if (unavailable.Count > 0) log += "；" + string.Join("；", unavailable);
+        return failed.Count == 0 && !skipped;
     }
 
     // 按住一组修饰键（模拟「用户正按着」）：只按下，不抬起。
@@ -321,8 +371,9 @@ internal static class KeySendChecks
         {
             if (GetForegroundWindow() != hwnd)
             {
-                ForegroundNudge.Activate(hwnd);
-                host.Activate();
+                // 目标就是本 UI 线程的窗口，置前台的同步消息必须由它继续处理。
+                var activate = System.Threading.Tasks.Task.Run(() => ForegroundNudge.Activate(hwnd));
+                while (!activate.IsCompleted) Pump(host, 25);
                 Pump(host, 150);
             }
             if (GetForegroundWindow() == hwnd)
@@ -331,7 +382,7 @@ internal static class KeySendChecks
                 return true;
             }
             Trace("前台 抢不到（第 " + (attempt + 1) + " 次）");
-            Thread.Sleep(250);
+            Pump(host, 250);
         }
         Trace("前台 不是目标窗");
         return false;
@@ -357,12 +408,16 @@ internal static class KeySendChecks
     public static void RunStandalone()
     {
         bool ok = Run(out var log, out bool skipped);
+        Trace((skipped ? "SKIP " : ok ? "OK " : "FAIL ") + log);
         File.WriteAllText(Path.Combine(Path.GetTempPath(), "cw-keysend.txt"),
                            (skipped ? "SKIP " : ok ? "OK " : "FAIL ") + log);
     }
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetKeyboardLayout(uint threadId);
 
     // 把消息泵转一会儿：键消息排在窗口的队列里，泵不转它就永远躺在那儿。
     //

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Clockwork.Core;
+using Clockwork.Native;
 using Xunit;
 
 // 「让路」的判据与计时器。它决定手势是否暂时不抢右键——判错一边是「卡住时继续吞键」，
@@ -13,14 +14,55 @@ public class GestureYieldTests
     [Fact]
     public void Each_trigger_alone_is_enough_but_one_defer_is_not()
     {
-        Assert.True(GestureYieldRules.ShouldTrigger(stranded: true, healDeferred: 0, 0, 0, Threshold));
-        Assert.True(GestureYieldRules.ShouldTrigger(false, healDeferred: 2, 0, 0, Threshold));
-        Assert.False(GestureYieldRules.ShouldTrigger(false, healDeferred: 1, 0, 0, Threshold));
-        Assert.True(GestureYieldRules.ShouldTrigger(false, 0, callbackWindowMaxMs: Threshold, 0, Threshold));
-        Assert.True(GestureYieldRules.ShouldTrigger(false, 0, 0, replayWindowMaxMs: Threshold, Threshold));
-        Assert.False(GestureYieldRules.ShouldTrigger(false, 0, Threshold - 1, Threshold - 1, Threshold));
+        Assert.True(GestureYieldRules.ShouldTrigger(stranded: true, healDeferred: 0, 0, 0, 0, Threshold));
+        Assert.True(GestureYieldRules.ShouldTrigger(false, healDeferred: 2, 0, 0, 0, Threshold));
+        Assert.False(GestureYieldRules.ShouldTrigger(false, healDeferred: 1, 0, 0, 0, Threshold));
+        Assert.True(GestureYieldRules.ShouldTrigger(false, 0, callbackWindowMaxMs: Threshold, 0, 0, Threshold));
+        Assert.True(GestureYieldRules.ShouldTrigger(false, 0, 0, 0, replayWindowMaxMs: Threshold, Threshold));
+        Assert.False(GestureYieldRules.ShouldTrigger(false, 0, Threshold - 1, 0, Threshold - 1, Threshold));
         // 阈值未知（0）时不能把「0ms 的峰值」当成拥堵：那是没读到预算，不是真有高峰。
-        Assert.False(GestureYieldRules.ShouldTrigger(false, 0, 999, 999, thresholdMs: 0));
+        Assert.False(GestureYieldRules.ShouldTrigger(false, 0, 999, 999, 999, thresholdMs: 0));
+    }
+
+    // **「我们自己那一半」超预算就进 —— 这一条是预防性的。**
+    //
+    // 让路能缩短的**只有我们自己的活**（让路期间右键那条路整段不走），链里等别人的那段时间
+    // 它一点都动不了。所以「我们自己吃了多少预算」才是让路能治的那一档判据：
+    // ours 超了自己的预算时，钩子**还活着**（还没越过摘钩线），让路这时才真的能把它拉回来。
+    //
+    // 而 callback 超预算那一档是**死后**的：越过 300ms 时 Windows 已经把钩子摘了，
+    // 让路救不了它（事件到不了我们），只能替用户保住这一次右键。两条各管一件事，所以都要留。
+    [Fact]
+    public void Our_own_work_over_its_budget_triggers_before_the_hook_budget()
+    {
+        int oursBudget = GestureYieldRules.OursBudgetMs(Threshold);
+        Assert.Equal(180, oursBudget);   // 300 的 60%（见 OursBudgetPercent）
+
+        // ours 超了自己的预算，而回调总时长还没到 300 → 仍然进（预防性，这一格是新增的）。
+        Assert.True(GestureYieldRules.ShouldTrigger(false, 0,
+            callbackWindowMaxMs: oursBudget, oursWindowMaxMs: oursBudget, replayWindowMaxMs: 0, Threshold));
+
+        // ours 差一点没到自己的预算 → 不进（不许凭空让路）。
+        Assert.False(GestureYieldRules.ShouldTrigger(false, 0,
+            callbackWindowMaxMs: oursBudget - 1, oursWindowMaxMs: oursBudget - 1, replayWindowMaxMs: 0, Threshold));
+
+        // **ours≈0 而链堵到越过摘钩预算时仍然进**：那一档是让路替用户保住右键。
+        Assert.True(GestureYieldRules.ShouldTrigger(false, 0,
+            callbackWindowMaxMs: Threshold, oursWindowMaxMs: 0, replayWindowMaxMs: 0, Threshold));
+
+        // 预算未知时这一格也不成立（跟别的阈值同一口径）。
+        Assert.Equal(0, GestureYieldRules.OursBudgetMs(0));
+        Assert.False(GestureYieldRules.ShouldTrigger(false, 0, 0, 999, 0, thresholdMs: 0));
+    }
+
+    // **ours 的口径必须与日志那一行完全一致**：慢在链上（ours≈0）与慢在我们自己身上
+    // 是两种病，而修法相反。两者在只看 callbackMax 时长得一模一样。
+    [Fact]
+    public void Ours_is_whatever_the_callback_spent_outside_the_chain()
+    {
+        Assert.Equal(0u, MouseHook.OursMs(300, 300));     // 全花在链上 = 不是我们的
+        Assert.Equal(120u, MouseHook.OursMs(300, 180));   // 有 120ms 是我们自己的
+        Assert.Equal(0u, MouseHook.OursMs(100, 300));      // 链比总时长还长（取整误差）→ 兜到 0
     }
 
     [Fact]

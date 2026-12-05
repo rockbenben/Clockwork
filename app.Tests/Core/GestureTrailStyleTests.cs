@@ -21,22 +21,18 @@ using Color = System.Windows.Media.Color;
 //
 // 渲染器那几条测的是「画出来的东西」：层数、宽度轮廓、笔触、亮头的长度、换样式时这一笔不丢。
 // 它测不到「好不好看」——那件事只能靠截图矩阵与眼睛。
+[Collection("WPF")]   // 建 WPF 对象的测试全走同一条 STA 线程，理由见 WpfHostCollection
 public class GestureTrailStyleTests
 {
-    // WPF 的可视元素（Canvas、Polyline）只能在 **STA 线程**上建。
-    private static void OnSta(Action action)
-    {
-        Exception? error = null;
-        var t = new Thread(() =>
-        {
-            try { action(); }
-            catch (Exception ex) { error = ex; }
-        });
-        t.SetApartmentState(ApartmentState.STA);
-        t.Start();
-        t.Join();
-        if (error != null) throw error;
-    }
+    private readonly WpfHost _host;
+
+    public GestureTrailStyleTests(WpfHost host) => _host = host;
+
+    // 建 WPF 对象只能在那一条宿主线程上：Application.Resources 里的画刷缓存的是**实例**，
+    // 谁第一次读到它，它就一直绑在那条线程上；换一条线程用它就抛
+    // 「无法使用属于与父 Freezable 不同的线程的 DependencyObject」。
+    // 自建 STA 线程的测试类因此把后面每个 WPF 测试变成随机红/随机绿。
+    private void OnSta(Action action) => _host.Invoke(action);
 
     private static GestureTrailRenderer Make(GestureTrailStyle style, bool fade = false)
         => new(style, GestureTrailWidths.Resolve("normal"),
@@ -45,10 +41,18 @@ public class GestureTrailStyleTests
 
     private static readonly Regex Hex = new("^#[0-9A-Fa-f]{6}$");
 
+    // 把排队的活儿跑完：渲染器在有 Application 的场合把丝带几何重建**合并到一帧一次**
+    // （GestureTrailRenderer.DispatcherPost），推一帧到 ContextIdle 才会轮到那些 Normal 优先级的排队项。
+    // 以前的测试线程上没有 Application，走的是「同步重建」那条分支——那在生产里从不发生；
+    // 共用宿主之后测的才是真那条路，代价是断言之前要先泵一下。
+    private static void Pump() => System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(
+        () => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+
     private static void Feed(GestureTrailRenderer r, int count = 24)
     {
         for (int i = 0; i < count; i++)
             r.Add(new Point(10 + i * 3, 80 - Math.Sin(i / 6.0) * 30));
+        Pump();
     }
 
     // 目录本身：五种、互不重名、第一项仍是 classic（配置兼容）。

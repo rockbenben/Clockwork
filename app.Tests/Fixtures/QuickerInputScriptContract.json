@@ -1,0 +1,32 @@
+{
+  "key": "sys:inputScript",
+  "source": "docs/v2/xaction/modules/input/inputscript.md",
+  "inputs": [
+    { "key": "data", "type": "Text", "defaultValue": "" },
+    { "key": "stopIfFail", "type": "Boolean", "defaultValue": "true" }
+  ],
+  "outputs": [ { "key": "isSuccess", "type": "Boolean" } ],
+  "inFlightStop": false,
+  "examples": [
+    { "script": "input:hello world，你好 世界", "kinds": ["Input"], "text": "hello world，你好 世界" },
+    { "script": "input2:a\\tb\\r\\nc", "kinds": ["Input2"], "text": "a\tb\r\nc" },
+    { "script": "sendkeys:{LEFT 2}", "kinds": ["SendKeys"], "text": "{LEFT 2}" },
+    { "script": "delay:1000", "kinds": ["Delay"], "number": 1000 },
+    { "script": "paste:hello world", "kinds": ["Paste"], "text": "hello world" },
+    { "script": "keydown:F1\nkeyup:F1", "kinds": ["KeyDown", "KeyUp"], "number": 112 },
+    { "script": "keydown:#175\nkeyup:#175", "kinds": ["KeyDown", "KeyUp"], "number": 175 },
+    { "script": "keypress:F1", "kinds": ["KeyPress"], "number": 112 },
+    { "script": "hotkey:Ctrl+Alt+D1", "kinds": ["Hotkey"] },
+    { "script": "moveto:50%,50%", "kinds": ["MoveTo"] },
+    { "script": "move:10,-10", "kinds": ["Move"] },
+    { "script": "click:left", "kinds": ["Click"] },
+    { "script": "dbclick:right", "kinds": ["DoubleClick"] },
+    { "script": "down:x2\nup:x2", "kinds": ["Down", "Up"] },
+    { "script": "wheel:2", "kinds": ["Wheel"], "number": 2 },
+    { "script": "wheeldelta:-60", "kinds": ["WheelDelta"], "number": -60 },
+    { "script": "hwheel:1", "kinds": ["HorizontalWheel"], "number": 1 },
+    { "script": "hwheeldelta:-1", "kinds": ["HorizontalWheelDelta"], "number": -1 },
+    { "script": "pastefile:d:\\test1.png;d:\\test2.txt", "kinds": ["PasteFile"] },
+    { "script": "pasteimage:d:\\test.png", "kinds": ["PasteImage"] }
+  ]
+}

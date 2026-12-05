@@ -1,0 +1,24 @@
+{
+  "key": "sys:sendKeys",
+  "slug": "sendkeys",
+  "legacySlug": "sendkeys",
+  "ownsLegacyContent": true,
+  "name": "模拟按键B（参数）",
+  "description": "发送按键和文本",
+  "category": "Basic",
+  "categoryName": "基础",
+  "stepType": "Action",
+  "helpLink": "https://docs.getquicker.net/v2/xaction/modules/sendkeys",
+  "inputs": [
+    {
+      "key": "keys",
+      "name": "按键序列",
+      "type": "Text",
+      "description": "要发送的按键序列，使用C#语言SendKeys.Send()语法，具体请参考教程文档。",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    }
+  ],
+  "outputs": [],
+  "sourceFileName": "catalog.json"
+}

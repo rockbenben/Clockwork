@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Clockwork.Core;
-// UseWindowsForms 的全局 using 让这几个类型撞名，显式钉到 WPF（同 Pickers.cs / StepMenu.cs 的惯例）。
+// UseWindowsForms 的全局 using 让这几个类型撞名，显式钉到 WPF（同 Pickers.cs / EditorUi.cs 的惯例）。
 using Brush = System.Windows.Media.Brush;
 using Color = System.Windows.Media.Color;
 using Point = System.Windows.Point;
@@ -39,7 +39,7 @@ public sealed class GestureTrailRenderer
     private const double FadeOpacity = 0.45;
 
     // 描边那一层用的暗色：半透明的黑。
-    private static readonly Brush HaloBrush = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0));
+    private static readonly Brush HaloBrush = Frozen(new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)));
     private static readonly Brush DefaultBody = Frozen(new SolidColorBrush(Color.FromRgb(0x16, 0x20, 0x2E)));
     private static readonly Brush BrightHead = Frozen(new SolidColorBrush(Color.FromRgb(0xF2, 0xFA, 0xFF)));
 
@@ -219,11 +219,13 @@ public sealed class GestureTrailRenderer
     /// 生产那一条投递口：**合并到一帧一次**（Normal 优先级在渲染那一档之前跑完，
     /// 所以这一帧画出来的就是最新的）。
     ///
-    /// 没有 Dispatcher 的场合（单测里没有 WPF Application）就是 null → 同步重建。
+    /// 没有 Dispatcher 的场合用同步重建。
     /// </summary>
     private static Action<Action>? DispatcherPost()
     {
-        var d = System.Windows.Application.Current?.Dispatcher;
+        // Ribbon geometry belongs to whichever dispatcher owns the renderer,
+        // including the overlay dispatcher when drawing a desktop gesture.
+        var d = System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread);
         return d != null
             ? a => d.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, a)
             : null;

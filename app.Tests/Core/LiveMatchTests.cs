@@ -83,7 +83,7 @@ public class LiveMatchTests
     // 这一族用的是**解析版**构造器（回调返回命中的那一步）。只答「匹不匹配」的那一档
     // 本来就不知道是哪一条，如实答 null——那不是缺陷，是那一档的能力边界。
 
-    private static LaunchStep Step(string gesture) => new() { Gesture = gesture, Label = gesture };
+    private static GestureMatch Step(string gesture) => new(gesture);
 
     [Fact]
     public void The_matched_step_is_reported()
@@ -93,18 +93,18 @@ public class LiveMatchTests
         g.OnRightDown(500, 500);
         for (int i = 1; i <= 30; i++) g.OnMove(500, 500 + i * 5);
         Assert.True(g.LiveMatch());
-        Assert.Same(hit, g.LiveStep);
+        Assert.Same(hit, g.LiveMatchInfo);
     }
 
     // 没命中的时候这一格是空的——它答的是「哪一条」，不是「有没有」。
     [Fact]
     public void No_step_is_reported_when_nothing_matches()
     {
-        var g = new GestureGate((p, _) => (LaunchStep?)null, MinLeg);
+        var g = new GestureGate((p, _) => (GestureMatch?)null, MinLeg);
         g.OnRightDown(500, 500);
         for (int i = 1; i <= 30; i++) g.OnMove(500, 500 + i * 5);
         Assert.False(g.LiveMatch());
-        Assert.Null(g.LiveStep);
+        Assert.Null(g.LiveMatchInfo);
     }
 
     // 继续画会换成另一条：这一格描述的是**此刻这一串**的命中结果。
@@ -117,10 +117,10 @@ public class LiveMatchTests
         g.OnRightDown(500, 500);
         for (int i = 1; i <= 40; i++) g.OnMove(500, 500 - i * 5);   // 只画了 ↑
         Assert.True(g.LiveMatch());
-        Assert.Same(up, g.LiveStep);
+        Assert.Same(up, g.LiveMatchInfo);
         for (int i = 1; i <= 30; i++) g.OnMove(502, 300 + i * 5);   // 补上 ↓
         Assert.True(g.LiveMatch());
-        Assert.Same(upDown, g.LiveStep);
+        Assert.Same(upDown, g.LiveMatchInfo);
     }
 
     // 新的一笔开始时上一笔的结论必须作废：它描述的是「刚画的那一笔」，
@@ -133,9 +133,9 @@ public class LiveMatchTests
         g.OnRightDown(500, 500);
         for (int i = 1; i <= 30; i++) g.OnMove(500, 500 + i * 5);
         Assert.True(g.LiveMatch());
-        Assert.Same(hit, g.LiveStep);
+        Assert.Same(hit, g.LiveMatchInfo);
         g.OnRightDown(500, 500);
-        Assert.Null(g.LiveStep);
+        Assert.Null(g.LiveMatchInfo);
     }
 
     // 只答「匹不匹配」的那一档：这一格如实为空，而不是去猜一条。
@@ -146,6 +146,6 @@ public class LiveMatchTests
         g.OnRightDown(500, 500);
         for (int i = 1; i <= 30; i++) g.OnMove(500, 500 + i * 5);
         Assert.True(g.LiveMatch());
-        Assert.Null(g.LiveStep);
+        Assert.Null(g.LiveMatchInfo);
     }
 }

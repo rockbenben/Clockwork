@@ -7,7 +7,7 @@ namespace Clockwork.Core;
 // 让路不一样——它必须说清「右键现在不归我们管」，符号表达不了，所以由调用方传入
 // 本地化短句（Gesture_WatchYielding）；这里只负责拼装与 NotifyIcon 的 63 字符上限。
 // 让路那句是本地化长句，63 字符装不下三段状态，所以让路与勿扰钟点互斥（见方法体）。
-// 纯函数在这里（同 PanelFocus/HotkeyRebindGate 的纪律）：拼装、截断都测得动。
+// 纯函数在这里（同 PanelFocus 的纪律）：拼装、截断都测得动。
 public static class TrayTip
 {
     /// <summary>

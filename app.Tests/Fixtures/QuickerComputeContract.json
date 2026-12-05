@@ -1,0 +1,35 @@
+{
+  "source": "docs/research/docs.getquicker.net-main/docs/v2/xaction/modules/compute/compute.md and data/xaction/modules/sys_compute.json",
+  "key": "sys:compute",
+  "inputs": [
+    {
+      "key": "expression",
+      "type": "Text",
+      "defaultValue": "1+1",
+      "required": true,
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "evalVar",
+      "type": "Boolean",
+      "defaultValue": "false",
+      "variableMode": "Input"
+    },
+    {
+      "key": "stopIfFail",
+      "type": "Boolean",
+      "defaultValue": "true",
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "type": "Boolean"
+    },
+    {
+      "key": "output",
+      "type": "Any"
+    }
+  ]
+}

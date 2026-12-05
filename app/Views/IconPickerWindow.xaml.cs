@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Clockwork.Core;
@@ -25,21 +26,15 @@ public partial class IconPickerWindow : Window
     {
         InitializeComponent();
         Native.DarkWindow.Apply(this);
-        WindowSizing.FitToWorkArea(this);
-        // 图标区单独封顶：窗口封顶不等于内容封顶（透明/SizeToContent 窗尤其），
-        // 11 行图标会把底部按钮挤到屏幕外。给提示行、按钮和窗口边框留约 260 DIP。
-        SourceInitialized += (_, _) =>
-        {
-            var workHeight = WindowSizing.WorkAreaHeight(this);
-            if (workHeight > 0) IconScroll.MaxHeight = Math.Max(80, workHeight - 260);
-        };
+        WindowSizing.FitToWorkArea(this, fitWidth: true);
+        // WPF can apply the fallback before the HWND has a monitor.
+        SourceInitialized += (_, _) => Height = Math.Min(520, MaxHeight);
 
         int cur = IconLibrary.Parse(current);
         string? curBrand = BrandIcons.TryGet(current, out var cb) ? cb.Slug : null;
-        // 品牌图标排在字形前面：挑「一格开一个程序」的人多半是带着某个具体软件来的，
-        // 认 logo 比扫线描快。总数（64 + 112）仍是 16 的整数倍，最后一行不缺角。
-        foreach (var b in BrandIcons.All) Grid.Children.Add(MakeBrandCell(b, b.Slug == curBrand));
-        foreach (var cp in IconLibrary.Glyphs) Grid.Children.Add(MakeCell(cp, cp == cur));
+        // 品牌图标排在字形前面，方便按程序标志查找。
+        foreach (var b in BrandIcons.All) IconGrid.Children.Add(MakeBrandCell(b, b.Slug == curBrand));
+        foreach (var cp in IconLibrary.Glyphs) IconGrid.Children.Add(MakeCell(cp, cp == cur));
     }
 
     private Button MakeBrandCell(BrandIcons.Icon icon, bool selected)
@@ -55,14 +50,16 @@ public partial class IconPickerWindow : Window
             // ToString()，画出来的是类型名 —— 选择器顶部四行整片 "Syst"（实测截图），
             // 一个 logo 都没有。IconButton 的样式注释里记的就是同一颗钉子。
             ContentTemplate = null,
+            FlowDirection = System.Windows.FlowDirection.LeftToRight,
             Width = 32,
             Height = 32,
             Margin = new Thickness(1),
             MinWidth = 0,
             Padding = new Thickness(0),
-            ToolTip = BrandIcons.Prefix + icon.Slug,
+            ToolTip = icon.Title,
             BorderBrush = (Brush)FindResource(selected ? "BrushAccent" : "BrushLine"),
         };
+        AutomationProperties.SetName(b, icon.Title);
         // 存进配置的写法是 `brand:slug`（名字，不是第几号字形）——见 BrandIcons 的类注释。
         b.Click += (_, _) => { Picked = BrandIcons.Prefix + icon.Slug; DialogResult = true; };
         return b;
@@ -70,6 +67,7 @@ public partial class IconPickerWindow : Window
 
     private Button MakeCell(int codepoint, bool selected)
     {
+        string code = IconLibrary.Format(codepoint);
         var b = new Button
         {
             // 字形必须挂在自建的 TextBlock 上、并清掉 ContentTemplate：全局 Button 样式的
@@ -84,15 +82,17 @@ public partial class IconPickerWindow : Window
                 Foreground = (Brush)FindResource(selected ? "BrushAccent" : "BrushPaper"),
             },
             ContentTemplate = null,
+            FlowDirection = System.Windows.FlowDirection.LeftToRight,
             Width = 32,
             Height = 32,
             Margin = new Thickness(1),
             MinWidth = 0,
             Padding = new Thickness(0),
-            ToolTip = IconLibrary.Format(codepoint),
+            ToolTip = code,
             BorderBrush = (Brush)FindResource(selected ? "BrushAccent" : "BrushLine"),
         };
-        b.Click += (_, _) => { Picked = IconLibrary.Format(codepoint); DialogResult = true; };
+        AutomationProperties.SetName(b, code);
+        b.Click += (_, _) => { Picked = code; DialogResult = true; };
         return b;
     }
 

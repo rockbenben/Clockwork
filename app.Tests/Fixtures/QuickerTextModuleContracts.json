@@ -1,0 +1,511 @@
+{
+  "source": "docs/research/docs.getquicker.net-main/data/xaction/catalog.json",
+  "modules": [
+    {
+      "key": "sys:splitString",
+      "inputs": [
+        {
+          "key": "data",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "separator",
+          "type": "Text",
+          "defaultValue": ","
+        },
+        {
+          "key": "escapeSeparator",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "multiSeparator",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "removeEmpty",
+          "type": "Boolean",
+          "defaultValue": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "output",
+          "type": "List"
+        }
+      ]
+    },
+    {
+      "key": "sys:joinList",
+      "inputs": [
+        {
+          "key": "list",
+          "type": "List",
+          "defaultValue": ""
+        },
+        {
+          "key": "separator",
+          "type": "Text",
+          "defaultValue": ","
+        },
+        {
+          "key": "escapeSeparator",
+          "type": "Boolean",
+          "defaultValue": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "output",
+          "type": "Text"
+        }
+      ]
+    },
+    {
+      "key": "sys:strReplace",
+      "inputs": [
+        {
+          "key": "type",
+          "type": "Enum",
+          "defaultValue": "single"
+        },
+        {
+          "key": "input",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "old",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "new",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "batchReplaceData",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "escapeOld",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "replaceEscapes",
+          "type": "Boolean",
+          "defaultValue": "true",
+          "newStepDefaultValue": "false"
+        },
+        {
+          "key": "useRegex",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "ignoreCase",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "singleLine",
+          "type": "Boolean",
+          "defaultValue": "true"
+        },
+        {
+          "key": "multiLine",
+          "type": "Boolean",
+          "defaultValue": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "output",
+          "type": "Text"
+        }
+      ]
+    },
+    {
+      "key": "sys:regexExtract",
+      "inputs": [
+        {
+          "key": "getGroup",
+          "type": "Enum",
+          "defaultValue": "0"
+        },
+        {
+          "key": "data",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "pattern",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "ignoreCase",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "singleLine",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "multiLine",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "rightToLeft",
+          "type": "Boolean",
+          "defaultValue": "false"
+        },
+        {
+          "key": "stopIfFail",
+          "type": "Boolean",
+          "defaultValue": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isSuccess",
+          "type": "Boolean"
+        },
+        {
+          "key": "matches",
+          "type": "List"
+        },
+        {
+          "key": "match1 ",
+          "type": "Any"
+        },
+        {
+          "key": "match2 ",
+          "type": "Any"
+        },
+        {
+          "key": "match3 ",
+          "type": "Any"
+        },
+        {
+          "key": "match4 ",
+          "type": "Any"
+        },
+        {
+          "key": "match5 ",
+          "type": "Any"
+        },
+        {
+          "key": "matchObj",
+          "type": "Object"
+        },
+        {
+          "key": "matchesCollection",
+          "type": "Object"
+        }
+      ]
+    },
+    {
+      "key": "sys:stringProcess",
+      "inputs": [
+        {
+          "key": "data",
+          "type": "Text",
+          "defaultValue": ""
+        },
+        {
+          "key": "method",
+          "type": "Enum",
+          "defaultValue": ""
+        },
+        {
+          "key": "srcEncoding",
+          "type": "Text",
+          "validForList": [
+            "urlEncode",
+            "urlDecode",
+            "convertEncoding"
+          ],
+          "defaultValue": "utf-8"
+        },
+        {
+          "key": "dstEncoding",
+          "type": "Text",
+          "validForList": [
+            "convertEncoding"
+          ],
+          "defaultValue": "gbk"
+        },
+        {
+          "key": "start",
+          "type": "Integer",
+          "validForList": [
+            "substring",
+            "insert",
+            "remove"
+          ],
+          "defaultValue": "0"
+        },
+        {
+          "key": "value",
+          "type": "Text",
+          "validForList": [
+            "insert",
+            "append"
+          ],
+          "defaultValue": ""
+        },
+        {
+          "key": "length",
+          "type": "Integer",
+          "validForList": [
+            "substring",
+            "remove"
+          ],
+          "defaultValue": "0"
+        },
+        {
+          "key": "totalWidth",
+          "type": "Integer",
+          "validForList": [
+            "padLeft",
+            "padRight"
+          ],
+          "defaultValue": "10"
+        },
+        {
+          "key": "paddingChar",
+          "type": "Text",
+          "validForList": [
+            "padLeft",
+            "padRight"
+          ],
+          "defaultValue": " "
+        },
+        {
+          "key": "stopIfFail",
+          "type": "Boolean",
+          "defaultValue": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isSuccess",
+          "type": "Boolean"
+        },
+        {
+          "key": "output",
+          "type": "Text"
+        }
+      ],
+      "methods": [
+        "toUpper",
+        "toLower",
+        "reverse",
+        "substring",
+        "trimStart",
+        "trimEnd",
+        "trim",
+        "urlEncode",
+        "urlDecode",
+        "urlDataDecode",
+        "htmlEncode",
+        "htmlDecode",
+        "intercappedToSentence",
+        "base64Encode",
+        "base64Decode",
+        "removeEmptyLine",
+        "mergeEmptyLine",
+        "sortLinesAsc",
+        "sortLinesDesc",
+        "reverseLines",
+        "toTitleCase",
+        "formatJson",
+        "md5",
+        "sha256Hash",
+        "sha1Hash",
+        "escapeJson",
+        "DecodeUnicode",
+        "convertEncoding",
+        "toCnNum",
+        "cn2num",
+        "num2cn",
+        "ExpandEnvironmentVariables",
+        "padLeft",
+        "padRight",
+        "insert",
+        "append",
+        "remove",
+        "removeZeroWidthChars",
+        "html2text"
+      ]
+    },
+    {
+      "key": "sys:formatString",
+      "inputs": [
+        {
+          "key": "formatString",
+          "type": "Text",
+          "defaultValue": "{0}",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "p0",
+          "type": "Any",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "p1",
+          "type": "Any",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "p2",
+          "type": "Any",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "p3",
+          "type": "Any",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "p4",
+          "type": "Any",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "output",
+          "type": "Text"
+        }
+      ]
+    },
+    {
+      "key": "sys:textCounter",
+      "inputs": [
+        {
+          "key": "content",
+          "type": "Text",
+          "defaultValue": "",
+          "variableMode": "UseVar"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "line",
+          "type": "Integer"
+        },
+        {
+          "key": "char",
+          "type": "Integer"
+        },
+        {
+          "key": "visableChar",
+          "type": "Integer"
+        },
+        {
+          "key": "cnChar",
+          "type": "Integer"
+        }
+      ]
+    },
+    {
+      "key": "sys:jsonExtract",
+      "inputs": [
+        {
+          "key": "data",
+          "type": "Text",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "p0",
+          "type": "Text",
+          "defaultValue": "",
+          "variableMode": "Input"
+        },
+        {
+          "key": "p1",
+          "type": "Text",
+          "defaultValue": "",
+          "variableMode": "Input"
+        },
+        {
+          "key": "p2",
+          "type": "Text",
+          "defaultValue": "",
+          "variableMode": "Input"
+        },
+        {
+          "key": "p3",
+          "type": "Text",
+          "defaultValue": "",
+          "variableMode": "Input"
+        },
+        {
+          "key": "p4",
+          "type": "Text",
+          "defaultValue": "",
+          "variableMode": "Input"
+        },
+        {
+          "key": "dateAsString",
+          "type": "Boolean",
+          "defaultValue": "false",
+          "variableMode": "Input"
+        },
+        {
+          "key": "stopIfFail",
+          "type": "Boolean",
+          "defaultValue": "true",
+          "variableMode": "Input"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isSuccess",
+          "type": "Boolean"
+        },
+        {
+          "key": "v0",
+          "type": "Any"
+        },
+        {
+          "key": "v1",
+          "type": "Any"
+        },
+        {
+          "key": "v2",
+          "type": "Any"
+        },
+        {
+          "key": "v3",
+          "type": "Any"
+        },
+        {
+          "key": "v4",
+          "type": "Any"
+        },
+        {
+          "key": "rootToken",
+          "type": "Object"
+        }
+      ]
+    }
+  ]
+}

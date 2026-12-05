@@ -1,0 +1,91 @@
+<Window x:Class="Clockwork.Views.ScenarioWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:loc="clr-namespace:Clockwork.I18n"
+        Title="{loc:Loc Scn_Title}" Width="820" Height="580" MaxHeight="600" MinWidth="560" MinHeight="340"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" ShowInTaskbar="False">
+    <!-- 场景选择与配置保存分开，用户取消正文或时间编辑时不会留下未使用的动作。 -->
+    <Grid Margin="18,16,18,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="{loc:Loc Scn_Hint}" Style="{StaticResource FieldHint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Scn_Search}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ui:TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{loc:Loc Scn_Search}"
+                         ClearButtonEnabled="True" TextChanged="Search_Changed"/>
+            </Grid>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource ListPanel}">
+            <Grid>
+                <ListBox x:Name="List" AutomationProperties.Name="{loc:Loc Scn_Title}"
+                         Background="Transparent" BorderThickness="0"
+                         MouseDoubleClick="List_DoubleClick" SelectionChanged="List_SelectionChanged">
+                    <!-- 每一项的无障碍名取 Name。不给的话 WPF 退到 record 的 ToString()，
+                         读屏软件念出来的是一串 C# 记录转储（同一页的模板管理器早就踩过这个坑）。 -->
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="12,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- 图标走 IconVisual（与模板管理器同一路），而不是把码位当字符画：
+                                     码位在 Segoe MDL2 Assets 的私用区，不钉那套字体就是一块豆腐。 -->
+                                <ContentControl Grid.Column="0" Content="{Binding Icon}" Width="26"
+                                                VerticalAlignment="Center" Focusable="False"/>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <!-- 说明这一行**允许折行**：它是这句话唯一说得清「这个场景到底做什么」的地方，
+                                         而场景名只有四五个字（「到点跑一条命令」），单看名字猜不出它跑的是什么。 -->
+                                    <TextBlock Text="{Binding Desc}" Style="{StaticResource Hint}" FontSize="12"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <!-- 角标是**默认的时刻**：它告诉用户这个场景长什么样，
+                                     也顺带说明「时间」这一半已经想好了、可改。 -->
+                                <TextBlock Grid.Column="2" Text="{Binding Badge}" Style="{StaticResource KindChip}"
+                                           TextWrapping="Wrap" MaxWidth="160" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="EmptyHint" Text="{loc:Loc Scn_SearchNone}" Style="{StaticResource FieldHint}"
+                           TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2">
+            <StackPanel x:Name="PowerPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock Text="{loc:Loc Flow_WaitMode}" Margin="0,0,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <ComboBox x:Name="PowerChoice" SelectionChanged="PowerChoice_SelectionChanged" DisplayMemberPath="Name"
+                              AutomationProperties.Name="{loc:Loc Flow_WaitMode}"/>
+                    <Button Grid.Column="1" x:Name="PickLibraryButton" Content="{loc:Loc Startup_Add}" Margin="8,0,0,0"
+                            Click="PickLibraryAction"/>
+                </Grid>
+                <TextBlock Text="{Binding SelectedItem.Desc, ElementName=PowerChoice}" Style="{StaticResource FieldHint}"
+                           Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <WrapPanel Margin="0,14,0,0">
+                <Button x:Name="OkBtn" Content="{loc:Loc Ed_Ok}" Style="{StaticResource DialogPrimaryButton}"
+                        Padding="14,5" Click="Ok_Click" IsDefault="True"/>
+                <Button Content="{loc:Loc Ed_Cancel}" Style="{StaticResource DialogButton}"
+                        Padding="14,5" Margin="24,0,0,0" Click="Cancel_Click" IsCancel="True"/>
+            </WrapPanel>
+        </StackPanel>
+    </Grid>
+</Window>

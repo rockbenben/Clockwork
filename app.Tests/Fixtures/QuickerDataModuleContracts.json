@@ -1,0 +1,249 @@
+{
+  "source": "docs/research/docs.getquicker.net-main/data/xaction/catalog.json",
+  "modules": [
+    {
+      "key": "sys:dictOperations",
+      "slug": "dictoperations",
+      "legacySlug": "dictoperations",
+      "ownsLegacyContent": true,
+      "name": "词典操作",
+      "description": "对词典变量进行添加、删除等操作",
+      "category": "Compute",
+      "categoryName": "计算与比较",
+      "stepType": "Action",
+      "helpLink": "https://docs.getquicker.net/v2/xaction/modules/dictoperations",
+      "inputs": [
+        {
+          "key": "type",
+          "name": "操作类型",
+          "type": "Enum",
+          "defaultValue": "setOriginValue",
+          "required": true,
+          "variableMode": "Input",
+          "isControlField": true
+        },
+        {
+          "key": "dict",
+          "name": "词典",
+          "type": "Dict",
+          "description": "要操作的词典变量",
+          "validForList": [
+            "get",
+            "set",
+            "setOriginValue",
+            "remove",
+            "clear",
+            "keyList",
+            "valueList",
+            "reverse",
+            "dictToQueryString",
+            "dictToQueryStringNoEncode"
+          ],
+          "condition": "仅：get, set, setOriginValue, remove, clear, keyList, valueList, reverse, dictToQueryString, dictToQueryStringNoEncode",
+          "defaultValue": "",
+          "variableMode": "UseVar"
+        },
+        {
+          "key": "queryString",
+          "name": "查询字符串",
+          "type": "Text",
+          "description": "要解析的查询字符串",
+          "validForList": [
+            "queryStringToDict"
+          ],
+          "condition": "仅：queryStringToDict",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "key",
+          "name": "键",
+          "type": "Text",
+          "description": "要操作元素的键值。",
+          "validForList": [
+            "get",
+            "set",
+            "setOriginValue",
+            "remove"
+          ],
+          "condition": "仅：get, set, setOriginValue, remove",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "value",
+          "name": "值",
+          "type": "Text",
+          "description": "要保存的内容",
+          "validForList": [
+            "set",
+            "setOriginValue"
+          ],
+          "condition": "仅：set, setOriginValue",
+          "defaultValue": "",
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "returnEmptyIfKeyNotExist",
+          "name": "键不存在时返回空值",
+          "type": "Boolean",
+          "description": "此时不作为失败处理",
+          "validForList": [
+            "get"
+          ],
+          "condition": "仅：get",
+          "defaultValue": "false",
+          "defaultValueRaw": false,
+          "variableMode": "Input"
+        },
+        {
+          "key": "ignoreCase",
+          "name": "忽略键的大小写",
+          "type": "Boolean",
+          "validForList": [
+            "get",
+            "set",
+            "setOriginValue",
+            "remove"
+          ],
+          "condition": "仅：get, set, setOriginValue, remove",
+          "defaultValue": "false",
+          "defaultValueRaw": false,
+          "variableMode": "Input"
+        },
+        {
+          "key": "stopIfFail",
+          "name": "失败后停止",
+          "type": "Boolean",
+          "description": "失败后是否停止动作",
+          "defaultValue": "false",
+          "defaultValueRaw": false,
+          "variableMode": "Input"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isSuccess",
+          "name": "是否成功",
+          "type": "Boolean",
+          "description": "操作是否成功"
+        },
+        {
+          "key": "value",
+          "name": "结果",
+          "type": "Any",
+          "description": "操作后的输出（取的元素值、键列表、值列表等）",
+          "validForList": [
+            "get",
+            "keyList",
+            "valueList",
+            "reverse",
+            "queryStringToDict",
+            "dictToQueryString",
+            "dictToQueryStringNoEncode"
+          ],
+          "condition": "仅：get, keyList, valueList, reverse, queryStringToDict, dictToQueryString, dictToQueryStringNoEncode"
+        }
+      ],
+      "selections": {
+        "type": {
+          "name": "操作类型",
+          "items": [
+            {
+              "value": "get",
+              "name": "取值"
+            },
+            {
+              "value": "set",
+              "name": "设置值 (文本类型)"
+            },
+            {
+              "value": "setOriginValue",
+              "name": "设置值 (变量原始类型)"
+            },
+            {
+              "value": "remove",
+              "name": "删除一项"
+            },
+            {
+              "value": "clear",
+              "name": "清空"
+            },
+            {
+              "value": "keyList",
+              "name": "获取键(Key)列表"
+            },
+            {
+              "value": "valueList",
+              "name": "获取值列表"
+            },
+            {
+              "value": "reverse",
+              "name": "翻转键值"
+            },
+            {
+              "value": "queryStringToDict",
+              "name": "查询字符串转换为词典(name1=value1&name2=value2...)"
+            },
+            {
+              "value": "dictToQueryString",
+              "name": "词典转换为查询字符串"
+            },
+            {
+              "value": "dictToQueryStringNoEncode",
+              "name": "词典转换为查询字符串(不对键和值进行URL编码)"
+            }
+          ]
+        }
+      },
+      "sourceFileName": "catalog.json"
+    },
+    {
+      "key": "sys:assign",
+      "slug": "assign",
+      "legacySlug": "assign",
+      "ownsLegacyContent": true,
+      "name": "赋值",
+      "description": "为变量赋值。",
+      "category": "Compute",
+      "categoryName": "计算与比较",
+      "stepType": "Action",
+      "helpLink": "https://docs.getquicker.net/v2/xaction/modules/assign",
+      "inputs": [
+        {
+          "key": "input",
+          "name": "输入",
+          "type": "Any",
+          "description": "要赋值给变量的内容，可以直接是其他变量，也可以直接输入值或使用插值格式。",
+          "defaultValue": "",
+          "required": true,
+          "variableMode": "UseVarOrInput"
+        },
+        {
+          "key": "stopIfFail",
+          "name": "失败后停止",
+          "type": "Boolean",
+          "description": "失败后是否停止动作",
+          "defaultValue": "true",
+          "defaultValueRaw": true,
+          "variableMode": "Input"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "isSuccess",
+          "name": "是否成功",
+          "type": "Boolean",
+          "description": "操作是否成功"
+        },
+        {
+          "key": "output",
+          "name": "输出",
+          "type": "Any",
+          "description": "将数据写入到变量中"
+        }
+      ],
+      "sourceFileName": "catalog.json"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "key": "sys:stateStorage",
+  "slug": "statestorage",
+  "legacySlug": "statestorage",
+  "ownsLegacyContent": true,
+  "name": "状态存取",
+  "description": "存取状态数据；更新动作的徽标文字；设置附加的动作右键菜单项",
+  "category": "Files",
+  "categoryName": "系统操作",
+  "stepType": "Action",
+  "helpLink": "https://docs.getquicker.net/v2/xaction/modules/statestorage",
+  "inputs": [
+    {
+      "key": "type",
+      "name": "操作类型",
+      "type": "Enum",
+      "defaultValue": "readActionState",
+      "required": true,
+      "variableMode": "Input",
+      "isControlField": true
+    },
+    {
+      "key": "key",
+      "name": "名称",
+      "type": "Text",
+      "description": "存储或读取的状态条目名称。",
+      "validForList": [
+        "readActionState",
+        "saveActionState",
+        "readGlobalState",
+        "saveGlobalState"
+      ],
+      "condition": "仅：readActionState, saveActionState, readGlobalState, saveGlobalState",
+      "defaultValue": "",
+      "variableMode": "Input"
+    },
+    {
+      "key": "value",
+      "name": "值",
+      "type": "Text",
+      "description": "要保存的状态值。使用\"*NULL*\"删除此状态的存储。",
+      "validForList": [
+        "saveActionState",
+        "saveGlobalState"
+      ],
+      "condition": "仅：saveActionState, saveGlobalState",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "defaultValue",
+      "name": "默认值",
+      "type": "Text",
+      "description": "读取失败的时候返回的值",
+      "validForList": [
+        "readActionState",
+        "readGlobalState"
+      ],
+      "condition": "仅：readActionState, readGlobalState",
+      "defaultValue": "",
+      "variableMode": "Input"
+    },
+    {
+      "key": "inputIfEmpty",
+      "name": "为空时请用户输入",
+      "type": "Boolean",
+      "description": "如果读到的状态值为空，则弹出对话框请用户输入值。启用此选项时，请保持默认值为空。",
+      "validForList": [
+        "readActionState",
+        "readGlobalState"
+      ],
+      "condition": "仅：readActionState, readGlobalState",
+      "defaultValue": "false",
+      "defaultValueRaw": false,
+      "variableMode": "Input"
+    },
+    {
+      "key": "prompt",
+      "name": "用户输入提示",
+      "type": "Text",
+      "description": "需要用户输入变量内容时，给用户的输入提示。",
+      "validForList": [
+        "readActionState",
+        "readGlobalState"
+      ],
+      "condition": "仅：readActionState, readGlobalState",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "overlayIcon",
+      "name": "徽标图标",
+      "type": "Text",
+      "description": "使用内置矢量图标：\"fa:图标名称:图标颜色\"。如：\"fa:Solid_Circle:#FF0000\"",
+      "validForList": [
+        "UpdateOverlyIcon"
+      ],
+      "condition": "仅：UpdateOverlyIcon",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "badgeText",
+      "name": "徽标文字",
+      "type": "Text",
+      "description": "在动作右上角显示的提示文字",
+      "validForList": [
+        "UpdateActionBadge"
+      ],
+      "condition": "仅：UpdateActionBadge",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "badgeColor",
+      "name": "徽标颜色",
+      "type": "Text",
+      "description": "在动作右上角显示的徽标底色。留空表示透明。",
+      "validForList": [
+        "UpdateActionBadge"
+      ],
+      "condition": "仅：UpdateActionBadge",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "badgeTextColor",
+      "name": "徽标文字颜色",
+      "type": "Text",
+      "validForList": [
+        "UpdateActionBadge"
+      ],
+      "condition": "仅：UpdateActionBadge",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "actionContextMenu",
+      "name": "附加的右键菜单项",
+      "type": "Text",
+      "description": "附加的动作右键菜单，格式请参考文档",
+      "validForList": [
+        "UpdateContextMenu"
+      ],
+      "condition": "仅：UpdateContextMenu",
+      "defaultValue": "",
+      "variableMode": "UseVarOrInput"
+    },
+    {
+      "key": "stopIfFail",
+      "name": "失败后停止",
+      "type": "Boolean",
+      "description": "失败后是否停止动作",
+      "defaultValue": "true",
+      "defaultValueRaw": true,
+      "variableMode": "Input"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "isSuccess",
+      "name": "是否成功",
+      "type": "Boolean",
+      "description": "是否成功获取了値",
+      "validForList": [
+        "readActionState",
+        "readGlobalState"
+      ],
+      "condition": "仅：readActionState, readGlobalState"
+    },
+    {
+      "key": "value",
+      "name": "值",
+      "type": "Any",
+      "description": "读取到的值",
+      "validForList": [
+        "readActionState",
+        "readGlobalState"
+      ],
+      "condition": "仅：readActionState, readGlobalState"
+    },
+    {
+      "key": "isEmpty",
+      "name": "是否为空",
+      "type": "Boolean",
+      "description": "读取到的值是否为空",
+      "validForList": [
+        "readActionState",
+        "readGlobalState"
+      ],
+      "condition": "仅：readActionState, readGlobalState"
+    }
+  ],
+  "selections": {
+    "type": {
+      "name": "操作类型",
+      "items": [
+        {
+          "value": "readActionState",
+          "name": "读取动作状态"
+        },
+        {
+          "value": "saveActionState",
+          "name": "写入动作状态"
+        },
+        {
+          "value": "UpdateActionBadge",
+          "name": "设置徽标文字"
+        },
+        {
+          "value": "UpdateOverlyIcon",
+          "name": "设置徽标图标"
+        },
+        {
+          "value": "UpdateContextMenu",
+          "name": "设置附加的右键菜单项"
+        },
+        {
+          "value": "readGlobalState",
+          "name": "【谨慎使用】读取全局状态"
+        },
+        {
+          "value": "saveGlobalState",
+          "name": "【谨慎使用】写入全局状态"
+        }
+      ]
+    }
+  },
+  "sourceFileName": "catalog.json"
+}

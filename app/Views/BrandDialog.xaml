@@ -1,6 +1,7 @@
 <Window x:Class="Clockwork.Views.BrandDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="Clockwork" Width="440" SizeToContent="Height" MaxHeight="392" ShowInTaskbar="False"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
@@ -32,25 +33,25 @@
                     <TextBlock x:Name="Eyebrow" FontSize="{StaticResource FsBody}"
                                Foreground="{StaticResource BrushMuted}" VerticalAlignment="Center"/>
                 </StackPanel>
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,22" Focusable="False">
+                <ScrollViewer x:Name="MessageScroll" Grid.Row="1" MaxHeight="240" VerticalScrollBarVisibility="Auto" Margin="0,0,0,22" Focusable="False">
                     <StackPanel>
                         <TextBlock x:Name="MsgText" TextWrapping="Wrap" FontSize="{StaticResource FsTitle}" Foreground="{StaticResource BrushPaper}"
                                    LineStackingStrategy="BlockLineHeight" LineHeight="23"/>
                         <!-- 问句步骤（用户输入 / 用户选择）才出现的两行。默认都不画——
                              这张卡绝大多数时候只是说一句话，多一个空框会让人以为该填点什么。
                              正文在上、答案在下：先读问题再作答，和纸上填表一个顺序。 -->
-                        <TextBox x:Name="AnswerBox" Height="28" Margin="0,14,0,0" Visibility="Collapsed"/>
+                        <ui:TextBox x:Name="AnswerBox" Height="28" Margin="0,14,0,0" Visibility="Collapsed"/>
                         <!-- 选项列表限高：选项可以很多，而这张卡还要留得下按钮。超出就在列表里滚，
                              不让整张卡长到屏幕外（同正文那个 ScrollViewer 的理由）。 -->
                         <ListBox x:Name="AnswerList" MaxHeight="220" Margin="0,14,0,0" Visibility="Collapsed"
                                  ItemTemplate="{StaticResource ListTextEllipsis}"/>
                     </StackPanel>
                 </ScrollViewer>
-                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="YesBtn" Style="{StaticResource DialogPrimaryButton}" Margin="0,0,8,0" Click="Yes_Click"/>
-                    <Button x:Name="NoBtn" Style="{StaticResource DialogButton}" Margin="0,0,8,0" Click="No_Click"/>
-                    <Button x:Name="OkBtn" Style="{StaticResource DialogPrimaryButton}" Click="Ok_Click"/>
-                </StackPanel>
+                <WrapPanel Grid.Row="2" HorizontalAlignment="Right">
+                    <Button x:Name="YesBtn" Style="{StaticResource DialogPrimaryButton}" Margin="0,0,8,6" Click="Yes_Click"/>
+                    <Button x:Name="NoBtn" Style="{StaticResource DialogButton}" Margin="0,0,8,6" Click="No_Click"/>
+                    <Button x:Name="OkBtn" Style="{StaticResource DialogPrimaryButton}" Margin="0,0,0,6" Click="Ok_Click"/>
+                </WrapPanel>
             </Grid>
         </Grid>
     </Border>

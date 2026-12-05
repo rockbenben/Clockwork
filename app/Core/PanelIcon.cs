@@ -27,7 +27,7 @@ public sealed record PanelIconSpec(PanelIconKind Kind, string Value, string Fall
 //   2. 目标程序自己的图标    —— 「运行程序」步骤自动从它要启动的那个文件上取。零配置，
 //                              而这正是面板好看起来的关键：一屏彩色的真实图标，一眼就能认出哪个是哪个。
 //   3. 脚本的线性图标        —— 目标是 .bat / .ps1 / .ahk 这类时不借关联图标（见 PanelGlyph.ForScript）。
-//   4. 步骤类型的线性图标    —— 兜底。发送按键、音量、窗口动作这些没有文件可取，用 MDL2 字形。
+//   4. 步骤类型的线性图标    —— 兜底。发送快捷键、音量、窗口控制这些没有文件可取，用 MDL2 字形。
 //
 // 于是面板上会自然分成两种质感：**彩色 = 打开一个东西，线描 = 做一件事**。
 // 这不是装饰，是把「这一格会发生什么」编进了视觉——找程序时眼睛扫彩色块，找系统动作时扫线描。
@@ -47,6 +47,15 @@ public static class PanelIcon
         foreach (var e in ImageExt)
             if (p.EndsWith(e, StringComparison.OrdinalIgnoreCase)) return true;
         return false;
+    }
+
+    public static PanelIconSpec Resolve(ActionDefinition action) => ResolveWithOverride(action, null);
+
+    internal static PanelIconSpec ResolveWithOverride(ActionDefinition action, string? overrideIcon)
+    {
+        var program = action.Content as StartProgramOperation;
+        return Resolve(string.IsNullOrWhiteSpace(overrideIcon) ? action.Icon : overrideIcon,
+            ActionLaunch.Kind(action.Content), program?.Target, program?.AlternativePath);
     }
 
     /// <param name="icon">用户填的图标（空=自动）。</param>
@@ -87,7 +96,7 @@ public static class PanelIcon
 
         // 自动：只有「运行程序」和「打开文件或文件夹」有文件可取。其余类型（按键 / 音量 / 窗口……）
         // 本来就没有对应的文件，硬去猜一个只会取到错的图标。
-        if (stepKind is "app" or "path")
+        if (stepKind is "app" or "path" or "startProgram")
         {
             // blocking: false —— 这一句跑在 UI 线程上（面板每次呼出都会为每个「运行程序」格子走一遍），
             // 而它原本做的是同步的 File.Exists：一条断开的网络盘路径就能把整个界面卡住几十秒，
@@ -97,7 +106,12 @@ public static class PanelIcon
             // 脚本先于「取文件图标」判定：借来的关联图标说的是这台机器装了哪个编辑器，
             // 而不是这一格要干什么（见 PanelGlyph.ForScript）。
             var script = PanelGlyph.ForScript(resolved);
-            if (script != null) return new PanelIconSpec(PanelIconKind.Glyph, script, script);
+            // A saved launch action keeps its program glyph so it stays distinct from C# script actions.
+            if (script != null)
+            {
+                var launchGlyph = stepKind == "startProgram" ? glyph : script;
+                return new PanelIconSpec(PanelIconKind.Glyph, launchGlyph, launchGlyph);
+            }
             // URL / 协议（https:、ms-settings:）没有本地文件，取不到图标——回退线描，别去碰网络。
             // 但 shell:AppsFolder\<AUMID>（商店应用、wt 这类别名解析后的 UWP 目标）是例外：
             // 它也匹配协议正则，却能由 IShellItemImageFactory 直接出图，不能在这一层被挡掉。

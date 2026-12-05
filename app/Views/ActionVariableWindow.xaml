@@ -1,0 +1,40 @@
+<Window x:Class="Clockwork.Views.ActionVariableWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:loc="clr-namespace:Clockwork.I18n"
+ Title="{loc:Loc Flow_Variables}" Width="640" MinWidth="520" SizeToContent="Height" MaxHeight="392"
+ WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Grid Margin="16">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <ScrollViewer x:Name="BodyScroll" MaxHeight="212" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel>
+    <TextBlock x:Name="ConfirmHint" Text="{loc:Loc Flow_VariableConfirmHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    <TextBlock Text="{loc:Loc Col_Name}" Margin="0,0,0,4"/>
+    <ui:TextBox x:Name="NameBox" FlowDirection="LeftToRight"/>
+    <TextBlock Text="{loc:Loc Flow_Type}" Margin="0,10,0,4"/>
+    <ComboBox x:Name="TypePicker" DisplayMemberPath="Label" SelectedValuePath="Key" SelectionChanged="ChangeType"/>
+    <StackPanel x:Name="CSharpPanel" Visibility="Collapsed">
+     <TextBlock Text="{loc:Loc Flow_CSharpType}" Margin="0,10,0,4"/>
+     <ui:TextBox x:Name="CSharpBox" FlowDirection="LeftToRight"/>
+     <TextBlock x:Name="CSharpHint" TextWrapping="Wrap" Margin="0,4,0,0"/>
+    </StackPanel>
+    <TextBlock Text="{loc:Loc Ed_AskDefault}" Margin="0,10,0,4"/>
+    <ui:TextBox x:Name="DefaultBox" FlowDirection="LeftToRight" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto"/>
+    <Button x:Name="TableButton" Content="{loc:Loc Flow_TableColumns}" Click="EditTable" HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="Collapsed"/>
+    <CheckBox x:Name="StateCheck" Content="{loc:Loc Flow_StateUsage}" ToolTip="{loc:Loc Flow_StateUsageHint}" Margin="0,10,0,0"/>
+    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Call_Ports}" TextWrapping="Wrap" Margin="0,10,0,5"
+               Visibility="{Binding ElementName=PortsPanel, Path=Visibility}"/>
+    <WrapPanel x:Name="PortsPanel" Visibility="Collapsed">
+     <CheckBox x:Name="InputCheck" Content="{loc:Loc Flow_SubprogramInput}" Margin="0,0,12,0"/>
+     <CheckBox x:Name="OutputCheck" Content="{loc:Loc Flow_SubprogramOutput}"/>
+    </WrapPanel>
+   </StackPanel>
+  </ScrollViewer>
+  <ScrollViewer Grid.Row="1" MaxHeight="48" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{StaticResource BrushDanger}"/></ScrollViewer>
+  <WrapPanel Grid.Row="2" HorizontalAlignment="Right" Margin="0,12,0,0">
+   <Button Style="{StaticResource DialogPrimaryButton}" x:Name="SaveVariableButton" Content="{loc:Loc Ed_Ok}" Click="SaveVariable" Margin="0,0,8,0"/>
+   <Button Style="{StaticResource DialogButton}" x:Name="CloseVariableButton" Content="{loc:Loc Ed_Cancel}" IsCancel="True"/>
+  </WrapPanel>
+ </Grid>
+</Window>

@@ -1,0 +1,18 @@
+<Window x:Class="Clockwork.Views.ActionMessageBoxWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Width="560" Height="420" MinHeight="180" MaxHeight="432" MinWidth="300"
+ WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <ContentControl x:Name="MessageIcon" VerticalAlignment="Top" Margin="0,4,14,0" Focusable="False"/>
+   <FlowDocumentScrollViewer x:Name="MessageView" Grid.Column="1" IsToolBarVisible="False"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+  </Grid>
+  <ScrollViewer Grid.Row="1" MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,14,0,0">
+   <WrapPanel x:Name="ButtonsPanel" HorizontalAlignment="Right"/>
+  </ScrollViewer>
+ </Grid>
+</Window>

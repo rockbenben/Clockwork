@@ -1,12 +1,9 @@
-namespace Clockwork.Core;
+﻿namespace Clockwork.Core;
 
 // clockwork.error.log 的「连续重复行」收敛判据。
 //
-// 起因是**整组 Repeat**：一个坏步骤在 Repeat=200 的组里会出事 200 次，从前就照写 200 行一模一样的话。
-// 气泡早就按合并键叠加成一张卡了（见 RunOrchestrator.LogGroupStep），日志却没有同样的收敛，于是一次跑动
-// 就能吃掉 128KB 窗口的一大块，把之前几天的真线索顶出去。而这个文件是排障时唯一的事后线索。
-//
-// 「同一步反复失败」这件事，一条原文加一句标记就说清了；确切次数由 clockwork.run.log 逐步记着。
+// Repeated failures must not crowd earlier diagnostic evidence out of the bounded log.
+// Keep one original line and one repeat marker; separate events must retain their order.
 //
 // **只比上一条，不做全文去重**：日志的价值一半在时间顺序上——隔了别的事件之后再出现的同一条，
 // 是一个新事件，不是重复。

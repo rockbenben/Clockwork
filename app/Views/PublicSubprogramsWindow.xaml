@@ -1,0 +1,37 @@
+<Window x:Class="Clockwork.Views.PublicSubprogramsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+ xmlns:loc="clr-namespace:Clockwork.I18n"
+ Title="{loc:Loc Flow_PublicSubprograms}" Width="960" Height="560" MaxHeight="720" MinWidth="620"
+ WindowStartupLocation="CenterOwner" Background="{StaticResource BrushInk}" Foreground="{StaticResource BrushPaper}">
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel Margin="0,0,0,10">
+   <TextBlock Text="{loc:Loc Call_Explain}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Content="{loc:Loc Btn_Add}" Click="AddPublic" Margin="8,0,0,0"/>
+    <ui:TextBox x:Name="FilterText" TextChanged="FilterChanged" PlaceholderText="{loc:Loc System_Filter}"
+                AutomationProperties.Name="{loc:Loc System_Filter}" ClearButtonEnabled="True"/>
+   </DockPanel>
+  </StackPanel>
+  <ListBox x:Name="PublicList" Grid.Row="1" DisplayMemberPath="Name" SelectionChanged="SelectPublic"
+           MouseDoubleClick="OpenListItem" PreviewKeyDown="ListKeyDown"/>
+  <Grid x:Name="InterfaceImpactPanel" Grid.Row="2" Margin="0,10,0,0" Visibility="Collapsed">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="InterfaceImpactText" TextWrapping="Wrap" VerticalAlignment="Center"/>
+   <Button Grid.Column="1" Content="{loc:Loc Flow_ReviewInterfaceChanges}" Click="ReviewInterfaceChanges" Margin="10,0,0,0" VerticalAlignment="Center"/>
+  </Grid>
+  <WrapPanel Grid.Row="3" Margin="0,10,0,0">
+   <TextBlock Text="{loc:Loc Col_Name}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+   <ui:TextBox x:Name="NameBox" Width="180" IsEnabled="False" Margin="0,0,8,0" TextChanged="NameChanged" LostFocus="RefreshNames" ToolTip="{loc:Loc Col_Name}"/>
+   <Button Content="{loc:Loc Btn_Edit}" IsEnabled="{Binding ElementName=NameBox, Path=IsEnabled}" Click="EditPublic" Margin="0,0,8,0"/>
+   <Button Content="{loc:Loc Flow_References}" IsEnabled="{Binding ElementName=NameBox, Path=IsEnabled}" Click="FindPublicReferences" Margin="0,0,8,0"/>
+   <Button Content="{loc:Loc Btn_Delete}" IsEnabled="{Binding ElementName=NameBox, Path=IsEnabled}" Click="DeletePublic"/>
+  </WrapPanel>
+  <WrapPanel Grid.Row="4" HorizontalAlignment="Right" Margin="0,14,0,0">
+   <Button Style="{StaticResource DialogPrimaryButton}" Content="{loc:Loc Ed_Ok}" Click="SavePublic" Margin="0,0,8,0"/>
+   <Button Style="{StaticResource DialogButton}" Content="{loc:Loc Ed_Cancel}" IsCancel="True"/>
+  </WrapPanel>
+ </Grid>
+</Window>

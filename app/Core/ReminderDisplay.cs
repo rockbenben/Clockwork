@@ -50,7 +50,7 @@ public static class ReminderDisplay
         if (ReminderEvent.IsEvent(r.Trigger))
         {
             var d = r.Days ?? new();
-            return d.Count is > 0 and < 7 ? StepDisplay.DaysLabel(d) : Strings.Get("Period_OnEvent");
+            return d.Count is > 0 and < 7 ? Weekdays.Label(d) : Strings.Get("Period_OnEvent");
         }
         return r.RecurType switch
         {
@@ -62,7 +62,7 @@ public static class ReminderDisplay
                 : Strings.Lf("Period_EveryNDays", r.IntervalDays),
             "monthly" => Strings.Lf("Period_Monthly", r.MonthlyDay),
             "once" => Strings.Lf("Period_Once", r.OnceDate ?? "").Trim(),   // 无日期=今天：只显示「仅一次」
-            _ => StepDisplay.DaysLabel(r.Days),
+            _ => Weekdays.Label(r.Days),
         };
     }
 
@@ -84,18 +84,34 @@ public static class ReminderDisplay
         return parts.Count == 0 ? Strings.Get("Adv_Once") : string.Join(" · ", parts);
     }
 
-    // 静默任务没有消息文本，照旧只显示 Message 会让整行空白——而「跑哪个组」正是这一行唯一
-    // 值得说的事。groups 为 null 时维持旧行为（供不关心动作组的调用点使用）。
-    public static string TextSummary(Reminder r, IReadOnlyList<ActionGroup>? groups = null)
+    /// <summary>一行摘要：这个提醒「什么时候发生」。</summary>
+    // 提醒列表和删除确认使用相同时间摘要。**拼法按触发方式分三种**，
+    // 因为这三类的「周期」与「时刻」本就是两回事，硬拼成一句会读不通：
+    //   · 事件触发 —— 周期就是「这件事每发生一次」，只说事件本身；限了星期才把星期补上。
+    //   · 登录时   —— 周期就是「每次登录」，而 TimeLabel 那句「登录时」是同一个意思的另一种说法，
+    //                  两个都写出来就成了「每次登录 登录时」。
+    //   · 按时间   —— 周期与时刻两个都要（「工作日 09:00」）。
+    public static string ScheduleSummary(Reminder r)
     {
-        if (!string.IsNullOrWhiteSpace(r.SilentGroupId))
+        if (ReminderEvent.IsEvent(r.Trigger))
         {
-            var g = groups == null ? null : ActionGroupResolver.Resolve(groups, r.SilentGroupId);
-            return Strings.Lf("Sum_RunGroup", g?.Name is { Length: > 0 } n ? n : Strings.Get("Sum_Unset"));
+            var d = r.Days ?? new();
+            string days = d.Count is > 0 and < 7 ? Weekdays.Label(d) : "";
+            return string.IsNullOrEmpty(days) ? EventLabel(r) : days + " " + EventLabel(r);
         }
-        // 空消息同样不许留白：提醒编辑器不强制填正文，而一条没有正文、也没绑静默组的提醒
-        // 在列表里就是一整行空白——看起来像坏了，而不是像「还没写」。与步骤那边同一条规矩、同一个占位。
-        var text = StepHelpers.Ellipsis(Regex.Replace(r.Message ?? "", @"\r?\n", " "));
+        if (r.Trigger == "startup") return Strings.Get("Period_EachLogin");
+        return (PeriodLabel(r) + " " + TimeLabel(r)).Trim();
+    }
+
+    // A custom reminder message wins; unnamed references follow the current library name.
+    public static string TextSummary(Reminder r, ActionLibraryDocument? actions = null)
+    {
+        var message = r.Message;
+        if (string.IsNullOrWhiteSpace(message) && r.LibraryAction is { } reference)
+            message = reference.Snapshot?.Name
+                ?? actions?.Actions.FirstOrDefault(action => action.Id == reference.ActionId)?.Name
+                ?? Strings.Lf("Flow_ActionMissing", reference.ActionId);
+        var text = StepHelpers.Ellipsis(Regex.Replace(message ?? "", @"\r?\n", " "));
         return string.IsNullOrWhiteSpace(text) ? Strings.Get("Sum_Unset") : text;
     }
 }

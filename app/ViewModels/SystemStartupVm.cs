@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Linq;
 using Clockwork.Core;
 using Clockwork.Engine;
@@ -48,7 +48,7 @@ public sealed class SystemStartupRowVm : ObservableObject
     public string SourceLabel => StartupLabels.TypeLabel(Item.Type) + (string.IsNullOrEmpty(Item.ReadOnlyNote) ? "" : "·" + Strings.Get(Item.ReadOnlyNote));
     public string ScopeLabel => StartupLabels.ScopeLabel(Item.Scope, Item.NeedsAdmin);
 
-    // 读屏软件念的就是这一串（见 StepRowVm.ToString 的说明）。名字＋来源＝一行里最能定位它的两个字段。
+    // 读屏软件念的就是这一串。名字＋来源＝一行里最能定位它的两个字段。
     public override string ToString() => Name + " · " + SourceLabel;
 }
 

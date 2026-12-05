@@ -165,7 +165,7 @@ public class OffUiThreadTests
     public void The_ports_page_does_not_scan_or_kill_on_the_ui_thread()
     {
         var src = Source("MainWindow.xaml.cs");
-        var scan = BodyOf(src, "private void LoadPorts()");
+        var scan = BodyOf(src, "private void LoadPorts(bool showProgress = false)");
         Assert.Contains("Task.Run(PortReader.GetEntries)", scan);
         Assert.DoesNotContain("SetItems(PortReader.GetEntries())", scan);   // 那个同步写法
 
@@ -278,7 +278,7 @@ public class OffUiThreadTests
     public void The_exit_path_arms_a_hard_exit_watchdog()
     {
         var src = Source("App.xaml.cs");
-        var exit = BodyOf(src, "public void ExitApp()");
+        var exit = BodyOf(src, "public async void ExitApp()");
         Assert.Contains("ArmExitWatchdog();", exit);
         Assert.True(exit.IndexOf("ArmExitWatchdog();") < exit.IndexOf("_reminders.Stop();"),
             "看门狗要排在上手第一件事：它盯的正是接下来这几步里的任何一卡");
@@ -334,7 +334,7 @@ public class OffUiThreadTests
 
         // 崩溃时必须**先排空队列再写自己的堆栈**，否则时间线会倒过来（堆栈插在它之前发生的事前面）。
         int drainAt = crash.IndexOf("DrainQueueLocked(path)");
-        int stackAt = crash.IndexOf("File.AppendAllText(path, $\"[{Stamp()}] {ex}");
+        int stackAt = crash.IndexOf("File.AppendAllText(path, $\"[{Stamp()}] pid=");
         Assert.True(drainAt >= 0 && stackAt > drainAt,
             "LogError 必须先排空队列、再写异常堆栈，否则日志的时间线是倒的");
     }

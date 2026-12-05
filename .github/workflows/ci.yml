@@ -1,9 +1,7 @@
 name: CI
 
 # 每次 push 到 main 或提 PR：在 Windows runner 上构建 + 跑测试（WPF/WinForms 只能在 Windows 上构建）。
-# push 一个 v* 标签（如 v1.2.0）：同一次运行里先跑完测试，再发布自包含 / 框架依赖两个单文件 exe，
-# 用标签号覆盖版本，各打一个带版本号的 zip，创建 GitHub Release 并附上两个 zip 与框架依赖版的裸 exe。
-# 两种构建、三个资产：裸 exe 不是第三种构建，只是小包的另一种打包。
+# 稳定版本标签生成 x64 安装包和四种便携 ZIP。校验草稿资产和 ARM64 冒烟结果后公开。
 on:
   push:
     branches: [main]
@@ -37,8 +35,7 @@ jobs:
           # SDK 版本唯一来源是仓库根的 global.json。**别再并排写 dotnet-version**：
           # 两处都写就是两个版本源，升级时必有一处被忘掉。
           #
-          # 那边下限锁 10.0.402、rollForward 是 latestFeature——补丁与新的 feature band
-          # 自己往上走，这个下限只在要换 LTS 时才动。
+          # global.json 固定 SDK 下限，latestFeature 允许兼容的新补丁和 feature band。
           global-json-file: global.json
 
       # 测试工程 ProjectReference 主程序，还原/构建它即连带把 app 一起编出来。
@@ -102,7 +99,7 @@ jobs:
           if (-not $out.StartsWith('OK')) { exit 1 }
           if ($p.ExitCode -and $p.ExitCode -ne 0) { exit 1 }
 
-  # 一个文件三个 job：needs 让红的树发不出 Release，且不额外花一次测试——同一次运行已经跑过了。
+  # 测试、打包和 ARM64 烟测在同一次运行内依次完成。
   # 拆成 ci.yml + release.yml 就丢了这点，needs 不能跨 workflow 文件。
   #
   # **release 只把资产传进草稿，publish 才对外公开。** 中间那一步在 Linux 上核对
@@ -112,16 +109,18 @@ jobs:
   # v3.2.1 发出去的那份就是这么坏的：已发布资产实测 3 行全是 CRLF，
   # GNU coreutils 8.32 上逐行报 "No such file or directory"（sha256sum 把 \r 当成文件名的一部分）。
   # 现在这道闸就在发布之前，坏文件停在草稿里，用户看不到。
-  release:
+  build-release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
     runs-on: windows-latest
     timeout-minutes: 20          # 卡住就快点红，别一路挂到 6 小时上限
     permissions:
-      contents: write            # 创建 Release 需要写权限；只给这个 job，PR 触发时它根本不跑
+      contents: read
       id-token: write            # attest 那步用：换取 OIDC 令牌去签署构建来源证明
       attestations: write        # 同上：把证明写回 GitHub 侧
       artifact-metadata: write   # 同上：写制品存储记录（官方 README 列为必需，别按旧模板漏掉）
+    outputs:
+      manifest-sha256: ${{ steps.package.outputs.manifest-sha256 }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -139,37 +138,6 @@ jobs:
         run: |
           if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::tag ${GITHUB_REF_NAME} is not vX.Y.Z"
-            exit 1
-          fi
-
-      # **不覆盖已发布的资产**：仓库的规矩是坏掉的发布用新版本往前修，不回头改已发布的那一份。
-      #
-      # 而这条工作流对同一个 tag 是可以重跑的（concurrency 只取消分支上的运行，tag 运行永不被取消），
-      # 于是重跑 release 这一档会拿新构建的资产盖掉用户已经下载过的那一份：
-      # SHA256SUMS.txt 随之改变，用户手上的文件对不上校验值，看着像包被改过；
-      # 而 draft: true 还会把已发布的那条 release 推回草稿态，用户与 releases/latest 都看不见它。
-      #
-      # 所以这里先问一句：这条 tag 已经有**发布出去**的那份了吗？有就停。
-      # 还没发布的那份（草稿）不拦——「上传中途断了重跑就好」是支持的用法。
-      - name: Check the tag was never published before
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          # 「查不到」与「查不动」必须分开：令牌失效、gh 缺失、5xx……一律**停下**，
-          # 不能当成「没发布过」——那正是这道闸要防的那件事（把用户已下载的资产换掉）。
-          if published="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${GITHUB_REF_NAME}" --jq '.id' 2>&1)"; then
-            if [ -n "$published" ]; then
-              echo "::error::tag ${GITHUB_REF_NAME} 已经发布过（release id=${published}）——不覆盖已发布的资产。用新版本往前修。"
-              exit 1
-            fi
-            echo "tag ${GITHUB_REF_NAME} 没有已发布的 release，可以发草稿"
-          elif printf '%s' "$published" | grep -qi '404'; then
-            # 真的没有这一条（草稿也走这条路：releases/tags 那个端点不返回草稿）。
-            echo "tag ${GITHUB_REF_NAME} 没有已发布的 release，可以发草稿"
-          else
-            echo "::error::无法确认 ${GITHUB_REF_NAME} 是否已发布（不是「没有」）：${published}"
             exit 1
           fi
 
@@ -209,106 +177,180 @@ jobs:
         shell: bash
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
-      # 两种发布形态都在 app/Properties/PublishProfiles/*.pubxml 里，不挂在 csproj 上——挂上去
-      # 日常 build/run 也会走 RID 专属 + 单文件 + 压缩的路径，且自包含工程不能被 app.Tests 引用。
-      # 框架依赖版需机器上已装 .NET 10 桌面运行时（缺运行时时 apphost 会自己弹下载提示）。
-      - name: Publish single-file exe (self-contained)
-        run: dotnet publish app/Clockwork.csproj -c Release -p:PublishProfile=win-x64 -p:Version=${{ steps.ver.outputs.version }}
+      - name: Publish all four single-file profiles
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          foreach ($profile in 'win-x64', 'win-x64-needs-dotnet10', 'win-arm64', 'win-arm64-needs-dotnet10') {
+            dotnet publish app/Clockwork.csproj -c Release "-p:PublishProfile=$profile" "-p:Version=$env:VERSION"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
 
-      - name: Publish single-file exe (framework-dependent)
-        run: dotnet publish app/Clockwork.csproj -c Release -p:PublishProfile=win-x64-needs-dotnet10 -p:Version=${{ steps.ver.outputs.version }}
+      - name: Build English x64 installer
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            $versions = choco search innosetup --exact --all-versions --limit-output
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $version = $versions | ForEach-Object {
+              if ($_ -match '^innosetup\|(6\.\d+\.\d+)$') { [version]$Matches[1] }
+            } | Sort-Object -Descending | Select-Object -First 1
+            if (-not $version) { throw 'No stable Inno Setup 6.x available' }
+            choco install innosetup --version="$version" --allow-downgrade --no-progress -y
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          Write-Host "Compiler: $compiler"
+          & $compiler "/DAppVersion=$env:VERSION" "/O$PWD" "/FClockwork-$env:GITHUB_REF_NAME-setup" tools/installer/Clockwork.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-      # 两个 zip——版本形态写在 zip 名里，所以解压出来的永远是干净的 Clockwork.exe，
-      # 不会让绿色安装永远顶着一个带版本号的文件名。
-      - name: Package
+      - name: Smoke installed application and uninstall
+        env:
+          INSTALLER: Clockwork-${{ github.ref_name }}-setup.exe
         shell: pwsh
         run: |
-          Compress-Archive -Path app/bin/Release/publish/Clockwork.exe -DestinationPath "Clockwork-${{ github.ref_name }}-win-x64.zip"
-          Compress-Archive -Path app/bin/Release/publish-needs-dotnet10/Clockwork.exe -DestinationPath "Clockwork-${{ github.ref_name }}-win-x64-needs-dotnet10.zip"
-
-      # 每一个发出去的可下载物都要有一行（两个 zip + 裸 exe），不能只签其中一个形态——两种包
-      # 是给两拨人的，漏了哪个，那拨人手里就是个没法验的文件。校验值随构建生成、跟资产同版，
-      # 绝不写进 README（文档里的数字会腐烂）。
-      - name: SHA256 sums
+          # Exercise the per-user installer in a fresh, non-elevated profile.
+          $stage = Join-Path ([Environment]::GetFolderPath('CommonDocuments')) ("Clockwork-" + [guid]::NewGuid())
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          Copy-Item -LiteralPath $env:INSTALLER -Destination "$stage/setup.exe"
+          Copy-Item -LiteralPath tools/test-installed-release.ps1,tools/test-release-smoke.ps1 -Destination $stage
+          $expected = (Get-FileHash 'app/bin/Release/publish-x64/Clockwork.exe').Hash
+          $name = 'wpf-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+          $password = ConvertTo-SecureString ([guid]::NewGuid().ToString('N') + 'aA!4') -AsPlainText -Force
+          $user = New-LocalUser -Name $name -Password $password
+          try {
+            $group = Get-LocalGroup -SID 'S-1-5-32-545'
+            if ($user.SID -notin (Get-LocalGroupMember -Group $group).SID) { Add-LocalGroupMember -Group $group -Member $user }
+            icacls $stage /grant "*$($user.SID):(OI)(CI)RX"
+            if ($LASTEXITCODE) { throw 'Could not grant the test account read access' }
+            $credential = [pscredential]::new("$env:COMPUTERNAME\$name", $password)
+            $log = Join-Path $env:RUNNER_TEMP 'installer-smoke'
+            $arguments = '-NoProfile -NonInteractive -File "./test-installed-release.ps1" -Installer "./setup.exe" -ExpectedHash ' + $expected
+            $test = Start-Process (Get-Command pwsh).Source -Credential $credential -LoadUserProfile -WorkingDirectory $stage -ArgumentList $arguments -WindowStyle Hidden -RedirectStandardOutput "$log.out" -RedirectStandardError "$log.err" -Wait -PassThru
+            Get-Content "$log.out","$log.err"
+            if ($test.ExitCode) { throw "Standard-user installer smoke exited $($test.ExitCode)" }
+          } finally { Remove-LocalUser -SID $user.SID }
+      - name: Package, smoke and checksum releases
+        id: package
         shell: pwsh
         run: |
-          # 编码写死 ascii：内容本来全是 ASCII，写死就不吃两代 PowerShell 的默认编码差异
-          # （Windows PowerShell 5.1 默认写 BOM）。带 BOM 的 sums 文件，第一行摘要会被当成
-          # 65 个字符而跳过——那一条恰好是用户按 sha256sum -c 逐条验时先撞上的那条。
-          # 同一套判据见 023-QuickText / 033-windowshuttle 的 ci.yml。
-          $lines = Get-FileHash *.zip, app/bin/Release/publish-needs-dotnet10/Clockwork.exe -Algorithm SHA256 |
-            ForEach-Object { "{0}  {1}" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) }
-          # ⚠️ **行尾必须是 LF，不能用 Set-Content。** 它在 Windows 上写 CRLF，而 sha256sum
-          # 把那个 `\r` 当成文件名的一部分：Linux / macOS / WSL / Git Bash 里
-          # `sha256sum -c SHA256SUMS.txt` 逐条报
-          #   sha256sum: 'Clockwork-…-win-x64.zip'$'\r': No such file or directory → FAILED
-          # **摘要是对的**（把 `\r` 去掉两条都 OK），坏的是这个文件存在的目的——它被下载去
-          # 就是为了让人一条命令验完，而那条命令在非 Windows 上必然报错，看起来像包被改过。
-          # v3.2.1 发出去的那份就是 CRLF（已发布资产实测：3 行全是 CRLF）。
-          # WriteAllText 不写 BOM（内容是纯 ASCII，字节与 ascii 编码一致），`n` 显式写 LF。
-          [System.IO.File]::WriteAllText(
-            (Join-Path (Get-Location).Path 'SHA256SUMS.txt'),
-            (($lines -join "`n") + "`n"))
-          Get-Content SHA256SUMS.txt
+          ./tools/package-release.ps1 -AppName Clockwork -Tag $env:GITHUB_REF_NAME -PublishRoot app/bin/Release -Installer "Clockwork-$env:GITHUB_REF_NAME-setup.exe" -SmokeMarker clockwork-smoke.txt
+          "manifest-sha256=$((Get-FileHash -LiteralPath SHA256SUMS.txt -Algorithm SHA256).Hash.ToLowerInvariant())" >> $env:GITHUB_OUTPUT
 
-      # 来源证明，比 SHA256SUMS 强一档：sums 和资产同在 release 页，能替换资产的攻击者同样能替换 sums；
-      # 证明存在 GitHub 侧，用户用 `gh attestation verify <文件> -R <owner>/<repo>` 验的是
-      # 「这个文件确实由本仓库这条 workflow 构建」，而不只是「文件没被改过」。官方 action，无第三方依赖。
-      #
-      # 用 actions/attest 而不是 actions/attest-build-provenance：后者从 v4 起只是前者的一层包装，
-      # 它自己的 README 写明新接入应直接用 actions/attest。
-      #
-      # ⚠️ **资产清单只有这一处**：`subject-checksums` 读的是上面那份 SHA256SUMS.txt，
-      # 而它正是那三个文件。再在这里手抄一遍路径，抄漏一个就有一个资产**静默地没有证明**
-      # ——同一条判据见 023-QuickText 的 ci.yml。
       - uses: actions/attest@v4
         with:
           subject-checksums: SHA256SUMS.txt
 
-      # 选包这件事发生在下载页，不是 README，所以说明得跟着 Release 走；GitHub 会把自动 changelog
-      # 接在这段 body 后面。体积按 Windows 的算法（MiB）。
-      # 用 softprops 而不是自带 gh：和 QuickText 同一套，且它对已存在的 release 是覆盖更新——
-      # 上传中途失败重跑一次就好，gh release create 会直接撞「release already exists」。
-      # 第三个资产是框架依赖版的裸 exe，直接从 publish 目录上传，因而保持干净的原名：点开即用，
-      # 也能直接盖掉已有的 Clockwork.exe 完成更新。只有小包这么发——自带运行时的那个裸 exe 正是浏览器和
-      # SmartScreen 最敌视的东西，而不带版本号的名字只能给其中一个。
-      #
-      # **draft: true —— 资产先停在草稿里**，由 publish job 核对过才对外公开。
-      # 重跑会找到同一份草稿、覆盖同名资产（上传中途断了重跑就好）。
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: ${{ steps.package.outputs.files }}
+          if-no-files-found: error
+          compression-level: 0
+
+  verify-arm64:
+    needs: build-release
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: release-smoke
+      - name: Smoke both native ARM64 packages
+        shell: pwsh
+        working-directory: release-smoke
+        run: |
+          if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'Arm64') { throw 'Expected native ARM64 Windows' }
+          $checksums = Get-Content -LiteralPath SHA256SUMS.txt
+          foreach ($form in '', '-needs-dotnet10') {
+            $zip = "Clockwork-$env:TAG-win-arm64$form.zip"
+            $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($checksums -cnotcontains "$hash  $zip") { throw "Checksum mismatch: $zip" }
+            $root = [IO.Directory]::CreateTempSubdirectory('wpf-smoke-').FullName
+            $app = Join-Path $root 'app'
+            Expand-Archive -LiteralPath $zip -DestinationPath $app
+            $temp = (New-Item -ItemType Directory -Path (Join-Path $root 'temp')).FullName
+            $data = (New-Item -ItemType Directory -Path (Join-Path $root 'data')).FullName
+            $environment = @{ TEMP=$temp; TMP=$temp; APPDATA=$data; LOCALAPPDATA=$data; DOTNET_BUNDLE_EXTRACT_BASE_DIR=(Join-Path $root 'bundle') }
+            $process = Start-Process (Join-Path $app 'Clockwork.exe') -ArgumentList '--smoke' -WorkingDirectory $app -Environment $environment -PassThru -WindowStyle Hidden
+            if (-not $process.WaitForExit(90000)) { $process.Kill(); throw "Smoke timed out: $zip" }
+            $marker = Join-Path $temp 'clockwork-smoke.txt'
+            if ($process.ExitCode -or -not (Test-Path -LiteralPath $marker) -or (Get-Content -LiteralPath $marker -Raw).Trim() -ne 'OK') {
+              throw "Smoke failed: $zip"
+            }
+          }
+
+  release:
+    needs: [build-release, verify-arm64]
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: release-assets
+      - name: Check the tag was never published before
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # 「查不到」与「查不动」必须分开：令牌失效、gh 缺失、5xx……一律**停下**，
+          # 不能当成「没发布过」——那正是这道闸要防的那件事（把用户已下载的资产换掉）。
+          if published="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${GITHUB_REF_NAME}" --jq '.id' 2>&1)"; then
+            if [ -n "$published" ]; then
+              echo "::error::tag ${GITHUB_REF_NAME} 已经发布过（release id=${published}）——不覆盖已发布的资产。用新版本往前修。"
+              exit 1
+            fi
+            echo "tag ${GITHUB_REF_NAME} 没有已发布的 release，可以发草稿"
+          elif printf '%s' "$published" | grep -qi '404'; then
+            # 真的没有这一条（草稿也走这条路：releases/tags 那个端点不返回草稿）。
+            echo "tag ${GITHUB_REF_NAME} 没有已发布的 release，可以发草稿"
+          else
+            echo "::error::无法确认 ${GITHUB_REF_NAME} 是否已发布（不是「没有」）：${published}"
+            exit 1
+          fi
+
       - name: Release (draft)
         uses: softprops/action-gh-release@v3
         with:
           draft: true
-          # 逐个写死而不用通配：名字和上面 Package 步骤生成的一一对应，既不会看起来像漏了谁，
-          # 也不会因为通配重叠把同一个文件传两遍。列出的文件必须真的在——缺一个就在这里红，
-          # 而不是发出去之后由用户发现。
           fail_on_unmatched_files: true
-          files: |
-            Clockwork-${{ github.ref_name }}-win-x64.zip
-            Clockwork-${{ github.ref_name }}-win-x64-needs-dotnet10.zip
-            app/bin/Release/publish-needs-dotnet10/Clockwork.exe
-            SHA256SUMS.txt
+          files: release-assets/*
           body: |
             **Which package? / 下载哪个？**
 
-            - `Clockwork-${{ github.ref_name }}-win-x64.zip` — .NET runtime included; unzip and run on any Windows 10/11. Take this if you're unsure. / 内含 .NET 运行时，解压即用；拿不准、或电脑装不了东西就选它。
-            - `Clockwork-${{ github.ref_name }}-win-x64-needs-dotnet10.zip` — same app without the bundled runtime; needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) installed. / 同一个程序，只是不带运行时；需要电脑上已装 [.NET 10 桌面运行时](https://dotnet.microsoft.com/download/dotnet/10.0)。
-            - `Clockwork.exe` — the same build as the zip above, unzipped: click, run, or drop it over your existing Clockwork.exe to update. Windows will offer the runtime download if it is missing. / 就是上面那个不含运行时的版本，只是没打包：点开即用，也可直接覆盖现有的 Clockwork.exe 完成更新。缺运行时时 Windows 会自己提示下载。
+            - `Clockwork-…-setup.exe` — Per-user x64 installer with the .NET runtime included. / x64 按用户安装包，内含 .NET 运行时。
+            - `Clockwork-…-win-{x64,arm64}.zip` — Portable, with the .NET runtime included. / 自包含便携包，解压即用，请按设备架构选择。
+            - `Clockwork-…-win-{x64,arm64}-needs-dotnet10.zip` — Compact portable edition requiring the matching [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). / 精简便携包，需同架构的 .NET 10 桌面运行时。
 
             **Unsigned build / 未签名构建：** Clockwork is not code-signed. On first run Windows SmartScreen may show “Windows protected your PC” — choose **More info → Run anyway**. Some antivirus tools may also warn because Clockwork manages startup entries. / 这个程序没有做代码签名。首次运行 SmartScreen 可能弹出「已保护你的电脑」——点「更多信息 → 仍要运行」。部分杀毒软件也可能报警，因为本工具需要管理开机启动项。
 
             **Verify / 校验：** `sha256sum -c SHA256SUMS.txt`（在下载下来的那个目录里）或 `gh attestation verify <文件> -R rockbenben/Clockwork`。
           generate_release_notes: true
 
-  # 把草稿核对过再公开。这一步跑在 Linux 上——sha256sum -c 只有在 GNU coreutils 上跑，
-  # 才是用户拿到 SHA256SUMS.txt 之后真正会做的那件事。
-  # 核对不过就停在草稿里：用户看不到一个校验文件坏掉的 release。
   publish:
-    needs: release
+    needs: [build-release, release]
     runs-on: ubuntu-latest
     # 环境名只是给这次发布留一条 deployment 记录（仓库的 Deployments 页能查）。
     # **它刻意没有保护规则**：发版不该等审批（仓库主人的决定）。
-    # 「从哪儿发」那道闸门在 release job 里——被发版的提交必须在 main 的历史上——
+    # 「从哪儿发」那道闸门在 build-release job 里——被发版的提交必须在 main 的历史上——
     # 那是机器判的，不等人。
     environment: release
     timeout-minutes: 10
@@ -320,6 +362,8 @@ jobs:
       TAG: ${{ github.ref_name }}
     steps:
       - name: Verify the draft's assets
+        env:
+          EXPECTED_MANIFEST_SHA256: ${{ needs.build-release.outputs.manifest-sha256 }}
         run: |
           set -euo pipefail
           # 草稿也能下载：gh 走 GraphQL 找「待发布 tag 名」下的草稿，REST 的 releases/tags
@@ -328,7 +372,15 @@ jobs:
           gh release download "$TAG" -R "$GH_REPO" --dir . --clobber
           ls -l
           # **这一句就是用户在 Linux / macOS / WSL 上会敲的那一句。**
-          # 校验文件少一行、摘要对不上、行尾是 CRLF，三种都在这里现形。
+          # 文件名集合先核对完整性，随后 GNU 工具核对摘要与 LF 行尾。
+          expected="$(printf '%s\n' "Clockwork-${TAG}-win-x64.zip" "Clockwork-${TAG}-win-x64-needs-dotnet10.zip" "Clockwork-${TAG}-win-arm64.zip" "Clockwork-${TAG}-win-arm64-needs-dotnet10.zip" "Clockwork-${TAG}-setup.exe" | LC_ALL=C sort)"
+          actual="$(find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' | LC_ALL=C sort)"
+          listed="$(awk '{print $2}' SHA256SUMS.txt | LC_ALL=C sort)"
+          if [ "$expected" != "$actual" ] || [ "$expected" != "$listed" ]; then
+            echo '::error::Release assets and checksum entries must match the expected asset set'
+            exit 1
+          fi
+          printf '%s  SHA256SUMS.txt\n' "$EXPECTED_MANIFEST_SHA256" | sha256sum --check --strict -
           sha256sum -c SHA256SUMS.txt
 
       - name: Publish the release and point latest at it

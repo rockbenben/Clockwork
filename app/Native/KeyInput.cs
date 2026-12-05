@@ -10,6 +10,7 @@ public sealed class HotkeyParams
 {
     public uint Modifiers { get; init; }
     public uint Vk { get; init; }
+    internal ActionHotkeyChord Chord => new(Modifiers, Vk);
 }
 
 // 键名→VK 与组合键注入。
@@ -26,7 +27,7 @@ public static class KeyInput
     // 键名 → Keys 枚举虚拟键码。0 = 不认（调用方兜底）。多位纯数字拒绝（'10' 会静默变 VK 10）→ 单数字 D0-D9 → 别名 → 枚举。
     public static int KeysVk(string key)
     {
-        if (string.IsNullOrEmpty(key) || Regex.IsMatch(key, @"^\d\d+$")) return 0;
+        if (string.IsNullOrEmpty(key) || key.Contains(',') || Regex.IsMatch(key, @"^\d\d+$")) return 0;
         var name = Regex.IsMatch(key, @"^\d$") ? "D" + key : key;
         if (Alias.TryGetValue(name, out var a)) name = a;
         return Enum.TryParse<WinKeys>(name, true, out var k) ? (int)k : 0;
@@ -34,10 +35,12 @@ public static class KeyInput
 
     public static HotkeyParams? ToHotkeyParams(string combo)
     {
+        // RegisterHotKey accepts one main key. Dropping a held prefix here would claim the suffix system-wide.
+        if (KeyCombo.HasUnknownModifier(combo)) return null;
         var p = KeyCombo.ParseCombo(combo);
         if (string.IsNullOrWhiteSpace(p.Key)) return null;
-        var vk = (uint)KeysVk(p.Key!);
-        if (vk == 0) return null;
+        var vk = (uint)KeysVk(p.Key);
+        if (!ActionKeyInput.KeyboardKey((int)vk)) return null;
         uint mods = 0;
         if (p.Modifiers.Contains("Alt")) mods |= 0x1;
         if (p.Modifiers.Contains("Ctrl")) mods |= 0x2;

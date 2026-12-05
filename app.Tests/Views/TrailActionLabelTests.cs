@@ -12,9 +12,9 @@ using Xunit;
 //   1. **收笔即收**——它描述的是「正在画的那一笔」，那一笔结束了它就没有对象了；
 //      留在屏上就成了「上一笔的旧话」，而那正是分应用绑定最会骗人的地方。
 //   2. **开关要真的管住它**——有人要那种「只有一条线」的手感，这一格是给他留的出口。
-//   3. **文案在 UI 线程上算**——查 i18n 资源首次要加载卫星程序集，那几毫秒落在钩子回调里
+//   3. **文案在发布路由时算**——查 i18n 资源首次要加载卫星程序集，那几毫秒落在钩子回调里
 //      是 LowLevelHooksTimeout 预算上最不该花的那笔。
-//   4. **所以钩子捎的是「那一步」而不是那句话**——见第三条。
+//   4. **钩子传递发布好的匹配快照**，不在回调里求文案。
 public class TrailActionLabelTests
 {
     private static string Source(params string[] parts)
@@ -62,22 +62,20 @@ public class TrailActionLabelTests
         Assert.Contains("HideHint()", body);
     }
 
-    // **文案在 UI 线程上算。** 那句是 i18n 的（StepDisplay.StepTitle 查资源），
-    // 而查资源第一次要加载卫星程序集——几毫秒。落在钩子回调里就是那几毫秒，
-    // 而那条路有 LowLevelHooksTimeout 的 300ms 预算。
+    // 匹配对象和名称在发布时准备，钩子回调不访问显示层。
     [Fact]
-    public void The_text_is_computed_in_the_trail_window_not_in_the_hook()
+    public void Labels_are_prepared_before_hook_callbacks()
     {
-        Assert.Contains("Core.StepDisplay.StepTitle(hit)", TrailSource());
+        Assert.Contains("new(selection.Action!.Name, origin =>", Source("Services", "GestureCoordinator.cs"));
         // 钩子那边不许出现显示层的东西。
         Assert.DoesNotContain("StepDisplay", Source("Native", "MouseHook.cs"));
     }
 
-    // 钩子捎的是**那一步**，不是那句话——上一条的下半句。
+    // 钩子只传已经发布的匹配快照，显示与收笔执行使用同一份路由。
     [Fact]
-    public void The_hook_carries_the_step_not_the_sentence()
+    public void The_hook_carries_the_matched_snapshot()
     {
         var hook = Source("Native", "MouseHook.cs");
-        Assert.Contains("_gesture.LiveStep", hook);
+        Assert.Contains("_gesture.LiveMatchInfo", hook);
     }
 }

@@ -4,7 +4,7 @@ using Clockwork.I18n;
 using Xunit;
 
 // Strings.InEnglish 是 clockwork.error.log 能整行英文的支点：那份日志是拿去贴 issue 的，
-// 而步骤摘要（StepDisplay.StepSummary）本身层层走 resx，会跟着界面语言变。
+// 而步骤摘要（Weekdays.Label）本身层层走 resx，会跟着界面语言变。
 //
 // 这两条盯的是它的两个失败方向，都不会崩、只会静默：
 //   · 没换到英文 → 日志里混进用户那门语言，贴到 issue 里没人认得出那是哪一步；
@@ -12,7 +12,7 @@ using Xunit;
 //     而写日志这条路可能跑在 UI 线程上）。
 public class InEnglishTests
 {
-    private static readonly LaunchStep Volume = new() { Kind = "volume", VolumeAction = "set", VolumeLevel = 30 };
+
 
     private static T UnderZh<T>(Func<T> f)
     {
@@ -23,13 +23,13 @@ public class InEnglishTests
     }
 
     [Fact]
-    public void Step_summary_renders_in_english_while_the_ui_is_chinese()
+    public void Weekday_label_renders_in_english_while_the_ui_is_chinese()
     {
-        var (zh, en) = UnderZh(() => (StepDisplay.StepSummary(Volume),
-                                      Strings.InEnglish(() => StepDisplay.StepSummary(Volume))));
-        Assert.Equal("设音量 30%", zh);       // 界面那一份不受影响
-        Assert.DoesNotContain("音量", en);     // 日志那一份不该带中文
-        Assert.Contains("30", en);             // 参数照样填进去了
+        var (zh, en) = UnderZh(() => (Weekdays.Label([1, 2, 3, 4, 5]),
+                                      Strings.InEnglish(() => Weekdays.Label([1, 2, 3, 4, 5]))));
+        Assert.Equal("周一–周五", zh);       // 界面那一份不受影响
+        Assert.DoesNotContain("周", en);     // 日志那一份不该带中文
+        Assert.Equal("Mon–Fri", en);             // 参数照样填进去了
         Assert.NotEqual(zh, en);
     }
 
@@ -38,7 +38,7 @@ public class InEnglishTests
     {
         var after = UnderZh(() =>
         {
-            Strings.InEnglish(() => StepDisplay.StepSummary(Volume));
+            Strings.InEnglish(() => Weekdays.Label([1, 2, 3, 4, 5]));
             return CultureInfo.CurrentUICulture.Name;
         });
         Assert.Equal("zh-CN", after);

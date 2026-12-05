@@ -39,29 +39,37 @@ public static class TcpTable
     }
 
     // 监听中的 (绑定地址, 端口, PID)。任一族查询失败就跳过那一族，不让整页空掉。
-    public static List<(string Address, int Port, int Pid)> Listeners()
+    public static List<(string Address, int Port, int Pid)> Listeners(bool requireComplete = false)
     {
         var rows = new List<(string, int, int)>();
-        Read(AF_INET, rows, (Row4 r) => (new IPAddress(r.Addr).ToString(), HostPort(r.Port), (int)r.Pid));
-        Read(AF_INET6, rows, (Row6 r) => (new IPAddress(r.Addr, r.ScopeId).ToString(), HostPort(r.Port), (int)r.Pid));
+        Read(AF_INET, rows, (Row4 r) => (new IPAddress(r.Addr).ToString(), HostPort(r.Port), (int)r.Pid), requireComplete);
+        Read(AF_INET6, rows, (Row6 r) => (new IPAddress(r.Addr, r.ScopeId).ToString(), HostPort(r.Port), (int)r.Pid), requireComplete);
         return rows;
     }
 
     // dwLocalPort 的低两字节是网络字节序（大端），直接当整数读会得到 47115 这种数字。
     private static int HostPort(uint netOrder) => (int)(((netOrder & 0xFF) << 8) | ((netOrder >> 8) & 0xFF));
 
-    private static void Read<T>(int af, List<(string, int, int)> into, Func<T, (string, int, int)> project) where T : struct
+    private static void Read<T>(int af, List<(string, int, int)> into, Func<T, (string, int, int)> project, bool requireComplete) where T : struct
     {
         int size = 0;
         uint rc = GetExtendedTcpTable(IntPtr.Zero, ref size, false, af, TCP_TABLE_OWNER_PID_LISTENER, 0);
         // 表为空时首次调用直接返回 NO_ERROR 且 size=0，没有第二次调用的必要。
-        if (rc != ERROR_INSUFFICIENT_BUFFER || size <= 0) return;
+        if (rc != ERROR_INSUFFICIENT_BUFFER || size <= 0)
+        {
+            if (requireComplete && rc != NO_ERROR) throw new System.ComponentModel.Win32Exception((int)rc);
+            return;
+        }
 
         IntPtr buf = Marshal.AllocHGlobal(size);
         try
         {
             rc = GetExtendedTcpTable(buf, ref size, false, af, TCP_TABLE_OWNER_PID_LISTENER, 0);
-            if (rc != NO_ERROR) return;   // 两次调用之间表变长了；下次刷新自会补上，不值得重试循环
+            if (rc != NO_ERROR)
+            {
+                if (requireComplete) throw new System.ComponentModel.Win32Exception((int)rc);
+                return;
+            }
             int n = Marshal.ReadInt32(buf);
             int stride = Marshal.SizeOf<T>();
             // 表结构是 { DWORD dwNumEntries; ROW table[]; }，行的对齐要求是 4，故数组从偏移 4 开始。

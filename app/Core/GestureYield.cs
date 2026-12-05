@@ -19,18 +19,44 @@ public static class GestureYieldRules
     public const int HealDeferredThreshold = 2;
 
     /// <summary>
+    /// 「我们自己那一半」的预算 = 系统摘钩预算的百分之多少。
+    ///
+    /// 为什么要有这一格、为什么不是 100%：让路能缩短的**只有我们自己的活**（让路期间右键那条路
+    /// 整段不走，见 MouseHook.CallbackCore 里的让路分支），链里等别人的那段时间它一点都动不了。
+    /// 所以判据里必须有一格量「我们自己吃了多少」，否则「让路有没有用」只能靠猜。
+    ///
+    /// 为什么是 60% 而不是 100%：100% 那条线是**死亡线**——回调越过它，Windows 已经把钩子静默
+    /// 摘掉了，那时让路救不了钩子（它已经不在链上），也拦不住右键（事件根本到不了我们）。
+    /// 60% 说的是「还活着、但已经很挤」：这时候让路才真的能缩短回调、把钩子从死亡线上拉回来。
+    ///
+    /// **它不是 Windows 的另一个阈**——那一头是 LowLevelHooksTimeout，这里只是我们自己的策略线。
+    /// </summary>
+    public const int OursBudgetPercent = 60;
+
+    /// <summary>「我们自己那一半」的预算（毫秒）。预算未知（≤0）时给 0，意思是「不按这一格判」。</summary>
+    public static int OursBudgetMs(int hookBudgetMs)
+        => hookBudgetMs > 0 ? (int)((long)hookBudgetMs * OursBudgetPercent / 100) : 0;
+
+    /// <summary>
     /// 此刻该不该进入/续期让路。
     /// </summary>
     /// <param name="stranded">还有泵线程卡在链上（HookWatch 的 stranded 计数）。</param>
     /// <param name="healDeferred">自愈被连续推迟过几次。连续两次说明链堵不是一瞬。</param>
-    /// <param name="callbackWindowMaxMs">本采样窗口内回调自身的峰值（读后清零，见 MouseHook.TakeCongestionPeaks）。</param>
+    /// <param name="callbackWindowMaxMs">本采样窗口内回调总时长的峰值（读后清零，见 MouseHook.TakeCongestionPeaks）。</param>
+    /// <param name="oursWindowMaxMs">本采样窗口内**我们自己那一半**的峰值（总时长减去 CallNextHookEx）。
+    ///   让路能缩短的只有它，所以它是唯一一条「让路能救回来」的触发。</param>
     /// <param name="replayWindowMaxMs">本采样窗口内补发注入的峰值。</param>
-    /// <param name="thresholdMs">系统的 LowLevelHooksTimeout；回调达到它就已经越过摘钩预算。</param>
+    /// <param name="thresholdMs">系统的 LowLevelHooksTimeout；回调总时长达到它就已经越过摘钩预算。</param>
     public static bool ShouldTrigger(bool stranded, int healDeferred, int callbackWindowMaxMs,
-                                     int replayWindowMaxMs, int thresholdMs)
+                                     int oursWindowMaxMs, int replayWindowMaxMs, int thresholdMs)
         => stranded
            || healDeferred >= HealDeferredThreshold
-           || (thresholdMs > 0 && (callbackWindowMaxMs >= thresholdMs || replayWindowMaxMs >= thresholdMs));
+           // 预防性：我们自己吃了太多预算 → 让路把这条路整段跳过，回调短下来，钩子活过这一波。
+           || (thresholdMs > 0 && oursWindowMaxMs >= OursBudgetMs(thresholdMs))
+           // 链堵到越过摘钩预算：让路这时候救不了钩子，但能替用户保住这一次右键（别把按下吞掉）。
+           || (thresholdMs > 0 && callbackWindowMaxMs >= thresholdMs)
+           // 补发注入慢到离谱：那是输入链整体堵了的旁证（注入早就不在回调里了，见 MouseHook._replayMaxMs）。
+           || (thresholdMs > 0 && replayWindowMaxMs >= thresholdMs);
 }
 
 /// <summary>
